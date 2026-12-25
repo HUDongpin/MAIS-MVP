@@ -1,6 +1,6 @@
-# HK Math Lab Template
+# US Math Lab Template
 
-A modern, dark-mode-first, bilingual math learning website template for Hong Kong students from P1 to S6. The template is built with Next.js, TypeScript, Tailwind CSS, and Framer Motion. It includes reusable mock data, multi-page navigation, and interactive math visualization modules that can be extended into a full learning platform.
+A modern, dark-mode-first, bilingual math learning website template for US students from K3 to Grade 12. The template is built with Next.js, TypeScript, Tailwind CSS, and Framer Motion. It includes reusable mock data, multi-page navigation, and interactive math visualization modules that can be extended into a full learning platform.
 
 ## Features
 
