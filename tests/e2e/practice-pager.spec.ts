@@ -547,6 +547,25 @@ test.describe("Practice Arena question pager", () => {
     await expectCompletedRoundMatchesReward(page, "personalized");
   });
 
+  for (const grade of ["S5", "S6"]) {
+    test(`HK ${grade} opens a complete Unit Exercise round when the personalized plan is short`, async ({ page }, testInfo) => {
+      await registerStudentThroughApi(page, testInfo, `short-plan-${grade}`, grade);
+      await page.goto("/practice");
+      await expect(page.locator('[data-unit-exercise-status="ready"]')).toBeVisible({ timeout: 30_000 });
+      await expectQuestion(page, 1, 5);
+    });
+  }
+
+  test("a returning student is not told an unanswered Unit Exercise is complete", async ({ page }, testInfo) => {
+    const session = await registerStudentThroughApi(page, testInfo, "returning");
+    await page.addInitScript((userId) => {
+      window.localStorage.setItem(`hk-math-practice-free-selection-unlocked:${userId}:earlier-skill`, "true");
+    }, session.user.id);
+    await page.goto("/practice");
+    await expectQuestion(page, 1, 5);
+    await expect(page.getByText(/Personalized set complete/i)).toHaveCount(0);
+  });
+
   test("Explore navigation preserves card, trail, reward, and summary state", async ({ page }, testInfo) => {
     skipWhileFreeExplorationIsHidden();
     test.slow();

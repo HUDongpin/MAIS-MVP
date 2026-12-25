@@ -156,9 +156,9 @@ const practiceSteps: GuidedTourStep[] = [
     anchor: "student-practice-start",
     title: { en: "Your mission", zh: "你的任務", zhHans: "你的任务" },
     body: {
-      en: "MAIS chooses five questions for you from what you are learning now. Answer them below, one at a time.",
-      zh: "MAIS 會按你正在學的內容挑五道題目，在下面逐題作答就可以。",
-      zhHans: "MAIS 会按你正在学的内容挑五道题目，在下面逐题作答就可以。"
+      en: "MAIS chooses five questions for you. Answer them below, one at a time.",
+      zh: "MAIS 會為你挑五道題目，在下面逐題作答就可以。",
+      zhHans: "MAIS 会为你挑五道题目，在下面逐题作答就可以。"
     }
   },
   tutorStep

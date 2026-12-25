@@ -502,3 +502,27 @@ test("the fallback ids used by Start Mission are rendered on the page", () => {
     );
   }
 });
+
+test("a personalized plan too short for a round falls back to the question catalog", () => {
+  assert.match(
+    practicePageSource,
+    /adaptiveDecision && canFillAdaptiveRound\(adaptiveDecision\) \? adaptiveDecision : null/,
+    "HK S5 and S6 plans can hold two questions; they must not block Unit Exercise."
+  );
+  assert.match(practicePageSource, /topicFilter === recommendedCatalogTopicId/);
+});
+
+test("Unit Exercise shows the completion banner only for the round on screen", () => {
+  assert.match(
+    practicePageSource,
+    /isFreeSelectionUnlocked && \(practiceArenaMode === "explore" \|\| adaptivePracticeSummary\?\.isComplete\)/,
+    "An unlock stored by an earlier round must not label a new round complete."
+  );
+});
+
+test("the guided tour can spotlight the Unit Exercise card while a round is available", () => {
+  assert.match(
+    practicePageSource,
+    /data-tour=\{showUnitModeContext && status !== "unavailable" \? "student-practice-start" : undefined\}/
+  );
+});

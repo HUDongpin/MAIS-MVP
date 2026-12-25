@@ -367,6 +367,16 @@ function resolveSingleRoundTopic(questions: PublicQuestion[]) {
   return { topicId: firstQuestion.topicId, topic: firstQuestion.topic };
 }
 
+// Some grades return a personalized plan with too few questions for a round. Only a
+// plan that fills one drives the page; otherwise the question catalog supplies it.
+function canFillAdaptiveRound(decision: AdaptiveLearningDecision) {
+  const questions = dedupePracticeQuestions(decision.questions);
+  return (
+    questions.length >= requiredAdaptiveQuestionCount &&
+    resolveSingleRoundTopic(questions)?.topicId === decision.topic.id
+  );
+}
+
 function gamePayloadFromPracticeSummary(summary: PracticeRoundSummary | null): PracticeGameRoundPayload | null {
   if (
     !summary?.isComplete ||
@@ -719,7 +729,7 @@ function PracticeMissionSummary({
     <section
       id={showUnitModeContext ? "unit-exercise-mission-summary" : undefined}
       data-practice-mission-summary
-      data-tour={showUnitModeContext ? "student-practice-start" : undefined}
+      data-tour={showUnitModeContext && status !== "unavailable" ? "student-practice-start" : undefined}
       data-unit-exercise-mission-summary={showUnitModeContext ? "true" : undefined}
       aria-labelledby={showUnitModeContext ? "unit-exercise-mission-title" : undefined}
       className={cn(
@@ -1177,7 +1187,11 @@ export default function PracticePage() {
   const [routeContext, setRouteContext] = useState<RoutePracticeContext>(() => routeContextFromWindow());
   const [lessonContext, setLessonContext] = useState<LessonPracticeContext | null>(null);
   const [lessonContextReady, setLessonContextReady] = useState(false);
-  const [adaptivePlan, setAdaptivePlan] = useState<AdaptiveLearningDecision | null>(null);
+  const [adaptiveDecision, setAdaptivePlan] = useState<AdaptiveLearningDecision | null>(null);
+  const adaptivePlan = useMemo(
+    () => (adaptiveDecision && canFillAdaptiveRound(adaptiveDecision) ? adaptiveDecision : null),
+    [adaptiveDecision]
+  );
   const [adaptivePlanSettled, setAdaptivePlanSettled] = useState(false);
   const [adaptiveLoadError, setAdaptiveLoadError] = useState("");
   const [completedAdaptiveQuestionIds, setCompletedAdaptiveQuestionIds] = useState<Set<string>>(() => new Set());
@@ -1425,10 +1439,11 @@ export default function PracticePage() {
   const firstQuestionCatalogTopicId = questionCatalogTopics.find(
     (question) => question.questionCount >= freeSelectionRoundQuestionCount
   )?.topicId ?? null;
-  const adaptiveExploreTopicId = adaptivePlan?.topic.id && questionCatalogTopics.some(
-    (topic) => topic.topicId === adaptivePlan.topic.id && topic.questionCount >= freeSelectionRoundQuestionCount
+  // The recommended topic when the catalog can fill a round from it, else the first that can.
+  const recommendedCatalogTopicId = adaptiveDecision?.topic.id && questionCatalogTopics.some(
+    (topic) => topic.topicId === adaptiveDecision.topic.id && topic.questionCount >= freeSelectionRoundQuestionCount
   )
-    ? adaptivePlan.topic.id
+    ? adaptiveDecision.topic.id
     : firstQuestionCatalogTopicId;
 
   useEffect(() => {
@@ -1439,12 +1454,12 @@ export default function PracticePage() {
       return;
     }
 
-    if (!adaptivePlanSettled || !questionCatalogLoaded || questionCatalogError || !firstQuestionCatalogTopicId) return;
-    if (topicFilter !== firstQuestionCatalogTopicId) setTopicFilter(firstQuestionCatalogTopicId);
+    if (!adaptivePlanSettled || !questionCatalogLoaded || questionCatalogError || !recommendedCatalogTopicId) return;
+    if (topicFilter !== recommendedCatalogTopicId) setTopicFilter(recommendedCatalogTopicId);
   }, [
     adaptivePlan,
     adaptivePlanSettled,
-    firstQuestionCatalogTopicId,
+    recommendedCatalogTopicId,
     practiceArenaMode,
     questionCatalogError,
     questionCatalogLoaded,
@@ -1494,7 +1509,7 @@ export default function PracticePage() {
   const hasStrongAdaptiveResult =
     adaptiveCompletedCount >= adaptiveRequiredQuestionCount && adaptiveCorrectCount >= Math.max(0, adaptiveRequiredQuestionCount - 1);
   const hasRememberedStrongAdaptiveResult = Boolean(adaptiveRoundKey && strongAdaptiveResultTopicId === adaptiveRoundKey);
-  const recommendedNextLesson = adaptivePlan?.lesson ?? null;
+  const recommendedNextLesson = adaptiveDecision?.lesson ?? null;
   const shouldShowRecommendedNextLesson = Boolean((hasStrongAdaptiveResult || hasRememberedStrongAdaptiveResult) && recommendedNextLesson);
   const adaptivePracticeSummary = useMemo(() => {
     if (!adaptivePlan) return null;
@@ -2063,7 +2078,14 @@ export default function PracticePage() {
         setAdaptivePlanSettled(true);
         if (decision.engine.llmStatus === "pending") {
           void refreshAdaptiveRecommendation({ apply: false, signal: controller.signal }).then((refreshed) => {
-            if (!controller.signal.aborted && refreshed && adaptiveProgressQuestionIdsRef.current.size === 0) {
+            // Never swap a round of a different kind in under a learner who has started answering.
+            if (
+              !controller.signal.aborted &&
+              refreshed &&
+              canFillAdaptiveRound(decision) &&
+              canFillAdaptiveRound(refreshed) &&
+              adaptiveProgressQuestionIdsRef.current.size === 0
+            ) {
               setAdaptivePlan(refreshed);
             }
           });
@@ -2250,7 +2272,7 @@ export default function PracticePage() {
       setFiltersOpen(false);
       setDifficultyFilter("all");
       setQuestionTypeFilter("all");
-      setTopicFilter(adaptivePlan ? "all" : firstQuestionCatalogTopicId ?? "all");
+      setTopicFilter(adaptivePlan ? "all" : recommendedCatalogTopicId ?? "all");
     }
 
     if (nextMode === "explore") {
@@ -2272,7 +2294,7 @@ export default function PracticePage() {
         : "practice-adventure-title";
       document.getElementById(destinationHeadingId)?.focus({ preventScroll: true });
     }, 0);
-  }, [adaptivePlan, firstQuestionCatalogTopicId, prefersReducedMotion]);
+  }, [adaptivePlan, prefersReducedMotion, recommendedCatalogTopicId]);
 
   const handleAdventureStartMission = useCallback(() => {
     if (
@@ -2341,7 +2363,7 @@ export default function PracticePage() {
     }
 
     if ((region.kind === "adaptive" || region.kind === "review") && practiceArenaMode === "explore") {
-      if (!adaptiveExploreTopicId) {
+      if (!recommendedCatalogTopicId) {
         setIslandRegionNotice({
           en: "No complete five-question mission is available here yet. Try another region.",
           zh: "這個區域目前還沒有完整的五題任務，請試試其他區域。",
@@ -2351,7 +2373,7 @@ export default function PracticePage() {
       }
 
       setIslandRegionNotice(null);
-      setTopicFilter(adaptiveExploreTopicId);
+      setTopicFilter(recommendedCatalogTopicId);
       scrollToPracticeSection("free-selection", "mission-setup-filters");
       return;
     }
@@ -2389,7 +2411,7 @@ export default function PracticePage() {
     scrollToPracticeSection("free-selection", "mission-setup-filters");
   }, [
     activeGradeFilter,
-    adaptiveExploreTopicId,
+    recommendedCatalogTopicId,
     adaptivePlan,
     adventureGradeLock.gradeSelectionDisabled,
     islandRegionTopicBuckets,
@@ -2412,12 +2434,12 @@ export default function PracticePage() {
   );
   const fallbackUnitRoundReady = Boolean(
     !adaptivePlan &&
-    firstQuestionCatalogTopicId &&
-    topicFilter === firstQuestionCatalogTopicId &&
+    recommendedCatalogTopicId &&
+    topicFilter === recommendedCatalogTopicId &&
     !isLoading &&
     !loadError &&
     freeSelectionRoundQuestions.length >= freeSelectionRoundQuestionCount &&
-    freeSelectionSingleRoundTopic?.topicId === firstQuestionCatalogTopicId
+    freeSelectionSingleRoundTopic?.topicId === recommendedCatalogTopicId
   );
   const unitMissionStatus: PracticeUnitMissionStatus = adaptivePlan
     ? adaptiveUnitRoundReady
@@ -2427,9 +2449,9 @@ export default function PracticePage() {
         : "loading"
     : !adaptivePlanSettled || !questionCatalogLoaded
       ? "loading"
-      : questionCatalogError || !firstQuestionCatalogTopicId
+      : questionCatalogError || !recommendedCatalogTopicId
         ? "unavailable"
-        : practiceArenaMode !== "unit" || topicFilter !== firstQuestionCatalogTopicId || isLoading
+        : practiceArenaMode !== "unit" || topicFilter !== recommendedCatalogTopicId || isLoading
           ? "loading"
           : fallbackUnitRoundReady
             ? "ready"
@@ -2577,7 +2599,7 @@ export default function PracticePage() {
         </div>
       ) : null}
 
-      {adaptivePlan && isFreeSelectionUnlocked ? (
+      {adaptivePlan && isFreeSelectionUnlocked && (practiceArenaMode === "explore" || adaptivePracticeSummary?.isComplete) ? (
         <div className="glass-panel mt-8 border-emerald-300/35 bg-emerald-400/10 p-5">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
@@ -2896,7 +2918,9 @@ export default function PracticePage() {
                   </p>
                   <h2 id="practice-summary-title" className="mt-2 text-3xl font-black text-slate-950 dark:text-white">
                     {practiceSummaryMode === "free-selection"
-                      ? t({ en: "Free selection round complete", zh: "自由選題回合完成" })
+                      ? practiceArenaMode === "unit"
+                        ? t({ en: "Unit Exercise complete", zh: "單元練習完成", zhHans: "单元练习完成" })
+                        : t({ en: "Free selection round complete", zh: "自由選題回合完成" })
                       : t({ en: "Personalized practice round complete", zh: "適性練習回合完成" })}
                   </h2>
                   <p id="practice-summary-description" className="mt-2 max-w-3xl text-sm font-semibold leading-6 text-slate-600 dark:text-slate-300">
@@ -2929,7 +2953,9 @@ export default function PracticePage() {
                   <p className="mt-2 text-4xl font-black gradient-text">{formatPracticeDuration(activePracticeSummary.totalSeconds, language)}</p>
                   <p className="mt-1 text-sm font-bold text-slate-600 dark:text-slate-300">
                     {activePracticeSummary.answeredCount} {practiceSummaryMode === "free-selection"
-                      ? t({ en: "free-selection answers checked", zh: "題自由選題已檢查" })
+                      ? practiceArenaMode === "unit"
+                        ? t({ en: "answers checked", zh: "題已檢查", zhHans: "题已检查" })
+                        : t({ en: "free-selection answers checked", zh: "題自由選題已檢查" })
                       : t({ en: "personalized answers checked", zh: "題適性練習已檢查" })}
                   </p>
                 </div>
@@ -2986,7 +3012,9 @@ export default function PracticePage() {
                   ) : (
                     <p className="mt-3 text-sm font-semibold leading-6 text-slate-600 dark:text-slate-300">
                       {practiceSummaryMode === "free-selection"
-                        ? t({ en: "Everything checked in this free-selection round was correct. Follow the topic game path for the next challenge.", zh: "本輪自由選題全部答對。可按本課題遊戲路線進入下一個挑戰。" })
+                        ? practiceArenaMode === "unit"
+                          ? t({ en: "Everything in this round was correct. Follow the topic game path for the next challenge.", zh: "本輪全部答對。可按本課題遊戲路線進入下一個挑戰。", zhHans: "本轮全部答对。可按本课题游戏路线进入下一个挑战。" })
+                          : t({ en: "Everything checked in this free-selection round was correct. Follow the topic game path for the next challenge.", zh: "本輪自由選題全部答對。可按本課題遊戲路線進入下一個挑戰。" })
                         : t({ en: "Everything checked in this personalized round was correct. Use the next path for stretch and spaced retrieval.", zh: "本輪適性練習全部答對。可按下一步路徑進行延伸和間隔提取。" })}
                     </p>
                   )}
@@ -3036,7 +3064,9 @@ export default function PracticePage() {
                         {practiceSummaryMode === "free-selection"
                           ? activePracticeSummary.topic
                             ? practiceText(activePracticeSummary.topic)
-                            : t({ en: "This free-selection round", zh: "本輪自由選題" })
+                            : practiceArenaMode === "unit"
+                              ? t({ en: "This round", zh: "本輪練習", zhHans: "本轮练习" })
+                              : t({ en: "This free-selection round", zh: "本輪自由選題" })
                           : summaryKnowledgeTitle
                           ? `${summaryTopicTitle ? `${practiceText(summaryTopicTitle)} · ` : ""}${practiceText(summaryKnowledgeTitle)}`
                           : t({ en: "Continue with the current personalized skill target.", zh: "繼續目前的適性技能目標。" })}
