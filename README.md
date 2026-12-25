@@ -1,12 +1,35 @@
-# HK Math Lab Template
+# MAIS: US Math Curriculum, K3 to G12
 
-A modern, dark-mode-first, bilingual math learning website template for Hong Kong students from P1 to S6. The template is built with Next.js, TypeScript, Tailwind CSS, and Framer Motion. It includes reusable mock data, multi-page navigation, and interactive math visualization modules that can be extended into a full learning platform.
+MAIS is an interactive math learning platform for US students from K3 to Grade 12 (G12). It combines standards-aligned lessons, practice, interactive visualizations, progress tracking, and an AI Tutor. It is built with Next.js, TypeScript, Tailwind CSS, and Framer Motion.
+
+## US curriculum
+
+The US curriculum follows the Common Core State Standards for Mathematics (CCSS) or the state's own standards. Coverage differs by state:
+
+| State | Current coverage |
+| --- | --- |
+| California | Textbook and lesson beta, with practice from Kindergarten to G12. Adaptive practice is open for Kindergarten to G5. This is the only US state offered at sign-up. |
+| Arkansas | Standards-aligned practice questions for Kindergarten to G5; not offered on the sign-up or login pages yet |
+| Florida | B.E.S.T. standards-aligned textbook for G6 to G8 in preparation; not open to learners yet |
+| North Carolina | In preparation; not open to learners yet |
+
+K3 to G12 is the target range. The grade selector currently starts at Kindergarten, so the K3 and K4 (preschool) levels still need to be added.
+
+US accounts use English only. The code uses these internal grade IDs:
+
+| US grade | Internal ID |
+| --- | --- |
+| Kindergarten | `K` |
+| G1 to G6 | `P1` to `P6` |
+| G7 to G12 | `S1` to `S6` |
+
+The repository also contains Hong Kong and mainland China curriculum tracks from earlier development.
 
 ## Features
 
-- Landing page with animated math background and global P1-S6 grade selector
+- Landing page with animated math background and a global grade selector, shown as Kindergarten to G12 for US learners
 - Student dashboard with saved streak, progress, recommended lesson, and grade-specific topic cards
-- Roadmap-style learning path for P1-S6
+- Roadmap-style learning path organized by US grade
 - Reusable lesson page template with concept explanation, worked example, visualization panel, and practice feedback
 - Visualization Lab modules:
   - Coordinate Plane Demo for number lines, decimals, speed graphs, and transformations
@@ -18,7 +41,7 @@ A modern, dark-mode-first, bilingual math learning website template for Hong Kon
   - Calculus and Statistics Lab for tangent gradients and normal-distribution z-scores
 - Practice Arena with grade, topic, and difficulty filters, one starter item for every roadmap topic, and authenticated attempt tracking
 - Progress page with saved analytics and animated charts
-- Traditional Chinese / English language toggle
+- English interface for US accounts; other curriculum tracks also offer Simplified and Traditional Chinese
 - Light/dark theme toggle
 - SQLite-backed local persistence for demo/pilot sessions, attempts, mistakes, lesson progress, analytics, and AI tutor usage logs
 - AI Tutor chat panel connected through a server-side LLM API route with rate and token limits
@@ -199,7 +222,7 @@ Lesson metadata and content blocks are seeded from the roadmap topics and questi
 
 ### Grade and topic data
 
-Edit `data/grades.ts` and `data/topics.ts`. Every topic already has a grade, localized title, localized description, status, difficulty, estimated time, and mastery score.
+Edit `data/grades.ts` and `data/topics.ts`. The CCSS standards registry is in `data/ccssStandards.ts`, and the state curriculum profiles are in `lib/curriculumProfile.ts`. Every topic already has a grade, localized title, localized description, status, difficulty, estimated time, and mastery score.
 
 ### Visualization modules
 
