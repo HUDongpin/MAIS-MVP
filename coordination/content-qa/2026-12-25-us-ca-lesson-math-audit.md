@@ -159,7 +159,7 @@ Lane A05, with A18 for content QA. Branch `claude/ca-lesson-math-fixes-20261225`
 
 - `compose-2d-q02`: "square" is also correct → replace the distractor in `curated-distractors.json`.
 - `shape-hierarchy-q03`: "trapezoid" is also correct under the inclusive definition → replace it, same file.
-- `circle-pi-q02`: answer 31 → 31.4 (still accept 31), in `ccss-textbook-source-v1/source.json`.
+- `circle-pi-q02`: answer 31 → 31.4, and the prompt now asks for the nearest tenth, in `ccss-textbook-source-v1/source.json`.
 - `function-notation-q03`: "the integers (counting numbers)" → "the counting numbers", same file.
 
 The pack was edited directly, not regenerated: `build-ccss-practice-pack.mjs` is already out of step with the committed pack and would drop hand-added diagrams.

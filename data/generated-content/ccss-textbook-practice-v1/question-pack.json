@@ -27564,14 +27564,13 @@
       "manualQaStatus": "accepted-ccss-textbook-hand-check",
       "type": "fill-in",
       "prompt": {
-        "en": "A circle has radius 5. Using π ≈ 3.14, the circumference 2πr is about…",
-        "zh": "A circle has radius 5. Using π ≈ 3.14, the circumference 2πr is about…",
-        "zhHans": "A circle has radius 5. Using π ≈ 3.14, the circumference 2πr is about…"
+        "en": "A circle has radius 5. Using π ≈ 3.14, what is the circumference 2πr, to the nearest tenth?",
+        "zh": "A circle has radius 5. Using π ≈ 3.14, what is the circumference 2πr, to the nearest tenth?",
+        "zhHans": "A circle has radius 5. Using π ≈ 3.14, what is the circumference 2πr, to the nearest tenth?"
       },
       "answer": "31.4",
       "acceptedAnswers": [
-        "31.4",
-        "31"
+        "31.4"
       ],
       "explanation": {
         "en": "2 × 3.14 × 5 = 31.4.",

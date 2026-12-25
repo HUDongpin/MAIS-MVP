@@ -6998,7 +6998,7 @@
       },
       {
         "kind": "numeric",
-        "prompt": "A circle has radius 5. Using π ≈ 3.14, the circumference 2πr is about…",
+        "prompt": "A circle has radius 5. Using π ≈ 3.14, what is the circumference 2πr, to the nearest tenth?",
         "answer": 31.4,
         "tolerance": 1,
         "explanation": "2 × 3.14 × 5 = 31.4."
