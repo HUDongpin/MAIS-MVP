@@ -1,6 +1,6 @@
 import katex from "katex";
 import { Fragment, createElement, type ElementType } from "react";
-import { normalizeMathTextForDisplay } from "@/components/math/mathTextFormatting";
+import { mathDelimiterPattern, normalizeMathTextForDisplay } from "@/components/math/mathTextFormatting";
 import { cn } from "@/lib/utils";
 
 type MathSegment =
@@ -22,8 +22,6 @@ type MathTextProps<TElement extends ElementType = "span"> = {
   normalizeMath?: boolean;
   renderBareMath?: boolean;
 };
-
-const mathDelimiterPattern = /\\\[([\s\S]+?)\\\]|\\\(([\s\S]+?)\\\)|\$\$([\s\S]+?)\$\$|(?<![A-Za-z0-9])\$([^$\n]+?)\$/g;
 
 function hasMathDelimiters(value: string) {
   mathDelimiterPattern.lastIndex = 0;

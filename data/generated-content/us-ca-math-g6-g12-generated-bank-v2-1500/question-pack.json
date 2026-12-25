@@ -15562,9 +15562,9 @@
         "24"
       ],
       "explanation": {
-        "en": "Mean = (19, 21, 27, 29) sum 96 ÷ 4 = 24.",
-        "zh": "Mean = (19, 21, 27, 29) sum 96 ÷ 4 = 24.",
-        "zhHans": "Mean = (19, 21, 27, 29) sum 96 ÷ 4 = 24."
+        "en": "Sum = 19 + 21 + 27 + 29 = 96. Mean = 96 ÷ 4 = 24.",
+        "zh": "Sum = 19 + 21 + 27 + 29 = 96. Mean = 96 ÷ 4 = 24.",
+        "zhHans": "Sum = 19 + 21 + 27 + 29 = 96. Mean = 96 ÷ 4 = 24."
       },
       "independentAnswer": "24",
       "independentSolution": "(19+21+27+29)/4 = 24",
@@ -15647,9 +15647,9 @@
         "49"
       ],
       "explanation": {
-        "en": "Mean = (35, 42, 52, 56, 60) sum 245 ÷ 5 = 49.",
-        "zh": "Mean = (35, 42, 52, 56, 60) sum 245 ÷ 5 = 49.",
-        "zhHans": "Mean = (35, 42, 52, 56, 60) sum 245 ÷ 5 = 49."
+        "en": "Sum = 35 + 42 + 52 + 56 + 60 = 245. Mean = 245 ÷ 5 = 49.",
+        "zh": "Sum = 35 + 42 + 52 + 56 + 60 = 245. Mean = 245 ÷ 5 = 49.",
+        "zhHans": "Sum = 35 + 42 + 52 + 56 + 60 = 245. Mean = 245 ÷ 5 = 49."
       },
       "independentAnswer": "49",
       "independentSolution": "(35+42+52+56+60)/5 = 49",
@@ -15840,9 +15840,9 @@
         "38"
       ],
       "explanation": {
-        "en": "Mean = (30, 31, 33, 45, 51) sum 190 ÷ 5 = 38.",
-        "zh": "Mean = (30, 31, 33, 45, 51) sum 190 ÷ 5 = 38.",
-        "zhHans": "Mean = (30, 31, 33, 45, 51) sum 190 ÷ 5 = 38."
+        "en": "Sum = 30 + 31 + 33 + 45 + 51 = 190. Mean = 190 ÷ 5 = 38.",
+        "zh": "Sum = 30 + 31 + 33 + 45 + 51 = 190. Mean = 190 ÷ 5 = 38.",
+        "zhHans": "Sum = 30 + 31 + 33 + 45 + 51 = 190. Mean = 190 ÷ 5 = 38."
       },
       "independentAnswer": "38",
       "independentSolution": "(30+31+33+45+51)/5 = 38",
@@ -16033,9 +16033,9 @@
         "55"
       ],
       "explanation": {
-        "en": "Mean = (42, 51, 52, 64, 66) sum 275 ÷ 5 = 55.",
-        "zh": "Mean = (42, 51, 52, 64, 66) sum 275 ÷ 5 = 55.",
-        "zhHans": "Mean = (42, 51, 52, 64, 66) sum 275 ÷ 5 = 55."
+        "en": "Sum = 42 + 51 + 52 + 64 + 66 = 275. Mean = 275 ÷ 5 = 55.",
+        "zh": "Sum = 42 + 51 + 52 + 64 + 66 = 275. Mean = 275 ÷ 5 = 55.",
+        "zhHans": "Sum = 42 + 51 + 52 + 64 + 66 = 275. Mean = 275 ÷ 5 = 55."
       },
       "independentAnswer": "55",
       "independentSolution": "(42+51+52+64+66)/5 = 55",
@@ -16205,9 +16205,9 @@
         "29"
       ],
       "explanation": {
-        "en": "Mean = (21, 26, 30, 34, 34) sum 145 ÷ 5 = 29.",
-        "zh": "Mean = (21, 26, 30, 34, 34) sum 145 ÷ 5 = 29.",
-        "zhHans": "Mean = (21, 26, 30, 34, 34) sum 145 ÷ 5 = 29."
+        "en": "Sum = 21 + 26 + 30 + 34 + 34 = 145. Mean = 145 ÷ 5 = 29.",
+        "zh": "Sum = 21 + 26 + 30 + 34 + 34 = 145. Mean = 145 ÷ 5 = 29.",
+        "zhHans": "Sum = 21 + 26 + 30 + 34 + 34 = 145. Mean = 145 ÷ 5 = 29."
       },
       "independentAnswer": "29",
       "independentSolution": "(21+26+30+34+34)/5 = 29",
@@ -16312,9 +16312,9 @@
         "24"
       ],
       "explanation": {
-        "en": "Mean = (19, 25, 26, 26) sum 96 ÷ 4 = 24.",
-        "zh": "Mean = (19, 25, 26, 26) sum 96 ÷ 4 = 24.",
-        "zhHans": "Mean = (19, 25, 26, 26) sum 96 ÷ 4 = 24."
+        "en": "Sum = 19 + 25 + 26 + 26 = 96. Mean = 96 ÷ 4 = 24.",
+        "zh": "Sum = 19 + 25 + 26 + 26 = 96. Mean = 96 ÷ 4 = 24.",
+        "zhHans": "Sum = 19 + 25 + 26 + 26 = 96. Mean = 96 ÷ 4 = 24."
       },
       "independentAnswer": "24",
       "independentSolution": "(19+25+26+26)/4 = 24",
@@ -16397,9 +16397,9 @@
         "62"
       ],
       "explanation": {
-        "en": "Mean = (47, 57, 63, 70, 73) sum 310 ÷ 5 = 62.",
-        "zh": "Mean = (47, 57, 63, 70, 73) sum 310 ÷ 5 = 62.",
-        "zhHans": "Mean = (47, 57, 63, 70, 73) sum 310 ÷ 5 = 62."
+        "en": "Sum = 47 + 57 + 63 + 70 + 73 = 310. Mean = 310 ÷ 5 = 62.",
+        "zh": "Sum = 47 + 57 + 63 + 70 + 73 = 310. Mean = 310 ÷ 5 = 62.",
+        "zhHans": "Sum = 47 + 57 + 63 + 70 + 73 = 310. Mean = 310 ÷ 5 = 62."
       },
       "independentAnswer": "62",
       "independentSolution": "(47+57+63+70+73)/5 = 62",
@@ -16590,9 +16590,9 @@
         "28"
       ],
       "explanation": {
-        "en": "Mean = (22, 23, 29, 33, 33) sum 140 ÷ 5 = 28.",
-        "zh": "Mean = (22, 23, 29, 33, 33) sum 140 ÷ 5 = 28.",
-        "zhHans": "Mean = (22, 23, 29, 33, 33) sum 140 ÷ 5 = 28."
+        "en": "Sum = 22 + 23 + 29 + 33 + 33 = 140. Mean = 140 ÷ 5 = 28.",
+        "zh": "Sum = 22 + 23 + 29 + 33 + 33 = 140. Mean = 140 ÷ 5 = 28.",
+        "zhHans": "Sum = 22 + 23 + 29 + 33 + 33 = 140. Mean = 140 ÷ 5 = 28."
       },
       "independentAnswer": "28",
       "independentSolution": "(22+23+29+33+33)/5 = 28",
@@ -16955,9 +16955,9 @@
         "23"
       ],
       "explanation": {
-        "en": "Mean = (11, 16, 24, 30, 34) sum 115 ÷ 5 = 23.",
-        "zh": "Mean = (11, 16, 24, 30, 34) sum 115 ÷ 5 = 23.",
-        "zhHans": "Mean = (11, 16, 24, 30, 34) sum 115 ÷ 5 = 23."
+        "en": "Sum = 11 + 16 + 24 + 30 + 34 = 115. Mean = 115 ÷ 5 = 23.",
+        "zh": "Sum = 11 + 16 + 24 + 30 + 34 = 115. Mean = 115 ÷ 5 = 23.",
+        "zhHans": "Sum = 11 + 16 + 24 + 30 + 34 = 115. Mean = 115 ÷ 5 = 23."
       },
       "independentAnswer": "23",
       "independentSolution": "(11+16+24+30+34)/5 = 23",
@@ -17148,9 +17148,9 @@
         "37"
       ],
       "explanation": {
-        "en": "Mean = (32, 33, 36, 41, 43) sum 185 ÷ 5 = 37.",
-        "zh": "Mean = (32, 33, 36, 41, 43) sum 185 ÷ 5 = 37.",
-        "zhHans": "Mean = (32, 33, 36, 41, 43) sum 185 ÷ 5 = 37."
+        "en": "Sum = 32 + 33 + 36 + 41 + 43 = 185. Mean = 185 ÷ 5 = 37.",
+        "zh": "Sum = 32 + 33 + 36 + 41 + 43 = 185. Mean = 185 ÷ 5 = 37.",
+        "zhHans": "Sum = 32 + 33 + 36 + 41 + 43 = 185. Mean = 185 ÷ 5 = 37."
       },
       "independentAnswer": "37",
       "independentSolution": "(32+33+36+41+43)/5 = 37",
@@ -17234,9 +17234,9 @@
         "53"
       ],
       "explanation": {
-        "en": "Mean = (38, 54, 56, 57, 60) sum 265 ÷ 5 = 53.",
-        "zh": "Mean = (38, 54, 56, 57, 60) sum 265 ÷ 5 = 53.",
-        "zhHans": "Mean = (38, 54, 56, 57, 60) sum 265 ÷ 5 = 53."
+        "en": "Sum = 38 + 54 + 56 + 57 + 60 = 265. Mean = 265 ÷ 5 = 53.",
+        "zh": "Sum = 38 + 54 + 56 + 57 + 60 = 265. Mean = 265 ÷ 5 = 53.",
+        "zhHans": "Sum = 38 + 54 + 56 + 57 + 60 = 265. Mean = 265 ÷ 5 = 53."
       },
       "independentAnswer": "53",
       "independentSolution": "(38+54+56+57+60)/5 = 53",
@@ -17320,9 +17320,9 @@
         "27"
       ],
       "explanation": {
-        "en": "Mean = (19, 22, 24, 30, 40) sum 135 ÷ 5 = 27.",
-        "zh": "Mean = (19, 22, 24, 30, 40) sum 135 ÷ 5 = 27.",
-        "zhHans": "Mean = (19, 22, 24, 30, 40) sum 135 ÷ 5 = 27."
+        "en": "Sum = 19 + 22 + 24 + 30 + 40 = 135. Mean = 135 ÷ 5 = 27.",
+        "zh": "Sum = 19 + 22 + 24 + 30 + 40 = 135. Mean = 135 ÷ 5 = 27.",
+        "zhHans": "Sum = 19 + 22 + 24 + 30 + 40 = 135. Mean = 135 ÷ 5 = 27."
       },
       "independentAnswer": "27",
       "independentSolution": "(19+22+24+30+40)/5 = 27",
@@ -17706,9 +17706,9 @@
         "21"
       ],
       "explanation": {
-        "en": "Mean = (17, 21, 22, 24) sum 84 ÷ 4 = 21.",
-        "zh": "Mean = (17, 21, 22, 24) sum 84 ÷ 4 = 21.",
-        "zhHans": "Mean = (17, 21, 22, 24) sum 84 ÷ 4 = 21."
+        "en": "Sum = 17 + 21 + 22 + 24 = 84. Mean = 84 ÷ 4 = 21.",
+        "zh": "Sum = 17 + 21 + 22 + 24 = 84. Mean = 84 ÷ 4 = 21.",
+        "zhHans": "Sum = 17 + 21 + 22 + 24 = 84. Mean = 84 ÷ 4 = 21."
       },
       "independentAnswer": "21",
       "independentSolution": "(17+21+22+24)/4 = 21",
@@ -17877,9 +17877,9 @@
         "33"
       ],
       "explanation": {
-        "en": "Mean = (20, 25, 32, 42, 46) sum 165 ÷ 5 = 33.",
-        "zh": "Mean = (20, 25, 32, 42, 46) sum 165 ÷ 5 = 33.",
-        "zhHans": "Mean = (20, 25, 32, 42, 46) sum 165 ÷ 5 = 33."
+        "en": "Sum = 20 + 25 + 32 + 42 + 46 = 165. Mean = 165 ÷ 5 = 33.",
+        "zh": "Sum = 20 + 25 + 32 + 42 + 46 = 165. Mean = 165 ÷ 5 = 33.",
+        "zhHans": "Sum = 20 + 25 + 32 + 42 + 46 = 165. Mean = 165 ÷ 5 = 33."
       },
       "independentAnswer": "33",
       "independentSolution": "(20+25+32+42+46)/5 = 33",
@@ -18156,9 +18156,9 @@
         "29"
       ],
       "explanation": {
-        "en": "Mean = (17, 28, 31, 34, 35) sum 145 ÷ 5 = 29.",
-        "zh": "Mean = (17, 28, 31, 34, 35) sum 145 ÷ 5 = 29.",
-        "zhHans": "Mean = (17, 28, 31, 34, 35) sum 145 ÷ 5 = 29."
+        "en": "Sum = 17 + 28 + 31 + 34 + 35 = 145. Mean = 145 ÷ 5 = 29.",
+        "zh": "Sum = 17 + 28 + 31 + 34 + 35 = 145. Mean = 145 ÷ 5 = 29.",
+        "zhHans": "Sum = 17 + 28 + 31 + 34 + 35 = 145. Mean = 145 ÷ 5 = 29."
       },
       "independentAnswer": "29",
       "independentSolution": "(17+28+31+34+35)/5 = 29",
@@ -18435,9 +18435,9 @@
         "28"
       ],
       "explanation": {
-        "en": "Mean = (19, 30, 31, 32) sum 112 ÷ 4 = 28.",
-        "zh": "Mean = (19, 30, 31, 32) sum 112 ÷ 4 = 28.",
-        "zhHans": "Mean = (19, 30, 31, 32) sum 112 ÷ 4 = 28."
+        "en": "Sum = 19 + 30 + 31 + 32 = 112. Mean = 112 ÷ 4 = 28.",
+        "zh": "Sum = 19 + 30 + 31 + 32 = 112. Mean = 112 ÷ 4 = 28.",
+        "zhHans": "Sum = 19 + 30 + 31 + 32 = 112. Mean = 112 ÷ 4 = 28."
       },
       "independentAnswer": "28",
       "independentSolution": "(19+30+31+32)/4 = 28",
@@ -18627,9 +18627,9 @@
         "22"
       ],
       "explanation": {
-        "en": "Mean = (18, 19, 22, 29) sum 88 ÷ 4 = 22.",
-        "zh": "Mean = (18, 19, 22, 29) sum 88 ÷ 4 = 22.",
-        "zhHans": "Mean = (18, 19, 22, 29) sum 88 ÷ 4 = 22."
+        "en": "Sum = 18 + 19 + 22 + 29 = 88. Mean = 88 ÷ 4 = 22.",
+        "zh": "Sum = 18 + 19 + 22 + 29 = 88. Mean = 88 ÷ 4 = 22.",
+        "zhHans": "Sum = 18 + 19 + 22 + 29 = 88. Mean = 88 ÷ 4 = 22."
       },
       "independentAnswer": "22",
       "independentSolution": "(18+19+22+29)/4 = 22",
@@ -18905,9 +18905,9 @@
         "32"
       ],
       "explanation": {
-        "en": "Mean = (22, 31, 35, 36, 36) sum 160 ÷ 5 = 32.",
-        "zh": "Mean = (22, 31, 35, 36, 36) sum 160 ÷ 5 = 32.",
-        "zhHans": "Mean = (22, 31, 35, 36, 36) sum 160 ÷ 5 = 32."
+        "en": "Sum = 22 + 31 + 35 + 36 + 36 = 160. Mean = 160 ÷ 5 = 32.",
+        "zh": "Sum = 22 + 31 + 35 + 36 + 36 = 160. Mean = 160 ÷ 5 = 32.",
+        "zhHans": "Sum = 22 + 31 + 35 + 36 + 36 = 160. Mean = 160 ÷ 5 = 32."
       },
       "independentAnswer": "32",
       "independentSolution": "(22+31+35+36+36)/5 = 32",
@@ -18991,9 +18991,9 @@
         "30"
       ],
       "explanation": {
-        "en": "Mean = (20, 23, 33, 35, 39) sum 150 ÷ 5 = 30.",
-        "zh": "Mean = (20, 23, 33, 35, 39) sum 150 ÷ 5 = 30.",
-        "zhHans": "Mean = (20, 23, 33, 35, 39) sum 150 ÷ 5 = 30."
+        "en": "Sum = 20 + 23 + 33 + 35 + 39 = 150. Mean = 150 ÷ 5 = 30.",
+        "zh": "Sum = 20 + 23 + 33 + 35 + 39 = 150. Mean = 150 ÷ 5 = 30.",
+        "zhHans": "Sum = 20 + 23 + 33 + 35 + 39 = 150. Mean = 150 ÷ 5 = 30."
       },
       "independentAnswer": "30",
       "independentSolution": "(20+23+33+35+39)/5 = 30",
@@ -19184,9 +19184,9 @@
         "25"
       ],
       "explanation": {
-        "en": "Mean = (15, 23, 24, 25, 38) sum 125 ÷ 5 = 25.",
-        "zh": "Mean = (15, 23, 24, 25, 38) sum 125 ÷ 5 = 25.",
-        "zhHans": "Mean = (15, 23, 24, 25, 38) sum 125 ÷ 5 = 25."
+        "en": "Sum = 15 + 23 + 24 + 25 + 38 = 125. Mean = 125 ÷ 5 = 25.",
+        "zh": "Sum = 15 + 23 + 24 + 25 + 38 = 125. Mean = 125 ÷ 5 = 25.",
+        "zhHans": "Sum = 15 + 23 + 24 + 25 + 38 = 125. Mean = 125 ÷ 5 = 25."
       },
       "independentAnswer": "25",
       "independentSolution": "(15+23+24+25+38)/5 = 25",
@@ -66017,9 +66017,9 @@
         "y=-4"
       ],
       "explanation": {
-        "en": "y = 3² − 3×3 − 4 = 9 + -9 + -4 = -4.",
-        "zh": "y = 3² − 3×3 − 4 = 9 + -9 + -4 = -4.",
-        "zhHans": "y = 3² − 3×3 − 4 = 9 + -9 + -4 = -4."
+        "en": "y = 3² − 3×3 − 4 = 9 − 9 − 4 = -4.",
+        "zh": "y = 3² − 3×3 − 4 = 9 − 9 − 4 = -4.",
+        "zhHans": "y = 3² − 3×3 − 4 = 9 − 9 − 4 = -4."
       },
       "independentAnswer": "-4",
       "independentSolution": "3^2+-3*3+-4 = -4",
@@ -66285,9 +66285,9 @@
         "y=24"
       ],
       "explanation": {
-        "en": "y = 6² − 3×6 + 6 = 36 + -18 + 6 = 24.",
-        "zh": "y = 6² − 3×6 + 6 = 36 + -18 + 6 = 24.",
-        "zhHans": "y = 6² − 3×6 + 6 = 36 + -18 + 6 = 24."
+        "en": "y = 6² − 3×6 + 6 = 36 − 18 + 6 = 24.",
+        "zh": "y = 6² − 3×6 + 6 = 36 − 18 + 6 = 24.",
+        "zhHans": "y = 6² − 3×6 + 6 = 36 − 18 + 6 = 24."
       },
       "independentAnswer": "24",
       "independentSolution": "6^2+-3*6+6 = 24",
@@ -66471,9 +66471,9 @@
         "16"
       ],
       "explanation": {
-        "en": "y = 3² + 3×3 − 2 = 9 + 9 + -2 = 16.",
-        "zh": "y = 3² + 3×3 − 2 = 9 + 9 + -2 = 16.",
-        "zhHans": "y = 3² + 3×3 − 2 = 9 + 9 + -2 = 16."
+        "en": "y = 3² + 3×3 − 2 = 9 + 9 − 2 = 16.",
+        "zh": "y = 3² + 3×3 − 2 = 9 + 9 − 2 = 16.",
+        "zhHans": "y = 3² + 3×3 − 2 = 9 + 9 − 2 = 16."
       },
       "independentAnswer": "16",
       "independentSolution": "3^2+3*3+-2 = 16",
@@ -66637,9 +66637,9 @@
         "y=27"
       ],
       "explanation": {
-        "en": "y = 4² + 3×4 − 1 = 16 + 12 + -1 = 27.",
-        "zh": "y = 4² + 3×4 − 1 = 16 + 12 + -1 = 27.",
-        "zhHans": "y = 4² + 3×4 − 1 = 16 + 12 + -1 = 27."
+        "en": "y = 4² + 3×4 − 1 = 16 + 12 − 1 = 27.",
+        "zh": "y = 4² + 3×4 − 1 = 16 + 12 − 1 = 27.",
+        "zhHans": "y = 4² + 3×4 − 1 = 16 + 12 − 1 = 27."
       },
       "independentAnswer": "27",
       "independentSolution": "4^2+3*4+-1 = 27",
@@ -67174,9 +67174,9 @@
         "y=1"
       ],
       "explanation": {
-        "en": "y = 2² − 4×2 + 5 = 4 + -8 + 5 = 1.",
-        "zh": "y = 2² − 4×2 + 5 = 4 + -8 + 5 = 1.",
-        "zhHans": "y = 2² − 4×2 + 5 = 4 + -8 + 5 = 1."
+        "en": "y = 2² − 4×2 + 5 = 4 − 8 + 5 = 1.",
+        "zh": "y = 2² − 4×2 + 5 = 4 − 8 + 5 = 1.",
+        "zhHans": "y = 2² − 4×2 + 5 = 4 − 8 + 5 = 1."
       },
       "independentAnswer": "1",
       "independentSolution": "2^2+-4*2+5 = 1",
@@ -67897,9 +67897,9 @@
         "y=0"
       ],
       "explanation": {
-        "en": "y = 4² − 4×4 + 0 = 16 + -16 + 0 = 0.",
-        "zh": "y = 4² − 4×4 + 0 = 16 + -16 + 0 = 0.",
-        "zhHans": "y = 4² − 4×4 + 0 = 16 + -16 + 0 = 0."
+        "en": "y = 4² − 4×4 + 0 = 16 − 16 + 0 = 0.",
+        "zh": "y = 4² − 4×4 + 0 = 16 − 16 + 0 = 0.",
+        "zhHans": "y = 4² − 4×4 + 0 = 16 − 16 + 0 = 0."
       },
       "independentAnswer": "0",
       "independentSolution": "4^2+-4*4+0 = 0",
@@ -68083,9 +68083,9 @@
         "-1"
       ],
       "explanation": {
-        "en": "y = 2² − 2×2 − 1 = 4 + -4 + -1 = -1.",
-        "zh": "y = 2² − 2×2 − 1 = 4 + -4 + -1 = -1.",
-        "zhHans": "y = 2² − 2×2 − 1 = 4 + -4 + -1 = -1."
+        "en": "y = 2² − 2×2 − 1 = 4 − 4 − 1 = -1.",
+        "zh": "y = 2² − 2×2 − 1 = 4 − 4 − 1 = -1.",
+        "zhHans": "y = 2² − 2×2 − 1 = 4 − 4 − 1 = -1."
       },
       "independentAnswer": "-1",
       "independentSolution": "2^2+-2*2+-1 = -1",
@@ -68166,9 +68166,9 @@
         "y=43"
       ],
       "explanation": {
-        "en": "y = 8² − 2×8 − 5 = 64 + -16 + -5 = 43.",
-        "zh": "y = 8² − 2×8 − 5 = 64 + -16 + -5 = 43.",
-        "zhHans": "y = 8² − 2×8 − 5 = 64 + -16 + -5 = 43."
+        "en": "y = 8² − 2×8 − 5 = 64 − 16 − 5 = 43.",
+        "zh": "y = 8² − 2×8 − 5 = 64 − 16 − 5 = 43.",
+        "zhHans": "y = 8² − 2×8 − 5 = 64 − 16 − 5 = 43."
       },
       "independentAnswer": "43",
       "independentSolution": "8^2+-2*8+-5 = 43",
@@ -68249,9 +68249,9 @@
         "y=7"
       ],
       "explanation": {
-        "en": "y = 4² − 2×4 − 1 = 16 + -8 + -1 = 7.",
-        "zh": "y = 4² − 2×4 − 1 = 16 + -8 + -1 = 7.",
-        "zhHans": "y = 4² − 2×4 − 1 = 16 + -8 + -1 = 7."
+        "en": "y = 4² − 2×4 − 1 = 16 − 8 − 1 = 7.",
+        "zh": "y = 4² − 2×4 − 1 = 16 − 8 − 1 = 7.",
+        "zhHans": "y = 4² − 2×4 − 1 = 16 − 8 − 1 = 7."
       },
       "independentAnswer": "7",
       "independentSolution": "4^2+-2*4+-1 = 7",
@@ -68517,9 +68517,9 @@
         "y=69"
       ],
       "explanation": {
-        "en": "y = 6² + 6×6 − 3 = 36 + 36 + -3 = 69.",
-        "zh": "y = 6² + 6×6 − 3 = 36 + 36 + -3 = 69.",
-        "zhHans": "y = 6² + 6×6 − 3 = 36 + 36 + -3 = 69."
+        "en": "y = 6² + 6×6 − 3 = 36 + 36 − 3 = 69.",
+        "zh": "y = 6² + 6×6 − 3 = 36 + 36 − 3 = 69.",
+        "zhHans": "y = 6² + 6×6 − 3 = 36 + 36 − 3 = 69."
       },
       "independentAnswer": "69",
       "independentSolution": "6^2+6*6+-3 = 69",
@@ -69507,9 +69507,9 @@
         "y=9"
       ],
       "explanation": {
-        "en": "y = 4² − 2×4 + 1 = 16 + -8 + 1 = 9.",
-        "zh": "y = 4² − 2×4 + 1 = 16 + -8 + 1 = 9.",
-        "zhHans": "y = 4² − 2×4 + 1 = 16 + -8 + 1 = 9."
+        "en": "y = 4² − 2×4 + 1 = 16 − 8 + 1 = 9.",
+        "zh": "y = 4² − 2×4 + 1 = 16 − 8 + 1 = 9.",
+        "zhHans": "y = 4² − 2×4 + 1 = 16 − 8 + 1 = 9."
       },
       "independentAnswer": "9",
       "independentSolution": "4^2+-2*4+1 = 9",
@@ -69693,9 +69693,9 @@
         "21"
       ],
       "explanation": {
-        "en": "y = 3² + 5×3 − 3 = 9 + 15 + -3 = 21.",
-        "zh": "y = 3² + 5×3 − 3 = 9 + 15 + -3 = 21.",
-        "zhHans": "y = 3² + 5×3 − 3 = 9 + 15 + -3 = 21."
+        "en": "y = 3² + 5×3 − 3 = 9 + 15 − 3 = 21.",
+        "zh": "y = 3² + 5×3 − 3 = 9 + 15 − 3 = 21.",
+        "zhHans": "y = 3² + 5×3 − 3 = 9 + 15 − 3 = 21."
       },
       "independentAnswer": "21",
       "independentSolution": "3^2+5*3+-3 = 21",
@@ -70223,9 +70223,9 @@
         "-2.5"
       ],
       "explanation": {
-        "en": "Perpendicular slopes are negative reciprocals: −1 ÷ 2/5 = -5/2.",
-        "zh": "Perpendicular slopes are negative reciprocals: −1 ÷ 2/5 = -5/2.",
-        "zhHans": "Perpendicular slopes are negative reciprocals: −1 ÷ 2/5 = -5/2."
+        "en": "Perpendicular slopes are negative reciprocals: −1 ÷ (2/5) = -5/2.",
+        "zh": "Perpendicular slopes are negative reciprocals: −1 ÷ (2/5) = -5/2.",
+        "zhHans": "Perpendicular slopes are negative reciprocals: −1 ÷ (2/5) = -5/2."
       },
       "independentAnswer": "-5/2",
       "independentSolution": "-1/(2/5) = -5/2",
@@ -70328,9 +70328,9 @@
         "-2.5"
       ],
       "explanation": {
-        "en": "Perpendicular slopes are negative reciprocals: −1 ÷ 2/5 = -5/2.",
-        "zh": "Perpendicular slopes are negative reciprocals: −1 ÷ 2/5 = -5/2.",
-        "zhHans": "Perpendicular slopes are negative reciprocals: −1 ÷ 2/5 = -5/2."
+        "en": "Perpendicular slopes are negative reciprocals: −1 ÷ (2/5) = -5/2.",
+        "zh": "Perpendicular slopes are negative reciprocals: −1 ÷ (2/5) = -5/2.",
+        "zhHans": "Perpendicular slopes are negative reciprocals: −1 ÷ (2/5) = -5/2."
       },
       "independentAnswer": "-5/2",
       "independentSolution": "-1/(2/5) = -5/2",
@@ -70412,9 +70412,9 @@
         "-2.5"
       ],
       "explanation": {
-        "en": "Perpendicular slopes are negative reciprocals: −1 ÷ 2/5 = -5/2.",
-        "zh": "Perpendicular slopes are negative reciprocals: −1 ÷ 2/5 = -5/2.",
-        "zhHans": "Perpendicular slopes are negative reciprocals: −1 ÷ 2/5 = -5/2."
+        "en": "Perpendicular slopes are negative reciprocals: −1 ÷ (2/5) = -5/2.",
+        "zh": "Perpendicular slopes are negative reciprocals: −1 ÷ (2/5) = -5/2.",
+        "zhHans": "Perpendicular slopes are negative reciprocals: −1 ÷ (2/5) = -5/2."
       },
       "independentAnswer": "-5/2",
       "independentSolution": "-1/(2/5) = -5/2",
@@ -70679,9 +70679,9 @@
         "-2.5"
       ],
       "explanation": {
-        "en": "Perpendicular slopes are negative reciprocals: −1 ÷ 2/5 = -5/2.",
-        "zh": "Perpendicular slopes are negative reciprocals: −1 ÷ 2/5 = -5/2.",
-        "zhHans": "Perpendicular slopes are negative reciprocals: −1 ÷ 2/5 = -5/2."
+        "en": "Perpendicular slopes are negative reciprocals: −1 ÷ (2/5) = -5/2.",
+        "zh": "Perpendicular slopes are negative reciprocals: −1 ÷ (2/5) = -5/2.",
+        "zhHans": "Perpendicular slopes are negative reciprocals: −1 ÷ (2/5) = -5/2."
       },
       "independentAnswer": "-5/2",
       "independentSolution": "-1/(2/5) = -5/2",
@@ -70868,9 +70868,9 @@
         "-2.5"
       ],
       "explanation": {
-        "en": "Perpendicular slopes are negative reciprocals: −1 ÷ 2/5 = -5/2.",
-        "zh": "Perpendicular slopes are negative reciprocals: −1 ÷ 2/5 = -5/2.",
-        "zhHans": "Perpendicular slopes are negative reciprocals: −1 ÷ 2/5 = -5/2."
+        "en": "Perpendicular slopes are negative reciprocals: −1 ÷ (2/5) = -5/2.",
+        "zh": "Perpendicular slopes are negative reciprocals: −1 ÷ (2/5) = -5/2.",
+        "zhHans": "Perpendicular slopes are negative reciprocals: −1 ÷ (2/5) = -5/2."
       },
       "independentAnswer": "-5/2",
       "independentSolution": "-1/(2/5) = -5/2",
@@ -70951,9 +70951,9 @@
         "-4"
       ],
       "explanation": {
-        "en": "Midpoint x = (-6 + -2) ÷ 2 = -4.",
-        "zh": "Midpoint x = (-6 + -2) ÷ 2 = -4.",
-        "zhHans": "Midpoint x = (-6 + -2) ÷ 2 = -4."
+        "en": "Midpoint x = (-6 + (-2)) ÷ 2 = -4.",
+        "zh": "Midpoint x = (-6 + (-2)) ÷ 2 = -4.",
+        "zhHans": "Midpoint x = (-6 + (-2)) ÷ 2 = -4."
       },
       "independentAnswer": "-4",
       "independentSolution": "(-6+-2)/2 = -4",
@@ -71032,9 +71032,9 @@
         "-5/3"
       ],
       "explanation": {
-        "en": "Perpendicular slopes are negative reciprocals: −1 ÷ 3/5 = -5/3.",
-        "zh": "Perpendicular slopes are negative reciprocals: −1 ÷ 3/5 = -5/3.",
-        "zhHans": "Perpendicular slopes are negative reciprocals: −1 ÷ 3/5 = -5/3."
+        "en": "Perpendicular slopes are negative reciprocals: −1 ÷ (3/5) = -5/3.",
+        "zh": "Perpendicular slopes are negative reciprocals: −1 ÷ (3/5) = -5/3.",
+        "zhHans": "Perpendicular slopes are negative reciprocals: −1 ÷ (3/5) = -5/3."
       },
       "independentAnswer": "-5/3",
       "independentSolution": "-1/(3/5) = -5/3",
@@ -71136,9 +71136,9 @@
         "-2/3"
       ],
       "explanation": {
-        "en": "Perpendicular slopes are negative reciprocals: −1 ÷ 3/2 = -2/3.",
-        "zh": "Perpendicular slopes are negative reciprocals: −1 ÷ 3/2 = -2/3.",
-        "zhHans": "Perpendicular slopes are negative reciprocals: −1 ÷ 3/2 = -2/3."
+        "en": "Perpendicular slopes are negative reciprocals: −1 ÷ (3/2) = -2/3.",
+        "zh": "Perpendicular slopes are negative reciprocals: −1 ÷ (3/2) = -2/3.",
+        "zhHans": "Perpendicular slopes are negative reciprocals: −1 ÷ (3/2) = -2/3."
       },
       "independentAnswer": "-2/3",
       "independentSolution": "-1/(3/2) = -2/3",
@@ -71220,9 +71220,9 @@
         "-1.5"
       ],
       "explanation": {
-        "en": "Perpendicular slopes are negative reciprocals: −1 ÷ 2/3 = -3/2.",
-        "zh": "Perpendicular slopes are negative reciprocals: −1 ÷ 2/3 = -3/2.",
-        "zhHans": "Perpendicular slopes are negative reciprocals: −1 ÷ 2/3 = -3/2."
+        "en": "Perpendicular slopes are negative reciprocals: −1 ÷ (2/3) = -3/2.",
+        "zh": "Perpendicular slopes are negative reciprocals: −1 ÷ (2/3) = -3/2.",
+        "zhHans": "Perpendicular slopes are negative reciprocals: −1 ÷ (2/3) = -3/2."
       },
       "independentAnswer": "-3/2",
       "independentSolution": "-1/(2/3) = -3/2",
@@ -71405,9 +71405,9 @@
         "-5/3"
       ],
       "explanation": {
-        "en": "Perpendicular slopes are negative reciprocals: −1 ÷ 3/5 = -5/3.",
-        "zh": "Perpendicular slopes are negative reciprocals: −1 ÷ 3/5 = -5/3.",
-        "zhHans": "Perpendicular slopes are negative reciprocals: −1 ÷ 3/5 = -5/3."
+        "en": "Perpendicular slopes are negative reciprocals: −1 ÷ (3/5) = -5/3.",
+        "zh": "Perpendicular slopes are negative reciprocals: −1 ÷ (3/5) = -5/3.",
+        "zhHans": "Perpendicular slopes are negative reciprocals: −1 ÷ (3/5) = -5/3."
       },
       "independentAnswer": "-5/3",
       "independentSolution": "-1/(3/5) = -5/3",
@@ -71569,9 +71569,9 @@
         "-2/3"
       ],
       "explanation": {
-        "en": "Perpendicular slopes are negative reciprocals: −1 ÷ 3/2 = -2/3.",
-        "zh": "Perpendicular slopes are negative reciprocals: −1 ÷ 3/2 = -2/3.",
-        "zhHans": "Perpendicular slopes are negative reciprocals: −1 ÷ 3/2 = -2/3."
+        "en": "Perpendicular slopes are negative reciprocals: −1 ÷ (3/2) = -2/3.",
+        "zh": "Perpendicular slopes are negative reciprocals: −1 ÷ (3/2) = -2/3.",
+        "zhHans": "Perpendicular slopes are negative reciprocals: −1 ÷ (3/2) = -2/3."
       },
       "independentAnswer": "-2/3",
       "independentSolution": "-1/(3/2) = -2/3",
@@ -71673,9 +71673,9 @@
         "-3"
       ],
       "explanation": {
-        "en": "Perpendicular slopes are negative reciprocals: −1 ÷ 1/3 = -3.",
-        "zh": "Perpendicular slopes are negative reciprocals: −1 ÷ 1/3 = -3.",
-        "zhHans": "Perpendicular slopes are negative reciprocals: −1 ÷ 1/3 = -3."
+        "en": "Perpendicular slopes are negative reciprocals: −1 ÷ (1/3) = -3.",
+        "zh": "Perpendicular slopes are negative reciprocals: −1 ÷ (1/3) = -3.",
+        "zhHans": "Perpendicular slopes are negative reciprocals: −1 ÷ (1/3) = -3."
       },
       "independentAnswer": "-3",
       "independentSolution": "-1/(1/3) = -3",
@@ -71939,9 +71939,9 @@
         "-5/3"
       ],
       "explanation": {
-        "en": "Perpendicular slopes are negative reciprocals: −1 ÷ 3/5 = -5/3.",
-        "zh": "Perpendicular slopes are negative reciprocals: −1 ÷ 3/5 = -5/3.",
-        "zhHans": "Perpendicular slopes are negative reciprocals: −1 ÷ 3/5 = -5/3."
+        "en": "Perpendicular slopes are negative reciprocals: −1 ÷ (3/5) = -5/3.",
+        "zh": "Perpendicular slopes are negative reciprocals: −1 ÷ (3/5) = -5/3.",
+        "zhHans": "Perpendicular slopes are negative reciprocals: −1 ÷ (3/5) = -5/3."
       },
       "independentAnswer": "-5/3",
       "independentSolution": "-1/(3/5) = -5/3",
@@ -72022,9 +72022,9 @@
         "-2"
       ],
       "explanation": {
-        "en": "Perpendicular slopes are negative reciprocals: −1 ÷ 1/2 = -2.",
-        "zh": "Perpendicular slopes are negative reciprocals: −1 ÷ 1/2 = -2.",
-        "zhHans": "Perpendicular slopes are negative reciprocals: −1 ÷ 1/2 = -2."
+        "en": "Perpendicular slopes are negative reciprocals: −1 ÷ (1/2) = -2.",
+        "zh": "Perpendicular slopes are negative reciprocals: −1 ÷ (1/2) = -2.",
+        "zhHans": "Perpendicular slopes are negative reciprocals: −1 ÷ (1/2) = -2."
       },
       "independentAnswer": "-2",
       "independentSolution": "-1/(1/2) = -2",
@@ -72106,9 +72106,9 @@
         "-2.5"
       ],
       "explanation": {
-        "en": "Perpendicular slopes are negative reciprocals: −1 ÷ 2/5 = -5/2.",
-        "zh": "Perpendicular slopes are negative reciprocals: −1 ÷ 2/5 = -5/2.",
-        "zhHans": "Perpendicular slopes are negative reciprocals: −1 ÷ 2/5 = -5/2."
+        "en": "Perpendicular slopes are negative reciprocals: −1 ÷ (2/5) = -5/2.",
+        "zh": "Perpendicular slopes are negative reciprocals: −1 ÷ (2/5) = -5/2.",
+        "zhHans": "Perpendicular slopes are negative reciprocals: −1 ÷ (2/5) = -5/2."
       },
       "independentAnswer": "-5/2",
       "independentSolution": "-1/(2/5) = -5/2",
@@ -72292,9 +72292,9 @@
         "-3.5"
       ],
       "explanation": {
-        "en": "Perpendicular slopes are negative reciprocals: −1 ÷ 2/7 = -7/2.",
-        "zh": "Perpendicular slopes are negative reciprocals: −1 ÷ 2/7 = -7/2.",
-        "zhHans": "Perpendicular slopes are negative reciprocals: −1 ÷ 2/7 = -7/2."
+        "en": "Perpendicular slopes are negative reciprocals: −1 ÷ (2/7) = -7/2.",
+        "zh": "Perpendicular slopes are negative reciprocals: −1 ÷ (2/7) = -7/2.",
+        "zhHans": "Perpendicular slopes are negative reciprocals: −1 ÷ (2/7) = -7/2."
       },
       "independentAnswer": "-7/2",
       "independentSolution": "-1/(2/7) = -7/2",
@@ -72376,9 +72376,9 @@
         "-1.5"
       ],
       "explanation": {
-        "en": "Perpendicular slopes are negative reciprocals: −1 ÷ 2/3 = -3/2.",
-        "zh": "Perpendicular slopes are negative reciprocals: −1 ÷ 2/3 = -3/2.",
-        "zhHans": "Perpendicular slopes are negative reciprocals: −1 ÷ 2/3 = -3/2."
+        "en": "Perpendicular slopes are negative reciprocals: −1 ÷ (2/3) = -3/2.",
+        "zh": "Perpendicular slopes are negative reciprocals: −1 ÷ (2/3) = -3/2.",
+        "zhHans": "Perpendicular slopes are negative reciprocals: −1 ÷ (2/3) = -3/2."
       },
       "independentAnswer": "-3/2",
       "independentSolution": "-1/(2/3) = -3/2",
@@ -72642,9 +72642,9 @@
         "-2"
       ],
       "explanation": {
-        "en": "Perpendicular slopes are negative reciprocals: −1 ÷ 1/2 = -2.",
-        "zh": "Perpendicular slopes are negative reciprocals: −1 ÷ 1/2 = -2.",
-        "zhHans": "Perpendicular slopes are negative reciprocals: −1 ÷ 1/2 = -2."
+        "en": "Perpendicular slopes are negative reciprocals: −1 ÷ (1/2) = -2.",
+        "zh": "Perpendicular slopes are negative reciprocals: −1 ÷ (1/2) = -2.",
+        "zhHans": "Perpendicular slopes are negative reciprocals: −1 ÷ (1/2) = -2."
       },
       "independentAnswer": "-2",
       "independentSolution": "-1/(1/2) = -2",
@@ -72746,9 +72746,9 @@
         "-5/3"
       ],
       "explanation": {
-        "en": "Perpendicular slopes are negative reciprocals: −1 ÷ 3/5 = -5/3.",
-        "zh": "Perpendicular slopes are negative reciprocals: −1 ÷ 3/5 = -5/3.",
-        "zhHans": "Perpendicular slopes are negative reciprocals: −1 ÷ 3/5 = -5/3."
+        "en": "Perpendicular slopes are negative reciprocals: −1 ÷ (3/5) = -5/3.",
+        "zh": "Perpendicular slopes are negative reciprocals: −1 ÷ (3/5) = -5/3.",
+        "zhHans": "Perpendicular slopes are negative reciprocals: −1 ÷ (3/5) = -5/3."
       },
       "independentAnswer": "-5/3",
       "independentSolution": "-1/(3/5) = -5/3",
@@ -72830,9 +72830,9 @@
         "-1.5"
       ],
       "explanation": {
-        "en": "Perpendicular slopes are negative reciprocals: −1 ÷ 2/3 = -3/2.",
-        "zh": "Perpendicular slopes are negative reciprocals: −1 ÷ 2/3 = -3/2.",
-        "zhHans": "Perpendicular slopes are negative reciprocals: −1 ÷ 2/3 = -3/2."
+        "en": "Perpendicular slopes are negative reciprocals: −1 ÷ (2/3) = -3/2.",
+        "zh": "Perpendicular slopes are negative reciprocals: −1 ÷ (2/3) = -3/2.",
+        "zhHans": "Perpendicular slopes are negative reciprocals: −1 ÷ (2/3) = -3/2."
       },
       "independentAnswer": "-3/2",
       "independentSolution": "-1/(2/3) = -3/2",
@@ -72914,9 +72914,9 @@
         "-1.25"
       ],
       "explanation": {
-        "en": "Perpendicular slopes are negative reciprocals: −1 ÷ 4/5 = -5/4.",
-        "zh": "Perpendicular slopes are negative reciprocals: −1 ÷ 4/5 = -5/4.",
-        "zhHans": "Perpendicular slopes are negative reciprocals: −1 ÷ 4/5 = -5/4."
+        "en": "Perpendicular slopes are negative reciprocals: −1 ÷ (4/5) = -5/4.",
+        "zh": "Perpendicular slopes are negative reciprocals: −1 ÷ (4/5) = -5/4.",
+        "zhHans": "Perpendicular slopes are negative reciprocals: −1 ÷ (4/5) = -5/4."
       },
       "independentAnswer": "-5/4",
       "independentSolution": "-1/(4/5) = -5/4",
@@ -73018,9 +73018,9 @@
         "-4"
       ],
       "explanation": {
-        "en": "Midpoint x = (-6 + -2) ÷ 2 = -4.",
-        "zh": "Midpoint x = (-6 + -2) ÷ 2 = -4.",
-        "zhHans": "Midpoint x = (-6 + -2) ÷ 2 = -4."
+        "en": "Midpoint x = (-6 + (-2)) ÷ 2 = -4.",
+        "zh": "Midpoint x = (-6 + (-2)) ÷ 2 = -4.",
+        "zhHans": "Midpoint x = (-6 + (-2)) ÷ 2 = -4."
       },
       "independentAnswer": "-4",
       "independentSolution": "(-6+-2)/2 = -4",
@@ -73282,9 +73282,9 @@
         "-2"
       ],
       "explanation": {
-        "en": "Midpoint x = (-3 + -1) ÷ 2 = -2.",
-        "zh": "Midpoint x = (-3 + -1) ÷ 2 = -2.",
-        "zhHans": "Midpoint x = (-3 + -1) ÷ 2 = -2."
+        "en": "Midpoint x = (-3 + (-1)) ÷ 2 = -2.",
+        "zh": "Midpoint x = (-3 + (-1)) ÷ 2 = -2.",
+        "zhHans": "Midpoint x = (-3 + (-1)) ÷ 2 = -2."
       },
       "independentAnswer": "-2",
       "independentSolution": "(-3+-1)/2 = -2",
@@ -73364,9 +73364,9 @@
         "-0.75"
       ],
       "explanation": {
-        "en": "Perpendicular slopes are negative reciprocals: −1 ÷ 4/3 = -3/4.",
-        "zh": "Perpendicular slopes are negative reciprocals: −1 ÷ 4/3 = -3/4.",
-        "zhHans": "Perpendicular slopes are negative reciprocals: −1 ÷ 4/3 = -3/4."
+        "en": "Perpendicular slopes are negative reciprocals: −1 ÷ (4/3) = -3/4.",
+        "zh": "Perpendicular slopes are negative reciprocals: −1 ÷ (4/3) = -3/4.",
+        "zhHans": "Perpendicular slopes are negative reciprocals: −1 ÷ (4/3) = -3/4."
       },
       "independentAnswer": "-3/4",
       "independentSolution": "-1/(4/3) = -3/4",
@@ -85374,12 +85374,14 @@
       "answer": "314/3",
       "acceptedAnswers": [
         "314/3",
-        "314/3 cm^2"
+        "314/3 cm^2",
+        "104.67",
+        "104.7"
       ],
       "explanation": {
-        "en": "Sector area = (120/360) × π r² ≈ (120/360) × 3.14 × 100 = 314/3 cm².",
-        "zh": "Sector area = (120/360) × π r² ≈ (120/360) × 3.14 × 100 = 314/3 cm².",
-        "zhHans": "Sector area = (120/360) × π r² ≈ (120/360) × 3.14 × 100 = 314/3 cm²."
+        "en": "Sector area = (120/360) × π r² ≈ (120/360) × 3.14 × 100 = 314/3 cm², or about 104.67 cm².",
+        "zh": "Sector area = (120/360) × π r² ≈ (120/360) × 3.14 × 100 = 314/3 cm², or about 104.67 cm².",
+        "zhHans": "Sector area = (120/360) × π r² ≈ (120/360) × 3.14 × 100 = 314/3 cm², or about 104.67 cm²."
       },
       "independentAnswer": "314/3",
       "independentSolution": "(120/360)*3.14*10^2 = 314/3",
@@ -86154,12 +86156,14 @@
       "answer": "314/75",
       "acceptedAnswers": [
         "314/75",
-        "314/75 cm^2"
+        "314/75 cm^2",
+        "4.19",
+        "4.187"
       ],
       "explanation": {
-        "en": "Sector area = (120/360) × π r² ≈ (120/360) × 3.14 × 4 = 314/75 cm².",
-        "zh": "Sector area = (120/360) × π r² ≈ (120/360) × 3.14 × 4 = 314/75 cm².",
-        "zhHans": "Sector area = (120/360) × π r² ≈ (120/360) × 3.14 × 4 = 314/75 cm²."
+        "en": "Sector area = (120/360) × π r² ≈ (120/360) × 3.14 × 4 = 314/75 cm², or about 4.19 cm².",
+        "zh": "Sector area = (120/360) × π r² ≈ (120/360) × 3.14 × 4 = 314/75 cm², or about 4.19 cm².",
+        "zhHans": "Sector area = (120/360) × π r² ≈ (120/360) × 3.14 × 4 = 314/75 cm², or about 4.19 cm²."
       },
       "independentAnswer": "314/75",
       "independentSolution": "(120/360)*3.14*2^2 = 314/75",
@@ -86494,12 +86498,14 @@
       "answer": "314/3",
       "acceptedAnswers": [
         "314/3",
-        "314/3 cm^2"
+        "314/3 cm^2",
+        "104.67",
+        "104.7"
       ],
       "explanation": {
-        "en": "Sector area = (120/360) × π r² ≈ (120/360) × 3.14 × 100 = 314/3 cm².",
-        "zh": "Sector area = (120/360) × π r² ≈ (120/360) × 3.14 × 100 = 314/3 cm².",
-        "zhHans": "Sector area = (120/360) × π r² ≈ (120/360) × 3.14 × 100 = 314/3 cm²."
+        "en": "Sector area = (120/360) × π r² ≈ (120/360) × 3.14 × 100 = 314/3 cm², or about 104.67 cm².",
+        "zh": "Sector area = (120/360) × π r² ≈ (120/360) × 3.14 × 100 = 314/3 cm², or about 104.67 cm².",
+        "zhHans": "Sector area = (120/360) × π r² ≈ (120/360) × 3.14 × 100 = 314/3 cm², or about 104.67 cm²."
       },
       "independentAnswer": "314/3",
       "independentSolution": "(120/360)*3.14*10^2 = 314/3",
@@ -88234,12 +88240,14 @@
       "answer": "314/75",
       "acceptedAnswers": [
         "314/75",
-        "314/75 cm^2"
+        "314/75 cm^2",
+        "4.19",
+        "4.187"
       ],
       "explanation": {
-        "en": "Sector area = (120/360) × π r² ≈ (120/360) × 3.14 × 4 = 314/75 cm².",
-        "zh": "Sector area = (120/360) × π r² ≈ (120/360) × 3.14 × 4 = 314/75 cm².",
-        "zhHans": "Sector area = (120/360) × π r² ≈ (120/360) × 3.14 × 4 = 314/75 cm²."
+        "en": "Sector area = (120/360) × π r² ≈ (120/360) × 3.14 × 4 = 314/75 cm², or about 4.19 cm².",
+        "zh": "Sector area = (120/360) × π r² ≈ (120/360) × 3.14 × 4 = 314/75 cm², or about 4.19 cm².",
+        "zhHans": "Sector area = (120/360) × π r² ≈ (120/360) × 3.14 × 4 = 314/75 cm², or about 4.19 cm²."
       },
       "independentAnswer": "314/75",
       "independentSolution": "(120/360)*3.14*2^2 = 314/75",
@@ -88494,12 +88502,14 @@
       "answer": "314/75",
       "acceptedAnswers": [
         "314/75",
-        "314/75 cm^2"
+        "314/75 cm^2",
+        "4.19",
+        "4.187"
       ],
       "explanation": {
-        "en": "Sector area = (120/360) × π r² ≈ (120/360) × 3.14 × 4 = 314/75 cm².",
-        "zh": "Sector area = (120/360) × π r² ≈ (120/360) × 3.14 × 4 = 314/75 cm².",
-        "zhHans": "Sector area = (120/360) × π r² ≈ (120/360) × 3.14 × 4 = 314/75 cm²."
+        "en": "Sector area = (120/360) × π r² ≈ (120/360) × 3.14 × 4 = 314/75 cm², or about 4.19 cm².",
+        "zh": "Sector area = (120/360) × π r² ≈ (120/360) × 3.14 × 4 = 314/75 cm², or about 4.19 cm².",
+        "zhHans": "Sector area = (120/360) × π r² ≈ (120/360) × 3.14 × 4 = 314/75 cm², or about 4.19 cm²."
       },
       "independentAnswer": "314/75",
       "independentSolution": "(120/360)*3.14*2^2 = 314/75",

@@ -1617,9 +1617,9 @@
         "square"
       ],
       "explanation": {
-        "en": "Two matching triangles fit together into a square.",
-        "zh": "Two matching triangles fit together into a square.",
-        "zhHans": "Two matching triangles fit together into a square."
+        "en": "Cut a square from corner to corner and you get two matching triangles.",
+        "zh": "Cut a square from corner to corner and you get two matching triangles.",
+        "zhHans": "Cut a square from corner to corner and you get two matching triangles."
       },
       "independentAnswer": "square",
       "independentSolution": "Two matching triangles fit together into a square."
@@ -20983,9 +20983,9 @@
         "6"
       ],
       "explanation": {
-        "en": "6 divides both.",
-        "zh": "6 divides both.",
-        "zhHans": "6 divides both."
+        "en": "6 is the largest number that divides both.",
+        "zh": "6 is the largest number that divides both.",
+        "zhHans": "6 is the largest number that divides both."
       },
       "independentAnswer": "6",
       "independentSolution": "6 divides both."
@@ -22697,9 +22697,9 @@
         "½ × base × height"
       ],
       "explanation": {
-        "en": "Half of the bounding rectangle.",
-        "zh": "Half of the bounding rectangle.",
-        "zhHans": "Half of the bounding rectangle."
+        "en": "Half of a rectangle with the same base and height.",
+        "zh": "Half of a rectangle with the same base and height.",
+        "zhHans": "Half of a rectangle with the same base and height."
       },
       "independentAnswer": "½ × base × height",
       "independentSolution": "Half of the bounding rectangle."
@@ -23046,9 +23046,9 @@
       "manualQaStatus": "accepted-ccss-textbook-hand-check",
       "type": "fill-in",
       "prompt": {
-        "en": "That rectangle's height (y from 1 to 4) = ?",
-        "zh": "That rectangle's height (y from 1 to 4) = ?",
-        "zhHans": "That rectangle's height (y from 1 to 4) = ?"
+        "en": "A rectangle has corners (1, 1) and (5, 4). Its height = ?",
+        "zh": "A rectangle has corners (1, 1) and (5, 4). Its height = ?",
+        "zhHans": "A rectangle has corners (1, 1) and (5, 4). Its height = ?"
       },
       "answer": "3",
       "acceptedAnswers": [
@@ -26143,9 +26143,9 @@
         "triangle"
       ],
       "explanation": {
-        "en": "Three edges form a triangle.",
-        "zh": "Three edges form a triangle.",
-        "zhHans": "Three edges form a triangle."
+        "en": "The cut crosses three faces, so the slice has three sides.",
+        "zh": "The cut crosses three faces, so the slice has three sides.",
+        "zhHans": "The cut crosses three faces, so the slice has three sides."
       },
       "independentAnswer": "triangle",
       "independentSolution": "Three edges form a triangle."
@@ -33163,9 +33163,9 @@
       "manualQaStatus": "accepted-ccss-textbook-hand-check",
       "type": "multiple-choice",
       "prompt": {
-        "en": "If b² − 4ac < 0, the quadratic's roots are…",
-        "zh": "If b² − 4ac < 0, the quadratic's roots are…",
-        "zhHans": "If b² − 4ac < 0, the quadratic's roots are…"
+        "en": "If a, b, c are real and b² − 4ac < 0, the quadratic's roots are…",
+        "zh": "If a, b, c are real and b² − 4ac < 0, the quadratic's roots are…",
+        "zhHans": "If a, b, c are real and b² − 4ac < 0, the quadratic's roots are…"
       },
       "options": [
         {
@@ -34316,9 +34316,9 @@
         "flips orientation"
       ],
       "explanation": {
-        "en": "The plane is reflected.",
-        "zh": "The plane is reflected.",
-        "zhHans": "The plane is reflected."
+        "en": "The transformation includes a reflection.",
+        "zh": "The transformation includes a reflection.",
+        "zhHans": "The transformation includes a reflection."
       },
       "independentAnswer": "flips orientation",
       "independentSolution": "The plane is reflected."
@@ -34838,9 +34838,9 @@
         "a(rⁿ − 1)/(r − 1)"
       ],
       "explanation": {
-        "en": "Derived from S − rS.",
-        "zh": "Derived from S − rS.",
-        "zhHans": "Derived from S − rS."
+        "en": "Derived from S − rS, for r ≠ 1.",
+        "zh": "Derived from S − rS, for r ≠ 1.",
+        "zhHans": "Derived from S − rS, for r ≠ 1."
       },
       "independentAnswer": "a(rⁿ − 1)/(r − 1)",
       "independentSolution": "Derived from S − rS."
@@ -35578,9 +35578,9 @@
         "x + 3"
       ],
       "explanation": {
-        "en": "Factor the top: (x+2)(x+3), cancel (x+2).",
-        "zh": "Factor the top: (x+2)(x+3), cancel (x+2).",
-        "zhHans": "Factor the top: (x+2)(x+3), cancel (x+2)."
+        "en": "Factor the top: (x+2)(x+3), then cancel (x+2). This holds for x ≠ −2.",
+        "zh": "Factor the top: (x+2)(x+3), then cancel (x+2). This holds for x ≠ −2.",
+        "zhHans": "Factor the top: (x+2)(x+3), then cancel (x+2). This holds for x ≠ −2."
       },
       "independentAnswer": "x + 3",
       "independentSolution": "Factor the top: (x+2)(x+3), cancel (x+2)."
@@ -39543,9 +39543,9 @@
       "manualQaStatus": "accepted-ccss-textbook-hand-check",
       "type": "multiple-choice",
       "prompt": {
-        "en": "In y = A·sin(...) + D, the amplitude is…",
-        "zh": "In y = A·sin(...) + D, the amplitude is…",
-        "zhHans": "In y = A·sin(...) + D, the amplitude is…"
+        "en": "In y = A·sin(...) + D with A > 0, the amplitude is…",
+        "zh": "In y = A·sin(...) + D with A > 0, the amplitude is…",
+        "zhHans": "In y = A·sin(...) + D with A > 0, the amplitude is…"
       },
       "options": [
         {
@@ -39999,9 +39999,9 @@
       "manualQaStatus": "accepted-ccss-textbook-hand-check",
       "type": "multiple-choice",
       "prompt": {
-        "en": "This identity comes from applying the Pythagorean theorem on the…",
-        "zh": "This identity comes from applying the Pythagorean theorem on the…",
-        "zhHans": "This identity comes from applying the Pythagorean theorem on the…"
+        "en": "The Pythagorean identity comes from applying the Pythagorean theorem on the…",
+        "zh": "The Pythagorean identity comes from applying the Pythagorean theorem on the…",
+        "zhHans": "The Pythagorean identity comes from applying the Pythagorean theorem on the…"
       },
       "options": [
         {
@@ -42241,9 +42241,9 @@
       "manualQaStatus": "accepted-ccss-textbook-hand-check",
       "type": "multiple-choice",
       "prompt": {
-        "en": "The small triangle cut off by such a line is ___ the whole.",
-        "zh": "The small triangle cut off by such a line is ___ the whole.",
-        "zhHans": "The small triangle cut off by such a line is ___ the whole."
+        "en": "A line parallel to one side of a triangle cuts off a small triangle that is ___ the whole.",
+        "zh": "A line parallel to one side of a triangle cuts off a small triangle that is ___ the whole.",
+        "zhHans": "A line parallel to one side of a triangle cuts off a small triangle that is ___ the whole."
       },
       "options": [
         {
@@ -42905,9 +42905,9 @@
       "manualQaStatus": "accepted-ccss-textbook-hand-check",
       "type": "multiple-choice",
       "prompt": {
-        "en": "This formula needs two sides and the ___ angle.",
-        "zh": "This formula needs two sides and the ___ angle.",
-        "zhHans": "This formula needs two sides and the ___ angle."
+        "en": "To find a triangle's area using sine, you need two sides and the ___ angle.",
+        "zh": "To find a triangle's area using sine, you need two sides and the ___ angle.",
+        "zhHans": "To find a triangle's area using sine, you need two sides and the ___ angle."
       },
       "options": [
         {
@@ -44217,9 +44217,9 @@
       "manualQaStatus": "accepted-ccss-textbook-hand-check",
       "type": "multiple-choice",
       "prompt": {
-        "en": "Parallel lines have slopes that are…",
-        "zh": "Parallel lines have slopes that are…",
-        "zhHans": "Parallel lines have slopes that are…"
+        "en": "Parallel lines that are not vertical have slopes that are…",
+        "zh": "Parallel lines that are not vertical have slopes that are…",
+        "zhHans": "Parallel lines that are not vertical have slopes that are…"
       },
       "options": [
         {
@@ -44289,9 +44289,9 @@
       "manualQaStatus": "accepted-ccss-textbook-hand-check",
       "type": "multiple-choice",
       "prompt": {
-        "en": "Perpendicular lines have slopes whose product is…",
-        "zh": "Perpendicular lines have slopes whose product is…",
-        "zhHans": "Perpendicular lines have slopes whose product is…"
+        "en": "Two perpendicular lines, neither of them vertical, have slopes whose product is…",
+        "zh": "Two perpendicular lines, neither of them vertical, have slopes whose product is…",
+        "zhHans": "Two perpendicular lines, neither of them vertical, have slopes whose product is…"
       },
       "options": [
         {
