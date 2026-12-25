@@ -2,7 +2,7 @@
 
 - Owner: Claude Code session, borrowing A04.
 - Branch / worktree: `claude/practice-remove-chooser-20261225` at `.worktrees/practice-remove-chooser`.
-- Baseline: `4671a97c1`. Target PR: pending.
+- Baseline: `4671a97c1`. Target PR: https://github.com/HUDongpin/MAIS-MVP/pull/337. Merged with `main` at `f2d7c46a5` before gate admission.
 - Created: 2026-12-25. Expected closeout: 2027-01-01.
 - Owner decision: `/practice` opens directly in Unit Exercise. Free Exploration code is retained but has no entry point.
 
