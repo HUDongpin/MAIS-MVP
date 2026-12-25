@@ -39,7 +39,7 @@ export default function Lesson() {
           </div>
 
           <div className="font-mono text-4xl font-black">
-            <span style={{ color: a >= 0 ? POS : NEG }}>{a}</span> {op === "mul" ? "×" : "÷"} <span style={{ color: b >= 0 ? POS : NEG }}>{b}</span> = <span style={{ color: resultColor }}>{resultText}</span>
+            <span style={{ color: a >= 0 ? POS : NEG }}>{signed(a)}</span> {op === "mul" ? "×" : "÷"} <span style={{ color: b >= 0 ? POS : NEG }}>{signed(b)}</span> = <span style={{ color: resultColor }}>{resultText}</span>
           </div>
 
           <div className="rounded-xl px-5 py-2 text-center text-lg font-black" style={{ color: isZero ? "var(--ink)" : sameSign ? POS : NEG }}>
@@ -79,7 +79,7 @@ export default function Lesson() {
         <p>
           Multiplying and dividing rational numbers (7.NS.A.2): the{" "}
           <strong>sign rule</strong>{" "}is that like signs give a positive result and
-          unlike signs give a negative one. So {a} {op === "mul" ? "×" : "÷"} {b} = {resultText}. Division by 0 is
+          unlike signs give a negative one. So {signed(a)} {op === "mul" ? "×" : "÷"} {signed(b)} = {resultText}. Division by 0 is
           undefined, but every other quotient of integers is a rational number.
         </p>
       </MathCheck>

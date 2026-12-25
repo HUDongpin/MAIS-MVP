@@ -17,7 +17,9 @@ const MAX_SAFE_METRIC_INPUT = Number.MAX_VALUE / 1_000_000;
 /** The converted value itself: float noise removed, small answers never rounded away to 0. */
 export function fmt(n: number) {
   const clean = Number(n.toPrecision(12));
-  if (clean !== 0 && Math.abs(clean) < 1e-4 && Math.abs(clean) >= 1e-9) return clean.toFixed(20).replace(/0+$/, "");
+  if (clean !== 0 && Math.abs(clean) < 1e-4 && Math.abs(clean) >= 1e-9) {
+    return clean.toLocaleString("en-US", { maximumSignificantDigits: 12, useGrouping: false });
+  }
   return clean.toString();
 }
 

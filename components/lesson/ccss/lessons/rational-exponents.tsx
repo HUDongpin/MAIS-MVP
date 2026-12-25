@@ -34,7 +34,7 @@ export default function Lesson() {
               {base}<sup>{m}/{n}</sup> <span style={{ color: ACCENT }}>{equalsText(value, 3)}</span>
             </div>
             <div className="mt-3 text-sm text-[var(--ink-soft)]">
-              = ({n}√{base})<sup>{m}</sup> {relationTo(root, 3)} ({roundTo(root, 3)})<sup>{m}</sup>
+              = (<sup>{n}</sup>√{base})<sup>{m}</sup> {relationTo(root, 3)} ({roundTo(root, 3)})<sup>{m}</sup>
             </div>
           </div>
 

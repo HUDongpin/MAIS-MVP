@@ -7,11 +7,12 @@ Lane A05, with A18 for content QA. Branch `claude/ca-lesson-math-fixes-20261225`
 - **Read:** 305 lessons, their narrations and the 487 checkpoint questions on the 64 live pages.
 - **Fixed:** 145 lessons (134 library lessons, 11 chapter openers), 4 questions and 1 narration.
 - **Status:** every item in the lists below is fixed. None was dropped.
+- **Found by independent review:** the A23 reviewer rejected the first version. It found a false sentence (`exponential-vs-linear`), float noise (`metric-conversion`), missing parentheses (`complex-conjugates`) and an ambiguous root index (`rational-exponents`). All are fixed and tested, along with smaller notes, including a doubled equals sign in `multiply-divide-words`.
 - **Found while fixing:** captions in `add-within-100`, `count-to-100` and `count-to-120` named the wrong colour for the blocks to look at. Fixed.
 
 ## How the fixes were checked
 
-- `components/lesson/ccss/lessonMathRegressions.test.tsx` renders lessons at the settings that used to be wrong. Run against the old code, 62 of its 65 page checks fail; the other 3 are controls.
+- `components/lesson/ccss/lessonMathRegressions.test.tsx` renders lessons at the settings that used to be wrong. Run against the old code, all but 3 of its page checks fail; those 3 are controls.
 - Changed figures were rendered and looked at, and their angles, tangency and slopes are measured in the test.
 - 13 live pages (96 lessons) were opened in the local app and given 120 random interactions per lesson: no crash, NaN or console error.
 - Wording-only fixes were re-read. They do not all have a dedicated test.
@@ -19,7 +20,7 @@ Lane A05, with A18 for content QA. Branch `claude/ca-lesson-math-fixes-20261225`
 ## Open items
 
 - **Independent re-review of 4 questions.** Their visible text or answer changed, so the stored review digests no longer match: `compose-2d-q02`, `shape-hierarchy-q03`, `circle-pi-q02`, `function-notation-q03`. The digests were not re-signed. `audit-us-ca-ccss-textbook-k5-independent.mjs` passed before and now reports the first two as unreviewed. The other three question audits and the pack parity audit already failed on `main`.
-- **Chapter opener review.** The CA004 currentness tests still pass, but 11 openers differ from the reviewed versions.
+- **Chapter opener review.** The CA004 currentness tests still pass, but 11 openers, `CcssLessonAdapter.tsx` and `build-ccss-practice-pack.mjs` differ from the reviewed versions.
 - **Not audited:** Visualization Lab benches, chapter checks on the `/lesson/california-*-textbook` routes, and bank questions that lesson pages do not use.
 - **Port script.** `scripts/port-ccss-lessons.mjs` would overwrite these fixes with the upstream text. It now says so in its header.
 
@@ -126,7 +127,7 @@ Lane A05, with A18 for content QA. Branch `claude/ca-lesson-math-fixes-20261225`
 | coordinate-proofs | S: 3 × −0.33 = −1 → −1/3. W: non-vertical lines |
 | statistical-displays, compare-distributions, constructions | W: unequal bins; IQR as a range; "add" replaces a value; same median, not centre; theorem called a definition |
 | set-operations-events | D ("A only", "not A"): wrong region shaded |
-| circle-constructions | D: incircle and circumcircle miss the triangle → centres (120, 115.3) and (120, 119.6), radii 44.7 and 89.6 |
+| circle-constructions | D: incircle and circumcircle miss the triangle → centres (120, 90.68) and (120, 95), radii 44.7 and 89.62, with the triangle moved up to fit |
 | addition-rule, independence | S: probability 1.6; false "Independent ✓" → limit overlap, exact test |
 | similarity-proofs, volume-formulas | W: part-to-whole called the split ratio; pyramid base not stated |
 | exponential-vs-linear | S: "has passed" when always above |

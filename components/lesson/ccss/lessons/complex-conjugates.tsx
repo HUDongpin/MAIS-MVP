@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { MathCheck } from "@/components/lesson/ccss/MathCheck";
 import { Figure } from "@/components/lesson/ccss/Figure";
-import { equalsText } from "@/components/lesson/ccss/lessonMath";
+import { equalsText, factorText } from "@/components/lesson/ccss/lessonMath";
 
 const ACCENT = "var(--band-high)";
 const CONJ = "var(--band-upper)";
@@ -40,7 +40,7 @@ export default function Lesson() {
 
           <div className="grid w-full max-w-md grid-cols-1 gap-3 font-mono">
             <Row label="modulus |z| = √(a² + b²)" value={`√${prod} ${equalsText(modulus, 3)}`} />
-            <Row label="z · z̄ = a² + b²" value={`${a}² + ${b}² = ${prod}`} />
+            <Row label="z · z̄ = a² + b²" value={`${factorText(a)}² + ${factorText(b)}² = ${prod}`} />
             <Row label="1/z = z̄ / |z|²" value={prod === 0 ? "undefined (z = 0)" : `(${fmt(a, -b)}) / ${prod}`} />
           </div>
 

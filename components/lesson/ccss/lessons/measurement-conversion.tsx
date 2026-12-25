@@ -73,7 +73,7 @@ export default function Lesson() {
       <MathCheck>
         <p>
           Knowing the relative sizes of measurement units and converting within a
-          system (4.MD.A.1) is multiplication by the unit ratio: {value} {conv.big} × {conv.factor} = {result.toLocaleString()} {conv.small}. These
+          system (4.MD.A.1) is multiplication by the unit ratio: {value} {value === 1 ? conv.one : conv.big} × {conv.factor} = {result.toLocaleString()} {conv.small}. These
           conversions let you solve measurement word problems — including ones with
           fractions and decimals — in a single, consistent unit (4.MD.A.2).
         </p>

@@ -48,7 +48,7 @@ export default function Lesson() {
           </div>
 
           <div className="text-center">
-            <div className="font-mono text-2xl font-black">{problem.eq.replace("?", "")}= <span style={{ color: A }}>{problem.ans}</span></div>
+            <div className="font-mono text-2xl font-black">{problem.eq.replace("= ?", "")}= <span style={{ color: A }}>{problem.ans}</span></div>
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-6">

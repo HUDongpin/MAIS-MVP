@@ -125,7 +125,7 @@ export default function Lesson() {
 
           <p className="m-0 text-center text-sm text-[var(--ink-soft)]">
             {alwaysAbove ? (
-              <>With these settings the exponential is above the line from the start, and the gap keeps growing. Try a steeper line to see it start behind.</>
+              <>With these settings the exponential is above the line the whole way. The gap can shrink at first, but then it grows faster and faster. Try a steeper line to see the line lead for a while.</>
             ) : crossover !== null ? (
               <>By <strong>x = {crossover}</strong>, the exponential has already passed the line — and it never looks back.</>
             ) : (

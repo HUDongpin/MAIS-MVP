@@ -132,6 +132,13 @@ test("grades 3-5: words, units and arithmetic agree", async () => {
   await shows("fraction-as-division", [1, 3], ["1 ÷ 3 = 1/3 ≈ 0.333"]);
   await shows("order-of-operations", [4, 3, 1, 2], ["the answers match here"], ["different answers —"]);
   await shows("two-patterns-graph", [3, 4], ["y = 4/3 × x"], ["1.33"]);
+  await shows("multiply-divide-words", [4, 5, "product"], ["4 × 5 = 20"], ["= ="]);
+  const { fmt } = await import("./lessons/metric-conversion");
+  for (let value = 1; value <= 100; value += 1) for (const shift of [-6, -5, -3, -2, -1, 0, 1, 2, 3, 5, 6]) {
+    const text = fmt(value * 10 ** shift);
+    assert.ok(text.replace(/^0\./u, "").length <= 9, `${value} × 10^${shift} prints as ${text}`);
+    assert.ok(Math.abs(Number(text) / (value * 10 ** shift) - 1) < 1e-11);
+  }
   const { angleType } = await import("./lessons/protractor");
   assert.match(angleType(0), /zero angle/u);
   assert.equal(angleType(5), "an acute angle");
@@ -169,7 +176,7 @@ test("grades 6-8: exact values, zero cases and drawn lines", async () => {
   const vertical = (await page("angle-relationships", ["vert", 50])).html;
   const [slanted, level] = [...vertical.matchAll(/<line x1="([\d.]+)" y1="([\d.]+)" x2="([\d.]+)" y2="([\d.]+)"/gu)].map((m) => m.slice(1).map(Number));
   assert.equal(level[1], level[3]);
-  assert.ok(Math.abs((Math.atan2(slanted[3] - slanted[1], slanted[0] - slanted[2]) * 180) / Math.PI) - 50 < 0.5);
+  assert.ok(Math.abs((Math.atan2(slanted[3] - slanted[1], slanted[0] - slanted[2]) * 180) / Math.PI - 50) < 0.5);
 });
 
 test("high school algebra: values, signs and degenerate cases", async () => {
@@ -185,6 +192,7 @@ test("high school algebra: values, signs and degenerate cases", async () => {
   await shows("complex-solutions", [2, -3], ["x = −3 or x = 1"], ["± 2i"]);
   await shows("complex-plane", [0, 0], ["arg zundefined"], ["0°undefined"]);
   await shows("complex-conjugates", [0, 0], ["undefined (z = 0)"], ["/ 0"]);
+  await shows("complex-conjugates", [-3, 4], ["(−3)² + 4² = 25"], ["-3²"]);
   await shows("vectors", [{ x: 1, y: 1 }, { x: 1, y: 1 }], ["directionundefined"]);
   await shows("matrix-equations", [2, 1, 1, 1, 5, 4], ["x = 1, y = 3"]);
 
@@ -215,8 +223,16 @@ test("high school probability, statistics and trigonometry", async () => {
   await shows("inverse-trig", [10], ["arcsin(sin 10°) = 10°"], ["9.79"]);
   await shows("trig-symmetry", [35], ["(≈ 0.82, ≈ 0.57)"]);
   await shows("trig-identities", [45], ["(sin 45°)² + (cos 45°)² = 1"], ["1.01"]);
-  await shows("exponential-vs-linear", [1, 2], ["above the line from the start"], ["has already passed"]);
+  await shows("exponential-vs-linear", [1, 2], ["above the line the whole way", "The gap can shrink at first"], ["has already passed", "gap keeps growing"]);
   await shows("random-variables", [7], ["6/36 ≈ 0.167"]);
+});
+
+test("formulas never print a doubled relation or an ambiguous root index", async () => {
+  const root = (await page("rational-exponents", [8, 2, 3])).html;
+  assert.ok(root.includes("<sup>3</sup>√8") && !/\(3√8\)/u.test(root));
+  for (const slug of ["multiply-divide-words", "ca-g11-ch02-exponential-logarithmic-models", "rational-exponents"]) {
+    assert.doesNotMatch((await page(slug)).text, /= ?[=≈]|≈ ?[=≈]/u, slug);
+  }
 });
 
 test("figures have the shape their labels claim", async () => {

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { MathCheck } from "@/components/lesson/ccss/MathCheck";
 import { Figure } from "@/components/lesson/ccss/Figure";
+import { isExactTo } from "@/components/lesson/ccss/lessonMath";
 
 const ACCENT = "var(--band-high)";
 const r2 = (n: number) => Math.round(n * 100) / 100;
@@ -63,7 +64,7 @@ export default function Lesson() {
 
           <div className="rounded-2xl border-2 px-8 py-3 text-center font-mono" style={{ borderColor: ACCENT }}>
             <div className="text-sm text-[var(--ink-soft)]">{formula}</div>
-            <div className="mt-1 text-2xl font-black" style={{ color: ACCENT }}>≈ {vol}</div>
+            <div className="mt-1 text-2xl font-black" style={{ color: ACCENT }}>{solid === "pyramid" && isExactTo((4 * r * r * h) / 3, 2) ? "=" : "≈"} {vol}</div>
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-6">
