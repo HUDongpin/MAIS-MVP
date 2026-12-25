@@ -3,6 +3,7 @@
 import { useId, useState } from "react";
 import { MathCheck } from "@/components/lesson/ccss/MathCheck";
 import { Figure } from "@/components/lesson/ccss/Figure";
+import { roundTo } from "@/components/lesson/ccss/lessonMath";
 
 const ACCENT = "var(--band-middle)";
 const YES_FILL = "var(--band-upper)";
@@ -23,7 +24,7 @@ export function clampYes(yes: number, n: number): number { return Math.min(Math.
 export function estimateForSchool(yes: number, n: number, school: number): number { return (yes * school) / n; }
 export function students(k: number): string { return `${k} ${k === 1 ? "student" : "students"}`; }
 /** "= 0.50" when the decimal terminates within `places` digits, otherwise "≈ 0.03". */
-export function ratioText(num: number, den: number, places: number): string { return `${(num * 10 ** places) % den === 0 ? "=" : "≈"} ${(num / den).toFixed(places)}`; }
+export function ratioText(num: number, den: number, places: number): string { return `${(num * 10 ** places) % den === 0 ? "=" : "≈"} ${roundTo(num / den, places).toFixed(places)}`; }
 
 /** Where yes/n sits on the 0-to-1 scale, in words. Integer comparisons only, so no rounding decides it. */
 export function likelihoodWord(yes: number, n: number): string {

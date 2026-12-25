@@ -66,7 +66,7 @@ export function figureCopy(start: number, add: number, g: Growth, week: number) 
   const marks = [aNow <= CAP ? "pond A" : "", bNow <= CAP ? "pond B" : ""].filter((m) => m !== "");
   const markers = marks.length === 0 ? `Both ponds are covered before week ${week}, so no marker is drawn.` : marks.length === 1 ? `One marker, on ${marks[0]}, shows week ${week}.` : `Markers on pond A and pond B show week ${week}.`;
   const firstWholeWeek = crossover(start, add, g), cross = continuousCrossing(start, add, g), inPond = cross !== null && cross < full;
-  const wholeWeekNote = firstWholeWeek === null ? "" : ` The first whole-week reading with B strictly ahead is week ${firstWholeWeek}.`;
+  const wholeWeekNote = firstWholeWeek === null ? "" : ` The first whole-week reading with B strictly ahead is week ${firstWholeWeek}${firstWholeWeek > full ? " in the models, after a pond is already full" : ""}.`;
   return {
     marks, markers, cross, inPond, firstWholeWeek,
     aria: `Area covered, in square meters, against week number, up to the full pond at ${CAP}. Pond A is a straight line starting at ${start} and rising ${add} each week; its model reaches the full pond at week ${spoken(tA)}. Pond B is a curve starting at ${start} and multiplying by ${b} each week; its model reaches the full pond at week ${spoken(tB)}. ${markers}`,
