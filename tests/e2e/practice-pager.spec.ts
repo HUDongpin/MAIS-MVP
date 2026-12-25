@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page, type TestInfo } from "@playwright/test";
-import { choosePracticeModeIfVisible, isTransientApiTransportError, openPracticeFiltersPanel, uniqueSuffix } from "./helpers";
+import { isTransientApiTransportError, openPracticeFiltersPanel, skipWhileFreeExplorationIsHidden, uniqueSuffix } from "./helpers";
 
 type AuthenticatedResponse = {
   user: {
@@ -25,19 +25,8 @@ function practiceRegion(page: Page) {
   return page.getByRole("region", { name: /Practice questions/i });
 }
 
-async function chooseGuidedUnitExercise(page: Page) {
-  const guidedButton = page.getByRole("button", { name: /Choose Unit Exercise/i });
-  await expect(guidedButton).toBeVisible();
-  await expect(guidedButton).toBeEnabled();
-  await guidedButton.click();
+async function expectUnitExerciseMode(page: Page) {
   await expect(page.locator('[data-practice-mode="unit"]')).toHaveCount(1);
-}
-
-async function chooseFreeExploration(page: Page) {
-  const exploreButton = page.getByRole("button", { name: /Choose Free Exploration/i });
-  await expect(exploreButton).toBeVisible();
-  await exploreButton.click();
-  await expect(page.locator('[data-practice-mode="explore"]')).toHaveCount(1);
 }
 
 async function registerStudentThroughApi(
@@ -106,7 +95,6 @@ async function unlockFreeSelection(page: Page, userId: string, grade = "S3") {
 
   await page.reload();
   await page.waitForLoadState("networkidle");
-  await choosePracticeModeIfVisible(page, "explore");
   await openPracticeFiltersPanel(page);
 
   // Students practise at their own grade: Practice Arena locks the grade to the
@@ -470,7 +458,7 @@ test.describe("Practice Arena question pager", () => {
     await page.goto("/practice");
     await expect(page.getByRole("heading", { name: /Practice Arena/i })).toBeVisible();
     await page.waitForLoadState("networkidle");
-    await chooseGuidedUnitExercise(page);
+    await expectUnitExerciseMode(page);
     await expectQuestion(page, 1, 5);
 
     const rewardBefore = await practiceRewardLabel(page);
@@ -498,6 +486,7 @@ test.describe("Practice Arena question pager", () => {
   });
 
   test("a new locked student can use Explore's main, Question Cavern, and Challenge Shore entries", async ({ page }, testInfo) => {
+    skipWhileFreeExplorationIsHidden();
     test.slow();
 
     const session = await registerStudentThroughApi(page, testInfo, "locked-explore");
@@ -509,7 +498,6 @@ test.describe("Practice Arena question pager", () => {
       return Object.keys(window.localStorage).some((key) => key.startsWith(prefix));
     }, session.user.id)).toBe(false);
 
-    await chooseFreeExploration(page);
     await openPracticeFiltersPanel(page);
     const topicFilter = page.getByRole("combobox", { name: /Topic/i });
     await expect(topicFilter).toHaveValue("all");
@@ -530,23 +518,19 @@ test.describe("Practice Arena question pager", () => {
     await expectQuestion(page, 1, 5);
   });
 
-  test("Guided mode round trips preserve card, trail, reward, and summary state", async ({ page }, testInfo) => {
+  test("Unit Exercise navigation preserves card, trail, reward, and summary state", async ({ page }, testInfo) => {
     test.slow();
 
     await registerStudentThroughApi(page, testInfo, "guided-round-trip");
     await page.goto("/practice");
     await expect(page.getByRole("heading", { name: /Practice Arena/i })).toBeVisible();
     await page.waitForLoadState("networkidle");
-    await chooseGuidedUnitExercise(page);
+    await expectUnitExerciseMode(page);
 
     const firstCardState = await answerFirstFourQuestions(page, "guided-round-trip");
     const trailBefore = await missionTrailLabels(page);
     const rewardBefore = await practiceRewardLabel(page);
     await expect(page.getByRole("dialog")).toHaveCount(0);
-
-    await page.locator("[data-choose-practice-mode]").click();
-    await expect(page.locator('[data-practice-mode="chooser"]')).toBeVisible();
-    await chooseGuidedUnitExercise(page);
 
     await expectQuestion(page, 5, 5);
     expect(await missionTrailLabels(page)).toEqual(trailBefore);
@@ -563,7 +547,8 @@ test.describe("Practice Arena question pager", () => {
     await expectCompletedRoundMatchesReward(page, "personalized");
   });
 
-  test("Explore mode round trips preserve card, trail, reward, and summary state", async ({ page }, testInfo) => {
+  test("Explore navigation preserves card, trail, reward, and summary state", async ({ page }, testInfo) => {
+    skipWhileFreeExplorationIsHidden();
     test.slow();
 
     const session = await registerStudentThroughApi(page, testInfo, "explore-round-trip");
@@ -577,9 +562,6 @@ test.describe("Practice Arena question pager", () => {
     const rewardBefore = await practiceRewardLabel(page);
     await expect(page.getByRole("dialog")).toHaveCount(0);
 
-    await page.locator("[data-adjust-practice]").click();
-    await expect(page.locator('[data-practice-mode="chooser"]')).toBeVisible();
-    await chooseFreeExploration(page);
 
     await expectQuestion(page, 5, 5);
     expect(await missionTrailLabels(page)).toEqual(trailBefore);
@@ -603,7 +585,6 @@ test.describe("Practice Arena question pager", () => {
     await page.goto("/practice");
     await expect(page.getByRole("heading", { name: /Practice Arena/i })).toBeVisible();
     await page.waitForLoadState("networkidle");
-    await choosePracticeModeIfVisible(page, "guided");
     await expect(page.getByRole("combobox", { name: /difficulty/i })).toHaveCount(0);
     await expectQuestion(page, 1);
 
@@ -669,6 +650,7 @@ test.describe("Practice Arena question pager", () => {
   });
 
   test("free-selection mode resets on filters, auto-advances after correct feedback, and leaves lesson practice unchanged", async ({ page }, testInfo) => {
+    skipWhileFreeExplorationIsHidden();
     test.slow();
 
     const session = await registerStudentThroughApi(page, testInfo, "free");
@@ -722,6 +704,7 @@ test.describe("Practice Arena question pager", () => {
   });
 
   test("math soft keyboard tabs, keys, formulas, and responsive layout work", async ({ page }, testInfo) => {
+    skipWhileFreeExplorationIsHidden();
     test.slow();
 
     const { keyboard, answer } = await openMathKeyboardForFillIn(page, testInfo);
@@ -917,6 +900,7 @@ test.describe("Practice Arena question pager", () => {
   });
 
   test("fill-in questions support handwriting board draft, answer text, and reset", async ({ page }, testInfo) => {
+    skipWhileFreeExplorationIsHidden();
     test.slow();
 
     let recognitionRequestCount = 0;
@@ -999,6 +983,7 @@ test.describe("Practice Arena question pager", () => {
   });
 
   test("handwriting conversion reviews low-confidence, algebra, fraction, and failure responses", async ({ page }, testInfo) => {
+    skipWhileFreeExplorationIsHidden();
     test.slow();
 
     let recognitionRequestCount = 0;
@@ -1093,6 +1078,7 @@ test.describe("Practice Arena question pager", () => {
   });
 
   test("handwriting conversion handles auth, rate-limit, and network failures without replacing the answer", async ({ page }, testInfo) => {
+    skipWhileFreeExplorationIsHidden();
     test.slow();
 
     let recognitionRequestCount = 0;
@@ -1168,6 +1154,7 @@ test.describe("Practice Arena question pager", () => {
   });
 
   test("short-answer handwriting board coexists with photo upload controls", async ({ page }, testInfo) => {
+    skipWhileFreeExplorationIsHidden();
     test.slow();
 
     // The isolated E2E server intentionally has no media encryption key. This

@@ -83,25 +83,23 @@ test("Practice Arena omits the Mission Setup controls block", () => {
   assert.doesNotMatch(practicePageSource, /Mission Setup/);
 });
 
-test("Practice Arena owns the chooser mode and returns from Unit Exercise through its mission summary", () => {
+test("Practice Arena opens directly in Unit Exercise without a mode chooser", () => {
   const summaryStart = practicePageSource.indexOf("function PracticeMissionSummary");
   const summaryEnd = practicePageSource.indexOf("type QuestionPagerProps", summaryStart);
   const summarySource = practicePageSource.slice(summaryStart, summaryEnd);
 
   assert.ok(summaryStart >= 0, "The shared mission summary component must be present.");
-  assert.match(practicePageSource, /useState<PracticeAdventureArenaMode>\("chooser"\)/);
+  assert.match(practicePageSource, /useState<PracticeAdventureArenaMode>\("unit"\)/);
   assert.match(practicePageSource, /mode=\{practiceArenaMode\}/);
   assert.match(practicePageSource, /onModeChange=\{handlePracticeArenaModeChange\}/);
   assert.match(summarySource, /data-unit-exercise-mission-summary/);
-  assert.match(summarySource, /data-choose-practice-mode/);
+  assert.doesNotMatch(practicePageSource, /chooser|data-choose-practice-mode|onChooseMode|Choose mode|Choose another mode/);
   assert.match(summarySource, /data-unit-exercise-mode-label/);
-  assert.match(summarySource, /en: "Choose mode", zh: "選擇模式", zhHans: "选择模式"/);
   assert.match(summarySource, /en: "Unit Exercise", zh: "單元練習", zhHans: "单元练习"/);
-  assert.match(summarySource, /min-h-11/, "Choose mode must retain a 44px touch target.");
   assert.match(
     practicePageSource,
-    /practiceArenaMode === "unit" \? \(\s*<PracticeMissionSummary[\s\S]*?showUnitModeContext[\s\S]*?onChooseMode=\{\(\) => handlePracticeArenaModeChange\("chooser"\)\}/,
-    "Unit mode must render the integrated card and return to the chooser through real state."
+    /practiceArenaMode === "unit" \? \(\s*<PracticeMissionSummary[\s\S]*?showUnitModeContext/,
+    "Unit mode must render the integrated mission card."
   );
 });
 
@@ -114,7 +112,6 @@ test("Unit Exercise keeps the candidate's roomy large-desktop mission compositio
   assert.match(practicePageSource, /2xl:py-8/);
   assert.match(summarySource, /2xl:p-7/);
   assert.match(summarySource, /2xl:min-h-\[52px\]/);
-  assert.match(summarySource, /2xl:min-w-\[198px\]/);
   assert.match(summarySource, /2xl:size-\[72px\]/);
   assert.match(summarySource, /2xl:text-2xl/);
   assert.match(practicePageSource, /2xl:min-h-\[393px\]/);
@@ -236,16 +233,6 @@ test("Unit Exercise reports loading, ready, and unavailable states honestly", ()
     practicePageSource,
     /question\.questionCount >= freeSelectionRoundQuestionCount/,
     "The deterministic fallback must select a catalog topic with a complete five-question round."
-  );
-  assert.match(
-    practicePageSource,
-    /const unitDoorStatus: PracticeUnitMissionStatus/,
-    "The chooser needs an availability status independent from the selected Unit round's loading state."
-  );
-  assert.match(
-    practicePageSource,
-    /unitStatus=\{unitDoorStatus\}/,
-    "The chooser must receive catalog/adaptive availability instead of the mode-dependent summary status."
   );
 });
 

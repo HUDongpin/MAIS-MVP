@@ -657,26 +657,11 @@ function resumeQuestionIndex(questions: PublicQuestion[], answerResults: Record<
   return questions.length ? questions.length - 1 : 0;
 }
 
-function ChooseModeArrowIcon({ className = "size-4" }: { className?: string }) {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" className={className} fill="none">
-      <path
-        d="M19 12H5m5-5-5 5 5 5"
-        stroke="currentColor"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth="2.4"
-      />
-    </svg>
-  );
-}
-
 type PracticeMissionSummaryProps = {
   t: (localized: LocalizedText) => string;
   questionCount: number;
   status: PracticeUnitMissionStatus;
   showUnitModeContext?: boolean;
-  onChooseMode?: () => void;
   className?: string;
 };
 
@@ -685,7 +670,6 @@ function PracticeMissionSummary({
   questionCount,
   status,
   showUnitModeContext = false,
-  onChooseMode,
   className
 }: PracticeMissionSummaryProps) {
   const displayedQuestionCount = status === "ready" ? questionCount : 0;
@@ -735,6 +719,7 @@ function PracticeMissionSummary({
     <section
       id={showUnitModeContext ? "unit-exercise-mission-summary" : undefined}
       data-practice-mission-summary
+      data-tour={showUnitModeContext ? "student-practice-start" : undefined}
       data-unit-exercise-mission-summary={showUnitModeContext ? "true" : undefined}
       aria-labelledby={showUnitModeContext ? "unit-exercise-mission-title" : undefined}
       className={cn(
@@ -749,16 +734,6 @@ function PracticeMissionSummary({
           className="flex min-h-11 flex-wrap items-center justify-between gap-3 border-b border-cyan-200/70 pb-3 2xl:min-h-[52px] 2xl:gap-6 2xl:pb-6"
         >
           <div className="flex min-w-0 flex-wrap items-center gap-3 2xl:gap-6">
-            <button
-              type="button"
-              data-choose-practice-mode
-              onClick={onChooseMode}
-              className="focus-ring inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-xl border border-blue-500/70 bg-white/80 px-3 py-2 text-sm font-black text-slate-800 shadow-sm transition hover:-translate-y-0.5 hover:bg-white hover:text-blue-700 active:translate-y-px 2xl:min-h-[52px] 2xl:min-w-[198px] 2xl:justify-center 2xl:gap-3 2xl:px-5 2xl:py-3 2xl:text-base"
-            >
-              <ChooseModeArrowIcon className="size-4 2xl:size-5" />
-              {t({ en: "Choose mode", zh: "選擇模式", zhHans: "选择模式" })}
-            </button>
-            <span aria-hidden="true" className="h-6 w-px bg-cyan-200 2xl:h-12" />
             <span
               data-unit-exercise-mode-label
               className="text-[0.7rem] font-black uppercase tracking-[0.16em] text-blue-700 sm:text-xs 2xl:text-base"
@@ -811,9 +786,9 @@ function PracticeMissionSummary({
                 })
               : status === "unavailable"
                 ? t({
-                    en: "No complete five-question unit round is available right now. Choose another mode or try again later.",
-                    zh: "目前沒有完整的五題單元回合。請選擇其他模式或稍後再試。",
-                    zhHans: "目前没有完整的五题单元回合。请选择其他模式或稍后再试。"
+                    en: "No complete five-question unit round is available right now. Please try again later.",
+                    zh: "目前沒有完整的五題單元回合。請稍後再試。",
+                    zhHans: "目前没有完整的五题单元回合。请稍后再试。"
                   })
                 : t({
                     en: "Complete all 5 questions from one topic to open the summary. The next game step depends on Adventure Island status.",
@@ -1181,7 +1156,7 @@ export default function PracticePage() {
   const adaptiveProgressQuestionIdsRef = useRef<Set<string>>(new Set());
   const adaptiveAnswerRefreshInFlightRef = useRef(false);
   const adaptiveAnswerRefreshQueuedRef = useRef(false);
-  const [practiceArenaMode, setPracticeArenaMode] = useState<PracticeAdventureArenaMode>("chooser");
+  const [practiceArenaMode, setPracticeArenaMode] = useState<PracticeAdventureArenaMode>("unit");
   const [gradeFilter, setGradeFilter] = useState<GradeFilter>(selectedGrade);
   const [difficultyFilter, setDifficultyFilter] = useState<DifficultyFilter>("all");
   const [questionTypeFilter, setQuestionTypeFilter] = useState<QuestionTypeFilter>("all");
@@ -2285,11 +2260,6 @@ export default function PracticePage() {
       setTopicFilter(savedExploreFilters.topic);
     }
 
-    if (nextMode === "chooser") {
-      setPracticeSummaryOpen(false);
-      setShowPracticeCelebration(false);
-    }
-
     setPracticeArenaMode(nextMode);
 
     window.setTimeout(() => {
@@ -2449,17 +2419,6 @@ export default function PracticePage() {
     freeSelectionRoundQuestions.length >= freeSelectionRoundQuestionCount &&
     freeSelectionSingleRoundTopic?.topicId === firstQuestionCatalogTopicId
   );
-  const unitDoorStatus: PracticeUnitMissionStatus = adaptivePlan
-    ? adaptiveUnitRoundReady
-      ? "ready"
-      : adaptivePlanSettled
-        ? "unavailable"
-        : "loading"
-    : !adaptivePlanSettled || !questionCatalogLoaded
-      ? "loading"
-      : questionCatalogError || !firstQuestionCatalogTopicId
-        ? "unavailable"
-        : "ready";
   const unitMissionStatus: PracticeUnitMissionStatus = adaptivePlan
     ? adaptiveUnitRoundReady
       ? "ready"
@@ -2579,7 +2538,6 @@ export default function PracticePage() {
       <PracticeAdventureArenaShell
         t={t}
         mode={practiceArenaMode}
-        unitStatus={unitDoorStatus}
         onModeChange={handlePracticeArenaModeChange}
         progressValue={adventureProgressValue}
         progressTotal={adventureProgressTotal}
@@ -2597,7 +2555,6 @@ export default function PracticePage() {
           questionCount={unitMissionQuestionCount}
           status={unitMissionStatus}
           showUnitModeContext
-          onChooseMode={() => handlePracticeArenaModeChange("chooser")}
           className="mt-2 scroll-mt-24 sm:scroll-mt-28"
         />
       ) : null}
@@ -2625,7 +2582,9 @@ export default function PracticePage() {
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="text-lg font-black text-emerald-800 dark:text-emerald-100">
-                {t({ en: "Personalized set complete. Free selection is now unlocked.", zh: "適性練習已完成，現在可使用自由選題模式。" })}
+                {practiceArenaMode === "explore"
+                  ? t({ en: "Personalized set complete. Free selection is now unlocked.", zh: "適性練習已完成，現在可使用自由選題模式。" })
+                  : t({ en: "Personalized set complete.", zh: "適性練習已完成。", zhHans: "适性练习已完成。" })}
               </p>
               {adaptivePracticeSummary?.isComplete ? (
                 <p className="mt-2 text-sm font-semibold leading-6 text-slate-600 dark:text-slate-300">

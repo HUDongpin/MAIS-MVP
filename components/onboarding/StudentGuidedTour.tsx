@@ -53,9 +53,9 @@ const practiceNavStep: GuidedTourStep = {
   anchor: "student-practice",
   title: { en: "Practice and play", zh: "練習和遊戲", zhHans: "练习和游戏" },
   body: {
-    en: "Practice is where you train what you just learned. Finish a set to earn stars, and stars unlock the games on your map.",
-    zh: "「練習」讓你把剛學到的練熟。完成一組題可以賺星星，星星能解鎖地圖上的遊戲。",
-    zhHans: "“练习”让你把刚学到的练熟。完成一组题可以赚星星，星星能解锁地图上的游戏。"
+    en: "Practice is where you train what you just learned. Finish a set to earn stars, and a strong score unlocks a game.",
+    zh: "「練習」讓你把剛學到的練熟。完成一組題可以賺星星，成績好還能解鎖遊戲。",
+    zhHans: "“练习”让你把刚学到的练熟。完成一组题可以赚星星，成绩好还能解锁游戏。"
   }
 };
 
@@ -154,11 +154,11 @@ const practiceSteps: GuidedTourStep[] = [
   {
     id: "practice-start",
     anchor: "student-practice-start",
-    title: { en: "Start a mission", zh: "開始任務", zhHans: "开始任务" },
+    title: { en: "Your mission", zh: "你的任務", zhHans: "你的任务" },
     body: {
-      en: "Not sure which pin to pick? Tap Start Mission and MAIS chooses the right questions for you.",
-      zh: "不知道選哪個標記？按「開始任務」，MAIS 會幫你挑合適的題目。",
-      zhHans: "不知道选哪个标记？按“开始任务”，MAIS 会帮你挑合适的题目。"
+      en: "MAIS chooses five questions for you from what you are learning now. Answer them below, one at a time.",
+      zh: "MAIS 會按你正在學的內容挑五道題目，在下面逐題作答就可以。",
+      zhHans: "MAIS 会按你正在学的内容挑五道题目，在下面逐题作答就可以。"
     }
   },
   tutorStep
