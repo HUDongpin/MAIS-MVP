@@ -24,14 +24,14 @@ export default function Lesson() {
     solid === "cylinder" ? "V = πr²h" :
     solid === "cone" ? "V = ⅓πr²h" :
     solid === "sphere" ? "V = 4⁄3·πr³" :
-    "V = ⅓·(base area)·h";
+    "V = ⅓·(2r)²·h, with a square base of side 2r";
 
   return (
     <div className="prose-lesson max-w-none">
       <p>
         Every 3-D volume formula is really "<strong>how much fits inside</strong>."
         A cone is exactly <strong>one-third</strong>{" "}its enclosing cylinder; a sphere
-        is 4⁄3·πr³. Change the radius and height and watch the volume respond.
+        is 4⁄3·πr³. Change the measurements and watch the volume respond.
       </p>
 
       <Figure caption="Cylinder, cone, sphere, pyramid — each has its own volume formula.">
@@ -67,7 +67,7 @@ export default function Lesson() {
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-6">
-            <Stepper label="radius r" value={r} min={1} max={6} onChange={setR} />
+            <Stepper label={solid === "pyramid" ? "half the base side, r" : "radius r"} value={r} min={1} max={6} onChange={setR} />
             {solid !== "sphere" && <Stepper label="height h" value={h} min={1} max={9} onChange={setH} />}
           </div>
         </div>

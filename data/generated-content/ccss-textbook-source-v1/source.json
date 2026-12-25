@@ -6999,7 +6999,7 @@
       {
         "kind": "numeric",
         "prompt": "A circle has radius 5. Using π ≈ 3.14, the circumference 2πr is about…",
-        "answer": 31,
+        "answer": 31.4,
         "tolerance": 1,
         "explanation": "2 × 3.14 × 5 = 31.4."
       },
@@ -8625,7 +8625,7 @@
         "kind": "mc",
         "prompt": "A sequence is a function whose domain is…",
         "choices": [
-          "the integers (counting numbers)",
+          "the counting numbers",
           "all real numbers",
           "negative numbers"
         ],

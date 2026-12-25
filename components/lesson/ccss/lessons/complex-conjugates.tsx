@@ -3,10 +3,10 @@
 import { useState } from "react";
 import { MathCheck } from "@/components/lesson/ccss/MathCheck";
 import { Figure } from "@/components/lesson/ccss/Figure";
+import { equalsText } from "@/components/lesson/ccss/lessonMath";
 
 const ACCENT = "var(--band-high)";
 const CONJ = "var(--band-upper)";
-const r3 = (n: number) => Math.round(n * 1000) / 1000;
 
 function fmt(re: number, im: number) {
   if (im === 0) return `${re}`;
@@ -19,7 +19,7 @@ export default function Lesson() {
   const [a, setA] = useState(3);
   const [b, setB] = useState(4);
 
-  const modulus = r3(Math.sqrt(a * a + b * b));
+  const modulus = Math.sqrt(a * a + b * b);
   const prod = a * a + b * b; // z · conj(z)
 
   return (
@@ -39,9 +39,9 @@ export default function Lesson() {
           </div>
 
           <div className="grid w-full max-w-md grid-cols-1 gap-3 font-mono">
-            <Row label="modulus |z| = √(a² + b²)" value={`√${prod} = ${modulus}`} />
+            <Row label="modulus |z| = √(a² + b²)" value={`√${prod} ${equalsText(modulus, 3)}`} />
             <Row label="z · z̄ = a² + b²" value={`${a}² + ${b}² = ${prod}`} />
-            <Row label="1/z = z̄ / |z|²" value={`(${fmt(a, -b)}) / ${prod}`} />
+            <Row label="1/z = z̄ / |z|²" value={prod === 0 ? "undefined (z = 0)" : `(${fmt(a, -b)}) / ${prod}`} />
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-6">
@@ -55,7 +55,7 @@ export default function Lesson() {
       <p>
         Multiply (a + bi)(a − bi) = a² − (bi)² = a² − b²i² = a² + b². The
         imaginary terms cancel and −i² becomes +1. So z · z̄ = {prod}, a real
-        number, and its square root {modulus} is the <strong>modulus</strong>{" "}
+        number, and its square root √{prod} {equalsText(modulus, 3)} is the <strong>modulus</strong>{" "}
         — the distance from 0 to z in the plane.
       </p>
 

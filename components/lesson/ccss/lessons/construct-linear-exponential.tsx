@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { MathCheck } from "@/components/lesson/ccss/MathCheck";
 import { Figure } from "@/components/lesson/ccss/Figure";
+import { roundTo } from "@/components/lesson/ccss/lessonMath";
 
 const LIN = "var(--band-middle)";
 const EXP = "var(--band-high)";
@@ -14,7 +15,7 @@ export default function Lesson() {
 
   const lin = (t: number) => start + addRate * t;
   const factor = 1 + mulRate / 100;
-  const exp = (t: number) => Math.round(start * Math.pow(factor, t));
+  const exp = (t: number) => roundTo(start * Math.pow(factor, t), 2);
 
   return (
     <div className="prose-lesson max-w-none">
@@ -50,6 +51,7 @@ export default function Lesson() {
               <tr style={{ color: EXP }}><td className="px-3 font-bold">exp.</td>{[0, 1, 2, 3, 4, 5].map((t) => <td key={t} className="px-3">{exp(t)}</td>)}</tr>
             </tbody>
           </table>
+          <p className="m-0 text-center text-xs text-[var(--ink-faint)]">Exponential values are rounded to the nearest cent.</p>
 
           <div className="flex flex-wrap items-center justify-center gap-6">
             <Stepper label="start ($)" value={start} min={50} max={200} step={10} color={LIN} onChange={setStart} />

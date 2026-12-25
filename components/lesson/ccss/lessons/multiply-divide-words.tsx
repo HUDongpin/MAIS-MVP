@@ -67,7 +67,7 @@ export default function Lesson() {
       <MathCheck>
         <p>
           Solving multiplication and division word problems within 100 — equal
-          groups, arrays, and comparisons — is 3.OA.A.3. The unknown can be the{" "}
+          groups, arrays, and measurement quantities — is 3.OA.A.3. The unknown can be the{" "}
           <strong>product</strong>{" "}({groups} × {per} = {total}), the{" "}
           <strong>group size</strong>{" "}({total} ÷ {groups} = {per}), or the{" "}
           <strong>number of groups</strong>{" "}({total} ÷ {per} = {groups}). Finding

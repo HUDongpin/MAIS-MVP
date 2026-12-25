@@ -14,8 +14,11 @@ const UNITS = [
 ];
 const MAX_SAFE_METRIC_INPUT = Number.MAX_VALUE / 1_000_000;
 
-function fmt(n: number) {
-  return Number(n.toFixed(4)).toString();
+/** The converted value itself: float noise removed, small answers never rounded away to 0. */
+export function fmt(n: number) {
+  const clean = Number(n.toPrecision(12));
+  if (clean !== 0 && Math.abs(clean) < 1e-4 && Math.abs(clean) >= 1e-9) return clean.toFixed(20).replace(/0+$/, "");
+  return clean.toString();
 }
 
 export default function Lesson() {
@@ -37,8 +40,8 @@ export default function Lesson() {
       data-diagram-exception-policy="metric-conversion-finite-number-and-unit-cross-product-v1"
     >
       <p>
-        The <strong>metric system</strong>{" "}is built on tens. Each step between
-        units is a <strong>power of 10</strong>, so converting is just multiplying
+        The <strong>metric system</strong>{" "}is built on tens. Going from one
+        unit to another is a <strong>power of 10</strong>, so converting is just multiplying
         or dividing by 10, 100, or 1000 — moving the decimal point.
       </p>
 
@@ -84,9 +87,12 @@ export default function Lesson() {
 
       <h2>Every step is a power of ten</h2>
       <p>
-        From {UNITS[from].name} to {UNITS[to].name} is {Math.abs(shift)} step
-        {Math.abs(shift) === 1 ? "" : "s"} on the metric staircase, so you{" "}
-        {bigger ? "multiply" : "divide"} by 10{Math.abs(shift) > 1 ? <sup>{Math.abs(shift)}</sup> : ""}. That is why {fmt(value)} {UNITS[from].key} = {fmt(result)} {UNITS[to].key}.
+        {shift === 0
+          ? <>Both units are {UNITS[from].name}, so the number stays the same.</>
+          : <>From {UNITS[from].name} to {UNITS[to].name} is {Math.abs(shift)}{" "}
+            {Math.abs(shift) === 1 ? "power" : "powers"} of ten, so you{" "}
+            {bigger ? "multiply" : "divide"} by 10{Math.abs(shift) > 1 ? <sup>{Math.abs(shift)}</sup> : ""}.</>}{" "}
+        That is why {fmt(value)} {UNITS[from].key} = {fmt(result)} {UNITS[to].key}.
       </p>
 
       <MathCheck>

@@ -34,7 +34,7 @@ export default function Lesson() {
   const ta = Math.floor(a / 10), tb = Math.floor(b / 10);
   const reason =
     ta !== tb
-      ? `${a} has ${ta} tens and ${b} has ${tb} tens — more tens wins.`
+      ? `${a} has ${ta} ${ta === 1 ? "ten" : "tens"} and ${b} has ${tb} ${tb === 1 ? "ten" : "tens"} — more tens wins.`
       : a !== b
         ? `Same number of tens (${ta}), so compare the ones: ${a % 10} vs ${b % 10}.`
         : "Same tens and same ones — the numbers are equal.";
@@ -74,7 +74,9 @@ export default function Lesson() {
       <p>
         {ta !== tb
           ? `${a > b ? a : b} has more tens, so it is greater — no need to count every block.`
-          : `Both have ${ta} tens, so the number with more ones is greater.`}
+          : a !== b
+            ? `Both have ${ta} ${ta === 1 ? "ten" : "tens"}, so the number with more ones is greater: ${Math.max(a, b)}.`
+            : `Both have ${ta} ${ta === 1 ? "ten" : "tens"} and the same ones, so neither is greater — they are equal.`}
       </p>
 
       <MathCheck>

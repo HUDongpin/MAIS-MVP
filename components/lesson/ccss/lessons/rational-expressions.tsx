@@ -6,7 +6,7 @@ import { Figure } from "@/components/lesson/ccss/Figure";
 
 const ACCENT = "var(--band-high)";
 
-type Ex = { title: string; expr: string; steps: string[]; result: string };
+type Ex = { title: string; expr: string; steps: string[]; result: string; excluded: string };
 
 const EXAMPLES: Ex[] = [
   {
@@ -14,24 +14,28 @@ const EXAMPLES: Ex[] = [
     expr: "(x² + 5x + 6) ÷ (x + 2)",
     steps: ["x² + 5x + 6 = (x + 2)(x + 3)", "cancel the (x + 2) factor"],
     result: "x + 3",
+    excluded: "x ≠ −2",
   },
   {
     title: "Divide with remainder",
     expr: "(x² + 1) ÷ (x + 1)",
     steps: ["x² + 1 = (x + 1)(x − 1) + 2", "quotient x − 1, remainder 2"],
     result: "x − 1 + 2/(x + 1)",
+    excluded: "x ≠ −1",
   },
   {
     title: "Add fractions",
     expr: "1/x + 1/(x + 1)",
     steps: ["common denominator x(x + 1)", "(x + 1) + x over x(x + 1)"],
     result: "(2x + 1) / [x(x + 1)]",
+    excluded: "x ≠ 0, x ≠ −1",
   },
   {
     title: "Multiply",
     expr: "(x/(x+1)) · ((x+1)/x²)",
     steps: ["multiply across", "cancel (x + 1) and one x"],
     result: "1/x",
+    excluded: "x ≠ 0, x ≠ −1",
   },
 ];
 
@@ -68,6 +72,7 @@ export default function Lesson() {
 
           <div className="rounded-2xl border-2 px-8 py-3 text-center font-mono text-2xl font-black" style={{ borderColor: ACCENT, color: ACCENT }}>
             = {ex.result}
+            <div className="mt-1 text-sm font-semibold text-[var(--ink-soft)]">for {ex.excluded} (values that make an original denominator 0)</div>
           </div>
         </div>
       </Figure>

@@ -35,7 +35,7 @@ export default function Lesson() {
         <strong>outlier</strong>{" "}can drag the mean far more than the median.
       </p>
 
-      <Figure caption="Class A is tightly clustered; Class B is spread out. Same center, different consistency.">
+      <Figure caption="Class A is tightly clustered; Class B is spread out. Same median, different consistency.">
         <div className="flex flex-col items-center gap-6">
           <div className="grid w-full max-w-lg grid-cols-2 gap-4">
             <div className="rounded-xl border-2 p-3" style={{ borderColor: A_COL }}>
@@ -49,20 +49,20 @@ export default function Lesson() {
           </div>
 
           <button type="button" onClick={() => setOutlier((v) => !v)} className="rounded-lg border-2 px-4 py-2 text-sm font-bold" style={{ borderColor: B_COL, color: B_COL }}>
-            {outlier ? "Remove Class B's outlier (40)" : "Add an outlier (40) to Class B"}
+            {outlier ? "Change Class B's top score back to 15" : "Change Class B's top score from 15 to 40"}
           </button>
 
           <p className="m-0 max-w-md text-center text-sm text-[var(--ink-soft)]">
             {outlier
               ? `The outlier pushes Class B's mean to ${sb.mean} but the median stays ${sb.med} — the median resists outliers.`
-              : "Both classes center near 8, but Class B's larger std dev shows it's far less consistent."}
+              : "Both classes have a median of 8, but Class B's larger std dev shows it's far less consistent."}
           </p>
         </div>
       </Figure>
 
       <h2>Center, spread, and outliers</h2>
       <p>
-        Class A and B have similar centers, but B&apos;s standard deviation ({sb.sd})
+        Class A and B have the same median ({sa.med}), but B&apos;s standard deviation ({sb.sd})
         dwarfs A&apos;s ({sa.sd}) — B&apos;s scores are far more variable. When an
         outlier appears, prefer <strong>median and IQR</strong>{" "}(resistant) over{" "}
         <strong>mean and standard deviation</strong>{" "}(sensitive). Always describe

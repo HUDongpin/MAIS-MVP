@@ -5,12 +5,12 @@ import { MathCheck } from "@/components/lesson/ccss/MathCheck";
 import { Figure } from "@/components/lesson/ccss/Figure";
 
 const ACCENT = "var(--band-upper)";
-type Conv = { key: string; big: string; small: string; factor: number };
+type Conv = { key: string; big: string; one: string; small: string; factor: number };
 const CONVS: Conv[] = [
-  { key: "hr", big: "hours", small: "minutes", factor: 60 },
-  { key: "ft", big: "feet", small: "inches", factor: 12 },
-  { key: "km", big: "kilometers", small: "meters", factor: 1000 },
-  { key: "kg", big: "kilograms", small: "grams", factor: 1000 },
+  { key: "hr", big: "hours", one: "hour", small: "minutes", factor: 60 },
+  { key: "ft", big: "feet", one: "foot", small: "inches", factor: 12 },
+  { key: "km", big: "kilometers", one: "kilometer", small: "meters", factor: 1000 },
+  { key: "kg", big: "kilograms", one: "kilogram", small: "grams", factor: 1000 },
 ];
 
 export default function Lesson() {
@@ -37,7 +37,7 @@ export default function Lesson() {
 
           <div className="rounded-2xl border-2 border-[var(--line)] px-8 py-4 text-center">
             <div className="font-mono text-3xl font-black">
-              {value} {conv.big} = <span style={{ color: ACCENT }}>{result.toLocaleString()}</span> {conv.small}
+              {value} {value === 1 ? conv.one : conv.big} = <span style={{ color: ACCENT }}>{result.toLocaleString()}</span> {conv.small}
             </div>
             <div className="mt-1 font-mono text-sm text-[var(--ink-soft)]">{value} × {conv.factor} = {result.toLocaleString()}</div>
           </div>
@@ -65,7 +65,7 @@ export default function Lesson() {
 
       <h2>Multiply to go smaller</h2>
       <p>
-        Because 1 {conv.big.slice(0, -1)} = {conv.factor} {conv.small}, having{" "}
+        Because 1 {conv.one} = {conv.factor} {conv.small}, having{" "}
         {value} of them means {value} × {conv.factor} = {result.toLocaleString()}{" "}
         {conv.small}. Going the other way (small → big) you would divide.
       </p>

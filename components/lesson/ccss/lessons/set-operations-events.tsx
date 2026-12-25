@@ -35,13 +35,19 @@ export default function Lesson() {
           </div>
 
           <svg className="mx-auto h-auto max-w-full" width={260} height={170} viewBox="0 0 260 170" role="img" aria-label={o.name}>
-            <rect x={5} y={5} width={250} height={160} fill={o.outside ? ACCENT : "none"} fillOpacity={o.outside ? 0.2 : 0} stroke="var(--line)" strokeWidth={1.5} />
+            <rect x={5} y={5} width={250} height={160} fill="none" stroke="var(--line)" strokeWidth={1.5} />
             <defs>
               <clipPath id="aClip"><circle cx={100} cy={85} r={60} /></clipPath>
               <clipPath id="bClip"><circle cx={160} cy={85} r={60} /></clipPath>
+              {/* masks: white is kept, black is cut away */}
+              <mask id="outsideA"><rect x={5} y={5} width={250} height={160} fill="white" /><circle cx={100} cy={85} r={60} fill="black" /></mask>
+              <mask id="outsideB"><rect x={5} y={5} width={250} height={160} fill="white" /><circle cx={160} cy={85} r={60} fill="black" /></mask>
             </defs>
-            {/* A only */}
-            {o.a && <circle cx={100} cy={85} r={60} fill={ACCENT} fillOpacity={0.3} clipPath="url(#aClip)" />}
+            {/* everything outside A, including the part of B outside A */}
+            {o.outside && <rect x={5} y={5} width={250} height={160} fill={ACCENT} fillOpacity={0.3} mask="url(#outsideA)" />}
+            {/* A: all of it for a union, only the part outside B for "A only" */}
+            {o.a && !o.b && <circle cx={100} cy={85} r={60} fill={ACCENT} fillOpacity={0.3} mask="url(#outsideB)" />}
+            {o.a && o.b && <circle cx={100} cy={85} r={60} fill={ACCENT} fillOpacity={0.3} clipPath="url(#aClip)" />}
             {/* B only */}
             {o.b && !o.outside && <circle cx={160} cy={85} r={60} fill={ACCENT} fillOpacity={0.3} clipPath="url(#bClip)" />}
             {/* both */}

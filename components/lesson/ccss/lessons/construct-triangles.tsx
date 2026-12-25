@@ -23,7 +23,10 @@ export default function Lesson() {
   const vy = valid && vyRaw > 0 ? r2(Math.sqrt(vyRaw)) : 0;
 
   const pad = 20;
-  const w = a * S + 2 * pad;
+  // The third vertex can sit beyond either end of the base, so frame all of it.
+  const minX = Math.min(0, vx), maxX = Math.max(a, vx);
+  const x0 = pad - minX * S;
+  const w = (maxX - minX) * S + 2 * pad;
   const h = (vy || 3) * S + 2 * pad;
 
   return (
@@ -38,11 +41,11 @@ export default function Lesson() {
       <Figure caption="Set three side lengths. If they satisfy the triangle inequality, a unique triangle appears.">
         <div className="flex flex-col items-center gap-6">
           {valid ? (
-            <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} role="img" aria-label={`triangle ${a}, ${b}, ${c}`}>
-              <polygon points={`${pad},${h - pad} ${pad + a * S},${h - pad} ${pad + vx * S},${h - pad - vy * S}`} fill={FILL} fillOpacity={0.65} stroke="var(--ink)" strokeWidth={2} />
-              <text x={pad + (a * S) / 2} y={h - pad + 15} textAnchor="middle" fontSize={12} fontWeight={800} fill="var(--ink)" fontFamily="var(--font-mono)">{a}</text>
-              <text x={(pad + pad + vx * S) / 2 - 8} y={h - pad - (vy * S) / 2} fontSize={12} fontWeight={800} fill="var(--ink)" fontFamily="var(--font-mono)">{b}</text>
-              <text x={(pad + a * S + pad + vx * S) / 2 + 4} y={h - pad - (vy * S) / 2} fontSize={12} fontWeight={800} fill="var(--ink)" fontFamily="var(--font-mono)">{c}</text>
+            <svg className="mx-auto h-auto max-w-full" width={w} height={h} viewBox={`0 0 ${w} ${h}`} role="img" aria-label={`triangle ${a}, ${b}, ${c}`}>
+              <polygon points={`${x0},${h - pad} ${x0 + a * S},${h - pad} ${x0 + vx * S},${h - pad - vy * S}`} fill={FILL} fillOpacity={0.65} stroke="var(--ink)" strokeWidth={2} />
+              <text x={x0 + (a * S) / 2} y={h - pad + 15} textAnchor="middle" fontSize={12} fontWeight={800} fill="var(--ink)" fontFamily="var(--font-mono)">{a}</text>
+              <text x={x0 + (vx * S) / 2 - 8} y={h - pad - (vy * S) / 2} fontSize={12} fontWeight={800} fill="var(--ink)" fontFamily="var(--font-mono)">{b}</text>
+              <text x={x0 + ((a + vx) * S) / 2 + 4} y={h - pad - (vy * S) / 2} fontSize={12} fontWeight={800} fill="var(--ink)" fontFamily="var(--font-mono)">{c}</text>
             </svg>
           ) : (
             <div className="grid h-32 w-full max-w-xs place-items-center rounded-xl border-2 border-dashed border-[var(--band-early)] text-center">

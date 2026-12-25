@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { MathCheck } from "@/components/lesson/ccss/MathCheck";
 import { Figure } from "@/components/lesson/ccss/Figure";
+import { equalsText } from "@/components/lesson/ccss/lessonMath";
 
 const ACCENT = "var(--band-high)";
 const r2 = (n: number) => Math.round(n * 1000) / 1000;
@@ -40,7 +41,7 @@ export default function Lesson() {
           </div>
 
           <div className="rounded-2xl border-2 px-6 py-2 text-center font-mono" style={{ borderColor: ACCENT }}>
-            P(sum = {highlight}) = {WAYS[highlight - 2]}/36 = <strong style={{ color: ACCENT }}>{r2(prob(highlight))}</strong>
+            P(sum = {highlight}) = {WAYS[highlight - 2]}/36 <strong style={{ color: ACCENT }}>{equalsText(prob(highlight), 3)}</strong>
           </div>
           <p className="m-0 text-xs text-[var(--ink-faint)]">All probabilities sum to 1 (36/36). Tap a bar.</p>
         </div>

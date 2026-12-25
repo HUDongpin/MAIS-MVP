@@ -47,6 +47,9 @@ export default function Lesson() {
     }
   }
 
+  // r^x stays above m·x for every x exactly when m < e·ln r.
+  const alwaysAbove = m < Math.E * Math.log(r);
+
   return (
     <div className="prose-lesson max-w-none">
       <p>
@@ -121,7 +124,9 @@ export default function Lesson() {
           </FigureScroll>
 
           <p className="m-0 text-center text-sm text-[var(--ink-soft)]">
-            {crossover !== null ? (
+            {alwaysAbove ? (
+              <>With these settings the exponential is above the line from the start, and the gap keeps growing. Try a steeper line to see it start behind.</>
+            ) : crossover !== null ? (
               <>By <strong>x = {crossover}</strong>, the exponential has already passed the line — and it never looks back.</>
             ) : (
               <>Within this window the line is still ahead — but push x further and the exponential always wins.</>
