@@ -8,9 +8,9 @@ The US curriculum follows the Common Core State Standards for Mathematics (CCSS)
 
 | State | Current coverage |
 | --- | --- |
-| California | Textbook and lesson beta, with practice from Kindergarten to G12. Adaptive practice is open for Kindergarten to G5. |
-| Arkansas | Standards-aligned practice for Kindergarten to G5 |
-| Florida | B.E.S.T. standards-aligned textbook beta for G6 to G8 |
+| California | Textbook and lesson beta, with practice from Kindergarten to G12. Adaptive practice is open for Kindergarten to G5. This is the only US state offered at sign-up. |
+| Arkansas | Standards-aligned practice questions for Kindergarten to G5; not offered on the sign-up or login pages yet |
+| Florida | B.E.S.T. standards-aligned textbook for G6 to G8 in preparation; not open to learners yet |
 | North Carolina | In preparation; not open to learners yet |
 
 K3 to G12 is the target range. The grade selector currently starts at Kindergarten, so the K3 and K4 (preschool) levels still need to be added.
