@@ -1461,9 +1461,9 @@
           "zhHans": "circle"
         },
         {
-          "en": "diamond",
-          "zh": "diamond",
-          "zhHans": "diamond"
+          "en": "oval",
+          "zh": "oval",
+          "zhHans": "oval"
         }
       ],
       "answer": "square",
@@ -1607,9 +1607,9 @@
           "zhHans": "straight line"
         },
         {
-          "en": "pentagon",
-          "zh": "pentagon",
-          "zhHans": "pentagon"
+          "en": "oval",
+          "zh": "oval",
+          "zhHans": "oval"
         }
       ],
       "answer": "square",
@@ -10520,9 +10520,9 @@
       "manualQaStatus": "accepted-ccss-textbook-hand-check",
       "type": "fill-in",
       "prompt": {
-        "en": "Each 📕 stands for 5 books. A row shows 4 books. How many books is that?",
-        "zh": "Each 📕 stands for 5 books. A row shows 4 books. How many books is that?",
-        "zhHans": "Each 📕 stands for 5 books. A row shows 4 books. How many books is that?"
+        "en": "Each 📕 stands for 5 books. A row shows 4 📕. How many books is that?",
+        "zh": "Each 📕 stands for 5 books. A row shows 4 📕. How many books is that?",
+        "zhHans": "Each 📕 stands for 5 books. A row shows 4 📕. How many books is that?"
       },
       "answer": "20",
       "acceptedAnswers": [
@@ -12700,9 +12700,9 @@
       "manualQaStatus": "accepted-ccss-textbook-hand-check",
       "type": "multiple-choice",
       "prompt": {
-        "en": "The 3 in the hundreds place is worth how many times the 3 in the tens place?",
-        "zh": "The 3 in the hundreds place is worth how many times the 3 in the tens place?",
-        "zhHans": "The 3 in the hundreds place is worth how many times the 3 in the tens place?"
+        "en": "In 330, the 3 in the hundreds place is worth how many times the 3 in the tens place?",
+        "zh": "In 330, the 3 in the hundreds place is worth how many times the 3 in the tens place?",
+        "zhHans": "In 330, the 3 in the hundreds place is worth how many times the 3 in the tens place?"
       },
       "options": [
         {
@@ -33236,9 +33236,9 @@
       "manualQaStatus": "accepted-ccss-textbook-hand-check",
       "type": "multiple-choice",
       "prompt": {
-        "en": "The Fundamental Theorem of Algebra says a degree-n polynomial has…",
-        "zh": "The Fundamental Theorem of Algebra says a degree-n polynomial has…",
-        "zhHans": "The Fundamental Theorem of Algebra says a degree-n polynomial has…"
+        "en": "Counting multiplicity, the Fundamental Theorem of Algebra says a polynomial of degree n ≥ 1 has…",
+        "zh": "Counting multiplicity, the Fundamental Theorem of Algebra says a polynomial of degree n ≥ 1 has…",
+        "zhHans": "Counting multiplicity, the Fundamental Theorem of Algebra says a polynomial of degree n ≥ 1 has…"
       },
       "options": [
         {
@@ -37510,9 +37510,9 @@
       "manualQaStatus": "accepted-ccss-textbook-hand-check",
       "type": "multiple-choice",
       "prompt": {
-        "en": "The solution of a linear inequality is a…",
-        "zh": "The solution of a linear inequality is a…",
-        "zhHans": "The solution of a linear inequality is a…"
+        "en": "The graph of all solutions of a linear inequality in two variables is a…",
+        "zh": "The graph of all solutions of a linear inequality in two variables is a…",
+        "zhHans": "The graph of all solutions of a linear inequality in two variables is a…"
       },
       "options": [
         {
@@ -46116,9 +46116,9 @@
       "manualQaStatus": "accepted-ccss-textbook-hand-check",
       "type": "fill-in",
       "prompt": {
-        "en": "About what % is within 2 SDs?",
-        "zh": "About what % is within 2 SDs?",
-        "zhHans": "About what % is within 2 SDs?"
+        "en": "In a normal distribution, about what % of the data is within 2 SDs of the mean?",
+        "zh": "In a normal distribution, about what % of the data is within 2 SDs of the mean?",
+        "zhHans": "In a normal distribution, about what % of the data is within 2 SDs of the mean?"
       },
       "answer": "95",
       "acceptedAnswers": [

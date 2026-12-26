@@ -38958,9 +38958,9 @@
       "difficulty": "Challenge",
       "type": "short-answer",
       "prompt": {
-        "en": "Solve for x: 5x + 17 = 1x + 61.",
-        "zh": "Solve for x: 5x + 17 = 1x + 61.",
-        "zhHans": "Solve for x: 5x + 17 = 1x + 61."
+        "en": "Solve for x: 5x + 17 = x + 61.",
+        "zh": "Solve for x: 5x + 17 = x + 61.",
+        "zhHans": "Solve for x: 5x + 17 = x + 61."
       },
       "options": [],
       "answer": "11",
@@ -39226,9 +39226,9 @@
       "difficulty": "Foundation",
       "type": "short-answer",
       "prompt": {
-        "en": "Solve for x: 4x + 3 = 1x + 21.",
-        "zh": "Solve for x: 4x + 3 = 1x + 21.",
-        "zhHans": "Solve for x: 4x + 3 = 1x + 21."
+        "en": "Solve for x: 4x + 3 = x + 21.",
+        "zh": "Solve for x: 4x + 3 = x + 21.",
+        "zhHans": "Solve for x: 4x + 3 = x + 21."
       },
       "options": [],
       "answer": "6",
@@ -39579,9 +39579,9 @@
       "difficulty": "Foundation",
       "type": "multiple-choice",
       "prompt": {
-        "en": "Solve for x: 3x + 10 = 1x + 16.",
-        "zh": "Solve for x: 3x + 10 = 1x + 16.",
-        "zhHans": "Solve for x: 3x + 10 = 1x + 16."
+        "en": "Solve for x: 3x + 10 = x + 16.",
+        "zh": "Solve for x: 3x + 10 = x + 16.",
+        "zhHans": "Solve for x: 3x + 10 = x + 16."
       },
       "options": [
         {
@@ -40753,9 +40753,9 @@
       "difficulty": "Challenge",
       "type": "fill-in",
       "prompt": {
-        "en": "Solve for x: 3x + 22 = 1x + 52.",
-        "zh": "Solve for x: 3x + 22 = 1x + 52.",
-        "zhHans": "Solve for x: 3x + 22 = 1x + 52."
+        "en": "Solve for x: 3x + 22 = x + 52.",
+        "zh": "Solve for x: 3x + 22 = x + 52.",
+        "zhHans": "Solve for x: 3x + 22 = x + 52."
       },
       "options": [],
       "answer": "15",
@@ -40919,9 +40919,9 @@
       "difficulty": "Foundation",
       "type": "multiple-choice",
       "prompt": {
-        "en": "Solve for x: 3x + 11 = 1x + 19.",
-        "zh": "Solve for x: 3x + 11 = 1x + 19.",
-        "zhHans": "Solve for x: 3x + 11 = 1x + 19."
+        "en": "Solve for x: 3x + 11 = x + 19.",
+        "zh": "Solve for x: 3x + 11 = x + 19.",
+        "zhHans": "Solve for x: 3x + 11 = x + 19."
       },
       "options": [
         {
@@ -41104,9 +41104,9 @@
       "difficulty": "Core",
       "type": "short-answer",
       "prompt": {
-        "en": "Solve for x: 6x + 11 = 1x + 66.",
-        "zh": "Solve for x: 6x + 11 = 1x + 66.",
-        "zhHans": "Solve for x: 6x + 11 = 1x + 66."
+        "en": "Solve for x: 6x + 11 = x + 66.",
+        "zh": "Solve for x: 6x + 11 = x + 66.",
+        "zhHans": "Solve for x: 6x + 11 = x + 66."
       },
       "options": [],
       "answer": "11",
@@ -41991,9 +41991,9 @@
       "difficulty": "Foundation",
       "type": "multiple-choice",
       "prompt": {
-        "en": "Solve for x: 3x + 5 = 1x + 11.",
-        "zh": "Solve for x: 3x + 5 = 1x + 11.",
-        "zhHans": "Solve for x: 3x + 5 = 1x + 11."
+        "en": "Solve for x: 3x + 5 = x + 11.",
+        "zh": "Solve for x: 3x + 5 = x + 11.",
+        "zhHans": "Solve for x: 3x + 5 = x + 11."
       },
       "options": [
         {
@@ -42525,9 +42525,9 @@
       "difficulty": "Core",
       "type": "multiple-choice",
       "prompt": {
-        "en": "Solve for x: 7x + 16 = 1x + 28.",
-        "zh": "Solve for x: 7x + 16 = 1x + 28.",
-        "zhHans": "Solve for x: 7x + 16 = 1x + 28."
+        "en": "Solve for x: 7x + 16 = x + 28.",
+        "zh": "Solve for x: 7x + 16 = x + 28.",
+        "zhHans": "Solve for x: 7x + 16 = x + 28."
       },
       "options": [
         {
@@ -43115,9 +43115,9 @@
       "difficulty": "Foundation",
       "type": "short-answer",
       "prompt": {
-        "en": "For the line y = 4x + 0, what is the value of y when x = 4?",
-        "zh": "For the line y = 4x + 0, what is the value of y when x = 4?",
-        "zhHans": "For the line y = 4x + 0, what is the value of y when x = 4?"
+        "en": "For the line y = 4x, what is the value of y when x = 4?",
+        "zh": "For the line y = 4x, what is the value of y when x = 4?",
+        "zhHans": "For the line y = 4x, what is the value of y when x = 4?"
       },
       "options": [],
       "answer": "16",
@@ -43127,9 +43127,9 @@
         "y = 16"
       ],
       "explanation": {
-        "en": "y = 4×4 + 0 = 16.",
-        "zh": "y = 4×4 + 0 = 16.",
-        "zhHans": "y = 4×4 + 0 = 16."
+        "en": "y = 4×4 = 16.",
+        "zh": "y = 4×4 = 16.",
+        "zhHans": "y = 4×4 = 16."
       },
       "independentAnswer": "16",
       "independentSolution": "4*4+0 = 16",
@@ -63640,9 +63640,9 @@
       "difficulty": "Foundation",
       "type": "multiple-choice",
       "prompt": {
-        "en": "Given f(x) = 5x + 0, solve f(x) = 10.",
-        "zh": "Given f(x) = 5x + 0, solve f(x) = 10.",
-        "zhHans": "Given f(x) = 5x + 0, solve f(x) = 10."
+        "en": "Given f(x) = 5x, solve f(x) = 10.",
+        "zh": "Given f(x) = 5x, solve f(x) = 10.",
+        "zhHans": "Given f(x) = 5x, solve f(x) = 10."
       },
       "options": [
         {
@@ -63671,9 +63671,9 @@
         "2"
       ],
       "explanation": {
-        "en": "5x = 10 − 0 = 10, so x = 2.",
-        "zh": "5x = 10 − 0 = 10, so x = 2.",
-        "zhHans": "5x = 10 − 0 = 10, so x = 2."
+        "en": "5x = 10, so x = 2.",
+        "zh": "5x = 10, so x = 2.",
+        "zhHans": "5x = 10, so x = 2."
       },
       "independentAnswer": "2",
       "independentSolution": "x = (10-(0))/5 = 2",
@@ -64180,9 +64180,9 @@
       "difficulty": "Core",
       "type": "multiple-choice",
       "prompt": {
-        "en": "Given f(x) = 5x + 0, solve f(x) = 30.",
-        "zh": "Given f(x) = 5x + 0, solve f(x) = 30.",
-        "zhHans": "Given f(x) = 5x + 0, solve f(x) = 30."
+        "en": "Given f(x) = 5x, solve f(x) = 30.",
+        "zh": "Given f(x) = 5x, solve f(x) = 30.",
+        "zhHans": "Given f(x) = 5x, solve f(x) = 30."
       },
       "options": [
         {
@@ -64211,9 +64211,9 @@
         "6"
       ],
       "explanation": {
-        "en": "5x = 30 − 0 = 30, so x = 6.",
-        "zh": "5x = 30 − 0 = 30, so x = 6.",
-        "zhHans": "5x = 30 − 0 = 30, so x = 6."
+        "en": "5x = 30, so x = 6.",
+        "zh": "5x = 30, so x = 6.",
+        "zhHans": "5x = 30, so x = 6."
       },
       "independentAnswer": "6",
       "independentSolution": "x = (30-(0))/5 = 6",
@@ -64824,9 +64824,9 @@
       "difficulty": "Core",
       "type": "fill-in",
       "prompt": {
-        "en": "Given f(x) = 5x + 0, solve f(x) = 15.",
-        "zh": "Given f(x) = 5x + 0, solve f(x) = 15.",
-        "zhHans": "Given f(x) = 5x + 0, solve f(x) = 15."
+        "en": "Given f(x) = 5x, solve f(x) = 15.",
+        "zh": "Given f(x) = 5x, solve f(x) = 15.",
+        "zhHans": "Given f(x) = 5x, solve f(x) = 15."
       },
       "options": [],
       "answer": "3",
@@ -64836,9 +64836,9 @@
         "x = 3"
       ],
       "explanation": {
-        "en": "5x = 15 − 0 = 15, so x = 3.",
-        "zh": "5x = 15 − 0 = 15, so x = 3.",
-        "zhHans": "5x = 15 − 0 = 15, so x = 3."
+        "en": "5x = 15, so x = 3.",
+        "zh": "5x = 15, so x = 3.",
+        "zhHans": "5x = 15, so x = 3."
       },
       "independentAnswer": "3",
       "independentSolution": "x = (15-(0))/5 = 3",
@@ -65095,9 +65095,9 @@
       "difficulty": "Challenge",
       "type": "fill-in",
       "prompt": {
-        "en": "Given f(x) = 9x + 0, find f(5).",
-        "zh": "Given f(x) = 9x + 0, find f(5).",
-        "zhHans": "Given f(x) = 9x + 0, find f(5)."
+        "en": "Given f(x) = 9x, find f(5).",
+        "zh": "Given f(x) = 9x, find f(5).",
+        "zhHans": "Given f(x) = 9x, find f(5)."
       },
       "options": [],
       "answer": "45",
@@ -65106,9 +65106,9 @@
         "f(5)=45"
       ],
       "explanation": {
-        "en": "f(5) = 9×5 + 0 = 45.",
-        "zh": "f(5) = 9×5 + 0 = 45.",
-        "zhHans": "f(5) = 9×5 + 0 = 45."
+        "en": "f(5) = 9×5 = 45.",
+        "zh": "f(5) = 9×5 = 45.",
+        "zhHans": "f(5) = 9×5 = 45."
       },
       "independentAnswer": "45",
       "independentSolution": "9*5+0 = 45",
@@ -66709,9 +66709,9 @@
       "difficulty": "Challenge",
       "type": "multiple-choice",
       "prompt": {
-        "en": "For y = x² + 1x + 1, what is the value of y when x = 3?",
-        "zh": "For y = x² + 1x + 1, what is the value of y when x = 3?",
-        "zhHans": "For y = x² + 1x + 1, what is the value of y when x = 3?"
+        "en": "For y = x² + x + 1, what is the value of y when x = 3?",
+        "zh": "For y = x² + x + 1, what is the value of y when x = 3?",
+        "zhHans": "For y = x² + x + 1, what is the value of y when x = 3?"
       },
       "options": [
         {
@@ -66740,9 +66740,9 @@
         "13"
       ],
       "explanation": {
-        "en": "y = 3² + 1×3 + 1 = 9 + 3 + 1 = 13.",
-        "zh": "y = 3² + 1×3 + 1 = 9 + 3 + 1 = 13.",
-        "zhHans": "y = 3² + 1×3 + 1 = 9 + 3 + 1 = 13."
+        "en": "y = 3² + 3 + 1 = 9 + 3 + 1 = 13.",
+        "zh": "y = 3² + 3 + 1 = 9 + 3 + 1 = 13.",
+        "zhHans": "y = 3² + 3 + 1 = 9 + 3 + 1 = 13."
       },
       "independentAnswer": "13",
       "independentSolution": "3^2+1*3+1 = 13",
@@ -67246,9 +67246,9 @@
       "difficulty": "Exam",
       "type": "multiple-choice",
       "prompt": {
-        "en": "For y = x² + 3x + 0, what is the value of y when x = 3?",
-        "zh": "For y = x² + 3x + 0, what is the value of y when x = 3?",
-        "zhHans": "For y = x² + 3x + 0, what is the value of y when x = 3?"
+        "en": "For y = x² + 3x, what is the value of y when x = 3?",
+        "zh": "For y = x² + 3x, what is the value of y when x = 3?",
+        "zhHans": "For y = x² + 3x, what is the value of y when x = 3?"
       },
       "options": [
         {
@@ -67277,9 +67277,9 @@
         "18"
       ],
       "explanation": {
-        "en": "y = 3² + 3×3 + 0 = 9 + 9 + 0 = 18.",
-        "zh": "y = 3² + 3×3 + 0 = 9 + 9 + 0 = 18.",
-        "zhHans": "y = 3² + 3×3 + 0 = 9 + 9 + 0 = 18."
+        "en": "y = 3² + 3×3 = 9 + 9 = 18.",
+        "zh": "y = 3² + 3×3 = 9 + 9 = 18.",
+        "zhHans": "y = 3² + 3×3 = 9 + 9 = 18."
       },
       "independentAnswer": "18",
       "independentSolution": "3^2+3*3+0 = 18",
@@ -67349,9 +67349,9 @@
       "difficulty": "Core",
       "type": "fill-in",
       "prompt": {
-        "en": "For y = x² + 1x + 5, what is the value of y when x = 5?",
-        "zh": "For y = x² + 1x + 5, what is the value of y when x = 5?",
-        "zhHans": "For y = x² + 1x + 5, what is the value of y when x = 5?"
+        "en": "For y = x² + x + 5, what is the value of y when x = 5?",
+        "zh": "For y = x² + x + 5, what is the value of y when x = 5?",
+        "zhHans": "For y = x² + x + 5, what is the value of y when x = 5?"
       },
       "options": [],
       "answer": "35",
@@ -67360,9 +67360,9 @@
         "y=35"
       ],
       "explanation": {
-        "en": "y = 5² + 1×5 + 5 = 25 + 5 + 5 = 35.",
-        "zh": "y = 5² + 1×5 + 5 = 25 + 5 + 5 = 35.",
-        "zhHans": "y = 5² + 1×5 + 5 = 25 + 5 + 5 = 35."
+        "en": "y = 5² + 5 + 5 = 25 + 5 + 5 = 35.",
+        "zh": "y = 5² + 5 + 5 = 25 + 5 + 5 = 35.",
+        "zhHans": "y = 5² + 5 + 5 = 25 + 5 + 5 = 35."
       },
       "independentAnswer": "35",
       "independentSolution": "5^2+1*5+5 = 35",
@@ -67886,9 +67886,9 @@
       "difficulty": "Foundation",
       "type": "fill-in",
       "prompt": {
-        "en": "For y = x² − 4x + 0, what is the value of y when x = 4?",
-        "zh": "For y = x² − 4x + 0, what is the value of y when x = 4?",
-        "zhHans": "For y = x² − 4x + 0, what is the value of y when x = 4?"
+        "en": "For y = x² − 4x, what is the value of y when x = 4?",
+        "zh": "For y = x² − 4x, what is the value of y when x = 4?",
+        "zhHans": "For y = x² − 4x, what is the value of y when x = 4?"
       },
       "options": [],
       "answer": "0",
@@ -67897,9 +67897,9 @@
         "y=0"
       ],
       "explanation": {
-        "en": "y = 4² − 4×4 + 0 = 16 − 16 + 0 = 0.",
-        "zh": "y = 4² − 4×4 + 0 = 16 − 16 + 0 = 0.",
-        "zhHans": "y = 4² − 4×4 + 0 = 16 − 16 + 0 = 0."
+        "en": "y = 4² − 4×4 = 16 − 16 = 0.",
+        "zh": "y = 4² − 4×4 = 16 − 16 = 0.",
+        "zhHans": "y = 4² − 4×4 = 16 − 16 = 0."
       },
       "independentAnswer": "0",
       "independentSolution": "4^2+-4*4+0 = 0",
@@ -68774,9 +68774,9 @@
       "difficulty": "Challenge",
       "type": "short-answer",
       "prompt": {
-        "en": "For y = x² + 4x + 0, what is the value of y when x = 4?",
-        "zh": "For y = x² + 4x + 0, what is the value of y when x = 4?",
-        "zhHans": "For y = x² + 4x + 0, what is the value of y when x = 4?"
+        "en": "For y = x² + 4x, what is the value of y when x = 4?",
+        "zh": "For y = x² + 4x, what is the value of y when x = 4?",
+        "zhHans": "For y = x² + 4x, what is the value of y when x = 4?"
       },
       "options": [],
       "answer": "32",
@@ -68785,9 +68785,9 @@
         "y=32"
       ],
       "explanation": {
-        "en": "y = 4² + 4×4 + 0 = 16 + 16 + 0 = 32.",
-        "zh": "y = 4² + 4×4 + 0 = 16 + 16 + 0 = 32.",
-        "zhHans": "y = 4² + 4×4 + 0 = 16 + 16 + 0 = 32."
+        "en": "y = 4² + 4×4 = 16 + 16 = 32.",
+        "zh": "y = 4² + 4×4 = 16 + 16 = 32.",
+        "zhHans": "y = 4² + 4×4 = 16 + 16 = 32."
       },
       "independentAnswer": "32",
       "independentSolution": "4^2+4*4+0 = 32",
@@ -69393,9 +69393,9 @@
       "difficulty": "Core",
       "type": "multiple-choice",
       "prompt": {
-        "en": "For y = x² + 0x + 3, what is the value of y when x = 2?",
-        "zh": "For y = x² + 0x + 3, what is the value of y when x = 2?",
-        "zhHans": "For y = x² + 0x + 3, what is the value of y when x = 2?"
+        "en": "For y = x² + 3, what is the value of y when x = 2?",
+        "zh": "For y = x² + 3, what is the value of y when x = 2?",
+        "zhHans": "For y = x² + 3, what is the value of y when x = 2?"
       },
       "options": [
         {
@@ -69424,9 +69424,9 @@
         "7"
       ],
       "explanation": {
-        "en": "y = 2² + 0×2 + 3 = 4 + 0 + 3 = 7.",
-        "zh": "y = 2² + 0×2 + 3 = 4 + 0 + 3 = 7.",
-        "zhHans": "y = 2² + 0×2 + 3 = 4 + 0 + 3 = 7."
+        "en": "y = 2² + 3 = 4 + 3 = 7.",
+        "zh": "y = 2² + 3 = 4 + 3 = 7.",
+        "zhHans": "y = 2² + 3 = 4 + 3 = 7."
       },
       "independentAnswer": "7",
       "independentSolution": "2^2+0*2+3 = 7",
@@ -97764,9 +97764,9 @@
       "difficulty": "Challenge",
       "type": "short-answer",
       "prompt": {
-        "en": "Let f(x) = 2x + 0. What is f⁻¹(26)?",
-        "zh": "Let f(x) = 2x + 0. What is f⁻¹(26)?",
-        "zhHans": "Let f(x) = 2x + 0. What is f⁻¹(26)?"
+        "en": "Let f(x) = 2x. What is f⁻¹(26)?",
+        "zh": "Let f(x) = 2x. What is f⁻¹(26)?",
+        "zhHans": "Let f(x) = 2x. What is f⁻¹(26)?"
       },
       "options": [],
       "answer": "13",
@@ -97774,9 +97774,9 @@
         "13"
       ],
       "explanation": {
-        "en": "Solve 2x + 0 = 26: x = (26 − 0) ÷ 2 = 13.",
-        "zh": "Solve 2x + 0 = 26: x = (26 − 0) ÷ 2 = 13.",
-        "zhHans": "Solve 2x + 0 = 26: x = (26 − 0) ÷ 2 = 13."
+        "en": "Solve 2x = 26: x = 26 ÷ 2 = 13.",
+        "zh": "Solve 2x = 26: x = 26 ÷ 2 = 13.",
+        "zhHans": "Solve 2x = 26: x = 26 ÷ 2 = 13."
       },
       "independentAnswer": "13",
       "independentSolution": "(26-(0))/2 = 13",
@@ -97949,9 +97949,9 @@
       "difficulty": "Foundation",
       "type": "fill-in",
       "prompt": {
-        "en": "Let f(x) = 3x + 0. What is f⁻¹(18)?",
-        "zh": "Let f(x) = 3x + 0. What is f⁻¹(18)?",
-        "zhHans": "Let f(x) = 3x + 0. What is f⁻¹(18)?"
+        "en": "Let f(x) = 3x. What is f⁻¹(18)?",
+        "zh": "Let f(x) = 3x. What is f⁻¹(18)?",
+        "zhHans": "Let f(x) = 3x. What is f⁻¹(18)?"
       },
       "options": [],
       "answer": "6",
@@ -97959,9 +97959,9 @@
         "6"
       ],
       "explanation": {
-        "en": "Solve 3x + 0 = 18: x = (18 − 0) ÷ 3 = 6.",
-        "zh": "Solve 3x + 0 = 18: x = (18 − 0) ÷ 3 = 6.",
-        "zhHans": "Solve 3x + 0 = 18: x = (18 − 0) ÷ 3 = 6."
+        "en": "Solve 3x = 18: x = 18 ÷ 3 = 6.",
+        "zh": "Solve 3x = 18: x = 18 ÷ 3 = 6.",
+        "zhHans": "Solve 3x = 18: x = 18 ÷ 3 = 6."
       },
       "independentAnswer": "6",
       "independentSolution": "(18-(0))/3 = 6",
@@ -104799,9 +104799,9 @@
       "difficulty": "Exam",
       "type": "fill-in",
       "prompt": {
-        "en": "What is the amplitude of y = 4 sin(1x)?",
-        "zh": "What is the amplitude of y = 4 sin(1x)?",
-        "zhHans": "What is the amplitude of y = 4 sin(1x)?"
+        "en": "What is the amplitude of y = 4 sin(x)?",
+        "zh": "What is the amplitude of y = 4 sin(x)?",
+        "zhHans": "What is the amplitude of y = 4 sin(x)?"
       },
       "options": [],
       "answer": "4",
@@ -105146,9 +105146,9 @@
       "difficulty": "Exam",
       "type": "short-answer",
       "prompt": {
-        "en": "What is the amplitude of y = 2 sin(1x)?",
-        "zh": "What is the amplitude of y = 2 sin(1x)?",
-        "zhHans": "What is the amplitude of y = 2 sin(1x)?"
+        "en": "What is the amplitude of y = 2 sin(x)?",
+        "zh": "What is the amplitude of y = 2 sin(x)?",
+        "zhHans": "What is the amplitude of y = 2 sin(x)?"
       },
       "options": [],
       "answer": "2",
@@ -105227,9 +105227,9 @@
       "difficulty": "Foundation",
       "type": "multiple-choice",
       "prompt": {
-        "en": "What is the amplitude of y = 5 sin(1x)?",
-        "zh": "What is the amplitude of y = 5 sin(1x)?",
-        "zhHans": "What is the amplitude of y = 5 sin(1x)?"
+        "en": "What is the amplitude of y = 5 sin(x)?",
+        "zh": "What is the amplitude of y = 5 sin(x)?",
+        "zhHans": "What is the amplitude of y = 5 sin(x)?"
       },
       "options": [
         {
@@ -106123,9 +106123,9 @@
       "difficulty": "Challenge",
       "type": "fill-in",
       "prompt": {
-        "en": "What is the amplitude of y = 5 sin(1x)?",
-        "zh": "What is the amplitude of y = 5 sin(1x)?",
-        "zhHans": "What is the amplitude of y = 5 sin(1x)?"
+        "en": "What is the amplitude of y = 5 sin(x)?",
+        "zh": "What is the amplitude of y = 5 sin(x)?",
+        "zhHans": "What is the amplitude of y = 5 sin(x)?"
       },
       "options": [],
       "answer": "5",
@@ -107264,9 +107264,9 @@
       "difficulty": "Challenge",
       "type": "short-answer",
       "prompt": {
-        "en": "What is the amplitude of y = 3 sin(1x)?",
-        "zh": "What is the amplitude of y = 3 sin(1x)?",
-        "zhHans": "What is the amplitude of y = 3 sin(1x)?"
+        "en": "What is the amplitude of y = 3 sin(x)?",
+        "zh": "What is the amplitude of y = 3 sin(x)?",
+        "zhHans": "What is the amplitude of y = 3 sin(x)?"
       },
       "options": [],
       "answer": "3",
@@ -107345,9 +107345,9 @@
       "difficulty": "Core",
       "type": "multiple-choice",
       "prompt": {
-        "en": "What is the amplitude of y = 6 sin(1x)?",
-        "zh": "What is the amplitude of y = 6 sin(1x)?",
-        "zhHans": "What is the amplitude of y = 6 sin(1x)?"
+        "en": "What is the amplitude of y = 6 sin(x)?",
+        "zh": "What is the amplitude of y = 6 sin(x)?",
+        "zhHans": "What is the amplitude of y = 6 sin(x)?"
       },
       "options": [
         {
@@ -107529,9 +107529,9 @@
       "difficulty": "Core",
       "type": "short-answer",
       "prompt": {
-        "en": "What is the amplitude of y = 3 sin(1x)?",
-        "zh": "What is the amplitude of y = 3 sin(1x)?",
-        "zhHans": "What is the amplitude of y = 3 sin(1x)?"
+        "en": "What is the amplitude of y = 3 sin(x)?",
+        "zh": "What is the amplitude of y = 3 sin(x)?",
+        "zhHans": "What is the amplitude of y = 3 sin(x)?"
       },
       "options": [],
       "answer": "3",
@@ -120594,9 +120594,9 @@
       "difficulty": "Foundation",
       "type": "fill-in",
       "prompt": {
-        "en": "The polynomial (x + 1)(x + 2)(x − 0) = 0 has three roots. What is the sum of the roots?",
-        "zh": "The polynomial (x + 1)(x + 2)(x − 0) = 0 has three roots. What is the sum of the roots?",
-        "zhHans": "The polynomial (x + 1)(x + 2)(x − 0) = 0 has three roots. What is the sum of the roots?"
+        "en": "The polynomial x(x + 1)(x + 2) = 0 has three roots. What is the sum of the roots?",
+        "zh": "The polynomial x(x + 1)(x + 2) = 0 has three roots. What is the sum of the roots?",
+        "zhHans": "The polynomial x(x + 1)(x + 2) = 0 has three roots. What is the sum of the roots?"
       },
       "options": [],
       "answer": "-3",
@@ -121732,9 +121732,9 @@
       "difficulty": "Exam",
       "type": "short-answer",
       "prompt": {
-        "en": "The polynomial (x + 4)(x − 2)(x − 0) = 0 has three roots. What is the sum of the roots?",
-        "zh": "The polynomial (x + 4)(x − 2)(x − 0) = 0 has three roots. What is the sum of the roots?",
-        "zhHans": "The polynomial (x + 4)(x − 2)(x − 0) = 0 has three roots. What is the sum of the roots?"
+        "en": "The polynomial x(x + 4)(x − 2) = 0 has three roots. What is the sum of the roots?",
+        "zh": "The polynomial x(x + 4)(x − 2) = 0 has three roots. What is the sum of the roots?",
+        "zhHans": "The polynomial x(x + 4)(x − 2) = 0 has three roots. What is the sum of the roots?"
       },
       "options": [],
       "answer": "-2",

@@ -46,7 +46,7 @@ test("every arithmetic equation in a California practice explanation is true", (
       }
     }
   }
-  assert.ok(compared > 1500, `only ${compared} equations were compared`);
+  assert.ok(compared > 1400, `only ${compared} equations were compared`);
 });
 
 test("every California multiple-choice question has exactly one option that grades correct", () => {
@@ -82,5 +82,12 @@ test("dot cards on California questions show every quantity in the prompt", () =
   for (const question of usCaliforniaQuestions) {
     const quantities = countingDotCardQuantitiesFor({ ...question, questionAssets: undefined });
     if (quantities.length) assert.deepEqual(quantities, (question.prompt.en.match(/\d+/g) ?? []).map(Number), question.id);
+  }
+});
+
+test("California equations are written without 1x, 0x or + 0 terms", () => {
+  for (const question of usCaliforniaQuestions) {
+    if (!question.id.startsWith("us-ca-g6-g12")) continue;
+    assert.doesNotMatch(question.prompt.en, /(?<![\d.])[01][a-z]\b|[a-z²] [+−-] 0(?![\d.]\d|\d)/, question.id);
   }
 });

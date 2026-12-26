@@ -54,9 +54,9 @@ No stored answer was wrong.
 
 ## Open items
 
-- **Independent re-review:** 20 textbook items changed. Review digests were not re-signed. `audit-us-ca-ccss-textbook-k5-independent.mjs` passes on `main` and now reports three unreviewed items: `compose-2d-q02`, `shape-hierarchy-q03`, `compare-decimals-q03`. The other digest audits already failed on `main`.
+- **Independent re-review:** done for the seven K–5 items that `audit-us-ca-ccss-textbook-k5-independent.mjs` bound to older wording (see "K–5 re-review" below); that audit passes again, 336 of 336. The other digest audits already failed on `main` and were not re-signed.
 - **Do not re-run `build-ccss-practice-pack.mjs` as is.** Its source lacks the nine reviewed data displays, so it overwrites them with older text.
-- **Not changed (style, not math):** "1x", "(x − 0)", "1 units", repeated equalities such as "1/9 = 1/9", and very short explanations.
+- **Not changed (style, not math):** "1 units", repeated equalities such as "1/9 = 1/9", and very short explanations.
 - **Chapter checks:** all 105 answers are correct. Two explanations in `ccss-textbook-claude-v1` write "=" for a rounded value (8.33, 4.33). Left alone because the CA004 review covers that file's lessons.
 
 ## Regression test
@@ -78,7 +78,7 @@ A separately written solver re-solved all 1,500 generated questions from their p
 
 ### Graphs
 
-Before: 9 of 2,310 questions had a figure. Now: 1,347 (896 generated, 451 textbook). The 359 textbook questions without one were listed and read again; they are arithmetic, algebra steps, vocabulary, or questions where the figure would be the answer. The 604 generated questions without one were grouped by template and judged the same way: equations, conversions, function values, discriminants, logarithms and probability or statistics facts.
+Before: 9 of 2,310 questions had a figure. Now: 1,347 (896 generated, 451 textbook; the third pass swapped three figures out and three in). The 359 textbook questions without one were listed and read again; they are arithmetic, algebra steps, vocabulary, or questions where the figure would be the answer. The 604 generated questions without one were grouped by template and judged the same way: equations, conversions, function values, discriminants, logarithms and probability or statistics facts.
 
 - **Rule:** a question gets a figure when it is about a shape, angle, coordinates, graph, plotted data, number-line position, clock, or a counting or fraction model. Plain arithmetic, algebraic manipulation and vocabulary do not.
 - **No answers given away:** unknown measures are drawn as "?". Some graphs, such as a parabola in a vertex question, can be read for the answer, as in class.
@@ -90,3 +90,28 @@ Before: 9 of 2,310 questions had a figure. Now: 1,347 (896 generated, 451 textbo
 - `components/practice/californiaPracticeGraphs.test.ts` measures the finished drawings and compares them with the prompts: curves, points, angles, side ratios, scale factors, data values, clock hands.
 - Every textbook figure and up to three per generated template were viewed in light mode, and a sample in dark mode. The production build passes.
 - In the running app, on the final state: the API returned all 2,310 questions with the expected figure, and the Practice page rendered 195 different questions (15 per grade, desktop and phone widths) correctly with no page errors. The demo student is fixed to Grade 1, so other grades were shown by changing the grade in the page's question request. All 64 lesson pages were checked just before the last 104 generated figures were added.
+
+## Third pass (2026-12-26): separate AI review
+
+A separate AI reviewer, given the questions but not this record, solved the five items corrected in the second pass and passed them all. It judged which of 896 question templates need a figure before seeing which have one, then compared descriptions, labels and data for up to two figures per template. It did not look at rendered images. It found no wrong stored answer and no figure that contradicts its question. Acted on:
+
+| Finding | Fix |
+|---|---|
+| scaled-graphs-q01 | "A row shows 4 books" → 4 📕 |
+| normal-distribution-q02 | Never said the data is normal → stated |
+| graph-inequalities-q01 | Half-plane needs an inequality in two variables → stated |
+| place-value-relationship-q01 | Gave no number → "In 330, …" |
+| complex-solutions-q03 | "Exactly n roots" needs multiplicity and n ≥ 1 → stated |
+| flat-shapes-q02, compose-shapes-q01 | Options "diamond" and "pentagon" were defensible → oval |
+| 30 generated questions | "1x", "0x", "+ 0", "(x − 0)" → simplified |
+| money-q01, money-q02, measure-with-ruler-q03 | No figure → coins, and a ruler not yet lined up |
+| congruence-q03, remainder-theorem-q03, systems-elimination-q03 | Figure gave the answer → removed |
+| complex-plane-q02 | Figure drew the parallelogram asked for → only z and w |
+
+Not acted on: templates it rated optional, parabola and sine graphs that can be read for the answer, and two option lists with an easily excluded choice.
+
+## K–5 re-review (2026-12-26): second AI reviewer
+
+At the owner's request, a new AI reviewer derived the answers to the seven changed K–5 items from the prompt, options and diagram only, without stored answers or this record. This is an AI review, not a human one. All seven resolved to one answer, matching the stored answers, and the review ledger holds its answers, reasons and digests: `compose-2d-q02`, `shape-hierarchy-q03`, `compare-decimals-q03`, `flat-shapes-q02`, `compose-shapes-q01`, `scaled-graphs-q01`, `place-value-relationship-q01`.
+
+Notes left open, none of them a math error: `flat-shapes-q02` names its answer in the prompt ("A square … is still a…"); `compare-decimals-q03` has one option that does not fit the sentence; `compose-2d-q02` and `compose-shapes-q01` are true for suitable shapes only, which "can" allows.

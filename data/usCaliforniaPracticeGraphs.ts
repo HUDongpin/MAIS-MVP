@@ -374,9 +374,9 @@ const generatedRules: Rule[] = [
       curves: [{ f: (x) => y1 + slope * (x - x1) }]
     });
   }],
-  [/^For the line y = (\d*)x ([+-]) (\d+), what is the value of y when x = (\d+)/, ([, m, sign, b, at]) => {
-    const [slope, intercept, last] = [Number(m || 1), signed(sign, b), Number(at) + 2];
-    const equation = `y = ${m}x ${sign === "-" ? "−" : "+"} ${b}`;
+  [/^For the line y = (\d*)x(?: ([+-]) (\d+))?, what is the value of y when x = (\d+)/, ([, m, sign, b, at]) => {
+    const [slope, intercept, last] = [Number(m || 1), b ? signed(sign, b) : 0, Number(at) + 2];
+    const equation = `y = ${m}x${b ? ` ${sign === "-" ? "−" : "+"} ${b}` : ""}`;
     return graph({
       x: [0, last],
       y: [Math.min(0, intercept), slope * last + intercept],
@@ -485,8 +485,8 @@ const generatedRules: Rule[] = [
     const [centre, top] = [-signed(side, h), signed(sign, k)];
     return parabola(-1, centre, top, `f(x) = −(x ${side === "-" ? "−" : "+"} ${h})² ${sign === "-" ? "−" : "+"} ${k}`, Math.sqrt(Math.abs(top)) + 1, [Math.min(-1, top - 2), Math.max(1, top * 1.15)]);
   }],
-  [/^For y = x² ([+-]) (\d+)x ([+-]) (\d+), what is the value of y when x = (\d+)/, ([, bSign, b, cSign, c, at]) => {
-    const [linear, constant, last] = [signed(bSign, b), signed(cSign, c), Number(at) + 1];
+  [/^For y = (x²(?: ([+-]) (\d*)x)?(?: ([+-]) (\d+))?), what is the value of y when x = (\d+)/, ([, rule, bSign, b, cSign, c, at]) => {
+    const [linear, constant, last] = [bSign ? signed(bSign, b || "1") : 0, cSign ? signed(cSign, c) : 0, Number(at) + 1];
     const f = (x: number) => x * x + linear * x + constant;
     const vertex = -linear / 2;
     const left = Math.min(-1, Math.floor(vertex) - 1);
@@ -494,7 +494,7 @@ const generatedRules: Rule[] = [
       x: [left, last],
       y: [Math.min(0, f(vertex)), Math.max(f(last), f(vertex) + 6)],
       curves: [{ f }],
-      alt: `Graph of y = x² ${bSign === "-" ? "−" : "+"} ${b}x ${cSign === "-" ? "−" : "+"} ${c}.`
+      alt: `Graph of y = ${rule.replace(/-/g, "−")}.`
     });
   }],
   [/^Let f\(x\) = x² and g\(x\) = f\(x ([+-]) (\d+)\) ([+-]) (\d+)\. What is g\((-?\d+)\)/, ([, side, h, sign, k, at]) => {
@@ -647,6 +647,29 @@ function shapeRow(shapes: { points: XY[]; fill?: "blue" | "orange" | "red" }[], 
   const pen = new ScenePen(280, height);
   for (const { points, fill = "blue" } of shapes) pen.path(points, { closed: true, fill, stroke: fill, width: 2.2 });
   return pen.done(alt);
+}
+
+/** Coins named, not valued: the value is what the question asks for. */
+function coins(names: ("dime" | "quarter")[], alt: string) {
+  const pen = new ScenePen(280, 90);
+  const step = 74;
+  names.forEach((name, index) => {
+    const x = 140 + step * (index - (names.length - 1) / 2);
+    const r = name === "quarter" ? 33 : 25;
+    pen.circle(x, 45, r, { width: 2.2, fill: { tone: "orange", style: "soft" } }).circle(x, 45, r - 4, { stroke: "muted", width: 1 });
+    pen.text(x, 45, name, { size: 11 });
+  });
+  return pen.done(alt);
+}
+
+/** A pencil lying beside a ruler that has not been lined up with it yet. */
+function unalignedRuler() {
+  const pen = new ScenePen(280, 110);
+  pen.path([[24, 26], [128, 26], [144, 34], [128, 42], [24, 42]], { closed: true, stroke: "orange", fill: "orange", width: 2 });
+  pen.path([[62, 62], [270, 62], [270, 98], [62, 98]], { closed: true, width: 2 });
+  for (let half = 0; half <= 12; half += 1) pen.path([[70 + half * 16, 62], [70 + half * 16, half % 2 ? 68 : 74]], { width: 1.2 });
+  for (let inch = 0; inch <= 6; inch += 1) pen.text(70 + inch * 32, 86, String(inch), { size: 12 });
+  return pen.done("A pencil above a ruler numbered 0 to 6. The two are not lined up.");
 }
 
 function conic(kind: "parabola" | "ellipse" | "hyperbola", alt: string) {
@@ -1025,7 +1048,6 @@ const textbookFigures: Record<string, () => QuestionDiagram> = {
   "solve-quadratics-q01": () => graph({ x: [-1, 6], y: [-2, 8], curves: [{ f: (x) => x * x - 5 * x + 6 }], alt: "Graph of y = x² − 5x + 6." }),
   "solve-quadratics-q02": () => graph({ x: [-4, 4], y: [-1, 8], curves: [{ f: (x) => x * x + 2 }], alt: "Parabola that opens up and stays above the x-axis." }),
   "create-equations-q02": () => costGraph(5, 3, 7, ["Miles", "Cost ($)"], "Line graph of cost = 5 + 3 × miles."),
-  "systems-elimination-q03": () => graph({ x: [-1, 7], y: [-2, 7], equal: true, curves: [{ f: (x) => 7 - 2 * x, label: "2x + y = 7", labelAt: 1 }, { f: (x) => x - 2, tone: "orange", label: "x − y = 2", labelAt: 6 }], alt: "Graphs of 2x + y = 7 and x − y = 2." }),
   "linear-quadratic-systems-q01": () => lineAndParabola(),
   "linear-quadratic-systems-q03": () => lineAndParabola(),
   "graphs-and-solutions-q01": () => graph({ x: [-3, 5], y: [-3, 5], equal: true, curves: [{ f: (x) => 0.5 * x + 1 }], dots: [{ at: [2, 2] }], alt: "Graph of an equation with one point on it marked." }),
@@ -1040,12 +1062,11 @@ const textbookFigures: Record<string, () => QuestionDiagram> = {
   "quadratic-vertex-form-q03": () => parabola(1, -4, -1, "y = (x + 4)² − 1", 4, [-2, 9]),
   "exponential-vs-linear-q01": () => graph({ x: [0, 4], y: [0, 16], curves: [{ f: (x) => 2 ** x }], dots: ([[0, 1], [1, 2], [2, 4], [3, 8], [4, 16]] as XY[]).map((at) => ({ at })), alt: "Graph of y = 2^x with the points at x = 0, 1, 2, 3 and 4." }),
   "exponential-vs-linear-q03": () => graph({ x: [0, 5], y: [0, 32], curves: [{ f: (x) => 2 ** x, label: "exponential", labelAt: 4.2 }, { f: (x) => 3 * x + 2, tone: "orange", label: "linear", labelAt: 2.6 }], alt: "Graphs of an exponential function and a linear function on the same axes." }),
-  "remainder-theorem-q03": () => graph({ x: [-1, 6], y: [-4, 8], curves: [{ f: (x) => (x - 1) * (x - 4) }], alt: "Graph of p(x) = (x − 1)(x − 4)." }),
 
   // High school: complex numbers, vectors, matrices
   "complex-conjugates-q02": () => graph({ x: [-1, 5], y: [-1, 5], equal: true, xName: "Re", yName: "Im", curves: [{ points: [[0, 0], [3, 4]] }], dots: [{ at: [3, 4], label: "3 + 4i" }], alt: "Complex plane with 3 + 4i joined to the origin." }),
   "complex-plane-q01": () => graph({ x: [-4, 4], y: [-4, 4], equal: true, xName: "Re", yName: "Im", alt: "Empty complex plane with a real axis and an imaginary axis." }),
-  "complex-plane-q02": () => graph({ x: [-1, 7], y: [-1, 6], equal: true, xName: "Re", yName: "Im", curves: [{ points: [[0, 0], [4, 1]], arrow: "end" }, { points: [[0, 0], [2, 4]], arrow: "end", tone: "orange" }, { points: [[4, 1], [6, 5], [2, 4]], dashed: true, tone: "muted" }], dots: [{ at: [4, 1], label: "z" }, { at: [2, 4], label: "w" }, { at: [6, 5], label: "z + w" }], alt: "Arrows for z and w from the origin, with dashed copies of each leading to z + w." }),
+  "complex-plane-q02": () => graph({ x: [-1, 7], y: [-1, 6], equal: true, xName: "Re", yName: "Im", curves: [{ points: [[0, 0], [4, 1]], arrow: "end" }, { points: [[0, 0], [2, 4]], arrow: "end", tone: "orange" }], dots: [{ at: [4, 1], label: "z" }, { at: [2, 4], label: "w" }], alt: "Complex plane with arrows for z and w from the origin." }),
   "complex-plane-q03": () => graph({ x: [-1, 7], y: [-1, 6], equal: true, xName: "Re", yName: "Im", curves: [{ points: [[1, 1], [6, 4]] }], dots: [{ at: [1, 1], label: "z" }, { at: [6, 4], label: "w" }, { at: [3.5, 2.5], tone: "red" }], alt: "Complex plane with the segment from z to w and its midpoint marked." }),
   "vectors-q01": () => graph({ x: [0, 6], y: [0, 7], equal: true, curves: [{ points: [[1, 2], [4, 6]], arrow: "end" }], dots: [{ at: [1, 2], label: "(1, 2)" }, { at: [4, 6], label: "(4, 6)" }], alt: "Arrow from (1, 2) to (4, 6)." }),
   "vectors-q02": () => graph({ x: [-1, 5], y: [-1, 5], equal: true, curves: [{ points: [[0, 0], [3, 4]], arrow: "end", label: "⟨3, 4⟩" }], alt: "Arrow from the origin showing the vector ⟨3, 4⟩." }),
@@ -1169,6 +1190,9 @@ const textbookFigures: Record<string, () => QuestionDiagram> = {
   "shape-attributes-q01": () => regularPolygon(3, "A triangle."),
   "shape-attributes-q03": () => shapeRow([{ points: [[40, 112], [160, 112], [100, 16]], fill: "red" }, { points: [[196, 112], [240, 112], [218, 76]], fill: "blue" }], "A big red triangle and a small blue triangle."),
   "compose-2d-q03": () => shapeRow([{ points: [[100, 66], [180, 66], [180, 146], [100, 146]] }, { points: [[100, 62], [180, 62], [140, 18]], fill: "orange" }], "A shape built from a square and a triangle.", 160),
+  "money-q01": () => coins(["dime", "dime", "dime"], "Three dimes."),
+  "money-q02": () => coins(["quarter", "dime"], "One quarter and one dime."),
+  "measure-with-ruler-q03": () => unalignedRuler(),
   "measure-with-ruler-q01": () => lengthBars([{ length: 8, units: false, parts: [2, 2, 2, 2].map((length) => ({ length, label: "" })) }, { length: 8, units: true }], "Two bars of the same length, one marked in large units and one in small units."),
   "length-number-line-q03": () => numberLine({ range: [0, 10], step: 1, alt: "Number line from 0 to 10." }),
   "scaled-graphs-q03": () => pictureGraph([["Mon", 15], ["Tue", 25], ["Wed", 10]], "books", 5),
@@ -1209,7 +1233,6 @@ const textbookFigures: Record<string, () => QuestionDiagram> = {
   "construct-linear-function-q01": () => graph({ x: [0, 7], y: [0, 6], sketch: true, curves: [{ f: (x) => 0.55 * x + 1.5, label: "y = mx + b", labelAt: 4 }], dots: [{ at: [0, 1.5], label: "initial value" }], alt: "Line y = mx + b with its starting point on the y-axis marked as the initial value." }),
   "construct-linear-function-q03": () => graph({ x: [-1, 4], y: [-2, 18], curves: [{ f: (x) => 4 * x + 2, label: "y = 4x + 2", labelAt: 1.6 }], alt: "Graph of y = 4x + 2." }),
   "transformations-q02": () => trianglePair({ scale: 1, turn: true, alt: "A triangle and its image after a rotation." }),
-  "congruence-q03": () => trianglePair({ scale: 1.7, alt: "A triangle and a larger copy of it." }),
   "dilations-q03": () => trianglePair({ scale: 0.5, alt: "A triangle and its image under a dilation with 0 < k < 1." }),
   "transformations-as-functions-q02": () => trianglePair({ scale: 1, turn: true, alt: "A triangle and its image under a rigid motion." }),
   "trig-ratios-q03": () => geo({ points: { A: [0, 0], B: [4, 0], C: [4, 2.6], D: [8, 0], E: [8, 5.2] }, polygons: [{ ids: "ADE", fill: "orange" }, { ids: "ABC", fill: "blue" }], angles: [{ ids: "BAC", label: "θ" }, { ids: "ABC", right: true }, { ids: "ADE", right: true }], alt: "A small and a large right triangle sharing the same acute angle θ." }),

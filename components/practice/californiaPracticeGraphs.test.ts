@@ -118,7 +118,7 @@ test("every textbook figure belongs to a live question", () => {
 test("generated questions about something drawable all have a figure", () => {
   // The only templates without one: arithmetic, algebra and probability facts with nothing to draw.
   const nothingToDraw =
-    /^(A car travels|What is \d+% of|Evaluate the expression|Evaluate log|Evaluate p|Solve|Multiply and simplify: (?:.*÷|.*−|.*\(-|\d+\/\d+ × \d+\/\d+)|The probability that it rains|Two numbers have|The sum of three|Tickets cost|Given f|What is the discriminant|Let f\(x\) = \d*x [+−-]|A bacteria|Model f has|A population has mean|In a random sample|Convert|The polynomial|A raffle|A product sells|Profit is)/;
+    /^(A car travels|What is \d+% of|Evaluate the expression|Evaluate log|Evaluate p|Solve|Multiply and simplify: (?:.*÷|.*−|.*\(-|\d+\/\d+ × \d+\/\d+)|The probability that it rains|Two numbers have|The sum of three|Tickets cost|Given f|What is the discriminant|Let f\(x\) = \d*x(?: [+−-]|\.)|A bacteria|Model f has|A population has mean|In a random sample|Convert|The polynomial|A raffle|A product sells|Profit is)/;
   for (const question of generated) {
     if (!question.diagram) assert.match(question.prompt.en, nothingToDraw, question.id);
   }
@@ -142,8 +142,8 @@ test("figures do not print or describe a numeric answer", () => {
 });
 
 test("lines and curves pass through the values their equations give", () => {
-  for (const { question, match } of matching(/^For the line y = (\d*)x ([+-]) (\d+),/)) {
-    const [m, b] = [Number(match[1] || 1), Number(match[2] + match[3])];
+  for (const { question, match } of matching(/^For the line y = (\d*)x(?: ([+-]) (\d+))?,/)) {
+    const [m, b] = [Number(match[1] || 1), match[3] ? Number(match[2] + match[3]) : 0];
     curveIs(question, (x) => m * x + b);
   }
   for (const { question, numbers: [m, b] } of matching(/^A line of best fit .* ŷ = (\d+)x \+ (\d+)/)) curveIs(question, (x) => m * x + b);
@@ -156,8 +156,8 @@ test("lines and curves pass through the values their equations give", () => {
     const [h, k] = [Number(match[1] + match[2]), Number(match[3] + match[4])];
     curveIs(question, (x) => -((x + h) ** 2) + k);
   }
-  for (const { question, match } of matching(/^For y = x² ([+-]) (\d+)x ([+-]) (\d+)/)) {
-    const [b, c] = [Number(match[1] + match[2]), Number(match[3] + match[4])];
+  for (const { question, match } of matching(/^For y = x²(?: ([+-]) (\d*)x)?(?: ([+-]) (\d+))?,/)) {
+    const [b, c] = [match[1] ? Number(match[1] + (match[2] || "1")) : 0, match[4] ? Number(match[3] + match[4]) : 0];
     curveIs(question, (x) => x * x + b * x + c);
   }
   for (const { question, match } of matching(/^Let f\(x\) = x² and g\(x\) = f\(x ([+-]) (\d+)\) ([+-]) (\d+)/)) {
