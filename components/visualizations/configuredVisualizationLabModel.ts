@@ -10,7 +10,7 @@
  * Slider bounds for each template are in `three/configuredThreeDControls.ts`;
  * every reachable slider position must produce a distinct, honest state.
  */
-import { clamp } from "@/lib/math";
+import { clamp, formatNumber, roundedRelation } from "@/lib/math";
 
 /** Value range the statistics mean dial addresses. */
 export const statisticsValueRange = {
@@ -189,5 +189,178 @@ export function coordinateTransformState(value: number, comparison: number, mode
     // only on the three triangle vertices.
     transformPoint,
     transformedSvg: source.map((point) => toSvg(transformPoint(point)))
+  };
+}
+
+export type ConfiguredFunctionModeKey = "quadratic" | "wave" | "log-growth" | "exponential";
+
+/** The x-window of the function plots; the log-growth model is anchored to its left edge. */
+export const configuredFunctionDomain = { xMax: 2.5, xMin: -2.5 };
+
+/** "+ 3", "- 3" — a signed term to append after another one. */
+export function signedFormulaTerm(value: number, decimals = 0) {
+  return `${value >= 0 ? "+" : "-"} ${formatNumber(Math.abs(value), decimals)}`;
+}
+
+/**
+ * The one function model behind the 2D plot, the slider read-outs and the 3D
+ * scene. Every coefficient is a whole number of fifths, so the coefficient that
+ * is printed is exactly the coefficient that is plotted; the former value / 6
+ * printed "0.83x^2" beside a curve drawn with 5/6.
+ */
+export function configuredFunctionModel(value: number, comparison: number, mode: number) {
+  const verticalShift = comparison - 5;
+  const shift = signedFormulaTerm(verticalShift);
+  const modeKey: ConfiguredFunctionModeKey =
+    mode === 0 ? "quadratic" : mode === 1 ? "wave" : mode === 3 ? "exponential" : "log-growth";
+  const scaleParameter = mode === 1 ? (value * 4) / 5 : value / 5;
+  const scale = formatNumber(scaleParameter, 1);
+  const { xMin } = configuredFunctionDomain;
+
+  if (modeKey === "quadratic") {
+    return {
+      evaluate: (x: number) => scaleParameter * x * x + verticalShift,
+      formula: `y = ${scale === "1" ? "" : scale}x^2 ${shift}`,
+      modeKey,
+      scaleParameter,
+      scaleSymbol: "a",
+      verticalShift
+    };
+  }
+  if (modeKey === "wave") {
+    return {
+      evaluate: (x: number) => scaleParameter * Math.sin(1.4 * x) + verticalShift,
+      formula: `y = ${scale} sin(1.4x) ${shift}`,
+      modeKey,
+      scaleParameter,
+      scaleSymbol: "A",
+      verticalShift
+    };
+  }
+  if (modeKey === "exponential") {
+    return {
+      evaluate: (x: number) => scaleParameter * Math.pow(2, x) + verticalShift,
+      formula: `y = ${scale}·2^x ${shift}`,
+      modeKey,
+      scaleParameter,
+      scaleSymbol: "k",
+      verticalShift
+    };
+  }
+  return {
+    evaluate: (x: number) => 5 * Math.log(scaleParameter * (x - xMin) + 1) + verticalShift,
+    formula: `y = 5 ln(${scale === "1" ? "" : scale}(x + 2.5) + 1) ${shift}`,
+    modeKey,
+    scaleParameter,
+    scaleSymbol: "k",
+    verticalShift
+  };
+}
+
+/** Start and end of the number-line jump for the Count, Add and Compare modes. */
+export function numberLineRange(value: number, comparison: number, mode: number) {
+  const start = mode === 0 ? 0 : mode === 1 ? value : Math.min(value, comparison);
+  const end = mode === 0 ? value : mode === 1 ? value + comparison : Math.max(value, comparison);
+
+  return { end: clamp(end, 0, 18), start: clamp(start, 0, 18) };
+}
+
+export function arrayAreaCounts(value: number, comparison: number) {
+  const columns = clamp(Math.round(value), 0, 9);
+  const rows = clamp(Math.round(comparison), 0, 9);
+
+  return { area: rows * columns, columns, rows };
+}
+
+export function measurementUnits(value: number, comparison: number) {
+  const objectAUnits = clamp(Math.round(value), 0, 9);
+  const objectBUnits = clamp(Math.round(comparison), 0, 9);
+
+  return { difference: Math.abs(objectAUnits - objectBUnits), objectAUnits, objectBUnits };
+}
+
+export function equationBalanceSides(value: number, comparison: number) {
+  const leftValue = clamp(Math.round(value), 0, 9);
+  const rightValue = clamp(Math.round(comparison), 0, 9);
+
+  return { difference: leftValue - rightValue, leftValue, rightValue };
+}
+
+/** A whole number is printed exactly; any other root as "√41 ≈ 6.4". */
+export function squareRootLabel(squared: number, decimals = 2) {
+  const root = Math.sqrt(squared);
+  if (Number.isInteger(root)) return `${root}`;
+  return `√${formatNumber(squared, 0)} ≈ ${formatNumber(root, decimals)}`;
+}
+
+/** "= 2.5" when the rendered decimal is exact, "≈ 2.57" when it was rounded. */
+export function relationAndNumber(value: number, decimals = 2) {
+  const rendered = formatNumber(value, decimals);
+  return `${roundedRelation(value, rendered)} ${rendered}`;
+}
+
+export function rightTriangleSides(value: number, comparison: number) {
+  const legA = clamp(Math.round(value), 1, 9);
+  const legB = clamp(Math.round(comparison), 1, 9);
+  const hypotenuseSquared = legA * legA + legB * legB;
+
+  return {
+    hypotenuse: Math.sqrt(hypotenuseSquared),
+    hypotenuseLabel: squareRootLabel(hypotenuseSquared),
+    hypotenuseSquared,
+    legA,
+    legB
+  };
+}
+
+/** Money accrues at 12 per hour, so each 5-minute step is worth exactly 1. */
+export const clockMoneyHourlyRate = 12;
+
+export function clockMoneyValue(value: number, comparison: number) {
+  const hour = clamp(Math.round(value), 1, 12);
+  const minuteStep = clamp(Math.round(comparison), 0, 11);
+  const minute = minuteStep * 5;
+  const total = hour * clockMoneyHourlyRate + (minute * clockMoneyHourlyRate) / 60;
+
+  return { hour, minute, minuteStep, onesCoins: total % 10, tensCoins: Math.floor(total / 10), total };
+}
+
+export function vectorComponents(value: number, comparison: number) {
+  const x = value - 5;
+  const y = comparison - 5;
+  const zero = x === 0 && y === 0;
+
+  return {
+    // The zero vector has no direction, so it must not be reported as 0 degrees.
+    angleDegrees: zero ? null : ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360,
+    magnitude: Math.hypot(x, y),
+    magnitudeLabel: squareRootLabel(x * x + y * y),
+    x,
+    y
+  };
+}
+
+/** Each dial drives its own axis: a = 52..132 never drops below b = 22..52. */
+export function ellipseAxes(value: number, comparison: number) {
+  const semiMajor = 52 + value * 8;
+  const semiMinor = 22 + comparison * 3;
+
+  return { focalDistance: Math.sqrt(semiMajor ** 2 - semiMinor ** 2), semiMajor, semiMinor };
+}
+
+/** Normal density divided by its own peak, so 1 is the height above the mean. */
+export function relativeNormalDensity(x: number, mean: number, spread: number) {
+  return Math.exp(-(((x - mean) / spread) ** 2) / 2);
+}
+
+/** f(x) = (a/2)x^2 + 0.35, so f'(x) = ax and a is the constant second derivative. */
+export function calculusModel(value: number, comparison: number) {
+  const a = value / 10;
+
+  return {
+    a,
+    f: (x: number) => (a * x * x) / 2 + 0.35,
+    slope: (x: number) => a * x,
+    x0: calculusProbeX(comparison)
   };
 }

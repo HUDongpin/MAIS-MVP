@@ -240,6 +240,11 @@ function trim(v) {
   return (Object.is(n, -0) ? 0 : n).toString().replace('-', MINUS);
 }
 
+/* “=” only when the shown decimal IS the value; “≈” when it was rounded. */
+function rel(v) {
+  return Math.abs(Number(trim(v).replace(MINUS, '-')) - v) < 1e-9 ? '=' : '≈';
+}
+
 /* EDIT 5 — Equation display. Standard form with proper stacked fractions and
    careful sign handling. Denominators show the numeric squares (a = 5 ⇒ 25) so
    students connect the dial value to the number under the fraction bar. */
@@ -520,7 +525,7 @@ export default function EllipseLab() {
         const r1 = dist(px, py, f1x, f1y);
         const r2 = dist(px, py, f2x, f2y);
         const majSym = p.a >= p.b ? 'a' : 'b'; // the sum equals twice the SEMI-MAJOR axis
-        const txt = `PF₁ + PF₂ = ${r1.toFixed(1)} + ${r2.toFixed(1)} = ${(r1 + r2).toFixed(1)} = 2${majSym}`;
+        const txt = `PF₁ + PF₂ ≈ ${r1.toFixed(1)} + ${r2.toFixed(1)}, always 2${majSym} ${rel(r1 + r2)} ${trim(r1 + r2)}`;
         ctx.save();
         ctx.font = '12px ui-monospace, "SF Mono", Menlo, monospace';
         const tw = ctx.measureText(txt).width;
@@ -733,7 +738,7 @@ export default function EllipseLab() {
             </div>
             <div className="fact">
               <span className="fact-k">Semi-axes</span>
-              <span className="fact-v mono">{`a = ${trim(a)} · b = ${trim(b)}`}</span>
+              <span className="fact-v mono">{`a ${rel(a)} ${trim(a)} · b ${rel(b)} ${trim(b)}`}</span>
             </div>
             <div className="fact">
               <span className="fact-k">Shape</span>
@@ -750,12 +755,12 @@ export default function EllipseLab() {
             <div className="fact">
               <span className="fact-k">Eccentricity</span>
               <span className="fact-v mono">
-                {g.c < 1e-9 ? '0 · a circle' : g.eccentricity.toFixed(2)}
+                {g.c < 1e-9 ? '0 · a circle' : `${rel(g.eccentricity) === '≈' ? '≈ ' : ''}${trim(g.eccentricity)}`}
               </span>
             </div>
             <div className="fact">
               <span className="fact-k">Sum of focal radii</span>
-              <span className="fact-v mono">{`2${a >= b ? 'a' : 'b'} = ${trim(g.focalSum)} (constant)`}</span>
+              <span className="fact-v mono">{`2${a >= b ? 'a' : 'b'} ${rel(g.focalSum)} ${trim(g.focalSum)} (constant)`}</span>
             </div>
           </div>
 
@@ -992,7 +997,7 @@ export default function EllipseLab() {
           margin: 0;
         }
         /* stacked-fraction equation readout */
-        .eq {
+        :global(.elab .eq) {
           display: inline-flex;
           align-items: center;
           gap: 8px;
@@ -1001,24 +1006,24 @@ export default function EllipseLab() {
           font-size: 17px;
           font-weight: 600;
         }
-        .eq-op {
+        :global(.elab .eq-op) {
           font-weight: 600;
         }
-        .eq sup {
+        :global(.elab .eq sup) {
           font-size: 0.68em;
         }
-        .frac {
+        :global(.elab .frac) {
           display: inline-flex;
           flex-direction: column;
           align-items: center;
           vertical-align: middle;
         }
-        .frac-num {
+        :global(.elab .frac-num) {
           padding: 0 8px 2px;
           line-height: 1.2;
           border-bottom: 1.6px solid currentColor;
         }
-        .frac-den {
+        :global(.elab .frac-den) {
           padding: 2px 8px 0;
           line-height: 1.2;
         }

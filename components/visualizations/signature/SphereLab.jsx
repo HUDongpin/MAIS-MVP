@@ -344,6 +344,11 @@ function trim(v) {
   const n = Math.round(v * 1000) / 1000;
   return (Object.is(n, -0) ? 0 : n).toString().replace('-', MINUS);
 }
+
+/* “=” only when the shown decimal IS the value; “≈” when it was rounded. */
+function rel(v) {
+  return Math.abs(Number(trim(v).replace(MINUS, '-')) - v) < 1e-9 ? '=' : '≈';
+}
 function piStr(f) {
   if (f.n === 0) return '0';
   const head = f.n === 1 ? 'π' : f.n === -1 ? MINUS + 'π' : `${f.n}π`.replace('-', MINUS);
@@ -703,7 +708,7 @@ export default function SphereLab() {
       ctx.strokeText('O', Ocx - 6, Ocy + 3);
       ctx.fillText('O', Ocx - 6, Ocy + 3);
       ctx.restore();
-      label(narrowStage ? `every one is exactly r = ${trim(R)}` : `every one of these is exactly r = ${trim(R)}`, W / 2, H - 16, CARM);
+      label(narrowStage ? `every one is exactly r ${rel(R)} ${trim(R)}` : `every one of these is exactly r ${rel(R)} ${trim(R)}`, W / 2, H - 16, CARM);
     }
 
     /* ---- STEP: r, the great circle, the diameter -------------------------- */
@@ -724,7 +729,7 @@ export default function SphereLab() {
       ctx.arc(Ocx, Ocy, 3.5, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
-      label(`r = ${trim(R)}`, (Ocx + q[0]) / 2 + 16, (Ocy + q[1]) / 2 - 4, CARM);
+      label(`r ${rel(R)} ${trim(R)}`, (Ocx + q[0]) / 2 + 16, (Ocy + q[1]) / 2 - 4, CARM);
       label(
         narrowStage
           ? `2πr = ${piStr(LF.circC)} ≈ ${trim(LF.circ)}`
@@ -769,7 +774,7 @@ export default function SphereLab() {
       // inset already prints πρ² — a label here would just fight the figure.
       if (S.focus !== 'cavalieri') {
         const qc = rp([0, Y, 0]);
-        label(`ρ = ${trim(rho)}`, qc[0], qc[1] - 4, CARM);
+        label(`ρ ${rel(rho)} ${trim(rho)}`, qc[0], qc[1] - 4, CARM);
         label(
           narrowStage
             ? `cut = ${piStr(LF.sliceC)} ≈ ${trim(LF.sliceArea)}`
@@ -893,9 +898,9 @@ export default function SphereLab() {
          reserving a guessed column and letting the worst case spill. */
       const L1 = 'ρ²  +  y²  =  r²';
       const L2 = narrow
-        ? `${trim(LF.rho2)} + ${trim(Y * Y)} = ${trim(R * R)}`
+        ? `${trim(LF.rho2)} + ${trim(Y * Y)} ${rel(R * R)} ${trim(R * R)}`
         : `${trim(LF.rho2)}  +  ${trim(Y * Y)}  =  ${trim(R * R)}`;
-      const L3 = narrow ? `ρ = ${trim(LF.rho)}` : `ρ = √(r² − y²) = ${trim(LF.rho)}`;
+      const L3 = narrow ? `ρ ${rel(LF.rho)} ${trim(LF.rho)}` : `ρ = √(r² − y²) ${rel(LF.rho)} ${trim(LF.rho)}`;
       const L4 = narrow
         ? `cut = ${piStr(LF.sliceC)}`
         : `cut area = ${piStr(LF.sliceC)} ≈ ${trim(LF.sliceArea)}`;
@@ -1252,8 +1257,8 @@ export default function SphereLab() {
   /* the carmine headline equation, per step */
   const headline = (() => {
     if (focus === 'define') return 'every point exactly r from the centre';
-    if (focus === 'radius') return `r = ${trim(r)} · d = ${trim(F.diameter)}`;
-    if (focus === 'slice') return `ρ = √(r² − y²) = ${trim(F.rho)}`;
+    if (focus === 'radius') return `r ${rel(r)} ${trim(r)} · d ${rel(F.diameter)} ${trim(F.diameter)}`;
+    if (focus === 'slice') return `ρ = √(r² − y²) ${rel(F.rho)} ${trim(F.rho)}`;
     if (focus === 'cavalieri') return `V = 2πr³ − (2/3)πr³ = (4/3)πr³ = ${piStr(F.volC)}`;
     if (focus === 'surface') return `SA = 4πr² = ${piStr(F.saC)}`;
     if (focus === 'archimedes') return 'cylinder : sphere : cone = 3 : 2 : 1';
@@ -1280,7 +1285,7 @@ export default function SphereLab() {
           <div className="stage-head">
             <p className="equation">{headline}</p>
             <p className="equation-sub mono">
-              r = {trim(r)} · SA = {piStr(F.saC)} · V = {piStr(F.volC)}
+              r {rel(r)} {trim(r)} · SA = {piStr(F.saC)} · V = {piStr(F.volC)}
             </p>
           </div>
 
@@ -1312,7 +1317,7 @@ export default function SphereLab() {
           <div className="facts">
             <div className="fact">
               <span className="fact-k">Radius · diameter</span>
-              <span className="fact-v mono">r = {trim(r)} · d = {trim(F.diameter)}</span>
+              <span className="fact-v mono">r {rel(r)} {trim(r)} · d {rel(F.diameter)} {trim(F.diameter)}</span>
             </div>
             <div className="fact">
               <span className="fact-k">Great circle</span>
@@ -1327,8 +1332,8 @@ export default function SphereLab() {
               <span className="fact-v mono">(4/3)πr³ = {piStr(F.volC)} ≈ {trim(F.vol)}</span>
             </div>
             <div className="fact">
-              <span className="fact-k">Slice at y = {trim(y)}</span>
-              <span className="fact-v mono">ρ = {trim(F.rho)} · area {piStr(F.sliceC)}</span>
+              <span className="fact-k">Slice at y {rel(y)} {trim(y)}</span>
+              <span className="fact-v mono">ρ {rel(F.rho)} {trim(F.rho)} · area {piStr(F.sliceC)}</span>
             </div>
             <div className="fact">
               <span className="fact-k">Snug cylinder</span>
@@ -1464,15 +1469,15 @@ export default function SphereLab() {
                     {!clueOK
                       ? target.kind === 'surface'
                         ? `find r with 4r² = ${target.clue.n}`
-                        : `find r with (4/3)r³ = ${trim(fracVal(target.clue))}`
-                      : `find y with r² − y² = ${trim(fracVal(target.slice))}`}
+                        : `find r with (4/3)r³ ${rel(fracVal(target.clue))} ${trim(fracVal(target.clue))}`
+                      : `find y with r² − y² ${rel(fracVal(target.slice))} ${trim(fracVal(target.slice))}`}
                   </span>
                 )}
               </div>
               {calibrated && (
                 <p className="won" aria-live="polite">
-                  Exactly right: r = {trim(target.r)} and y = ±{trim(target.y)}, so the cut circle has
-                  radius ρ = {trim(Math.sqrt(target.r * target.r - target.y * target.y))}.
+                  Exactly right: r {rel(target.r)} {trim(target.r)} and y = ±{trim(target.y)}, so the cut circle has
+                  radius ρ {rel(Math.sqrt(target.r * target.r - target.y * target.y))} {trim(Math.sqrt(target.r * target.r - target.y * target.y))}.
                 </p>
               )}
               <button

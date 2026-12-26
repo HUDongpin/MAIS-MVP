@@ -231,7 +231,7 @@ const STEPS = [
     answer: 0,
     feedback:
       '40 ÷ 12 = 3 remainder 4, so 40 in = 3 ft 4 in. The quotient is the big units and the remainder is ' +
-      'the leftover small units — never larger than the factor, or another whole big unit would fit.',
+      'the leftover small units — always smaller than the factor, or another whole big unit would fit.',
   },
   {
     title: 'Build it!',

@@ -112,9 +112,10 @@ test("configured visualization mode buttons produce distinct visible model state
   }
 });
 
-test("clock-money-data value uses fractional hours instead of raw minute steps", () => {
-  assert.match(source, /const moneyTotal = Math\.round\(\(hour \* 10 \+ \(minute \/ 60\) \* 10\) \* 100\) \/ 100/);
-  assert.doesNotMatch(source, /moneyTotal:\s*hour \* 10 \+ minuteStep/);
+test("clock-money-data coins add up to an exact hourly value", () => {
+  assert.match(source, /length: state\.tensCoins \}, \(\) => 10/);
+  assert.match(source, /length: state\.onesCoins \}, \(\) => 1\)/);
+  assert.doesNotMatch(source, /coinCount/);
 });
 
 test("3D labs show the 2D configured surface while the heavy runtime loads", () => {
@@ -154,7 +155,7 @@ test("right-triangle lab fits max geometry, emphasizes squares, and labels squar
   assert.match(branch, /data-viz-name="hypotenuse square area label"/);
   assert.match(branch, /x="326" y="132"[\s\S]*?a=\{state\.legA\}; a²=\{state\.legASquared\}/);
   assert.match(branch, /x="326" y="164"[\s\S]*?b=\{state\.legB\}; b²=\{state\.legBSquared\}/);
-  assert.match(branch, /x="326" y="196"[\s\S]*?c=\{formatNumber\(state\.hypotenuse, 2\)\}; c²=\{state\.hypotenuseSquared\}/);
+  assert.match(branch, /x="326" y="196"[\s\S]*?c=\{state\.hypotenuseLabel\}; c²=\{state\.hypotenuseSquared\}/);
   assert.doesNotMatch(branch, /<text x="82" y="292"[\s\S]*state\.legASquared/);
 
   const maxLeg = 9;
@@ -218,9 +219,9 @@ test("array and statistics summaries avoid graph collisions at reported slider e
   assert.match(arrayArea, /textAnchor="middle"/);
   assert.doesNotMatch(arrayArea, /<text x="82" y="292"[\s\S]*state\.columns/);
 
-  assert.match(statisticsDistribution, /const rawMeanX = xForValue\(state\.mean\)/);
-  assert.match(statisticsDistribution, /const meanX = clamp\(rawMeanX, frame\.left \+ 14, frame\.right - 14\)/);
-  assert.match(statisticsDistribution, /data-viz-raw-x=\{formatNumber\(rawMeanX, 1\)\}/);
+  // The mean marker must sit on its own axis value, including means of 0 and 10.
+  assert.match(statisticsDistribution, /const meanX = xForValue\(state\.mean\)/);
+  assert.doesNotMatch(statisticsDistribution, /clamp\(rawMeanX/);
   assert.match(statisticsDistribution, /y=\{statisticsFrame\.summaryY\}/);
   assert.doesNotMatch(statisticsDistribution, /<text x="82" y="292"[\s\S]*state\.mean/);
 });

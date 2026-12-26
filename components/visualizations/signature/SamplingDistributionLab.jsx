@@ -215,11 +215,11 @@ const STEPS = [
       'Symmetry does the proving: each of the six crates appears in exactly ' +
       'C(5,2) = 10 draws, so all totals together weigh every crate ten times — ' +
       '10 × 42 = 420, center 21, no luck involved. The statistic is UNBIASED: ' +
-      'the crowd of all draws aims dead at the truth even though almost every ' +
+      'the crowd of all draws aims dead at the truth even though every ' +
       'single draw misses it.',
     note:
       'Read that last clause again — it is the strangest fact on this bench: ' +
-      '18 of the 20 tiles are wrong about the truth individually, and their ' +
+      'all 20 tiles are wrong about the truth individually, and their ' +
       'average is exactly right anyway.',
   },
   {

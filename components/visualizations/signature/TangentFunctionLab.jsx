@@ -149,7 +149,7 @@ const STEPS = [
     title: 'Asymptotes & centres',
     body:
       'You control all four dials now. Look at the carmine dots on the midline: those are the centre ' +
-      'points, where each branch crosses y = k with its steepest slope. Halfway between each pair of ' +
+      'points, where each branch crosses y = k with its gentlest slope. Halfway between each pair of ' +
       'centres stands a dashed asymptote.',
     q: 'For y = a·tan(b(x − h)) + k, where do the vertical asymptotes fall?',
     choices: [

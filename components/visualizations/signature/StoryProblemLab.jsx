@@ -143,8 +143,8 @@ const STEPS = [
     choices: ['+  (add)', '−  (take away)', 'neither'],
     answer: 0,
     feedback:
-      'More coming together is +. The story tells you the operation before you count: “more”, ' +
-      '“swim over”, “arrive”, “altogether” all mean add.',
+      'More coming together is +. Picture the story before you count: ducks that “swim over”, ' +
+      '“arrive” or join make the group bigger, so you add.',
   },
   {
     title: 'Some swim away',
@@ -158,7 +158,7 @@ const STEPS = [
     answer: 0,
     feedback:
       'Three ducks are left. Two leaving a group of five takes away, so it is a SUBTRACT: 5 − 2 = 3. ' +
-      '“Swim away”, “eat some”, “give away”, “how many left” all mean take away.',
+      'Picture it: ducks that “swim away” make the group smaller, so you take away.',
   },
   {
     title: 'Which story is it?',

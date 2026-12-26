@@ -245,7 +245,7 @@ const STEPS = [
     answer: 0,
     feedback:
       'It is 2n − 3: “take 3 away from twice a number,” so 2n comes first and the 3 is subtracted. ' +
-      '“Less than” flips the reading order — 3 − 2n would be “twice a number less than 3,” a ' +
+      '“Less than” flips the reading order — 3 − 2n would be “3 decreased by twice a number,” a ' +
       'different expression. The values prove it: at n = 4, 2n − 3 = 5 but 3 − 2n = −5.',
   },
   {

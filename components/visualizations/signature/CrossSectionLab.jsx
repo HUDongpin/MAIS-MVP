@@ -290,7 +290,7 @@ const STEPS = [
       '(1,0,2), (2,0,1), and every side² is exactly 2: a REGULAR hexagon hiding in a ' +
       'square-cornered box. The most surprising slice in school geometry.',
     note:
-      'Regular means every side equal, and this one earns it honestly. Check any ' +
+      'Regular means every side equal AND every angle equal, and this one earns both: every corner measures 120°. For the sides, check any ' +
       'neighboring pair of corners: each coordinate moves by at most one step, and ' +
       'side² comes out 2 again. Six sides, one shared length, zero luck.',
   },

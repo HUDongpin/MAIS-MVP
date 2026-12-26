@@ -197,7 +197,7 @@ const STEPS = [
     body:
       'Press Swap. Now +b comes first: the 5 gets 2 added (making 7), and THAT is what gets ' +
       'multiplied by 3 — landing on 21. Same input, same two machines, different answer. Order ' +
-      'matters. Composition is the first operation you have met that is not "either way is fine".',
+      'matters. Like subtraction and division, composition is not an "either way is fine" operation.',
     q: 'Send x = 5 through +2 first, THEN ×3. What lands now?',
     choices: ['21', '17', '15'],
     answer: 0,
@@ -233,8 +233,8 @@ const STEPS = [
     answer: 0,
     feedback:
       'b = 0 makes the add machine do nothing, so the order cannot matter — c·(x+0) = c·x + 0. ' +
-      '(c = 1 does it the other way.) Careful with x = 0: it makes both outputs equal for THAT ' +
-      'input only (c·b vs b need not match), not for every x. Order-independence is about the ' +
+      '(c = 1 does it the other way.) Careful with x = 0: it is no shortcut. ' +
+      'Times-first gives b while add-first gives c·b, and those differ unless b = 0 or c = 1. Order-independence is about the ' +
       'machines, not the number you happen to send in.',
   },
   {

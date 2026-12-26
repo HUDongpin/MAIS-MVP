@@ -151,8 +151,8 @@ const STEPS = [
     title: 'a — the dividend',
     body:
       'The a dial is live. a is the DIVIDEND — the total number of squares you start with, the amount ' +
-      'to be split. Change a and the pile of squares grows or shrinks. It is the number written under ' +
-      'the division bar, or to the left of the ÷ sign.',
+      'to be split. Change a and the pile of squares grows or shrinks. It is the number written inside ' +
+      'the long-division bracket, or to the left of the ÷ sign.',
     q: 'In 20 ÷ 4, which number is the dividend — the amount being split?',
     choices: ['20 — the total being split', '4 — the number of groups', '5 — the answer'],
     answer: 0,

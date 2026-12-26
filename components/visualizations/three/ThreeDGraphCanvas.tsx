@@ -318,7 +318,7 @@ export function ThreeDGraphCanvas({
         className="pointer-events-none absolute left-3 top-3 rounded-2xl border border-white/10 bg-slate-950/72 px-3.5 py-2.5 text-sm font-black leading-tight text-cyan-50 shadow-lg shadow-slate-950/20 [&_.katex]:text-[1.08em]"
       >
         <MathText
-          text="$z = h(1 - x^2 - y^2)$"
+          text="$z = max(0, h(1 - x^2 - y^2))$"
           ariaLabel="z equals h times one minus x squared minus y squared"
           normalizeMath={false}
         />

@@ -416,6 +416,11 @@ function trim(v) {
   const n = Math.round(v * 100) / 100;
   return (Object.is(n, -0) ? 0 : n).toString().replace('-', MINUS);
 }
+
+/* “=” only when the shown decimal IS the value; “≈” when it was rounded. */
+function rel(v) {
+  return Math.abs(Number(trim(v).replace(MINUS, '-')) - v) < 1e-9 ? '=' : '≈';
+}
 const pt = (p) => `(${trim(p.x)}, ${trim(p.y)})`;
 
 /* Sum-preserving display of the four angles: round each to one decimal but nudge
@@ -663,9 +668,9 @@ export default function ParallelogramLab() {
 
       // labels: b on the base, h on the height
       const baseMid = { x: (V.A.x + V.B.x) / 2, y: (V.A.y + V.B.y) / 2 };
-      tag(`b = ${trim(g.base)}`, sx(baseMid.x), sy(baseMid.y) + 14, 'center', '#C81E4F');
+      tag(`b ${rel(g.base)} ${trim(g.base)}`, sx(baseMid.x), sy(baseMid.y) + 14, 'center', '#C81E4F');
       const hMid = { x: (V.D.x + F.x) / 2, y: (V.D.y + F.y) / 2 };
-      tag(`h = ${trim(g.height)}`, sx(hMid.x) - 4, sy(hMid.y), 'right', '#2D5F8C');
+      tag(`h ${rel(g.height)} ${trim(g.height)}`, sx(hMid.x) - 4, sy(hMid.y), 'right', '#2D5F8C');
     }
 
     /* ---- half-turn ghost: the parallelogram rotating 180° about M ---------- */
@@ -764,8 +769,8 @@ export default function ParallelogramLab() {
       if (!S.symStep) {
         const midAC = { x: (V.A.x + V.C.x) / 2, y: (V.A.y + V.C.y) / 2 };
         const midBD = { x: (V.B.x + V.D.x) / 2, y: (V.B.y + V.D.y) / 2 };
-        tag(`AC = ${trim(d.AC)}`, sx(midAC.x), sy(midAC.y) - 12, 'center', '#1C2B3A');
-        tag(`BD = ${trim(d.BD)}`, sx(midBD.x), sy(midBD.y) + 12, 'center', '#1C2B3A');
+        tag(`AC ${rel(d.AC)} ${trim(d.AC)}`, sx(midAC.x), sy(midAC.y) - 12, 'center', '#1C2B3A');
+        tag(`BD ${rel(d.BD)} ${trim(d.BD)}`, sx(midBD.x), sy(midBD.y) + 12, 'center', '#1C2B3A');
       }
     }
 
@@ -816,7 +821,7 @@ export default function ParallelogramLab() {
         let ox = mid.x - centroid.x, oy = mid.y - centroid.y;
         const ol = Math.hypot(ox, oy) || 1;
         ox /= ol; oy /= ol;
-        tag(`${letter} = ${trim(len)}`, sx(mid.x) + ox * 16, sy(mid.y) - oy * 16, 'center', '#5B6B7B');
+        tag(`${letter} ${rel(len)} ${trim(len)}`, sx(mid.x) + ox * 16, sy(mid.y) - oy * 16, 'center', '#5B6B7B');
       };
       sideLabel(V.A, V.B, 'AB', g.sides.AB);
       sideLabel(V.B, V.C, 'BC', g.sides.BC);
@@ -1159,7 +1164,7 @@ export default function ParallelogramLab() {
       case 2:
         return (
           <span className="eq">
-            AB = CD = <b>{trim(geo.sides.AB)}</b>&nbsp;&nbsp;·&nbsp;&nbsp;BC = DA = <b>{trim(geo.sides.BC)}</b>
+            AB = CD {rel(geo.sides.AB)} <b>{trim(geo.sides.AB)}</b>&nbsp;&nbsp;·&nbsp;&nbsp;BC = DA {rel(geo.sides.BC)} <b>{trim(geo.sides.BC)}</b>
           </span>
         );
       case 3:
@@ -1177,7 +1182,7 @@ export default function ParallelogramLab() {
       case 5:
         return (
           <span className="eq">
-            Area = b × h = {trim(geo.base)} × {trim(geo.height)} = <b>{trim(geo.area)}</b>
+            Area = b × h {rel(geo.base)} {trim(geo.base)} × {trim(geo.height)} {[geo.base, geo.height, geo.area].every((v) => rel(v) === '=') ? '=' : '≈'} <b>{trim(geo.area)}</b>
           </span>
         );
       case 6:

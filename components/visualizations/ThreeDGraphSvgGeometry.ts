@@ -105,7 +105,7 @@ export const defaultThreeDGraphView: ThreeDGraphView = {
   elevationScale: 1
 };
 
-const formula = "z = h(1 - x^2 - y^2)";
+const formula = "z = max(0, h(1 - x^2 - y^2))";
 
 function clamp(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value));

@@ -1030,17 +1030,17 @@ export default function AddLab() {
           margin: 0;
           letter-spacing: 0.01em;
         }
-        .equation .t-a {
+        :global(.alab .equation .t-a) {
           color: var(--addend);
         }
-        .equation .t-b,
-        .equation .t-sum {
+        :global(.alab .equation .t-b),
+        :global(.alab .equation .t-sum) {
           color: var(--curve);
         }
-        .equation .t-sum {
+        :global(.alab .equation .t-sum) {
           font-weight: 700;
         }
-        .equation .t-op {
+        :global(.alab .equation .t-op) {
           color: var(--ink-soft);
         }
         .equation-sub {

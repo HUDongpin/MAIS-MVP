@@ -1113,16 +1113,16 @@ export default function MeasurementLab() {
           margin: 0;
           letter-spacing: 0.01em;
         }
-        .equation .t-count,
-        .equation .t-len {
+        :global(.mlab .equation .t-count),
+        :global(.mlab .equation .t-len) {
           color: var(--curve);
           font-weight: 700;
         }
-        .equation .t-unit {
+        :global(.mlab .equation .t-unit) {
           color: var(--gold);
           font-weight: 700;
         }
-        .equation .t-op {
+        :global(.mlab .equation .t-op) {
           color: var(--ink-soft);
         }
         .equation .est-hint {

@@ -255,7 +255,7 @@ const STEPS = [
     choices: ['Different questions — fold vs fairness', 'One lab is wrong', 'Diagonals are unfair'],
     answer: 0,
     feedback:
-      'Folding needs parts to MATCH; fairness needs only equal areas. ' +
+      'Folding needs parts that LAND ON each other; fairness needs only equal areas. ' +
       'Two tests, two honest answers.',
   },
   {

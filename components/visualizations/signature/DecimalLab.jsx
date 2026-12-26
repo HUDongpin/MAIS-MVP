@@ -1176,16 +1176,16 @@ export default function DecimalLab() {
           margin: 0;
           letter-spacing: 0.01em;
         }
-        .equation .t-ones {
+        :global(.dlab .equation .t-ones) {
           color: var(--ink);
         }
-        .equation .t-pt {
+        :global(.dlab .equation .t-pt) {
           color: var(--ink-soft);
         }
-        .equation .t-tenths {
+        :global(.dlab .equation .t-tenths) {
           color: var(--addend);
         }
-        .equation .t-hund {
+        :global(.dlab .equation .t-hund) {
           color: var(--curve);
         }
         .equation-sub {

@@ -1027,7 +1027,7 @@ export default function AngleLab() {
           font-size: 12.5px;
           margin: 0;
         }
-        .eq {
+        :global(.alab .eq) {
           display: inline-flex;
           align-items: center;
           gap: 8px;
@@ -1036,10 +1036,10 @@ export default function AngleLab() {
           font-size: 17px;
           font-weight: 600;
         }
-        .eq-lhs {
+        :global(.alab .eq-lhs) {
           font-family: var(--serif);
         }
-        .eq-op {
+        :global(.alab .eq-op) {
           font-weight: 600;
         }
         /* the live angle-type label — a neutral chip, so carmine stays the angle */

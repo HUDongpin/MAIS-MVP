@@ -1475,7 +1475,7 @@ export default function EquationLab() {
         .step-line.final .step-eq {
           font-weight: 700;
         }
-        .step-eq .xac {
+        :global(.eqlab .step-eq .xac) {
           color: var(--curve);
           font-weight: 700;
         }

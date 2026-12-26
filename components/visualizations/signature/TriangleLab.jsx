@@ -154,7 +154,7 @@ const STEPS = [
     feedback:
       '70°, because the three must total 180°: 180 − 50 − 60 = 70. This one fact lets you find any ' +
       'missing angle from the other two, and it’s why the “torn corners” always straighten into a flat ' +
-      '180° line. (It’s true because the corners rearrange into the co-interior angles on a straight ' +
+      '180° line. (It’s true because the corners rearrange into alternate interior angles along a straight ' +
       'line drawn parallel to one side — the classic proof.)',
   },
   {
@@ -233,7 +233,7 @@ function doubleSignedArea(t) {
 }
 
 const SIDE_TOL2 = 1e-6; // equal side lengths, compared as squared lengths (exact on the grid)
-const RIGHT_TOL = 0.5; // degrees: within this of 90° counts as a right angle
+const RIGHT_TOL = 1e-6; // degrees: float noise only; 89.9° is acute, not right
 
 function classifyBySides(a, b, c) {
   // compare squared lengths for exactness on grid coordinates
@@ -343,6 +343,11 @@ const MINUS = '−';
 function trim(v) {
   const n = Math.round(v * 100) / 100;
   return (Object.is(n, -0) ? 0 : n).toString().replace('-', MINUS);
+}
+
+/* “=” only when the shown decimal IS the value; “≈” when it was rounded. */
+function rel(v) {
+  return Math.abs(Number(trim(v).replace(MINUS, '-')) - v) < 1e-9 ? '=' : '≈';
 }
 const pt = (p) => `(${trim(p.x)}, ${trim(p.y)})`;
 
@@ -592,9 +597,9 @@ export default function TriangleLab() {
       let obx = baseMid.x - centroid.x, oby = baseMid.y - centroid.y;
       const obl = Math.hypot(obx, oby) || 1;
       obx /= obl; oby /= obl;
-      tag(`base = ${trim(dist(P, Q))}`, sx(baseMid.x) + obx * 14, sy(baseMid.y) - oby * 14, 'center', '#C81E4F');
+      tag(`base ${rel(dist(P, Q))} ${trim(dist(P, Q))}`, sx(baseMid.x) + obx * 14, sy(baseMid.y) - oby * 14, 'center', '#C81E4F');
       const hMid = { x: (R.x + alt.foot.x) / 2, y: (R.y + alt.foot.y) / 2 };
-      tag(`h = ${trim(alt.height)}`, sx(hMid.x) + 6, sy(hMid.y), 'left', '#1C2B3A');
+      tag(`h ${rel(alt.height)} ${trim(alt.height)}`, sx(hMid.x) + 6, sy(hMid.y), 'left', '#1C2B3A');
     }
 
     /* ---- the triangle body (faint carmine wash = the object) --------------- */
@@ -631,7 +636,7 @@ export default function TriangleLab() {
         let ox = mid.x - centroid.x, oy = mid.y - centroid.y; // push outward
         const ol = Math.hypot(ox, oy) || 1;
         ox /= ol; oy /= ol;
-        tag(`${letter} = ${trim(len)}`, sx(mid.x) + ox * 16, sy(mid.y) - oy * 16, 'center', '#5B6B7B');
+        tag(`${letter} ${rel(len)} ${trim(len)}`, sx(mid.x) + ox * 16, sy(mid.y) - oy * 16, 'center', '#5B6B7B');
       };
       sideLabel(V.B, V.C, 'a', g.sides.a);
       sideLabel(V.C, V.A, 'b', g.sides.b);

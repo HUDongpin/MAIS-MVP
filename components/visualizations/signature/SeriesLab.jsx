@@ -467,7 +467,7 @@ const STEPS = [
       'feels right — but the infinite sum is the value those partial sums close in on, and the gap HALVES with every ' +
       'term you add, so it eventually drops below ANY positive number you could name. No gap survives that, so the ' +
       'sum is 2, not a hair less. ' +
-      'And adding forever does not have to give infinity: it only does so when the terms fail to shrink away. ' +
+      'And adding forever does not have to give infinity: this sum stops at 2. When the terms fail to shrink away there is never a sum. ' +
       'One caution worth keeping: terms shrinking to 0 is REQUIRED but is not on its own enough — 1 + 1/2 + 1/3 + ' +
       '1/4 + ⋯ has terms going to 0 and still grows past every bound. For GEOMETRIC series, though, |r| < 1 is ' +
       'exactly the right test.',

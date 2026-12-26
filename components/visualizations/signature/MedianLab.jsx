@@ -355,7 +355,7 @@ const STEPS = [
     title: 'Half below, half above',
     body:
       'This is the median’s definition, and its whole reason to exist: it splits the ordered data ' +
-      'into two equal COUNTS — just as many values below the line as above it. Watch the braces under ' +
+      'into two equal COUNTS — just as many places in the row before the middle as after it (tied values can equal the median). Watch the braces under ' +
       'the row: the same number on each side. The median balances the data by COUNT, where the mean ' +
       'balances it by DISTANCE — a key difference you will feel in the next step.',
     q: 'In a set of 9 values, how many sit below the median, and how many above?',
