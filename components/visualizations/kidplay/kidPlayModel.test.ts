@@ -4,8 +4,9 @@ import { getSignatureLabAssignment } from "@/data/signatureLabAssignments";
 import { hasKidPlayLab, kidPlayLabs, kidPlayTopicIds } from "@/data/kidPlayLabs";
 import { visualizationLabCatalog } from "@/data/visualizationLabs";
 import { simplifyChineseText } from "@/lib/i18n";
+import { describeVisual } from "./kidPlayDescribe";
 import {
-  clockText, createRng, kidPlayGames, roundsPerGame, speakable, spriteWords, straightSides,
+  changeBlocks, clockText, createRng, kidPlayGames, plateTotals, questionKey, roundsPerGame, shapeWords, solidWords, speakable, spriteWords, straightSides,
   type Choice, type ChooseRound, type KidGame, type Round, type Visual
 } from "./kidPlayModel";
 
@@ -170,6 +171,68 @@ test("every choice round has exactly one right answer, and it is the marked one"
     assert.deepEqual(rightAnswers(round, game), [round.answer], `${where}: ${round.prompt.en}`);
   });
   assert.ok(checked > 20_000, `only ${checked} rounds checked`);
+});
+
+test("no card is a safe guess: the right answer moves around in every game", () => {
+  for (const { topicId, game } of games) {
+    const places = new Map<number, number[]>();
+    for (let seed = 0; seed < 400; seed += 1) {
+      for (const round of game.make(createRng(seed * 7919 + 1))) {
+        if (round.kind !== "choose") continue;
+        const size = round.choices.length;
+        const counts = places.get(size) ?? Array<number>(size).fill(0);
+        counts[round.choices.findIndex((choice) => choice.id === round.answer)] += 1;
+        places.set(size, counts);
+      }
+    }
+    for (const [size, counts] of places) {
+      const share = Math.max(...counts) / counts.reduce((sum, count) => sum + count, 0);
+      assert.ok(share <= (size === 2 ? 0.65 : 0.5), `${topicId}/${game.id}: one of ${size} cards is right ${Math.round(share * 100)}% of the time`);
+    }
+  }
+});
+
+test("a game never asks the same question twice", () => {
+  for (const { topicId, game } of games) {
+    for (const seed of seeds) {
+      const asked = game.make(createRng(seed)).map(questionKey);
+      assert.equal(new Set(asked).size, asked.length, `${topicId}/${game.id} seed ${seed} repeats a question`);
+    }
+  }
+});
+
+test("any tap on the blocks can be taken back with one tap", () => {
+  assert.deepEqual(changeBlocks([1, 9], 1, 1), { counts: [2, 0], trade: true });
+  assert.deepEqual(changeBlocks([2, 0], 1, -1), { counts: [1, 9], trade: false });
+  assert.deepEqual(changeBlocks([1, 0, 0], 2, -1), { counts: [0, 9, 9], trade: false });
+  assert.deepEqual(changeBlocks([0, 0], 1, -1).counts, [0, 0]);
+  for (let hundreds = 0; hundreds < 3; hundreds += 1) for (let tens = 0; tens < 10; tens += 1) for (let ones = 0; ones < 10; ones += 1) {
+    for (const index of [0, 1, 2]) assert.deepEqual(changeBlocks(changeBlocks([hundreds, tens, ones], index, 1).counts, index, -1).counts, [hundreds, tens, ones]);
+  }
+});
+
+test("the help on the plates counts only what is left, and ends on the answer", () => {
+  assert.deepEqual(plateTotals({ plates: 2, each: 3, away: 2 }), [3, 4]);
+  everyRound((round, where) => {
+    if (round.kind !== "choose" || round.visual?.v !== "plates" || round.visual.loose) return;
+    assert.equal(String(plateTotals(round.visual).at(-1)), round.answer, where);
+  });
+});
+
+test("screen-reader text for a question's picture does not say the answer's name", () => {
+  let checked = 0;
+  everyRound((round, where) => {
+    if (round.kind !== "choose" || !round.visual || !["shape", "solid", "clock"].includes(round.visual.v)) return;
+    checked += 1;
+    const spoken = describeVisual(round.visual);
+    const label = round.choices.find((choice) => choice.id === round.answer)!.label!;
+    assert.ok(!spoken.en.includes(label.en) && !spoken.zh.includes(label.zh), `${where}: ${spoken.en}`);
+  });
+  assert.ok(checked > 1_000, `only ${checked} pictures checked`);
+  // Looks must also tell the choices apart.
+  const looks = [...Object.keys(shapeWords).map((shape) => ({ v: "shape", shape, tone: 0 })), ...Object.keys(solidWords).map((solid) => ({ v: "solid", solid, tone: 0 }))] as Visual[];
+  assert.equal(new Set(looks.map((visual) => describeVisual(visual).en)).size, looks.length);
+  assert.equal(describeVisual({ v: "clock", hour: 12, minute: 37 }).en, "short hand between 12 and 1, long hand 2 small marks past 7");
 });
 
 test("hands-on rounds can always be finished", () => {

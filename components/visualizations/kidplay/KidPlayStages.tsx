@@ -7,7 +7,7 @@ import type { LocalizedText } from "@/types";
 import { Frog, Sprite, tones } from "./KidPlayArt";
 import { describeVisual } from "./kidPlayDescribe";
 import {
-  coinWords, createRng, shuffle, spriteWords,
+  changeBlocks, coinWords, createRng, shuffle, spriteWords,
   type BuildRound, type Choice, type ChooseRound, type CoinValue, type CountRound, type FillRound, type HopRound, type MeasureRound, type OrderRound, type Round, type SortRound
 } from "./kidPlayModel";
 import { blocksDrawing, Coin, coinsDrawing, Figure, partOutlines, Picture } from "./KidPlayPicture";
@@ -23,6 +23,8 @@ type StageProps<R extends Round> = {
   locked: boolean;
   misses: number;
   onMiss: (note?: LocalizedText) => void;
+  /** The child has moved on, so the last "not yet" is out of date. */
+  onStep: () => void;
   onWin: () => void;
   sound: KidSound;
 };
@@ -203,7 +205,7 @@ function FillStage({ round, locked, misses, onMiss, onWin, sound }: StageProps<F
 
 // --- Build ----------------------------------------------------------------
 
-function BuildStage({ round, locked, misses, onMiss, onWin, sound }: StageProps<BuildRound>) {
+function BuildStage({ round, locked, misses, onMiss, onStep, onWin, sound }: StageProps<BuildRound>) {
   const { t, text } = useSettings();
   const [counts, setCounts] = useState<number[]>(() => round.values.map(() => 0));
   const [bundled, setBundled] = useState(false);
@@ -212,17 +214,10 @@ function BuildStage({ round, locked, misses, onMiss, onWin, sound }: StageProps<
   const countOf = (value: number) => counts[round.values.indexOf(value)] ?? 0;
 
   const change = (index: number, by: 1 | -1) => {
-    const next = [...counts];
-    next[index] += by;
-    let trade = false;
-    if (!coins) {
-      // Ten of a block snap together into the next size up.
-      for (let place = next.length - 1; place > 0; place -= 1) {
-        if (next[place] === 10) { next[place] = 0; next[place - 1] += 1; trade = true; }
-      }
-    }
+    const { counts: next, trade } = coins ? { counts: counts.map((count, place) => count + (place === index ? by : 0)), trade: false } : changeBlocks(counts, index, by);
     setBundled(trade);
     setCounts(next);
+    onStep(); // "You have 10" is no longer true.
     sound.play(trade ? "right" : "tap");
   };
   const check = () => {
@@ -257,7 +252,7 @@ function BuildStage({ round, locked, misses, onMiss, onWin, sound }: StageProps<
                     className={value === 1 ? "h-8 w-8" : "h-12"} />}
               <span className={cn("leading-tight", coins && "text-xs min-[360px]:text-sm sm:text-base")}>{coins ? text(coinWords[value as CoinValue]) : `+${value}`}</span>
             </button>
-            <button type="button" disabled={locked || counts[index] === 0} data-kidplay-remove={value} onClick={() => change(index, -1)}
+            <button type="button" disabled={locked || (coins ? counts[index] === 0 : total < value)} data-kidplay-remove={value} onClick={() => change(index, -1)}
               aria-label={t({ en: `Take off ${unitName(value)}`, zh: `拿走 ${unitName(value)}`, zhHans: `拿走 ${unitName(value)}` })}
               className="kidplay-toy h-11 rounded-xl bg-white text-2xl font-black">−</button>
           </div>
@@ -271,7 +266,7 @@ function BuildStage({ round, locked, misses, onMiss, onWin, sound }: StageProps<
 
 // --- Sort -----------------------------------------------------------------
 
-function SortStage({ round, locked, misses, onMiss, onWin, sound }: StageProps<SortRound>) {
+function SortStage({ round, locked, misses, onMiss, onStep, onWin, sound }: StageProps<SortRound>) {
   const { text } = useSettings();
   const [placed, setPlaced] = useState(0);
   const [slip, setSlip] = useState<string | null>(null);
@@ -290,6 +285,7 @@ function SortStage({ round, locked, misses, onMiss, onWin, sound }: StageProps<S
               setSlip(null);
               sound.play("tap");
               setPlaced(placed + 1);
+              onStep();
               if (placed + 1 === round.items.length) onWin();
             }}
             className={cn("kidplay-toy kidplay-basket flex min-h-[150px] flex-col items-center justify-between gap-2 rounded-b-[2.2rem] rounded-t-2xl p-3", slip === bin.id && "kidplay-wrong", item && misses >= 2 && slip && bin.id === item.bin && "kidplay-nudge")}>
@@ -308,7 +304,7 @@ function SortStage({ round, locked, misses, onMiss, onWin, sound }: StageProps<S
 
 // --- Order ----------------------------------------------------------------
 
-function OrderStage({ round, locked, misses, onMiss, onWin, sound }: StageProps<OrderRound>) {
+function OrderStage({ round, locked, misses, onMiss, onStep, onWin, sound }: StageProps<OrderRound>) {
   const [done, setDone] = useState(round.given);
   const [slip, setSlip] = useState<number | null>(null);
   const bubbles = useMemo(() => shuffle(createRng(round.sequence[0] * 31 + round.sequence.length * 7 + round.sequence[1]), round.sequence.slice(round.given)), [round]);
@@ -331,6 +327,7 @@ function OrderStage({ round, locked, misses, onMiss, onWin, sound }: StageProps<
                 sound.play("tap");
                 sound.say(String(value));
                 setDone(done + 1);
+                onStep();
                 if (done + 1 === round.sequence.length) onWin();
               }}
               className={cn("kidplay-bubble flex h-[88px] w-[88px] items-center justify-center rounded-full text-3xl font-black sm:h-28 sm:w-28 sm:text-4xl", popped && "kidplay-popped", slip === value && "kidplay-shake", misses > 0 && value === wanted && "kidplay-nudge")}
@@ -352,7 +349,12 @@ function HopStage({ round, locked, misses, onMiss, onWin, sound }: StageProps<Ho
   const cells = round.to - round.from + 1;
   const center = (value: number) => ((value - round.from + 0.5) / cells) * 100;
   const hops = Math.abs(spot - round.start);
-  const move = (by: 1 | -1) => { setSpot(spot + by); sound.play("tap"); sound.say(String(Math.abs(spot + by - round.start) || spot + by)); };
+  const move = (by: 1 | -1) => {
+    const count = Math.abs(spot + by - round.start);
+    setSpot(spot + by);
+    sound.play("tap");
+    if (count > 0) sound.say(String(count));
+  };
   const check = () => {
     if (spot === round.target) { onWin(); return; }
     sound.play("oops");

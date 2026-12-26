@@ -1,5 +1,5 @@
 import type { LocalizedText } from "@/types";
-import { clockText, fractionWords, quantity, shapeWords, solidWords, spriteWords, type SpriteId, type Visual } from "./kidPlayModel";
+import { fractionWords, quantity, spriteWords, type ShapeId, type SolidId, type SpriteId, type Visual } from "./kidPlayModel";
 
 const say = (en: string, zh: string, zhHans = zh): LocalizedText => ({ en, zh, zhHans });
 const nameOf = (sprite: SpriteId) => {
@@ -20,6 +20,38 @@ const places = {
   front: say("bear in front of the box", "小熊在箱子前面"), behind: say("bear behind the box", "小熊在箱子後面", "小熊在箱子后面")
 };
 
+/** What a shape looks like. Its name is often the question, so it is not said here. */
+const shapeLooks: Record<ShapeId, LocalizedText> = {
+  circle: say("perfectly round flat shape", "圓圓的平面圖形", "圆圆的平面图形"),
+  triangle: say("shape with 3 straight sides", "有 3 條直邊的圖形", "有 3 条直边的图形"),
+  square: say("shape with 4 equal sides and 4 square corners", "4 條邊一樣長、4 個直角的圖形", "4 条边一样长、4 个直角的图形"),
+  rectangle: say("shape with 2 long sides, 2 short sides and 4 square corners", "兩條長邊、兩條短邊、4 個直角的圖形", "两条长边、两条短边、4 个直角的图形"),
+  pentagon: say("shape with 5 straight sides", "有 5 條直邊的圖形", "有 5 条直边的图形"),
+  hexagon: say("shape with 6 straight sides", "有 6 條直邊的圖形", "有 6 条直边的图形"),
+  oval: say("stretched round flat shape", "拉長了的圓圓圖形", "拉长了的圆圆图形"),
+  rhombus: say("shape with 4 equal sides and no square corners", "4 條邊一樣長、沒有直角的圖形", "4 条边一样长、没有直角的图形"),
+  trapezoid: say("shape with 4 sides, just one pair of them parallel", "有 4 條邊、只有一組對邊平行的圖形", "有 4 条边、只有一组对边平行的图形"),
+  parallelogram: say("leaning shape with 4 sides, opposite sides the same length", "斜斜的、有 4 條邊、對邊一樣長的圖形", "斜斜的、有 4 条边、对边一样长的图形"),
+  kite: say("shape with 4 sides, 2 short ones side by side and 2 long ones side by side", "有 4 條邊，兩條短邊相鄰，兩條長邊相鄰", "有 4 条边，两条短边相邻，两条长边相邻"),
+  "right-triangle": say("shape with 3 straight sides and 1 square corner", "有 3 條直邊和 1 個直角的圖形", "有 3 条直边和 1 个直角的图形"),
+  "half-circle": say("shape with 1 straight side and 1 curved side", "一條直邊、一條彎邊的圖形", "一条直边、一条弯边的图形")
+};
+const solidLooks: Record<SolidId, LocalizedText> = {
+  cube: say("solid with 6 square faces", "有 6 個正方形面的立體", "有 6 个正方形面的立体"),
+  sphere: say("solid, round like a ball", "像球一樣圓的立體", "像球一样圆的立体"),
+  cone: say("solid with a round bottom and a pointed top", "底是圓的、頂是尖的立體", "底是圆的、顶是尖的立体"),
+  cylinder: say("solid like a can, with 2 round ends", "像罐子、兩頭是圓的立體", "像罐子、两头是圆的立体")
+};
+
+/** Where the hands point, so that telling the time is still the child's job. */
+function clockHands(hour: number, minute: number): LocalizedText {
+  const next = (hour % 12) + 1;
+  const [mark, past] = [Math.floor(minute / 5) || 12, minute % 5];
+  const short = minute === 0 ? say(`short hand on ${hour}`, `短針指著 ${hour}`, `短针指着 ${hour}`) : say(`short hand between ${hour} and ${next}`, `短針在 ${hour} 和 ${next} 之間`, `短针在 ${hour} 和 ${next} 之间`);
+  const long = past === 0 ? say(`long hand on ${mark}`, `長針指著 ${mark}`, `长针指着 ${mark}`) : say(`long hand ${past} small ${past === 1 ? "mark" : "marks"} past ${mark}`, `長針在 ${mark} 過 ${past} 小格`, `长针在 ${mark} 过 ${past} 小格`);
+  return join([short, long]);
+}
+
 /** What a picture shows, for a child using a screen reader. */
 export function describeVisual(visual: Visual): LocalizedText {
   switch (visual.v) {
@@ -33,8 +65,8 @@ export function describeVisual(visual: Visual): LocalizedText {
     case "path": { const text = visual.values.map((value) => value ?? "?").join(", "); return say(text, text); }
     case "blocks": return visual.plus ? join([blocks(visual), blocks(visual.plus)]) : blocks(visual);
     case "versus": return say(`${visual.left} and ${visual.right}`, `${visual.left} 和 ${visual.right}`);
-    case "shape": return shapeWords[visual.shape];
-    case "solid": return solidWords[visual.solid];
+    case "shape": return shapeLooks[visual.shape];
+    case "solid": return solidLooks[visual.solid];
     case "compose": return say("shapes joining together", "拼在一起的圖形", "拼在一起的图形");
     case "stick": return say(`ribbon ${visual.length} units long`, `長 ${visual.length} 格的絲帶`, `长 ${visual.length} 格的丝带`);
     case "seesaw": {
@@ -43,7 +75,7 @@ export function describeVisual(visual: Visual): LocalizedText {
     }
     case "sprite": return nameOf(visual.sprite);
     case "place": return places[visual.place];
-    case "clock": return say(`clock showing ${clockText(visual.hour, visual.minute)}`, `時鐘顯示 ${clockText(visual.hour, visual.minute)}`, `时钟显示 ${clockText(visual.hour, visual.minute)}`);
+    case "clock": return clockHands(visual.hour, visual.minute);
     case "coins": return join(visual.coins.map((coin) => say(`${coin} cents`, `${coin} 美分`)));
     case "chart": return join(visual.rows.map((row) => quantity(row.count, row.sprite)));
     case "array": case "tiles": return say(`${visual.rows} rows of ${visual.cols}`, `${visual.rows} 行，每行 ${visual.cols} 個`, `${visual.rows} 行，每行 ${visual.cols} 个`);
@@ -58,7 +90,7 @@ export function describeVisual(visual: Visual): LocalizedText {
     case "ruler": return say(`pencil from 0 to ${visual.length} on a ruler`, `鉛筆在尺子上從 0 到 ${visual.length}`, `铅笔在尺子上从 0 到 ${visual.length}`);
     case "round-line": return say(`${visual.at} on a line from ${visual.from} to ${visual.to}`, `${visual.from} 到 ${visual.to} 的數線上，${visual.at} 的位置`, `${visual.from} 到 ${visual.to} 的数线上，${visual.at} 的位置`);
     case "balance": return say(`${visual.left} = ${visual.right}`, `${visual.left} = ${visual.right}`);
-    case "beaker": return say(`water up to ${visual.liters} liters`, `水到 ${visual.liters} 公升`, `水到 ${visual.liters} 升`);
+    case "beaker": return say(`water up to line ${visual.liters}, counting up from 0`, `從 0 往上數，水到第 ${visual.liters} 條線`, `从 0 往上数，水到第 ${visual.liters} 条线`);
     case "ten-groups": return say(`${visual.groups} groups of ${visual.tens} tens`, `${visual.groups} 組，每組 ${visual.tens} 個十`, `${visual.groups} 组，每组 ${visual.tens} 个十`);
   }
 }

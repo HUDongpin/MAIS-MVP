@@ -33,3 +33,7 @@ test("saving and loading explored labs names the signed-in account", () => {
   assert.match(card, /"X-MAIS-Expected-User-Id": currentUser\.id/);
   assert.match(page, /fetch\("\/api\/visualization-sessions", \{[\s\S]{0,120}"X-MAIS-Expected-User-Id": currentUser\.id/);
 });
+
+test("a play lab's title is dark on the white phone panel, even in the dark theme", () => {
+  assert.match(card, /compact \? "[^"]*text-slate-950 dark:sm:text-white"/);
+});

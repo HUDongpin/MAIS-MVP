@@ -80,7 +80,7 @@ export const kidPlayLabs = {
     blurb: { en: "Multiply groups. Share cookies.", zh: "一組組地乘，把餅乾平分。", zhHans: "一组组地乘，把饼干平分。" }
   },
   "us-ca-math-p3-3-nbt-arithmetic": {
-    title: { en: "Round and Add", zh: "取整和加減", zhHans: "取整和加减" },
+    title: { en: "Round and Add", zh: "四捨五入和加減", zhHans: "四舍五入和加减" },
     blurb: { en: "Find the nearest ten. Add big numbers.", zh: "找最近的整十，加大數。", zhHans: "找最近的整十，加大数。" }
   },
   "us-ca-math-p3-3-nf-fraction-meaning": {

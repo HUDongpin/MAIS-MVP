@@ -177,7 +177,7 @@ function KidPlayGames({ lab, labId, topicId }: { lab: FeaturedLabDefinition | nu
               </div>
 
               <div key={`${game.id}-${seed}-${roundIndex}`} className="flex w-full flex-1 flex-col items-center justify-center gap-4 sm:gap-5">
-                <Stage round={round} locked={won} misses={misses} onMiss={handleMiss} onWin={handleWin} sound={sound} />
+                <Stage round={round} locked={won} misses={misses} onMiss={handleMiss} onStep={() => setNote(null)} onWin={handleWin} sound={sound} />
               </div>
 
               {/* Always the same height, so an answer never makes the page jump. */}

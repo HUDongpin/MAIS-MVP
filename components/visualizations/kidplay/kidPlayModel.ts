@@ -192,12 +192,18 @@ const sprites = (random: Rng) => shuffle(random, Object.keys(spriteWords) as Spr
 
 const numberLabel = (value: number | string) => L(String(value), String(value), String(value));
 
-/** Three number answers in counting order. The right one can sit anywhere. */
+/**
+ * Three number answers in counting order. The place of the right one is drawn
+ * first, then wrong ones are found on each side of it (likely mistakes in `near`
+ * come first), so no card is a safe guess.
+ */
 function numberChoices(random: Rng, answer: number, { min = 0, max = Infinity, step = 1, near = [] as number[] } = {}): Choice[] {
   const nearby = [-3, -2, -1, 1, 2, 3].map((offset) => answer + offset * step);
   const candidates = [...new Set([...shuffle(random, near), ...shuffle(random, nearby)])]
     .filter((value) => value !== answer && value >= min && value <= max);
-  return [answer, ...candidates.slice(0, 2)]
+  const [below, above] = [candidates.filter((value) => value < answer), candidates.filter((value) => value > answer)];
+  const place = pick(random, [0, 1, 2].filter((lower) => lower <= below.length && 2 - lower <= above.length));
+  return [...below.slice(0, place), answer, ...above.slice(0, 2 - place)]
     .sort((a, b) => a - b)
     .map((value) => ({ id: String(value), label: numberLabel(value) }));
 }
@@ -348,20 +354,24 @@ const whoHasMore: KidGame = {
 
 const biggerNumber: KidGame = {
   id: "bigger-number", name: L("Bigger number", "大數字", "大数字"), icon: { v: "text", text: "8 3" }, standards: ["K.CC.7"],
-  make: (random) => range(1, roundsPerGame).map((round) => {
-    const small = between(random, 1, 7);
-    const large = Math.min(10, small + (round <= 2 ? between(random, 3, 5) : between(random, 1, 3)));
-    const wantsLess = round === 3 || round === 5;
-    const answer = wantsLess ? small : large;
-    return ask(
-      wantsLess ? L("Which number is less?", "哪個數比較小？", "哪个数比较小？") : L("Which number is greater?", "哪個數比較大？", "哪个数比较大？"),
-      answer,
-      wantsLess
-        ? L(`Yes! ${small} is less than ${large}.`, `對！${small} 比 ${large} 小。`, `对！${small} 比 ${large} 小。`)
-        : L(`Yes! ${large} is greater than ${small}.`, `對！${large} 比 ${small} 大。`, `对！${large} 比 ${small} 大。`),
-      shuffle(random, [small, large]).map((value) => ({ id: String(value), label: numberLabel(value) }))
-    );
-  })
+  make: (random) => {
+    // Far apart first, then close together; never the same pair twice.
+    const pairs = (gaps: number[]) => shuffle(random, range(1, 7).flatMap((small) => gaps.map((gap) => [small, small + gap])).filter(([, large]) => large <= 10));
+    const [far, near] = [pairs([3, 4, 5]).slice(0, 2), pairs([1, 2]).slice(0, 3)];
+    return [...far, ...near].map(([small, large], index) => {
+      const round = index + 1;
+      const wantsLess = round === 3 || round === 5;
+      const answer = wantsLess ? small : large;
+      return ask(
+        wantsLess ? L("Which number is less?", "哪個數比較小？", "哪个数比较小？") : L("Which number is greater?", "哪個數比較大？", "哪个数比较大？"),
+        answer,
+        wantsLess
+          ? L(`Yes! ${small} is less than ${large}.`, `對！${small} 比 ${large} 小。`, `对！${small} 比 ${large} 小。`)
+          : L(`Yes! ${large} is greater than ${small}.`, `對！${large} 比 ${small} 大。`, `对！${large} 比 ${small} 大。`),
+        shuffle(random, [small, large]).map((value) => ({ id: String(value), label: numberLabel(value) }))
+      );
+    });
+  }
 };
 
 const fillTheTen: KidGame = {
@@ -636,9 +646,9 @@ const storyTime: KidGame = {
     const compare = (a: SpriteId, b: SpriteId): ChooseRound => {
       const less = between(random, 3, 7);
       const gap = between(random, 2, 4);
-      const word = spriteWords[a];
+      const [word, other] = [spriteWords[a], spriteWords[b]];
       return ask(
-        L(`How many more ${word.many}?`, `${word.zh}多了多少？`, `${word.zhHans}多了多少？`), gap,
+        L(`How many more ${word.many} than ${other.many}?`, `${word.zh}比${other.zh}多多少？`, `${word.zhHans}比${other.zhHans}多多少？`), gap,
         L(`${less + gap} − ${less} = ${gap}!`, `${less + gap} − ${less} = ${gap}！`), numberChoices(random, gap, { min: 1, max: 12 }),
         { v: "chart", each: 1, rows: [{ sprite: a, count: less + gap }, { sprite: b, count: less }] });
     };
@@ -791,7 +801,7 @@ function chartRounds(random: Rng, each: number, rowCount: number, maxPictures: n
       return ask(
         L(`How many more ${word.many} than ${other.many}?`, `${word.zh}比${other.zh}多多少？`, `${word.zhHans}比${other.zhHans}多多少？`),
         high.count - low.count, L(`${high.count} − ${low.count} = ${high.count - low.count}!`, `${high.count} − ${low.count} = ${high.count - low.count}！`),
-        numberChoices(random, high.count - low.count, { ...options, min: 1 }), visual);
+        numberChoices(random, high.count - low.count, options), visual);
     }
     const asked = rows[between(random, 0, rows.length - 1)];
     const word = spriteWords[asked.sprite];
@@ -1065,15 +1075,18 @@ const twoSteps: KidGame = {
 };
 
 const roundIt: KidGame = {
-  id: "round-it", name: L("Round it", "取整"), icon: { v: "round-line", from: 20, to: 30, at: 27 }, standards: ["3.NBT.1"],
+  id: "round-it", name: L("Round it", "四捨五入", "四舍五入"), icon: { v: "round-line", from: 20, to: 30, at: 27 }, standards: ["3.NBT.1"],
   make: (random) => range(1, roundsPerGame).map((round) => {
     const unit = round <= 3 ? 10 : 100;
     const from = unit === 10 ? 10 * between(random, 2, 9) : 100 * between(random, 1, 8);
-    const at = from + (round === 3 ? 5 : unit === 10 ? pick(random, [1, 2, 3, 6, 7, 8, 9]) : 10 * pick(random, [1, 2, 3, 6, 7, 8, 9]));
+    const at = from + (round === 3 ? 5 : (unit / 10) * pick(random, [1, 2, 3, 4, 6, 7, 8, 9]));
     const to = from + unit;
     const answer = at - from >= unit / 2 ? to : from;
-    return ask(L(`Which ${unit === 10 ? "ten" : "hundred"} is ${at} nearest?${round === 3 ? " Halfway goes up!" : ""}`, `${at} 最接近哪個整${unit === 10 ? "十" : "百"}？${round === 3 ? "在正中間就往上！" : ""}`, `${at} 最接近哪个整${unit === 10 ? "十" : "百"}？${round === 3 ? "在正中间就往上！" : ""}`),
-      answer, L(`Yes! ${at} rounds to ${answer}.`, `對！${at} 取整是 ${answer}。`, `对！${at} 取整是 ${answer}。`),
+    const place = unit === 10 ? "十" : "百";
+    return ask(round === 3
+      ? L(`${at} is halfway, so round up. Which ten?`, `${at} 在正中間，要往上。是哪個整十？`, `${at} 在正中间，要往上。是哪个整十？`)
+      : L(`Which ${unit === 10 ? "ten" : "hundred"} is ${at} nearest?`, `${at} 最接近哪個整${place}？`, `${at} 最接近哪个整${place}？`),
+      answer, L(`Yes! ${at} rounds to ${answer}.`, `對！${at} 四捨五入到${place}位是 ${answer}。`, `对！${at} 四舍五入到${place}位是 ${answer}。`),
       [from, to].map((value) => ({ id: String(value), label: numberLabel(value) })), { v: "round-line", from, to, at });
   })
 };
@@ -1114,17 +1127,20 @@ const fractionChoice = (n: number, d: number): Choice => ({ id: fractionText(n, 
 
 const fractionLine: KidGame = {
   id: "fraction-line", name: L("On the line", "數線上", "数线上"), icon: { v: "fraction-line", parts: 4, at: 1 }, standards: ["3.NF.2"],
-  make: (random) => ([3, 4, 4, 6, 8]).map((parts, index) => {
-    const at = between(random, 1, parts - 1);
-    const words = fractionWords(at, parts);
-    const wrong = shuffle(random, [fractionChoice(at, parts + 1), ...range(1, parts - 1).filter((n) => n !== at).map((n) => fractionChoice(n, parts))]).slice(0, 2);
-    return {
-      kind: "choose", answer: fractionText(at, parts), visual: { v: "fraction-line", parts, at },
-      prompt: index === 0 ? L("Where did the frog stop?", "青蛙停在哪裡？", "青蛙停在哪里？") : L("Which fraction is the frog on?", "青蛙在哪個分數上？", "青蛙在哪个分数上？"),
-      choices: shuffle(random, [fractionChoice(at, parts), ...wrong]),
-      praise: L(`Yes! ${capital(words.en)}.`, `對！是${words.zh}。`, `对！是${words.zh}。`)
-    };
-  })
+  make: (random) => {
+    const fourths = shuffle(random, [1, 2, 3]);
+    return ([3, 4, 4, 6, 8]).map((parts, index) => {
+      const at = parts === 4 ? fourths[index] : between(random, 1, parts - 1);
+      const words = fractionWords(at, parts);
+      const wrong = shuffle(random, [fractionChoice(at, parts + 1), ...range(1, parts - 1).filter((n) => n !== at).map((n) => fractionChoice(n, parts))]).slice(0, 2);
+      return {
+        kind: "choose", answer: fractionText(at, parts), visual: { v: "fraction-line", parts, at },
+        prompt: index === 0 ? L("Where did the frog stop?", "青蛙停在哪裡？", "青蛙停在哪里？") : L("Which fraction is the frog on?", "青蛙在哪個分數上？", "青蛙在哪个分数上？"),
+        choices: shuffle(random, [fractionChoice(at, parts), ...wrong]),
+        praise: L(`Yes! ${capital(words.en)}.`, `對！是${words.zh}。`, `对！是${words.zh}。`)
+      };
+    });
+  }
 };
 
 const sameAmount: KidGame = {
@@ -1172,7 +1188,7 @@ const areaTiles: KidGame = {
     ? {
         kind: "fill", board: { type: "grid", rows, cols }, target: rows * cols,
         prompt: L("Cover the floor with tiles!", "用方磚鋪滿地板！", "用方砖铺满地板！"),
-        praise: L(`${rows * cols} tiles cover it. The area is ${rows * cols}!`, `鋪了 ${rows * cols} 塊，面積是 ${rows * cols}！`, `铺了 ${rows * cols} 块，面积是 ${rows * cols}！`)
+        praise: L(`${rows * cols} tiles cover it. The area is ${rows * cols} square units!`, `鋪了 ${rows * cols} 塊，面積是 ${rows * cols} 平方單位！`, `铺了 ${rows * cols} 块，面积是 ${rows * cols} 平方单位！`)
       }
     : ask(L(`${rows} rows of ${cols} tiles. What is the area?`, `${rows} 行，每行 ${cols} 塊方磚，面積是多少？`, `${rows} 行，每行 ${cols} 块方砖，面积是多少？`), rows * cols,
         L(`${rows} × ${cols} = ${rows * cols} square units!`, `${rows} × ${cols} = ${rows * cols} 平方單位！`, `${rows} × ${cols} = ${rows * cols} 平方单位！`),
@@ -1233,7 +1249,24 @@ const equalPieces: KidGame = {
 
 // --- The table ------------------------------------------------------------
 
-export const kidPlayGames: Record<KidPlayTopicId, KidGame[]> = {
+/** What a child sees and hears: the same question with its cards moved is still the same question. */
+export function questionKey(round: Round) {
+  return JSON.stringify("choices" in round
+    ? { ...round, choices: round.choices.map((choice) => JSON.stringify(choice)).sort() }
+    : round);
+}
+
+/** Draws the five rounds again if chance asked one question twice. */
+const withoutRepeats = (game: KidGame): KidGame => ({
+  ...game,
+  make: (random) => {
+    let rounds = game.make(random);
+    for (let tries = 0; tries < 30 && new Set(rounds.map(questionKey)).size < rounds.length; tries += 1) rounds = game.make(random);
+    return rounds;
+  }
+});
+
+const gameTable: Record<KidPlayTopicId, KidGame[]> = {
   "us-ca-math-k-k-cc-count-sequence": [popInOrder, nextNumber, popTens],
   "us-ca-math-k-k-cc-cardinality-compare": [tapToCount, whoHasMore, biggerNumber],
   "us-ca-math-k-k-oa-compose-decompose": [fillTheTen, putTogether, takeAway, whichMakes],
@@ -1255,10 +1288,42 @@ export const kidPlayGames: Record<KidPlayTopicId, KidGame[]> = {
   "us-ca-math-p3-3-g-categories": [shapeFamilies, equalPieces]
 };
 
+export const kidPlayGames = Object.fromEntries(
+  Object.entries(gameTable).map(([topicId, games]) => [topicId, games.map(withoutRepeats)])
+) as Record<KidPlayTopicId, KidGame[]>;
+
 /** What the coins are called; a U.S. second grader learns them by name. */
 export const coinWords: Record<CoinValue, LocalizedText> = {
   1: L("penny", "1 美分"), 5: L("nickel", "5 美分"), 10: L("dime", "10 美分"), 25: L("quarter", "25 美分")
 };
+
+/**
+ * One tap on the place-value blocks, biggest size first. Ten of a size snap into
+ * the next one up. Taking one off when none are left breaks a bigger block, so
+ * one tap too many can always be taken straight back.
+ */
+export function changeBlocks(counts: readonly number[], index: number, by: 1 | -1) {
+  const next = [...counts];
+  let trade = false;
+  if (by < 0 && next[index] === 0) {
+    let bigger = index - 1;
+    while (bigger >= 0 && next[bigger] === 0) bigger -= 1;
+    if (bigger < 0) return { counts: next, trade };
+    next[bigger] -= 1;
+    for (let place = bigger + 1; place < index; place += 1) next[place] = 9;
+    next[index] = 10;
+  }
+  next[index] += by;
+  for (let place = next.length - 1; place > 0; place -= 1) {
+    if (next[place] === 10) { next[place] = 0; next[place - 1] += 1; trade = true; }
+  }
+  return { counts: next, trade };
+}
+
+/** Running totals for the help on the plates: only what is still there is counted. */
+export function plateTotals({ plates, each, away = 0 }: { plates: number; each: number; away?: number }) {
+  return range(1, plates).map((plate) => plate * each - (plate === plates ? away : 0));
+}
 
 /** Mathematical signs read aloud as words, not skipped by the voice. */
 export function speakable(value: string, language: "en" | "zh" | "zh-Hans") {
@@ -1267,7 +1332,8 @@ export function speakable(value: string, language: "en" | "zh" | "zh-Hans") {
     : language === "zh"
       ? { "+": "加", "−": "減", "×": "乘", "÷": "除以", "=": "等於", "?": "多少" }
       : { "+": "加", "−": "减", "×": "乘", "÷": "除以", "=": "等于", "?": "多少" };
-  return value.replace(/\b(\d)\/(\d)\b/g, (_, top: string, bottom: string) => {
+  return value.replace(/\b(\d)\/(\d)\b/g, (written, top: string, bottom: string) => {
+    if (!fractionNames[Number(bottom)]) return written;
     const spoken = fractionWords(Number(top), Number(bottom));
     return language === "en" ? spoken.en : spoken.zh;
   }).replace(/ ([+−×÷=]) /g, (_, sign: "+") => ` ${words[sign]} `).replace(/ \?(?= |$)/g, ` ${words["?"]}`);

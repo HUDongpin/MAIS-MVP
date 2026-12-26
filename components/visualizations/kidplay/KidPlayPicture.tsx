@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { BearFigure, ink, SpriteAt, tones } from "./KidPlayArt";
-import type { CoinValue, PartShape, ShapeId, SolidId, SpriteId, Visual } from "./kidPlayModel";
+import { plateTotals, type CoinValue, type PartShape, type ShapeId, type SolidId, type SpriteId, type Visual } from "./kidPlayModel";
 
 /**
  * Draws any `Visual` from the model. `hint` is on after a wrong try: it adds
@@ -403,7 +403,7 @@ function draw(visual: Visual, hint: boolean): Drawing {
                     const itemY = y + 77 - (rows * size) / 2 + Math.floor(index / perRow) * size;
                     return <g key={index}><SpriteAt sprite={visual.sprite} x={itemX} y={itemY} size={size - 3} faded={gone} />{gone ? <path d={`M${itemX + 6} ${itemY + size - 8}L${itemX + size - 9} ${itemY + 6}`} stroke="#d62839" strokeWidth="5" strokeLinecap="round" /> : null}</g>;
                   }) : null}
-                  {hint && !visual.loose ? <Badge x={x + 146} y={y + 22} value={(plate + 1) * visual.each} size={20} /> : null}</g>
+                  {hint && !visual.loose ? <Badge x={x + 146} y={y + 22} value={plateTotals(visual)[plate]} size={20} /> : null}</g>
               );
             })}
           </>
@@ -460,7 +460,8 @@ function draw(visual: Visual, hint: boolean): Drawing {
       };
     }
     case "ruler": {
-      const unit = 54;
+      // Not life size, but a centimeter must look shorter than an inch.
+      const [unit, marks] = visual.unit === "in" ? [54, 11] : [36, 16];
       const [start, end] = [30, 30 + visual.length * unit];
       return {
         width: 600, height: 176,
@@ -469,7 +470,7 @@ function draw(visual: Visual, hint: boolean): Drawing {
             <path d={`M${start} 24h${end - start - 28}l28 18-28 18H${start}Z`} fill="#ffc233" stroke="#cf8a00" strokeWidth="4" strokeLinejoin="round" /><path d={`M${end - 11} 35l11 7-11 7Z`} fill={ink} />
             <rect x={start} y="24" width="22" height="36" fill="#ff9db0" stroke="#cf8a00" strokeWidth="4" />
             <rect x="8" y="84" width="584" height="84" rx="10" fill="#fff" stroke={ink} strokeWidth="4" />
-            {steps(11).map((index) => <g key={index}><path d={`M${start + index * unit} 86v26`} stroke={ink} strokeWidth="4" /><Label x={start + index * unit} y={132} size={28}>{index}</Label></g>)}
+            {steps(marks).map((index) => <g key={index}><path d={`M${start + index * unit} 86v26`} stroke={ink} strokeWidth="4" /><Label x={start + index * unit} y={132} size={visual.unit === "in" ? 28 : 24}>{index}</Label></g>)}
             <Label x={560} y={156} size={17}>{visual.unit}</Label>
             {hint ? <path d={`M${start} 66v20M${end} 46v40`} stroke="#d62839" strokeWidth="4" strokeDasharray="7 5" /> : null}
           </>

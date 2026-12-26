@@ -167,7 +167,8 @@ export function VisualizationCard({
       }
     >
       <div className="mb-5 min-w-0">
-        <h2 className="text-2xl font-black text-slate-950 dark:text-white">{title}</h2>
+        {/* A compact card has no background of its own on phones, so the title sits on the white panel. */}
+        <h2 className={compact ? "text-2xl font-black text-slate-950 dark:sm:text-white" : "text-2xl font-black text-slate-950 dark:text-white"}>{title}</h2>
         {formula ? (
           <div
             data-viz-card-formula
