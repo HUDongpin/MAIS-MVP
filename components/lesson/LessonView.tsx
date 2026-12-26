@@ -13,21 +13,11 @@ import { useStudentAccommodations } from "@/components/accommodations/useStudent
 import { useAITutor, type TutorContext, type TutorSelectionHelpType } from "@/components/ai/AITutorProvider";
 import { AnimatePresence, motion, useReducedMotion } from "@/components/ui/Motion";
 import { LessonBackToTopButton } from "@/components/lesson/LessonBackToTopButton";
-import {
-  buildLessonCompletionChecklistItems,
-  lessonCompletionMasteryCardText,
-  lessonCompletionProgressText,
-  lessonCompletionTitleForGrade
-} from "@/components/lesson/lessonCompletionChecklist";
 import { type LessonGalaxyItem } from "@/components/lesson/LessonGalaxyDirectory";
 import { formatLessonPartDisplay, type LessonPartDisplay } from "@/components/lesson/lessonPartDisplay";
 import {
-  lessonModuleProgressOwnerScopeKey,
   lessonModuleProgressRequestScopeKey,
-  mergeCompletedLessonModuleOverrides,
-  readLessonModulesFromRoadmapResponse,
-  upsertCompletedLessonModuleOverride,
-  type CompletedLessonModuleOverride
+  readLessonModulesFromRoadmapResponse
 } from "@/components/lesson/lessonModuleProgress";
 import {
   createLessonContentPaneScrollRequest,
@@ -107,10 +97,6 @@ import type { AttemptFeedback, Language, LessonBlock, LessonDetail, LessonSummar
 
 type LessonResponse = {
   lesson?: LessonDetail;
-};
-
-type LessonProgressResponse = {
-  lesson?: LessonSummary;
 };
 
 type LessonViewProps = {
@@ -2144,16 +2130,8 @@ export function LessonView({ gradeLessons = [], slug, initialLesson, visualizati
   const lessonModulesRequestGenerationRef = useRef(0);
   const lessonModulesRequestRef = useRef<{ generation: number; scopeKey: string } | null>(null);
   const lessonModulesRoadmapAbortRef = useRef<AbortController | null>(null);
-  const lessonModulesActiveOwnerScopeKeyRef = useRef("");
-  const completedLessonModuleOverridesRef = useRef<{
-    ownerScopeKey: string;
-    overrides: CompletedLessonModuleOverride[];
-  }>({ ownerScopeKey: "", overrides: [] });
   const [lessonLoadState, setLessonLoadState] = useState<LessonLoadState>(normalizedInitialLesson ? "ready" : "idle");
   const [questionResults, setQuestionResults] = useState<Record<string, LessonQuestionResult>>({});
-  const [checklistState, setChecklistState] = useState<Record<string, boolean>>(normalizedInitialLesson?.checklistState ?? {});
-  const [isSavingLessonProgress, setIsSavingLessonProgress] = useState(false);
-  const [lessonProgressError, setLessonProgressError] = useState("");
   const [isSummaryOpen, setIsSummaryOpen] = useState(false);
   const [isGalaxyDirectoryOpen, setIsGalaxyDirectoryOpen] = useState(true);
   const [isGalaxyDirectoryClosing, setIsGalaxyDirectoryClosing] = useState(false);
@@ -2177,14 +2155,6 @@ export function LessonView({ gradeLessons = [], slug, initialLesson, visualizati
     ...blocksByType(lesson, "concept"),
     ...blocksByType(lesson, "worked-example")
   ], [lesson]);
-  const checklistBlocks = useMemo(() => blocksByType(lesson, "checklist"), [lesson]);
-  const checklistItems = useMemo(() => lesson
-    ? buildLessonCompletionChecklistItems({
-      checklistBlocks,
-      grade: lesson.grade,
-      publisher: lesson.publisher
-    })
-    : [], [checklistBlocks, lesson]);
   const primaryConceptBlockId = useMemo(
     () => conceptBlocks.find((block) => block.type === "concept")?.id ?? null,
     [conceptBlocks]
@@ -2434,7 +2404,6 @@ export function LessonView({ gradeLessons = [], slug, initialLesson, visualizati
 
   useEffect(() => {
     setLesson(normalizedInitialLesson);
-    setChecklistState(normalizedInitialLesson?.checklistState ?? {});
     setLessonLoadState(normalizedInitialLesson ? "ready" : "idle");
   }, [normalizedInitialLesson]);
 
@@ -2446,8 +2415,6 @@ export function LessonView({ gradeLessons = [], slug, initialLesson, visualizati
     lessonModulesRequestGenerationRef.current = generation;
 
     if (!settingsReady || currentUser?.role !== "student" || !lesson) {
-      lessonModulesActiveOwnerScopeKeyRef.current = "";
-      completedLessonModuleOverridesRef.current = { ownerScopeKey: "", overrides: [] };
       setLessonModules(gradeLessons);
       return;
     }
@@ -2455,20 +2422,7 @@ export function LessonView({ gradeLessons = [], slug, initialLesson, visualizati
     const curriculumProfile = currentUser.curriculumProfile;
     const curriculumTrack = currentUser.curriculumTrack;
     const lessonGrade = lesson.grade;
-    const ownerScopeKey = lessonModuleProgressOwnerScopeKey({
-      curriculumProfile,
-      curriculumTrack,
-      grade: lessonGrade,
-      userId: currentUser.id
-    });
-    lessonModulesActiveOwnerScopeKeyRef.current = ownerScopeKey;
-    if (completedLessonModuleOverridesRef.current.ownerScopeKey !== ownerScopeKey) {
-      completedLessonModuleOverridesRef.current = { ownerScopeKey, overrides: [] };
-    }
-    setLessonModules(mergeCompletedLessonModuleOverrides(
-      gradeLessons,
-      completedLessonModuleOverridesRef.current.overrides
-    ));
+    setLessonModules(gradeLessons);
 
     const controller = new AbortController();
     const requestScopeKey = lessonModuleProgressRequestScopeKey({
@@ -2504,10 +2458,7 @@ export function LessonView({ gradeLessons = [], slug, initialLesson, visualizati
           request.scopeKey !== requestScopeKey ||
           controller.signal.aborted
         ) return;
-        const completedOverrides = completedLessonModuleOverridesRef.current.ownerScopeKey === ownerScopeKey
-          ? completedLessonModuleOverridesRef.current.overrides
-          : [];
-        setLessonModules(mergeCompletedLessonModuleOverrides(personalizedModules, completedOverrides));
+        setLessonModules(personalizedModules);
       } catch {
         // The public SSR modules remain usable when personalized progress is unavailable.
       } finally {
@@ -2552,8 +2503,6 @@ export function LessonView({ gradeLessons = [], slug, initialLesson, visualizati
     }
     questionStartedAtRef.current = {};
     setQuestionResults({});
-    setIsSavingLessonProgress(false);
-    setLessonProgressError("");
     setIsSummaryOpen(false);
     setIsGalaxyDirectoryOpen(lessonIntroTargetRef.current === "galaxy");
     setIsGalaxyDirectoryClosing(false);
@@ -2604,7 +2553,6 @@ export function LessonView({ gradeLessons = [], slug, initialLesson, visualizati
 
         if (!cancelled) {
           setLesson(nextLesson);
-          setChecklistState(nextLesson.checklistState ?? {});
           setLessonLoadState("ready");
         }
       } catch {
@@ -2828,87 +2776,6 @@ export function LessonView({ gradeLessons = [], slug, initialLesson, visualizati
         answeredAt: Date.now()
       }
     }));
-  }
-
-  function handleChecklistChange(key: string, checked: boolean) {
-    const nextChecklistState = {
-      ...checklistState,
-      [key]: checked
-    };
-
-    setChecklistState(nextChecklistState);
-    setLesson((currentLesson) =>
-      currentLesson ? { ...currentLesson, checklistState: nextChecklistState } : currentLesson
-    );
-    setLessonProgressError("");
-  }
-
-  async function completeLesson() {
-    if (!canSaveProgress || !currentUser) {
-      setLessonProgressError(t({
-        en: "Log in as a student to save lesson progress.",
-        zh: "請以學生身份登入以儲存課節進度。",
-        zhHans: "请以学生身份登录以保存课时进度。"
-      }));
-      return;
-    }
-
-    setIsSavingLessonProgress(true);
-    setLessonProgressError("");
-
-    try {
-      const response = await saveLessonProgressRequest(currentUser.id, { slug, action: "complete", checklistState });
-      const body = (await response.json().catch(() => null)) as LessonProgressResponse | null;
-
-      if (!response.ok || !body?.lesson) {
-        throw new Error("Could not mark this lesson complete yet.");
-      }
-
-      const completedLesson = body.lesson;
-
-      setLesson((currentLesson) =>
-        currentLesson
-          ? {
-            ...currentLesson,
-            checklistState,
-            mastery: completedLesson.mastery,
-            status: completedLesson.status
-          }
-          : currentLesson
-      );
-      if (
-        currentUser?.role === "student" &&
-        lesson &&
-        completedLesson.slug === slug &&
-        completedLesson.grade === lesson.grade
-      ) {
-        const ownerScopeKey = lessonModuleProgressOwnerScopeKey({
-          curriculumProfile: currentUser.curriculumProfile,
-          curriculumTrack: currentUser.curriculumTrack,
-          grade: lesson.grade,
-          userId: currentUser.id
-        });
-        if (lessonModulesActiveOwnerScopeKeyRef.current !== ownerScopeKey) return;
-        const existingOverrides = completedLessonModuleOverridesRef.current.ownerScopeKey === ownerScopeKey
-          ? completedLessonModuleOverridesRef.current.overrides
-          : [];
-        const completedOverrides = upsertCompletedLessonModuleOverride(existingOverrides, completedLesson);
-        completedLessonModuleOverridesRef.current = { ownerScopeKey, overrides: completedOverrides };
-        // Keep a same-scope roadmap GET alive: it may carry earlier completions
-        // missing from the public baseline, and its response re-merges this override.
-        setLessonModules((currentModules) =>
-          mergeCompletedLessonModuleOverrides(currentModules, completedOverrides)
-        );
-      }
-    } catch {
-      setLessonProgressError(t({
-        en: "Could not mark this lesson complete yet.",
-        zh: "暫時未能標記課節完成。",
-        zhHans: "暂时未能标记课时完成。"
-      }));
-    } finally {
-      setIsSavingLessonProgress(false);
-    }
   }
 
   function clearGalaxyDirectoryCloseTimer() {
@@ -3218,25 +3085,6 @@ export function LessonView({ gradeLessons = [], slug, initialLesson, visualizati
       : "text-amber-600 dark:text-amber-200";
   const checkedLessonPracticeCount = lessonPracticeSummary?.answeredCount ?? 0;
   const allLessonPracticeAnswersChecked = lessonPracticeQuestions.length > 0 && checkedLessonPracticeCount >= lessonPracticeQuestions.length;
-  const checkedLessonChecklistCount = checklistItems.filter(({ key }) => checklistState[key]).length;
-  const lessonChecklistPercent = checklistItems.length
-    ? Math.round((checkedLessonChecklistCount / checklistItems.length) * 100)
-    : lesson.status === "completed"
-      ? 100
-      : 0;
-  const lessonCompletionTitle = lessonCompletionTitleForGrade(lesson.grade);
-  const lessonCompletionProgressCopy = lessonCompletionProgressText({
-    checkedCount: checkedLessonChecklistCount,
-    grade: lesson.grade,
-    itemCount: checklistItems.length
-  });
-  const lessonCompletionMasteryCard = lessonCompletionMasteryCardText({
-    checkedCount: checkedLessonChecklistCount,
-    grade: lesson.grade,
-    itemCount: checklistItems.length,
-    mastery: lesson.mastery,
-    status: lesson.status
-  });
   const lessonContentSections = (
     <>
       <section id={lessonOverviewSectionId} data-tour="student-lesson-body" className="mt-8 scroll-mt-28 min-w-0">
@@ -3406,101 +3254,6 @@ export function LessonView({ gradeLessons = [], slug, initialLesson, visualizati
             </div>
           )}
         </section>
-      ) : null}
-
-      {checklistItems.length ? (
-        <aside
-          data-tour="student-lesson-checklist"
-          className="mt-8 scroll-mt-28 glass-panel border-emerald-300/40 bg-emerald-50/80 p-5 dark:bg-emerald-950/20 sm:p-6"
-          aria-label={t({ en: "Lesson completion checklist", zh: "課節完成清單", zhHans: "课时完成清单" })}
-        >
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-            <div className="min-w-0">
-              <p className="text-sm font-black uppercase tracking-[0.18em] text-emerald-700 dark:text-emerald-200">
-                {t({ en: "Lesson completion", zh: "課節完成", zhHans: "课时完成" })}
-              </p>
-              <MathText
-                as="h2"
-                text={t(lessonCompletionTitle)}
-                className="mt-2 text-2xl font-black text-slate-950 dark:text-white"
-              />
-              <p className="mt-2 text-sm font-semibold leading-6 text-slate-600 dark:text-slate-300">
-                {t(lessonCompletionProgressCopy)}
-              </p>
-            </div>
-            <div className="rounded-2xl border border-emerald-200/80 bg-white/80 px-4 py-3 text-left shadow-sm dark:border-emerald-300/20 dark:bg-white/[0.07] lg:min-w-44">
-              <p className="text-xs font-black uppercase tracking-[0.16em] text-emerald-700 dark:text-emerald-200">
-                {t(lessonCompletionMasteryCard.eyebrow)}
-              </p>
-              <p className="mt-1 text-3xl font-black text-slate-950 dark:text-white">
-                {t(lessonCompletionMasteryCard.headline)}
-              </p>
-              <p className="mt-1 text-xs font-bold text-slate-500 dark:text-slate-400">
-                {t(lessonCompletionMasteryCard.status)}
-              </p>
-            </div>
-          </div>
-
-          <div
-            className="mt-5 h-3 overflow-hidden rounded-full bg-white shadow-inner dark:bg-white/10"
-            role="progressbar"
-            aria-label={t({ en: "Checklist progress", zh: "清單進度", zhHans: "清单进度" })}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={lessonChecklistPercent}
-          >
-            <div
-              className="h-full rounded-full bg-gradient-to-r from-emerald-400 via-cyan-400 to-blue-500"
-              style={{ width: `${Math.max(6, lessonChecklistPercent)}%` }}
-            />
-          </div>
-
-          <div className="mt-5 grid gap-3">
-            {checklistItems.map(({ block, item, key }) => (
-              <label
-                key={key}
-                className="flex cursor-pointer items-start gap-3 rounded-2xl border border-emerald-200/70 bg-white/85 p-4 text-sm font-semibold leading-6 text-slate-700 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-300 dark:border-emerald-300/15 dark:bg-white/[0.055] dark:text-slate-200"
-              >
-                <input
-                  type="checkbox"
-                  checked={Boolean(checklistState[key])}
-                  onChange={(event) => handleChecklistChange(key, event.currentTarget.checked)}
-                  className="mt-1 h-5 w-5 shrink-0 rounded border-emerald-300 text-emerald-600 focus:ring-emerald-400"
-                  aria-label={text(item)}
-                />
-                <MathText as="span" text={formatLessonMathText(text(item))} className="min-w-0" />
-              </label>
-            ))}
-          </div>
-
-          <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            {lessonProgressError ? (
-              <p role="alert" className="text-sm font-bold text-rose-600 dark:text-rose-200">
-                {lessonProgressError}
-              </p>
-            ) : (
-              <p className="text-sm font-semibold text-slate-600 dark:text-slate-300">
-                {t({
-                  en: "Mark completion when you are ready to move this lesson into your progress record.",
-                  zh: "準備好後標記完成，將此課節加入你的學習進度。",
-                  zhHans: "准备好后标记完成，将此课时加入你的学习进度。"
-                })}
-              </p>
-            )}
-            <button
-              type="button"
-              onClick={() => void completeLesson()}
-              disabled={!canSaveProgress || isSavingLessonProgress}
-              className="focus-ring inline-flex min-h-12 justify-center rounded-full bg-emerald-600 px-5 py-3 text-sm font-black text-white shadow-lg shadow-emerald-600/20 transition enabled:hover:-translate-y-0.5 enabled:hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-55 dark:bg-emerald-300 dark:text-slate-950 dark:shadow-emerald-950/25"
-            >
-              {lesson.status === "completed"
-                ? t({ en: "Lesson complete", zh: "課節已完成", zhHans: "课时已完成" })
-                : isSavingLessonProgress
-                  ? t({ en: "Saving", zh: "正在儲存", zhHans: "正在保存" })
-                  : t({ en: "Mark lesson complete", zh: "標記課節完成", zhHans: "标记课时完成" })}
-            </button>
-          </div>
-        </aside>
       ) : null}
 
       <section ref={lessonPracticeSectionRef} id={lessonPracticeSectionId} data-tour="student-lesson-practice" className="mt-8 scroll-mt-28">

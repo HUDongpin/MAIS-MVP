@@ -817,25 +817,6 @@ async function waitForPracticeQuestionChange(visiblePracticeCard: () => Locator,
     .catch(() => false);
 }
 
-async function completeLessonProbe(page: Page) {
-  const checkbox = page.locator('aside input[type="checkbox"]').first();
-  if (await checkbox.count() === 0) return "missing-checklist-checkbox";
-  await checkbox.check();
-
-  const completeResponse = page.waitForResponse((response) => {
-    return response.url().includes("/api/lesson-progress") &&
-      response.request().method() === "POST" &&
-      (response.request().postData() ?? "").includes('"complete"');
-  }, { timeout: 10_000 }).catch(() => null);
-  await page.getByRole("button", { name: /Mark lesson complete|標記課節完成|标记课时完成/i }).click();
-  const response = await completeResponse;
-  if (!response) return "missing-complete-response";
-  if (!response.ok()) return `complete-response-${response.status()}`;
-
-  await expect(page.getByText(/(?:Mastery:\s*|掌握度[：:]\s*)(85|8[6-9]|9\d|100)%/i).first()).toBeVisible({ timeout: 5_000 });
-  return "completed";
-}
-
 async function validateLessonPage({
   exercisedModules,
   findings,
@@ -974,21 +955,6 @@ async function validateLessonPage({
       evidence: layout.clippedControls
     });
     await maybeAttachScreenshot(testInfo, page, `${row.slug}-layout.png`, screenshotBudget);
-  }
-
-  const completion = await completeLessonProbe(page).catch((error) => `error-${String(error)}`);
-  row.checks.push(`complete:${completion}`);
-  if (completion !== "completed") {
-    addFinding(findings, {
-      route: row.route,
-      slug: row.slug,
-      severity: "P1",
-      owner: "S05 lesson",
-      check: "lesson completion interaction",
-      expected: "Checklist can be toggled and Mark lesson complete updates mastery to at least 85%.",
-      actual: completion,
-      repro: `Open ${row.route}, tick the first checklist item, click Mark lesson complete.`
-    });
   }
 
   row.questionSolvability = await submitAllPracticeQuestions(page, lesson);
