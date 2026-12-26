@@ -376,3 +376,10 @@ test("early-primary shape names use a collision-free lane below every reachable 
     }
   }
 });
+
+test("the exponential mode shows the scale it plots, and scene controls wait for the scene", () => {
+  const lab = fs.readFileSync("components/visualizations/ConfiguredVisualizationLab.tsx", "utf8");
+  assert.match(lab, /const exponentialY = \(xValue: number\) => value \* Math\.pow\(2, xValue\)/);
+  assert.match(lab, /if \(mode === 3\) return \{ comparison: parameters\.shiftDisplay, value: `k=\$\{value\}` \}/);
+  assert.match(lab, /const sceneControls = showThreeDCanvas && threeDCanvasReady/);
+});

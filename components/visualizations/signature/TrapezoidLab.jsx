@@ -1109,14 +1109,14 @@ export default function TrapezoidLab() {
                   <span>—</span>
                 ) : (
                   <>
-                    ½·({trim(geo.b1)} + {trim(geo.b2)})·{trim(geo.h)}{' = '}
+                    ½·({trim(geo.b1)} + {trim(geo.b2)})·{trim(geo.h)} {rel(geo.areaFormula)}{' '}
                     <b>{trim(geo.areaFormula)}</b>
                   </>
                 )}
               </span>
             </p>
             <p className="equation-sub mono">
-              b₁={trim(geo.b1)}&nbsp;&nbsp;b₂={trim(geo.b2)}&nbsp;&nbsp;h={trim(geo.h)}&nbsp;&nbsp;m={trim(geo.mid)}
+              b₁ {rel(geo.b1)} {trim(geo.b1)}&nbsp;&nbsp;b₂ {rel(geo.b2)} {trim(geo.b2)}&nbsp;&nbsp;h {rel(geo.h)} {trim(geo.h)}&nbsp;&nbsp;m {rel(geo.mid)} {trim(geo.mid)}
             </p>
           </div>
 
@@ -1162,7 +1162,7 @@ export default function TrapezoidLab() {
           <div className="facts">
             <div className="fact">
               <span className="fact-k">Bases</span>
-              <span className="fact-v mono">b₁={trim(geo.b1)} · b₂={trim(geo.b2)}</span>
+              <span className="fact-v mono">b₁ {rel(geo.b1)} {trim(geo.b1)} · b₂ {rel(geo.b2)} {trim(geo.b2)}</span>
             </div>
             <div className="fact">
               <span className="fact-k">Legs</span>
@@ -1192,7 +1192,7 @@ export default function TrapezoidLab() {
             </div>
             <div className="fact">
               <span className="fact-k">Perimeter</span>
-              <span className="fact-v mono">{geo.degenerate ? '—' : `≈ ${geo.perimeter.toFixed(2)}`}</span>
+              <span className="fact-v mono">{geo.degenerate ? '—' : `${rel(geo.perimeter)} ${trim(geo.perimeter)}`}</span>
             </div>
             <div className="fact">
               <span className="fact-k">Area</span>

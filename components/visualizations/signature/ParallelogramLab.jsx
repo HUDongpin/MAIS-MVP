@@ -1145,6 +1145,8 @@ export default function ParallelogramLab() {
 
   const alphaStr = geo.valid ? geo.angles[0].toFixed(1) : '—'; // ∠A = ∠C
   const betaStr = geo.valid ? geo.angles[1].toFixed(1) : '—'; // ∠B = ∠D
+  // the two angles total 180°, so both are exact to a tenth or neither is
+  const angleRel = geo.valid && Math.abs(Number(alphaStr) - geo.angles[0]) >= 1e-9 ? '≈' : '=';
 
   const dg = geo.diag;
   const diagNote = !geo.valid
@@ -1170,7 +1172,7 @@ export default function ParallelogramLab() {
       case 3:
         return (
           <span className="eq">
-            ∠A = ∠C = {alphaStr}°&nbsp;·&nbsp;∠B = ∠D = {betaStr}°&nbsp;·&nbsp;<b>∠A + ∠B = 180°</b>
+            ∠A = ∠C {angleRel} {alphaStr}°&nbsp;·&nbsp;∠B = ∠D {angleRel} {betaStr}°&nbsp;·&nbsp;<b>∠A + ∠B = 180°</b>
           </span>
         );
       case 4:
@@ -1273,7 +1275,7 @@ export default function ParallelogramLab() {
             <div className="fact">
               <span className="fact-k">Sides</span>
               <span className="fact-v mono">
-                AB=CD={trim(geo.sides.AB)} · BC=DA={trim(geo.sides.BC)}
+                AB = CD {rel(geo.sides.AB)} {trim(geo.sides.AB)} · BC = DA {rel(geo.sides.BC)} {trim(geo.sides.BC)}
               </span>
             </div>
             <div className="fact">
@@ -1293,7 +1295,7 @@ export default function ParallelogramLab() {
             <div className="fact">
               <span className="fact-k">Diagonals</span>
               <span className="fact-v mono">
-                {geo.valid ? `AC=${trim(dg.AC)} · BD=${trim(dg.BD)}` : '—'}
+                {geo.valid ? `AC ${rel(dg.AC)} ${trim(dg.AC)} · BD ${rel(dg.BD)} ${trim(dg.BD)}` : '—'}
               </span>
             </div>
             <div className="fact">

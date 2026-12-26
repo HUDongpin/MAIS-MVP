@@ -552,7 +552,7 @@ export default function ConeLab() {
       seg(rimP, apexP, CARMINE, 3);
       // label to the RIGHT of the slant edge (paired with h, which sits left of
       // the axis) so the two never collide on a tall, thin cone
-      chip('l = ' + trim(Math.hypot(rr, hh)), (rimP[0] + apexP[0]) / 2 + 12, (rimP[1] + apexP[1]) / 2 - 8, CARMINE);
+      chip(`l ${rel(Math.hypot(rr, hh))} ${trim(Math.hypot(rr, hh))}`, (rimP[0] + apexP[0]) / 2 + 12, (rimP[1] + apexP[1]) / 2 - 8, CARMINE);
       // right-angle marker at the base center, between radius and axis
       const ur = norm3([bv[iR][0], bv[iR][1], 0]); // unit radius direction (object)
       const d = Math.min(0.5, rr * 0.4, hh * 0.4);
@@ -675,7 +675,7 @@ export default function ConeLab() {
     const lm = [(apx + edge[0]) / 2, (apy + edge[1]) / 2];
     const en = Math.hypot(edge[0] - apx, edge[1] - apy) || 1;
     label('l', lm[0] - ((edge[1] - apy) / en) * 12, lm[1] + ((edge[0] - apx) / en) * 12, INK);
-    label('θ = ' + trim(mm.sectorDeg, 0) + '°', apx + 14, apy - 3, INK_SOFT);
+    label(`θ ${rel(mm.sectorDeg, 0)} ${trim(mm.sectorDeg, 0)}°`, apx + 14, apy - 3, INK_SOFT);
 
     // --- base circle: center in the right cell, same scale ---
     const bcx = pad + leftW + gap + rightW / 2;
@@ -867,7 +867,7 @@ export default function ConeLab() {
             <div className="net">
               <p className="net-cap mono">
                 Unrolled net — the curved side becomes a sector (radius <b>l {rel(m.l)} {trim(m.l)}</b>, arc{' '}
-                <b>2πr {rel(m.circumference)} {trim(m.circumference)}</b>, angle <b>{trim(m.sectorDeg, 0)}°</b>). Sector area
+                <b>2πr {rel(m.circumference)} {trim(m.circumference)}</b>, angle <b>θ {rel(m.sectorDeg, 0)} {trim(m.sectorDeg, 0)}°</b>). Sector area
                 = ½·l·2πr = <b>πrl {rel(m.lateral)} {trim(m.lateral)}</b>.
               </p>
               <div className="net-stage">

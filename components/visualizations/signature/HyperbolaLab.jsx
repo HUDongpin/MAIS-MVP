@@ -277,6 +277,22 @@ function trim(v) {
 function rel(v) {
   return Math.abs(Number(trim(v).replace(MINUS, '-')) - v) < 1e-9 ? '=' : '≈';
 }
+/* a and b move in quarters, so their squares need up to four decimals. */
+function squareText(v) {
+  return String(Math.round(v * v * 1e4) / 1e4);
+}
+
+/* The slope as a fraction in lowest terms: 2/3, never the rounded 0.67. */
+function slopeText(p) {
+  let n = Math.round(4 * (p.orient === 'h' ? p.b : p.a));
+  let d = Math.round(4 * (p.orient === 'h' ? p.a : p.b));
+  let x = n;
+  let y = d;
+  while (y !== 0) [x, y] = [y, x % y];
+  n /= x;
+  d /= x;
+  return d === 1 ? String(n) : `${n}/${d}`;
+}
 const pt = ([x, y]) => `(${trim(x)}, ${trim(y)})`;
 
 /* A squared binomial numerator, e.g. (x − 2)²  — or just x² when the shift is 0. */
@@ -306,8 +322,8 @@ function Frac({ children, den }) {
 /* Standard-form equation, with the positive term first (that ordering is how a
    reader tells orientation at a glance). */
 function StandardEquation({ p }) {
-  const a2 = trim(p.a * p.a);
-  const b2 = trim(p.b * p.b);
+  const a2 = squareText(p.a);
+  const b2 = squareText(p.b);
   // Build explicitly so the positive term leads (that ordering signals orientation).
   if (p.orient === 'h') {
     return (
@@ -341,19 +357,18 @@ function StandardEquation({ p }) {
 
 /* The asymptote equations, as a compact text readout under the main equation. */
 function asymptoteText(p) {
-  const g = geom(p);
-  const m = trim(g.slope);
+  const m = slopeText(p);
   const xp = p.h === 0 ? 'x' : `(x ${p.h > 0 ? MINUS : '+'} ${trim(Math.abs(p.h))})`;
   const lhs = p.k === 0 ? 'y' : `y ${p.k > 0 ? MINUS : '+'} ${trim(Math.abs(p.k))}`;
-  const slope = m === '1' ? '' : `${m}·`;
+  const slope = m === '1' ? '' : m.includes('/') ? `(${m})·` : `${m}·`;
   return `${lhs} = ± ${slope}${xp}`;
 }
 
 /* A plain-language reading of the equation for screen readers — the visual
    fraction markup alone would be read as a meaningless run of numbers. */
 function spokenEquation(p) {
-  const a2 = trim(p.a * p.a);
-  const b2 = trim(p.b * p.b);
+  const a2 = squareText(p.a);
+  const b2 = squareText(p.b);
   const sq = (v, shift) =>
     shift === 0
       ? `${v} squared`
@@ -372,7 +387,7 @@ function canvasLabel(p) {
   return (
     `Hyperbola centered at ${pt([p.h, p.k])}, opening ${dir}, ` +
     `vertices at ${pt(g.vertices[0])} and ${pt(g.vertices[1])}, ` +
-    `asymptote slopes plus or minus ${trim(g.slope)}.`
+    `asymptote slopes plus or minus ${slopeText(p)}.`
   );
 }
 
@@ -858,11 +873,11 @@ export default function HyperbolaLab() {
             </div>
             <div className="fact">
               <span className="fact-k">Asymptote slopes</span>
-              <span className="fact-v mono">± {trim(g.slope)}</span>
+              <span className="fact-v mono">± {slopeText(params)}</span>
             </div>
             <div className="fact">
               <span className="fact-k">Eccentricity&nbsp;(c/a)</span>
-              <span className="fact-v mono">{trim(g.e)} &nbsp;(&gt; 1)</span>
+              <span className="fact-v mono">{rel(g.e) === '≈' ? '≈ ' : ''}{trim(g.e)} &nbsp;(&gt; 1)</span>
             </div>
           </div>
 

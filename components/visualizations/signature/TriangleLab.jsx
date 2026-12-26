@@ -1054,7 +1054,7 @@ export default function TriangleLab() {
             <div className="fact">
               <span className="fact-k">Sides</span>
               <span className="fact-v mono">
-                a={trim(geo.sides.a)} · b={trim(geo.sides.b)} · c={trim(geo.sides.c)}
+                a {rel(geo.sides.a)} {trim(geo.sides.a)} · b {rel(geo.sides.b)} {trim(geo.sides.b)} · c {rel(geo.sides.c)} {trim(geo.sides.c)}
               </span>
             </div>
             <div className="fact">
@@ -1073,11 +1073,11 @@ export default function TriangleLab() {
             </div>
             <div className="fact">
               <span className="fact-k">Perimeter</span>
-              <span className="fact-v mono">{`a+b+c ≈ ${geo.perimeter.toFixed(2)}`}</span>
+              <span className="fact-v mono">{`a+b+c ${rel(geo.perimeter)} ${trim(geo.perimeter)}`}</span>
             </div>
             <div className="fact">
               <span className="fact-k">Area</span>
-              <span className="fact-v mono">{geo.degenerate ? '0' : `≈ ${geo.area.toFixed(2)}`}</span>
+              <span className="fact-v mono">{geo.degenerate ? '0' : `${rel(geo.area)} ${trim(geo.area)}`}</span>
             </div>
           </div>
 
@@ -1141,8 +1141,8 @@ export default function TriangleLab() {
                 </button>
               ))}
               <span className="subctl-note mono">
-                A = ½ · {trim(base === 'c' ? geo.sides.c : base === 'a' ? geo.sides.a : geo.sides.b)} · h ≈{' '}
-                {geo.area.toFixed(2)}
+                A = ½ · {trim(base === 'c' ? geo.sides.c : base === 'a' ? geo.sides.a : geo.sides.b)} · h {rel(geo.area)}{' '}
+                {trim(geo.area)}
               </span>
             </div>
           )}

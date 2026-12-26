@@ -15,7 +15,8 @@ Covered: all 446 catalog labs, that is the 192 California benches, the shared te
 | Cylinder and cone | Radius and height on different scales; rounded volumes after `=` | Common scale; exact multiple of π, then `≈` |
 | Vector and conic | Zero vector given an angle; minor axis could exceed major; conic translated as "cone" | Undefined direction; one dial per axis; 圓錐曲線 |
 | Functions | Printed `0.83x^2` for 5/6; `k x 2^x` read as a product with x | Exact fifths; `k·2^x` |
-| Others | `x + -3`; rows and columns reversed against the badge; dome formula false below zero; rounded modulus after `=` | Corrected |
+| Function graph, Exponential mode | Scale dial read `a=1` while the curve drawn was `5·2^x` | Dial shows the plotted scale, `k=5` |
+| Others | Rows and columns reversed against the badge; dome formula false below zero; rounded modulus after `=` | Corrected |
 
 ## Explorers and catalog
 
@@ -34,14 +35,20 @@ Many scenes invented parameters that disagreed with the panel beside them. They 
 - The function-graph animation ended with the wrong coefficient and the curve lifted off its axes.
 - Complex, vector, conic and transform scenes now use equal units on both axes.
 - The exam-strategy and curriculum-crosswalk scenes plotted decorative curves under formulas they did not follow. They now plot `S = c·a·t` (mastery, accuracy, time) and a straight readiness bridge from start to target, exactly as printed.
-- Scenes assigned over a template (nets, projections, conics, optimization, strategy, crosswalk) kept unrelated slider names such as "x component"; they now name their own parameters.
+- Scenes assigned over a template (nets, projections, conics, optimization, strategy, crosswalk) kept unrelated slider names such as "x component"; they now name their own parameters once the scene is on screen, and the template's names while the template drawing is shown.
+- Values such as 0.4 × 0.7 were marked `≈` because of binary noise; they are exact and now use `=`.
 
 ## California benches
 
 - Display: 18 benches lost styles on helper components. Fraction and root bars vanished, so the ellipse read `x²25 + y²9 = 1`. Ellipse, hyperbola, normal curve and distance were affected mathematically.
-- Rounded values after `=`: Circle, Cone, Cube, Derivative, Distance, Ellipse, Exponential, Hyperbola, Logarithm, Normal, Parabola, Parallelogram, Quadratic Equation, Quadratic Polynomial, Quadrilateral, Rectangle, Sphere, Trapezoid, Triangle.
+- Rounded values after `=`: Circle, Cone, Cube, Cylinder, Derivative, Distance, Ellipse, Exponential, Hyperbola, Logarithm, Normal, Parabola, Parallelogram, Quadratic Equation, Quadratic Function, Quadratic Polynomial, Quadrilateral, Rectangle, Sphere, Tangent, Trapezoid, Triangle. Exact values no longer carry `≈` on Area, Quadrilateral, Rectangle, Trapezoid and Triangle.
+- Hyperbola slopes are fractions (`2/3`, not `0.67`), and its denominators keep all four decimals.
 - `TriangleLab` called any angle within 0.5 degrees of 90 "right".
 - Wrong or misleading statements: Arcsin, Best Fit, Circle Theorems, Composition, Cross Section, Data, Derivative, Dilations, Division, Equal Areas, Expression, Factor, Formula, Fraction Line Plot, Grams and Liters, Hyperbola, LCM, Line Function, Line Plot, Median, Multiples, Percent Change, Perpendicular Slope, Polynomial Arithmetic, Prime Factorization, Probability, Rational Numbers, Revolution, Sampling Distribution, Series, Shapes, Story Problem, Tangent, Translate, Triangle, Triangle Build, Triangle Solve, Unit Conversion, Volume.
+
+## Independent review
+
+An AI content reviewer rejected the first version. It found side-panel readouts still using `=` for rounded values on benches listed here as fixed, a missing minus sign on the optimization coefficient, `≈` on exact values, and the Exponential dial. A search for the same patterns also found the Quadratic Function roots and constant term and the Tangent asymptotes. All are fixed above.
 
 ## Regression tests
 

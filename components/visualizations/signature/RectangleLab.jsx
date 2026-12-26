@@ -1015,7 +1015,7 @@ export default function RectangleLab() {
             </div>
             <div className="fact">
               <span className="fact-k">Diagonal</span>
-              <span className="fact-v mono">≈ {geo.diagonal.toFixed(2)}</span>
+              <span className="fact-v mono">{rel(geo.diagonal)} {trim(geo.diagonal)}</span>
             </div>
             <div className="fact">
               <span className="fact-k">Shape</span>

@@ -30,9 +30,24 @@ test("retired false claims stay out of the California benches", () => {
 });
 
 test("measured readouts choose between = and ≈ from the value they show", () => {
-  for (const name of ["Cone", "Cube", "Derivative", "Distance", "Parallelogram", "Quadrilateral", "Rectangle", "Sphere", "Triangle", "Trapezoid"]) {
+  // Having the helper is not enough: every readout of a measured length, area or
+  // angle must go through it. "a=7.62" for √58 survived while only the canvas
+  // label beside it was corrected.
+  const measured = ["Area", "Cone", "Cube", "Distance", "Parallelogram", "Quadrilateral", "QuadraticFunction", "Rectangle", "Sphere", "Triangle", "Trapezoid"];
+  const roundedAfterEquals = /=(?:\s|\{' '\}|\{' = '\}|<b>|' ?\+ ?)*\$?\{?trim\((?:geo|dg|g|gg|m|mm|geometry\([^)]*\)|Math)\.(?:sides|angles|A[BCD]|B[CD]|diagonal|perimeter|area|areaFormula|b1|b2|h|mid|l|volume|total|lateral|circumference|sectorDeg|hypot|dist)\b/;
+  for (const name of measured) {
     assert.match(bench(name), /function rel\(v/, `${name} must mark rounded values`);
+    assert.doesNotMatch(bench(name), roundedAfterEquals, `${name} prints a rounded value after =`);
   }
+  assert.match("a=${trim(geo.sides.a)}", roundedAfterEquals);
+  assert.match("'l = ' + trim(Math.hypot(rr, hh))", roundedAfterEquals);
+  assert.doesNotMatch(bench("Cylinder"), /= ?\$?\{dec\(/, "every decimal on the cylinder bench is a rounded multiple of π");
+});
+
+test("hyperbola slopes are fractions and quadratic roots mark rounding", () => {
+  assert.match(bench("Hyperbola"), /function slopeText\(p\)/);
+  assert.doesNotMatch(bench("Hyperbola"), /trim\(g\.slope\)/);
+  assert.match(bench("QuadraticFunction"), /x \$\{rel\(h - r\)\}/);
 });
 
 test("fraction and root bars drawn by helper components are styled globally", () => {

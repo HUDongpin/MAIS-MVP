@@ -319,7 +319,7 @@ export function ThreeDGraphCanvas({
       >
         <MathText
           text="$z = max(0, h(1 - x^2 - y^2))$"
-          ariaLabel="z equals h times one minus x squared minus y squared"
+          ariaLabel="z equals the larger of zero and h times the quantity one minus x squared minus y squared"
           normalizeMath={false}
         />
       </div>

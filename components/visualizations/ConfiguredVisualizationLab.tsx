@@ -15,7 +15,7 @@ import { ThreeDGraphSvg } from "@/components/visualizations/ThreeDGraphSvg";
 import { formatThreeDGraphSummary, threeDGraphScalesFromControls } from "@/components/visualizations/ThreeDGraphSvgGeometry";
 import { useVisualizationTheme, type VisualizationTheme } from "@/components/visualizations/visualizationTheme";
 import type { FeaturedLabDefinition, VisualizationTemplateId } from "@/data/visualizationLabs";
-import { clamp, formatNumber, roundedRelation } from "@/lib/math";
+import { clamp, formatNumber } from "@/lib/math";
 import {
   angleGeometryState,
   arrayAreaCounts,
@@ -35,6 +35,7 @@ import {
   numberLineRange,
   probabilityState,
   relationAndNumber,
+  relationTo,
   relativeNormalDensity,
   rightTriangleSides,
   signedFormulaTerm,
@@ -2290,8 +2291,8 @@ function TemplateMarks({
     const probabilityPercent = formatNumber(state.probability * 100, 0);
     const probabilityDecimal = formatNumber(state.probability, 2);
     // 1/3, 1/7 and 1/9 are all reachable here, so "= 0.33" would be a falsehood.
-    const decimalRelation = roundedRelation(state.probability, probabilityDecimal);
-    const percentRelation = roundedRelation(state.probability * 100, probabilityPercent);
+    const decimalRelation = relationTo(state.probability, probabilityDecimal);
+    const percentRelation = relationTo(state.probability * 100, probabilityPercent);
     const probabilityLabel = state.probabilityDefined
       ? `P(success) = ${state.success}/${state.trials} ${decimalRelation} ${probabilityDecimal} ${percentRelation} ${probabilityPercent}%`
       : "P(success) not defined yet: 0 trials";
@@ -3201,8 +3202,8 @@ function ConfiguredVisualizationLabSurface({
       const state = probabilityState(value, comparison);
       const probabilityPercent = formatNumber(state.probability * 100, 0);
       const probabilityDecimal = formatNumber(state.probability, 2);
-      const decimalRelation = roundedRelation(state.probability, probabilityDecimal);
-      const percentRelation = roundedRelation(state.probability * 100, probabilityPercent);
+      const decimalRelation = relationTo(state.probability, probabilityDecimal);
+      const percentRelation = relationTo(state.probability * 100, probabilityPercent);
       const probabilityNote = state.probabilityDefined
         ? t({
             en: `P(success) = ${state.success}/${state.trials} ${decimalRelation} ${probabilityDecimal} ${percentRelation} ${probabilityPercent}%.`,
@@ -3409,6 +3410,8 @@ function ConfiguredVisualizationLabSurface({
 
     if (templateId === "function-graph") {
       const parameters = configuredFunctionParameters(value, comparison, 0);
+      // The Exponential mode plots y = value * 2^x + shift, not the quadratic.
+      if (mode === 3) return { comparison: parameters.shiftDisplay, value: `k=${value}` };
       return {
         comparison: parameters.shiftDisplay,
         value: parameters.scaleDisplay
@@ -3512,8 +3515,10 @@ function ConfiguredVisualizationLabSurface({
   const usesTwoDimensionalModelMode = templateId === "function-graph" && mode === 3;
   const showThreeDCanvas = threeDRenderPlan.showThreeDCanvas && !usesTwoDimensionalModelMode;
   const threeDUsableSurfaceReady = showThreeDCanvas;
+  const [threeDCanvasReady, setThreeDCanvasReady] = useState(false);
   // An explicitly assigned scene has its own parameters, so it names them itself.
-  const sceneControls = showThreeDCanvas
+  // Until it is on screen (or without WebGL) the 2D template is what is drawn.
+  const sceneControls = showThreeDCanvas && threeDCanvasReady
     ? sceneControlsForFamily(threeDRenderPlan.familyId, value, comparison, modelMode)
     : null;
   const controlCopy = sceneControls
@@ -3523,11 +3528,12 @@ function ConfiguredVisualizationLabSurface({
         valueLabel: t(sceneControls.valueLabel)
       }
     : templateControlCopy;
+  // A scene can offer fewer modes than the template shown while it loads.
+  const activeModeButton = Math.min(visibleMode, controlCopy.modeLabels.length - 1);
   const sliderDisplay = sceneControls
     ? { comparison: sceneControls.comparisonDisplay, value: sceneControls.valueDisplay }
     : templateSliderDisplay;
   const threeDCanvasRuntimeKey = `${threeDRenderPlan.state.familyId}:${threeDRenderPlan.state.templateId}:${threeDRenderPlan.runtime}`;
-  const [threeDCanvasReady, setThreeDCanvasReady] = useState(false);
   useEffect(() => {
     setThreeDCanvasReady(false);
   }, [threeDCanvasRuntimeKey]);
@@ -3600,13 +3606,13 @@ function ConfiguredVisualizationLabSurface({
               type="button"
               data-viz-mode-button
               data-viz-mode-index={index}
-              data-viz-mode-active={String(visibleMode === index)}
+              data-viz-mode-active={String(activeModeButton === index)}
               onClick={() => {
                 setMode(index);
                 record("visualization-probe");
               }}
               className={`focus-ring rounded-2xl px-3 py-3 text-xs font-black transition ${
-                visibleMode === index
+                activeModeButton === index
                   ? modeButtonActiveClassNames[index % modeButtonActiveClassNames.length]
                   : "bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-white/[0.08] dark:text-slate-200"
               }`}

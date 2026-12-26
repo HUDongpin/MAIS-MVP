@@ -266,7 +266,7 @@ function tanEquation(a, b, h, k) {
 /* The principal pair of asymptotes bracketing the central branch, plus the spacing. */
 function describeAsymptotes(b, h) {
   const half = PI / (2 * b);
-  return `x = ${trim(h - half)},  ${trim(h + half)}   (repeating every ${(PI / b).toFixed(2)})`;
+  return `x ≈ ${trim(h - half)},  ${trim(h + half)}   (repeating every π/b ≈ ${(PI / b).toFixed(2)})`;
 }
 
 /* ============================================================================

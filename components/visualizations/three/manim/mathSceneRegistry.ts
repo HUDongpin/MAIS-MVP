@@ -844,7 +844,7 @@ function calculusAreaValue(state: ThreeDStateSummary, t: number) {
 function formulaForCalculusRateArea(state: ThreeDStateSummary) {
   const probe = calculusProbeX(state.comparison);
 
-  return `$x_0=${formatCoefficient(probe)};\\ f'(x_0)\\approx ${formatCoefficient(calculusDerivativeValue(state, probe))};\\ A(x_0)=\\int_{-3.6}^{x_0} f(t)\\,dt\\approx ${formatCoefficient(calculusAreaValue(state, probe))}$`;
+  return `$x_0=${formatCoefficient(probe)};\\ f'(x_0)${latexRelation(calculusDerivativeValue(state, probe))};\\ A(x_0)=\\int_{-3.6}^{x_0} f(t)\\,dt${latexRelation(calculusAreaValue(state, probe))}$`;
 }
 
 export function buildCalculusRateAreaMathSceneSpec({
@@ -1727,7 +1727,7 @@ function formulaForProbabilityMachine(state: ThreeDStateSummary) {
   const { defined, mean, n, p, standardError, success } = probabilityModel(state);
   if (!defined) return "$n=0:\\ P(A)\\ undefined;\\ illustrative\\ model\\ needs\\ a\\ trial$";
 
-  return `$P(A)=\\frac{${success}}{${n}}${latexRelation(p)};\\ E[X]=np=${mean};\\ \\mathrm{illustrative\\ gap}\\propto SE${latexRelation(standardError, 3)}$`;
+  return `$P(A)=\\frac{${success}}{${n}}${latexRelation(p)};\\ E[X]=np=${mean};\\ \\mathrm{illustrative\\ gap\\ grows\\ with}\\ SE${latexRelation(standardError, 3)}$`;
 }
 
 export function buildProbabilityMachineMathSceneSpec({
@@ -1891,6 +1891,8 @@ export function buildStatisticsDistributionMathSceneSpec({
   const coordinateSystem = createCoordinateSystem3D(coordinateSpace);
   const { mean: center, spread } = statisticsState(state.value, state.comparison);
   const density = (x: number) => relativeNormalDensity(x, center, spread);
+  // Two spreads either side of the mean, cut where the drawn axis ends.
+  const [axisStart, axisEnd] = coordinateSpace.mathRange.x;
   const dotDistribution = buildParametricCurveObject({
     colorRole: "probe",
     conceptId: "sample-distribution",
@@ -1901,7 +1903,7 @@ export function buildStatisticsDistributionMathSceneSpec({
     tRange: [0, 1],
     // Sample values fill the region under the model curve.
     valueAt: (t): Vec3 => {
-      const x = center + (t * 2 - 1) * spread * 2;
+      const x = Math.min(axisEnd, Math.max(axisStart, center + (t * 2 - 1) * spread * 2));
       return [x, density(x) * Math.abs(Math.sin(t * Math.PI * 9)), -0.54 + Math.cos(t * Math.PI * 7) * 0.22];
     }
   });
@@ -2833,7 +2835,7 @@ function formulaForExamStrategyCapstone(state: ThreeDStateSummary) {
   const { accuracy, mastery } = examStrategyParameters(state.value, state.comparison);
   const score = mastery * accuracy;
 
-  return `$S=c\\cdot a\\cdot t;\\ c=${formatCoefficient(mastery)},\\ a=${formatCoefficient(accuracy)},\\ t=1:\\ S${latexRelation(score)};\\ risk=1-a=${formatCoefficient(Math.round((1 - accuracy) * 10) / 10)}$`;
+  return `$S=c\\cdot a\\cdot t;\\ c=${formatCoefficient(mastery)},\\ a=${formatCoefficient(accuracy)},\\ t=1:\\ S${latexRelation(score)};\\ risk=c(1-a)${latexRelation(mastery * (1 - accuracy))}$`;
 }
 
 export function buildExamStrategyCapstoneMathSceneSpec({

@@ -41,7 +41,7 @@ export function optimizationParameters(value: number, comparison: number) {
   return { curvature: 0.15 + clamp(value, 0, 10) * 0.04, slope: (clamp(comparison, 0, 10) - 5) / 20 };
 }
 
-/** Both dials are tenths of a whole; the marks at risk are 1 - accuracy. */
+/** Both dials are tenths of a whole; the marks at risk are mastery x (1 - accuracy). */
 export function examStrategyParameters(value: number, comparison: number) {
   return { accuracy: clamp(Math.round(comparison), 0, 10) / 10, mastery: clamp(Math.round(value), 0, 10) / 10 };
 }
@@ -120,7 +120,8 @@ export function sceneControlsForFamily(
       comparisonDisplay: formatNumber(slope, 2),
       comparisonLabel: { en: "Constraint slope", zh: "約束線斜率", zhHans: "约束线斜率" },
       modeLabels: [{ en: "Constrained maximum", zh: "約束下的最大值", zhHans: "约束下的最大值" }],
-      valueDisplay: formatNumber(curvature, 2),
+      // The surface is a dome: height - curvature * (x - x0)^2 - ...
+      valueDisplay: formatNumber(-curvature, 2),
       valueLabel: { en: "x-squared coefficient", zh: "x 平方項係數", zhHans: "x 平方项系数" }
     };
   }

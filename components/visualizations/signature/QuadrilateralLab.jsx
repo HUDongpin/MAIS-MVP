@@ -1273,7 +1273,7 @@ export default function QuadrilateralLab() {
             <div className="fact">
               <span className="fact-k">Sides</span>
               <span className="fact-v mono">
-                AB={trim(geo.sides.AB)} · BC={trim(geo.sides.BC)} · CD={trim(geo.sides.CD)} · DA={trim(geo.sides.DA)}
+                AB {rel(geo.sides.AB)} {trim(geo.sides.AB)} · BC {rel(geo.sides.BC)} {trim(geo.sides.BC)} · CD {rel(geo.sides.CD)} {trim(geo.sides.CD)} · DA {rel(geo.sides.DA)} {trim(geo.sides.DA)}
               </span>
             </div>
             <div className="fact">
@@ -1293,7 +1293,7 @@ export default function QuadrilateralLab() {
             <div className="fact">
               <span className="fact-k">Diagonals</span>
               <span className="fact-v mono">
-                {geo.valid ? `AC=${trim(dg.AC)} · BD=${trim(dg.BD)}` : '—'}
+                {geo.valid ? `AC ${rel(dg.AC)} ${trim(dg.AC)} · BD ${rel(dg.BD)} ${trim(dg.BD)}` : '—'}
               </span>
             </div>
             <div className="fact">
@@ -1302,11 +1302,11 @@ export default function QuadrilateralLab() {
             </div>
             <div className="fact">
               <span className="fact-k">Perimeter</span>
-              <span className="fact-v mono">{`≈ ${geo.perimeter.toFixed(2)}`}</span>
+              <span className="fact-v mono">{`${rel(geo.perimeter)} ${trim(geo.perimeter)}`}</span>
             </div>
             <div className="fact">
               <span className="fact-k">Area</span>
-              <span className="fact-v mono">{geo.valid ? `≈ ${geo.area.toFixed(2)}` : '—'}</span>
+              <span className="fact-v mono">{geo.valid ? `${rel(geo.area)} ${trim(geo.area)}` : '—'}</span>
             </div>
           </div>
 

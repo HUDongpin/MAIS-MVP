@@ -10,7 +10,7 @@
  * Slider bounds for each template are in `three/configuredThreeDControls.ts`;
  * every reachable slider position must produce a distinct, honest state.
  */
-import { clamp, formatNumber, roundedRelation } from "@/lib/math";
+import { clamp, formatNumber } from "@/lib/math";
 
 /** Value range the statistics mean dial addresses. */
 export const statisticsValueRange = {
@@ -293,10 +293,15 @@ export function squareRootLabel(squared: number, decimals = 2) {
   return `√${formatNumber(squared, 0)} ≈ ${formatNumber(root, decimals)}`;
 }
 
+/** "=" or "≈" for a rendered decimal; 0.4 * 0.7 is exactly 0.28 despite binary noise. */
+export function relationTo(value: number, rendered: string) {
+  return Math.abs(value - Number(rendered)) < 1e-9 ? "=" : "≈";
+}
+
 /** "= 2.5" when the rendered decimal is exact, "≈ 2.57" when it was rounded. */
 export function relationAndNumber(value: number, decimals = 2) {
   const rendered = formatNumber(value, decimals);
-  return `${roundedRelation(value, rendered)} ${rendered}`;
+  return `${relationTo(value, rendered)} ${rendered}`;
 }
 
 export function rightTriangleSides(value: number, comparison: number) {

@@ -241,6 +241,18 @@ test("the optimization scene stops at the maximum on the constraint, normal to i
   });
 });
 
+test("the optimization dial shows the signed coefficient of the drawn dome", () => {
+  for (const value of range(0, 10)) {
+    // At comparison 5 the constraint is level, so the curve is a slice at fixed y.
+    const curve = sceneFor("three-optimization-modeling", "calculus-rate-area", value, 5).curve("constraint-curve");
+    const [a, b, c] = [curve[0], curve[Math.floor(curve.length / 2)], curve.at(-1)!];
+    const slope = (p: Point, q: Point) => (q[1] - p[1]) / (q[0] - p[0]);
+    const coefficient = (slope(b, c) - slope(a, b)) / (c[0] - a[0]);
+    const shown = Number(sceneControlsForFamily("three-optimization-modeling", value, 5, 0)!.valueDisplay);
+    close(shown, coefficient, 0.01, `x-squared coefficient at ${value}`);
+  }
+});
+
 test("scenes assigned over a template name and print their own parameters", () => {
   const net = sceneControlsForFamily("three-solid-nets-folding", 5, 4, 0);
   assert.equal(net?.valueDisplay, "50 deg");
@@ -277,6 +289,7 @@ test("the capstone scenes plot the formulas they print", () => {
     for (const [c, s, t] of exam.curve("time-allocation-path")) close(s, c * (comparison / 10) * t, 0.005, "S = c a t");
     close(exam.vector("score-vector").to[1], score, 0.005, "score");
     close(exam.vector("risk-vector").to[1] - exam.vector("risk-vector").from[1], (value / 10) * (1 - comparison / 10), 0.005, "marks at risk");
+    assert.ok(exam.latex.includes(`risk=c(1-a)=${Number(((value * (10 - comparison)) / 100).toFixed(2))}`), exam.latex);
 
     const crosswalk = sceneFor("three-curriculum-crosswalk-map", "vector-conic-3d/strategy-map", value, comparison);
     for (const [x, readiness] of crosswalk.curve("topic-bridge-path")) {

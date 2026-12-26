@@ -314,6 +314,9 @@ test("roots are printed exactly or marked as approximate", () => {
   assert.equal(squareRootLabel(41, 1), "√41 ≈ 6.4");
   assert.equal(relationAndNumber(2.5), "= 2.5");
   assert.equal(relationAndNumber(1 / 3), "≈ 0.33");
+  // Binary noise is not rounding: 0.4 * 0.7 = 0.27999999999999997 is exactly 0.28.
+  assert.equal(relationAndNumber(0.4 * 0.7), "= 0.28");
+  assert.equal(relationAndNumber(0.4 + 4 * 0.05), "= 0.6");
 });
 
 test("each ellipse dial drives its own axis, and the zero vector has no direction", () => {
