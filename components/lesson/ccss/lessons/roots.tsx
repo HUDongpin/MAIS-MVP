@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { MathCheck } from "@/components/lesson/ccss/MathCheck";
 import { Figure } from "@/components/lesson/ccss/Figure";
+import { roundTo } from "@/components/lesson/ccss/lessonMath";
 
 const ACCENT = "var(--band-upper)";
 
@@ -12,13 +13,14 @@ export default function Lesson() {
 
   const root = mode === "sq" ? Math.sqrt(p) : Math.cbrt(p);
   const perfect = Number.isInteger(Math.round(root) ** (mode === "sq" ? 2 : 3)) && Math.abs(root - Math.round(root)) < 1e-9;
-  const rootStr = perfect ? `${Math.round(root)}` : root.toFixed(3) + "…";
+  const rootStr = `${roundTo(root, 3)}`;
+  const rel = perfect ? "=" : "≈";
 
   return (
     <div className="prose-lesson max-w-none">
       <p>
         A <strong>square root</strong>{" "}undoes squaring; a <strong>cube root</strong>{" "}
-        undoes cubing. So <strong>x² = {mode === "sq" ? p : 0}</strong>{" "}is solved by
+        undoes cubing. So <strong>x² = p</strong>{" "}is solved by
         a square root, and <strong>x³ = p</strong>{" "}by a cube root. Some come out
         whole; most are irrational.
       </p>
@@ -32,14 +34,14 @@ export default function Lesson() {
           </div>
 
           <div className="font-mono text-4xl font-black">
-            {mode === "sq" ? "√" : "∛"}{p} = <span style={{ color: ACCENT }}>{rootStr}</span>
+            {mode === "sq" ? "√" : "∛"}{p} {rel} <span style={{ color: ACCENT }}>{rootStr}</span>
           </div>
 
           <div className="rounded-2xl border-2 px-8 py-3 text-center" style={{ borderColor: ACCENT }}>
             {mode === "sq" ? (
-              <div className="font-mono text-lg font-black">x² = {p} → x = ±{rootStr}</div>
+              <div className="font-mono text-lg font-black">x² = {p} → x {rel} ±{rootStr}</div>
             ) : (
-              <div className="font-mono text-lg font-black">x³ = {p} → x = {rootStr}</div>
+              <div className="font-mono text-lg font-black">x³ = {p} → x {rel} {rootStr}</div>
             )}
             <div className="mt-1 text-sm text-[var(--ink-soft)]">
               {perfect ? `${p} is a perfect ${mode === "sq" ? "square" : "cube"} — the root is a whole number.` : `${p} is not a perfect ${mode === "sq" ? "square" : "cube"}, so the root is irrational.`}
@@ -53,8 +55,8 @@ export default function Lesson() {
       <h2>Roots solve power equations</h2>
       <p>
         {mode === "sq"
-          ? `x² = ${p} has two solutions, +${rootStr} and −${rootStr}, because both a positive and a negative number square to a positive.`
-          : `x³ = ${p} has one real solution, ${rootStr}, because cubing keeps the sign.`}
+          ? `x² = ${p} has two solutions, ${perfect ? "" : "about "}+${rootStr} and −${rootStr}, because both a positive and a negative number square to a positive.`
+          : `x³ = ${p} has one real solution, ${perfect ? "" : "about "}${rootStr}, because cubing keeps the sign.`}
       </p>
 
       <MathCheck>
@@ -63,7 +65,7 @@ export default function Lesson() {
           evaluate perfect squares and cubes and solve equations of the form{" "}
           <strong>x² = p</strong>{" "}and <strong>x³ = p</strong>{" "}(8.EE.A.2). Note x² = p
           gives <strong>two</strong>{" "}solutions (±√p) while x³ = p gives one, and √2
-          (or the root of any non-perfect square) is irrational.
+          (or the square root of any whole number that is not a perfect square) is irrational.
         </p>
       </MathCheck>
     </div>

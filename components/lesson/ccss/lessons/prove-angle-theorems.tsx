@@ -11,6 +11,11 @@ export default function Lesson() {
 
   const a = angle;
   const supp = 180 - a;
+  const r2 = (v: number) => Math.round(v * 100) / 100;
+  const rad = (deg: number) => (deg * Math.PI) / 180;
+  // x where the transversal through (130, 105) meets height y
+  const crossX = (y: number) => r2(130 + (105 - y) / Math.tan(rad(a)));
+  const labelAt = (x: number, y: number, deg: number, r: number) => ({ x: r2(x + r * Math.cos(rad(deg))), y: r2(y - r * Math.sin(rad(deg)) + 4) });
 
   return (
     <div className="prose-lesson max-w-none">
@@ -28,14 +33,18 @@ export default function Lesson() {
             {/* two parallel lines */}
             <line x1={20} y1={70} x2={240} y2={70} stroke="var(--ink-soft)" strokeWidth={2.5} />
             <line x1={20} y1={140} x2={240} y2={140} stroke="var(--ink-soft)" strokeWidth={2.5} />
-            {/* transversal */}
-            <line x1={70} y1={30} x2={190} y2={180} stroke={ACCENT} strokeWidth={2.5} />
-            {/* angle labels at top intersection (~103,70) */}
-            <text x={112} y={62} fontSize={13} fontWeight={800} fill={ACCENT}>{a}°</text>
-            <text x={86} y={62} fontSize={12} fill="var(--band-upper)">{supp}°</text>
-            {/* bottom intersection (~157,140) — corresponding angle equal */}
-            <text x={166} y={132} fontSize={13} fontWeight={800} fill={ACCENT}>{a}°</text>
-            <text x={140} y={158} fontSize={12} fill="var(--band-upper)">{supp}°</text>
+            {/* transversal, drawn at the chosen angle to the parallel lines */}
+            <line x1={crossX(165)} y1={165} x2={crossX(45)} y2={45} stroke={ACCENT} strokeWidth={2.5} />
+            {/* the same two labels at both crossings: a° opens up and right, its supplement up and left */}
+            {[70, 140].map((y) => {
+              const right = labelAt(crossX(y), y, a / 2, 40), left = labelAt(crossX(y), y, (a + 180) / 2, 24);
+              return (
+                <g key={y} textAnchor="middle">
+                  <text x={right.x} y={right.y} fontSize={13} fontWeight={800} fill={ACCENT}>{a}°</text>
+                  <text x={left.x} y={left.y} fontSize={12} fill="var(--band-upper)">{supp}°</text>
+                </g>
+              );
+            })}
           </svg>
 
           <div className="grid grid-cols-2 gap-4 text-center text-sm">

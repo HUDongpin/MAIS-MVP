@@ -70,7 +70,7 @@ export default function Lesson() {
         In <strong>radians</strong>, the central angle θ is defined as arc length
         over radius, so <strong>arc length = rθ</strong>{" "}and{" "}
         <strong>sector area = ½r²θ</strong>{" "}— no fractions of 360 needed. Here the{" "}
-        {deg}° slice ({r2(frac)} of the circle) has arc {arcLen} and area {sectorArea}.
+        {deg}° slice ({deg}/360 of the circle) has arc ≈ {arcLen} and area ≈ {sectorArea}.
         The proportionality of arc to radius is what <em>defines</em>{" "}radian measure.
       </p>
 

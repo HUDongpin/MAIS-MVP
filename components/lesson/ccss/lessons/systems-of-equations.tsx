@@ -4,6 +4,7 @@ import { useState } from "react";
 import { MathCheck } from "@/components/lesson/ccss/MathCheck";
 import { Figure } from "@/components/lesson/ccss/Figure";
 import { clipLinearFunctionToSquare } from "@/lib/mathDiagramGeometry";
+import { fractionText } from "@/components/lesson/ccss/lessonMath";
 
 const N = 10;
 const CELL = 30;
@@ -27,8 +28,12 @@ export default function Lesson() {
   const sx = (x: number) => PAD + x * CELL;
   const sy = (y: number) => SIZE - PAD - y * CELL;
   const parallel = m1 === m2;
-  const ix = parallel ? 0 : r2((b2 - b1) / (m1 - m2));
-  const iy = r2(m1 * ix + b1);
+  // Keep the crossing point as an exact fraction, so it really does satisfy both equations.
+  const den = m1 - m2;
+  const xNum = b2 - b1, yNum = m1 * xNum + b1 * den;
+  const ix = parallel ? 0 : xNum / den;
+  const iy = parallel ? 0 : yNum / den;
+  const solution = parallel ? "" : `(${fractionText(xNum, den)}, ${fractionText(yNum, den)})`;
   const inRange = !parallel && ix >= 0 && ix <= N && iy >= 0 && iy <= N;
 
   const linePts = (m: number, b: number) => {
@@ -68,13 +73,13 @@ export default function Lesson() {
             {inRange && (
               <g>
                 <circle cx={sx(ix)} cy={sy(iy)} r={7} fill="var(--ink)" stroke="white" strokeWidth={2.5} />
-                <text x={sx(ix)} y={sy(iy) - 12} textAnchor="middle" fontSize={13} fontWeight={800} fill="var(--ink)" fontFamily="var(--font-mono)">({ix}, {iy})</text>
+                <text x={sx(ix)} y={sy(iy) - 12} textAnchor="middle" fontSize={13} fontWeight={800} fill="var(--ink)" fontFamily="var(--font-mono)">{solution}</text>
               </g>
             )}
           </svg>
 
           <div className="rounded-xl px-5 py-2 text-center text-lg font-black" style={{ color: parallel ? "var(--band-early)" : "var(--band-upper)" }}>
-            {parallel ? (b1 === b2 ? "Same line — infinitely many solutions" : "Parallel lines — no solution") : `Solution: (${ix}, ${iy})`}
+            {parallel ? (b1 === b2 ? "Same line — infinitely many solutions" : "Parallel lines — no solution") : `Solution: ${solution}`}
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-3">
@@ -89,8 +94,10 @@ export default function Lesson() {
       <h2>The crossing point solves both</h2>
       <p>
         {parallel
-          ? "Equal slopes make parallel lines — they share no point, so there is no solution (unless they are the very same line)."
-          : `The lines meet at (${ix}, ${iy}). Plug it into either equation and it checks out — that single point satisfies both.`}
+          ? b1 === b2
+            ? "Both equations describe the very same line, so every point on it solves both — infinitely many solutions."
+            : "Equal slopes with different intercepts make parallel lines — they share no point, so there is no solution."
+          : `The lines meet at ${solution}. Plug it into either equation and it checks out — that single point satisfies both.`}
       </p>
 
       <MathCheck>

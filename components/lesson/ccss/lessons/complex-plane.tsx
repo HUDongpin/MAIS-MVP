@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { MathCheck } from "@/components/lesson/ccss/MathCheck";
 import { Figure } from "@/components/lesson/ccss/Figure";
+import { approxText, isExactTo } from "@/components/lesson/ccss/lessonMath";
 
 const R = 5; // grid radius in units
 const CELL = 26;
@@ -28,9 +29,11 @@ export default function Lesson() {
   const sx = (x: number) => PAD + (x + R) * CELL;
   const sy = (y: number) => SIZE - PAD - (y + R) * CELL;
 
-  const modZ = r2(Math.sqrt(a * a + b * b));
-  const argZ = r2((Math.atan2(b, a) * 180) / Math.PI);
-  const dist = r2(Math.sqrt((c - a) ** 2 + (d - b) ** 2));
+  const isZero = a === 0 && b === 0; // 0 has no direction, so arg 0 is undefined
+  const modZ = approxText(Math.sqrt(a * a + b * b), 2);
+  const argDeg = (Math.atan2(b, a) * 180) / Math.PI;
+  const argZ = r2(argDeg);
+  const dist = approxText(Math.sqrt((c - a) ** 2 + (d - b) ** 2), 2);
   const midRe = r2((a + c) / 2), midIm = r2((b + d) / 2);
   const sumRe = a + c, sumIm = b + d;
 
@@ -74,11 +77,11 @@ export default function Lesson() {
 
           <div className="grid w-full max-w-lg grid-cols-2 gap-2 font-mono text-sm">
             <Info label="z + w" value={fmt(sumRe, sumIm)} c={SUM} />
-            <Info label="|z| (modulus)" value={`${modZ}`} c={Z} />
-            <Info label="arg z" value={`${argZ}°`} c={Z} />
-            <Info label="|z − w| (distance)" value={`${dist}`} c="var(--ink)" />
+            <Info label="|z| (modulus)" value={modZ} c={Z} />
+            <Info label="arg z" value={isZero ? "undefined" : `${approxText(argDeg, 2)}°`} c={Z} />
+            <Info label="|z − w| (distance)" value={dist} c="var(--ink)" />
             <Info label="midpoint of z, w" value={fmt(midRe, midIm)} c="var(--ink)" />
-            <Info label="polar form of z" value={`${modZ}(cos${argZ}° + i·sin${argZ}°)`} c={Z} />
+            <Info label="polar form of z" value={isZero ? "0" : `${isExactTo(argDeg, 2) && !modZ.startsWith("≈") ? "" : "≈ "}${modZ.replace("≈ ", "")}(cos ${argZ}° + i·sin ${argZ}°)`} c={Z} />
           </div>
 
           <div className="grid grid-cols-2 gap-x-8 gap-y-2 sm:grid-cols-4">
@@ -93,8 +96,8 @@ export default function Lesson() {
       <h2>Rectangular and polar, side by side</h2>
       <p>
         The same point is <strong>a + bi</strong>{" "}(rectangular) or{" "}
-        <strong>r(cos θ + i sin θ)</strong>{" "}(polar), where r = |z| = {modZ} and
-        θ = arg z = {argZ}°. Distance and midpoint between two complex numbers use
+        <strong>r(cos θ + i sin θ)</strong>{" "}(polar), where r = |z| {modZ.startsWith("≈") ? modZ : `= ${modZ}`} and{" "}
+        {isZero ? "θ is undefined, because 0 points in no direction" : `θ = arg z ${isExactTo(argDeg, 2) ? "=" : "≈"} ${argZ}°`}. Distance and midpoint between two complex numbers use
         the ordinary coordinate formulas, because the plane is the plane.
       </p>
 

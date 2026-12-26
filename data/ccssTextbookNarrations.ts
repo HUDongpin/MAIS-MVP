@@ -83,7 +83,7 @@ export const ccssTextbookNarrationOverrides: Record<string, string> = {
   "add-subtract-1000":
     "Add and subtract really big numbers with hundreds, tens, and ones. Work place by place, and trade blocks when you regroup. The blocks show exactly why carrying and borrowing work!",
   "mental-10-100":
-    "Here is a magic trick: to add ten, only the tens digit changes. To add a hundred, only the hundreds digit changes! Watch the number, change one digit, and you have the answer in your head.",
+    "Here is a magic trick: to add ten, change the tens digit. To add a hundred, change the hundreds digit! Just watch out when the tens pass nine, because ten tens make a new hundred.",
   "measure-with-ruler":
     "Line up the zero end of the ruler with your object — that is the fair start. Then read the number at the other end. Try measuring in two different units: the smaller the unit, the bigger the count!",
   "estimate-compare-length":

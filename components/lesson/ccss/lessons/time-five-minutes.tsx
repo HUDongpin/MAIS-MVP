@@ -21,8 +21,9 @@ export default function Lesson() {
 
   const step = (d: number) => {
     let m = minute + d, h = hour;
-    if (m >= 60) { m = 0; h = h === 12 ? 1 : h + 1; }
-    if (m < 0) { m = 55; h = h === 1 ? 12 : h - 1; }
+    // a.m. and p.m. swap at noon and at midnight: 11:55 to 12:00, either way.
+    if (m >= 60) { m = 0; h = h === 12 ? 1 : h + 1; if (h === 12) setPm((p) => !p); }
+    if (m < 0) { m = 55; h = h === 1 ? 12 : h - 1; if (h === 11) setPm((p) => !p); }
     setMinute(m); setHour(h);
   };
 

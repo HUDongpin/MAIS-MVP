@@ -3,9 +3,9 @@
 import { useState } from "react";
 import { MathCheck } from "@/components/lesson/ccss/MathCheck";
 import { Figure } from "@/components/lesson/ccss/Figure";
+import { fractionText } from "@/components/lesson/ccss/lessonMath";
 
 const ACCENT = "var(--band-high)";
-const r2 = (n: number) => Math.round(n * 100) / 100;
 
 export default function Lesson() {
   // system: a x + b y = e ; c x + d y = f
@@ -17,8 +17,9 @@ export default function Lesson() {
   const [f, setF] = useState(10);
 
   const det = a * d - b * c;
-  const x = det !== 0 ? r2((e * d - b * f) / det) : NaN;
-  const y = det !== 0 ? r2((a * f - e * c) / det) : NaN;
+  // exact fractions, so the solution really does satisfy both equations
+  const x = det !== 0 ? fractionText(e * d - b * f, det) : "";
+  const y = det !== 0 ? fractionText(a * f - e * c, det) : "";
 
   return (
     <div className="prose-lesson max-w-none">

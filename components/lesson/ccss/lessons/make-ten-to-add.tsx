@@ -105,21 +105,31 @@ export default function Lesson() {
       </Figure>
 
       <h2>Break it to make it easy</h2>
+      {canMakeTen ? (
       <p>
         To make ten from <strong>{a}</strong>, you need <strong>{need}</strong>{" "}
         more. So split the second number: take <strong>{need}</strong>{" "}from{" "}
-        <strong>{b}</strong>{" "}to finish the ten, and <strong>{rest >= 0 ? rest : 0}</strong>{" "}
-        is left over. Now it is just <strong>10 + {rest >= 0 ? rest : 0}</strong>.
+        <strong>{b}</strong>{" "}to finish the ten, and <strong>{rest}</strong>{" "}
+        is left over. Now it is just <strong>10 + {rest}</strong>.
       </p>
+      ) : (
+      <p>
+        To make ten from <strong>{a}</strong>, you need <strong>{need}</strong>{" "}
+        more, but the second number is only <strong>{b}</strong>. There are not
+        enough counters to fill the frame, so just count on: {a} + {b} ={" "}
+        <strong>{sum}</strong>.
+      </p>
+      )}
 
       <MathCheck>
         <p>
           Making a ten works because you can add in any order and any grouping
-          (the <strong>associative property</strong>). We split{" "}
-          <strong>{b}</strong>{" "}into <strong>{need} + {rest >= 0 ? rest : b}</strong>,
-          add the <strong>{need}</strong>{" "}to <strong>{a}</strong>{" "}to get a full{" "}
-          <strong>10</strong>, and then <strong>10 + {rest >= 0 ? rest : 0}</strong>{" "}
-          is easy to see. The total never changes — we only regrouped the same
+          (the <strong>associative property</strong>).{" "}
+          {canMakeTen
+            ? <>We split <strong>{b}</strong>{" "}into <strong>{need} + {rest}</strong>, add
+              the <strong>{need}</strong>{" "}to <strong>{a}</strong>{" "}to get a full{" "}
+              <strong>10</strong>, and then <strong>10 + {rest}</strong>{" "}is easy to see.</>
+            : <>For example, 8 + 5 = 8 + 2 + 3 = 10 + 3 = 13.</>} The total never changes — we only regrouped the same
           counters (1.OA.C.6).
         </p>
       </MathCheck>

@@ -17,11 +17,26 @@ const A = [
 ];
 const OPS = ["+", "×"] as const;
 
-function classify(a: Kind, b: Kind, op: "+" | "×"): { kind: Kind; why: string } {
+/** No general rule covers two irrationals, so each pair on this page is settled by its own reason. */
+function combineIrrationals(x: string, y: string, op: "+" | "×"): { kind: Kind; why: string } {
+  const rule = "Two irrationals have no fixed rule, so check the pair itself: ";
+  if (x === y && op === "+")
+    return { kind: "irrational", why: `${rule}${x} + ${x} = 2${x}, a nonzero rational times an irrational, which is irrational.` };
+  if (x === "√2" && y === "√2")
+    return { kind: "rational", why: `${rule}√2 × √2 = 2, which is rational.` };
+  if (x === y)
+    return { kind: "irrational", why: `${rule}π × π = π². If π² were rational, π would solve a polynomial equation with rational coefficients, and it is known that π does not.` };
+  return { kind: "irrational", why: `${rule}if ${x} ${op} ${y} were rational, π would solve a polynomial equation with rational coefficients, and it is known that π does not.` };
+}
+
+type Num = { label: string; kind: Kind };
+
+export function classify(x: Num, y: Num, op: "+" | "×"): { kind: Kind; why: string } {
+  const a = x.kind, b = y.kind;
   if (a === "rational" && b === "rational")
     return { kind: "rational", why: "Rationals are closed under + and ×: the result is again a ratio of integers." };
   if (a === "irrational" && b === "irrational")
-    return { kind: "rational", why: "Two irrationals can combine either way — e.g. √2 · √2 = 2. So the result is not guaranteed; here it can be rational." };
+    return combineIrrationals(x.label, y.label, op);
   // exactly one irrational
   if (op === "×")
     return { kind: "irrational", why: "A nonzero rational times an irrational is always irrational — if it were rational, dividing back out would make the irrational rational." };
@@ -34,7 +49,7 @@ export default function Lesson() {
   const [oi, setOi] = useState(0);
 
   const a = A[ai], b = A[bi], op = OPS[oi];
-  const res = classify(a.kind, b.kind, op);
+  const res = classify(a, b, op);
   const col = (k: Kind) => (k === "rational" ? RAT : IRR);
 
   return (
@@ -45,7 +60,7 @@ export default function Lesson() {
         outcome follows strict rules — rooted in a simple contradiction argument.
       </p>
 
-      <Figure caption="Pick two numbers and an operation. The result's type is forced by the algebra.">
+      <Figure caption="Pick two numbers and an operation. Any pair with a rational number follows a rule; two irrationals must be checked case by case.">
         <div className="flex flex-col items-center gap-6">
           <div className="mx-auto flex w-max max-w-none self-start items-center justify-center gap-3 font-mono text-2xl font-black">
             <span style={{ color: col(a.kind) }}>{a.label}</span>

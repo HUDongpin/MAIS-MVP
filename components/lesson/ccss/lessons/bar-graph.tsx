@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { MathCheck } from "@/components/lesson/ccss/MathCheck";
 import { Figure } from "@/components/lesson/ccss/Figure";
+import { indexesOfMax, joinNames } from "@/components/lesson/ccss/lessonMath";
 
 type Cat = { name: string; color: string };
 const CATS: Cat[] = [
@@ -13,12 +14,17 @@ const CATS: Cat[] = [
 ];
 const MAXV = 10;
 const BARH = 160;
+const AXIS = 2; // thickness of the bottom axis line
+/** One scale for both the axis labels and the bars. */
+export const barHeight = (value: number) => (value / MAXV) * BARH;
 
 export default function Lesson() {
   const [vals, setVals] = useState([6, 9, 3, 5]);
   const total = vals.reduce((s, n) => s + n, 0);
   const maxIdx = vals.indexOf(Math.max(...vals));
   const minIdx = vals.indexOf(Math.min(...vals));
+  const most = indexesOfMax(vals);
+  const allTied = vals[maxIdx] === vals[minIdx];
 
   return (
     <div className="prose-lesson max-w-none">
@@ -31,17 +37,19 @@ export default function Lesson() {
 
       <Figure caption="Favorite fruits in our class. Compare the bars against the scale on the left.">
         <div className="flex flex-col items-center gap-6">
-          <div className="flex items-end gap-3">
-            {/* y-axis */}
-            <div className="flex flex-col-reverse justify-between pr-1 text-right font-mono text-[10px] text-[var(--ink-faint)]" style={{ height: BARH }}>
-              {Array.from({ length: MAXV + 1 }, (_, i) => (i % 2 === 0 ? <span key={i} style={{ lineHeight: 1 }}>{i}</span> : <span key={i} />))}
+          <div className="flex items-end gap-3 pt-7">
+            {/* y-axis: each label is centred at the height its value has on a bar */}
+            <div className="relative w-5 text-right font-mono text-[10px] text-[var(--ink-faint)]" style={{ height: BARH + AXIS }}>
+              {Array.from({ length: MAXV / 2 + 1 }, (_, i) => i * 2).map((v) => (
+                <span key={v} className="absolute right-0" style={{ bottom: AXIS + barHeight(v), lineHeight: 1, transform: "translateY(50%)" }}>{v}</span>
+              ))}
             </div>
             {/* bars */}
-            <div className="flex items-end gap-4 border-l-2 border-b-2 border-[var(--ink-soft)] pl-3" style={{ height: BARH }}>
+            <div className="flex items-end gap-4 border-l-2 border-b-2 border-[var(--ink-soft)] pl-3" style={{ height: BARH + AXIS }}>
               {CATS.map((cat, i) => (
                 <div key={cat.name} className="flex flex-col items-center justify-end">
                   <span className="mb-1 text-sm font-black" style={{ color: cat.color }}>{vals[i]}</span>
-                  <div className="w-9 rounded-t" style={{ height: (vals[i] / MAXV) * (BARH - 20), background: cat.color, transition: "height 0.3s ease" }} />
+                  <div className="w-9 rounded-t" style={{ height: barHeight(vals[i]), background: cat.color, transition: "height 0.3s ease" }} />
                 </div>
               ))}
             </div>
@@ -52,8 +60,8 @@ export default function Lesson() {
 
           <div className="grid grid-cols-1 gap-2 text-center sm:grid-cols-3">
             <Fact label="Total" value={`${total} votes`} />
-            <Fact label="Most popular" value={`${CATS[maxIdx].name} (${vals[maxIdx]})`} />
-            <Fact label={`${CATS[maxIdx].name} − ${CATS[minIdx].name}`} value={`${vals[maxIdx] - vals[minIdx]} more`} />
+            <Fact label="Most popular" value={allTied ? "all tied" : `${joinNames(most.map((i) => CATS[i].name))} (${vals[maxIdx]}${most.length > 1 ? " each" : ""})`} />
+            <Fact label={allTied ? "Difference" : `${CATS[maxIdx].name} − ${CATS[minIdx].name}`} value={allTied ? "0" : `${vals[maxIdx] - vals[minIdx]} more`} />
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-4">
