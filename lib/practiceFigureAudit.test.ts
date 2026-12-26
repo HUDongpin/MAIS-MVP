@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import californiaKnowledgePointCandidatePackJson from "../data/generated-content/us-ca-k5-knowledge-point-practice-v1/question-pack.json";
 import { usCaliforniaQuestions } from "../data/usCaliforniaQuestions";
+import { generatedCaliforniaQuestions } from "../data/usCaliforniaTopics";
 import {
   usCaliforniaPracticeFigureFor,
   usCaliforniaPracticeFigureSpecs,
@@ -41,6 +42,12 @@ function withDiagram(
   return { ...spec, diagram };
 }
 
+const packFigureIds = new Set(
+  generatedCaliforniaQuestions
+    .filter((question) => question.batch === "ccss-textbook-practice-v1" && question.diagram)
+    .map((question) => question.id)
+);
+
 test("every preserved California candidate figure passes the conceptual-correctness audit", () => {
   const report = buildPracticeFigureAuditReport();
 
@@ -68,12 +75,14 @@ test("candidate figures stay held while the live textbook data displays reach Pr
   // opt in, and no held figure may appear in the live California aggregate.
   const figured = candidateQuestions.filter((question) => question.diagram);
   assert.equal(figured.length, usCaliforniaPracticeFigureSpecs.length);
-  const liveFigured = usCaliforniaQuestions.filter((question) => question.diagram);
-  assert.equal(liveFigured.length, 9);
-  liveFigured.forEach((question) => {
-    assert.ok(question.id.startsWith("ccss-textbook-practice-v1-"));
-    assert.equal(question.diagram?.kind, "data-display");
-  });
+  // The nine data displays the textbook pack carries itself stay as reviewed.
+  // Every other live figure comes from data/usCaliforniaPracticeGraphs.ts and
+  // is checked by components/practice/californiaPracticeGraphs.test.ts.
+  const packFigured = usCaliforniaQuestions.filter(
+    (question) => question.diagram && packFigureIds.has(question.id)
+  );
+  assert.equal(packFigured.length, 9);
+  packFigured.forEach((question) => assert.equal(question.diagram?.kind, "data-display"));
 });
 
 test("a figure drawing one counter too many is rejected", () => {

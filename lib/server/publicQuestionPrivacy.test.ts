@@ -155,6 +155,10 @@ function assertTenFrameDiagram(value: Record<string, unknown>, location: string)
 function assertQuestionDiagram(value: unknown, location: string) {
   assertRecord(value, location);
   switch (value.kind) {
+    case "scene":
+      assertAllowedFields(value, new Set(["kind", "width", "height", "alt", "elements"]), location);
+      assertLocalizedText(value.alt, `${location}.alt`);
+      break;
     case "coordinate-grid":
       assertCoordinateGridDiagram(value, location);
       break;

@@ -14,3 +14,15 @@ test("practice option display casing leaves math expressions unchanged", () => {
   assert.equal(formatPracticeOptionDisplayText("3/4"), "3/4");
   assert.equal(formatPracticeOptionDisplayText("\\frac{1}{2}"), "\\frac{1}{2}");
 });
+
+test("practice option display casing keeps variables, functions and units as written", () => {
+  for (const option of [
+    "x", "f", "i", "−i", "r²", "πr²", "πr²h", "⅓πr²h", "x⁷", "arⁿ", "rθ", "a² − b²", "z − w", "l × w × h",
+    "½·a·b·sin C", "½ × base × height", "cos θ", "−sin θ", "cos A cos B", "x is largest", "ft and s cancel", "¾ inch"
+  ]) {
+    assert.equal(formatPracticeOptionDisplayText(option), option);
+  }
+  assert.equal(formatPracticeOptionDisplayText("a circle"), "A circle");
+  assert.equal(formatPracticeOptionDisplayText("it's undefined"), "It's undefined");
+  assert.equal(formatPracticeOptionDisplayText("always πr²"), "Always πr²");
+});
