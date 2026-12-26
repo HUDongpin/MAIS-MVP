@@ -1,0 +1,17 @@
+{
+  "schemaVersion": "pr340-review.v1",
+  "role": "A23",
+  "reviewerIdentity": "claude-code-subagent/a23_pr340",
+  "reviewedAt": "2026-12-26T09:24:24.802Z",
+  "reviewedSource": "b5e8d2494f47fb3404d24c7bf69f47c9cda6d5d0",
+  "reviewedTooling": "af9797c072124766882660ccf79ee3eddc0b49ba",
+  "toolingInventoryDigest": "742c6f55442cc85595bb2e2167c72b1cbd8e08660718d506ad37fdab74571e15",
+  "sourceInventoryDigest": "71c8973ecb6d284cd5c5dad904a58848e61929302a6bd8ed6a19baec64086595",
+  "checksRawSha256": "9d7803243c99778becf61af7f83577ba8fec3007abc1fb73fa486aa904bed08b",
+  "result": "approved-for-exact-pr340-required-check",
+  "report": {
+    "path": "coordination/integration/reviewed-code/pr340-v1/a23-review.md",
+    "rawSha256": "ca4960524ec4d6ab2cc59b20d61ec7862299f53b024111abe81446ab9245514d"
+  },
+  "liveAllowed": false
+}
