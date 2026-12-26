@@ -315,3 +315,25 @@ test("clock hands show the stated time", () => {
     near(hand("red"), hour * 30 + minute / 2, 0.5, `${slug} hour hand`);
   }
 });
+
+test("counting figures describe what to count, not the total", () => {
+  for (const [slug, counters] of [["counting-ten-frame-q01", 10], ["scaled-graphs-q01", 4]] as const) {
+    const question = usCaliforniaQuestions.find((candidate) => candidate.id === textbookPrefix + slug);
+    assert.ok(question, slug);
+    const scene = sceneOf(question);
+    assert.equal(circles(scene).length, counters, slug);
+    assert.doesNotMatch(scene.alt.en, new RegExp(`\\b${question.answer}\\b`), slug);
+  }
+});
+
+test("a scene label in one language is completed, not left to crash the page", () => {
+  for (const text of [{ en: "Books" }, { zh: "Books" }, { zhHans: "Books" }]) {
+    const scene = normalizeQuestionDiagram({
+      kind: "scene", width: 100, height: 60, alt: { en: "A label.", zh: "A label." },
+      elements: [{ type: "text", x: 50, y: 30, text }]
+    });
+    assert.ok(scene?.kind === "scene");
+    assert.deepEqual(labels(scene)[0].text, { en: "Books", zh: "Books", zhHans: "Books" });
+    assert.deepEqual(validateQuestionDiagram(scene), []);
+  }
+});

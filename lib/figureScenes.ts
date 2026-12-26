@@ -599,8 +599,8 @@ export function array(rows: number, columns: number, alt: string, tone: SceneTon
   return counters(Array.from({ length: rows }, () => ({ count: columns, tone })), alt);
 }
 
-/** Unit squares in a rectangle; the first `shaded` squares are filled, column by column. */
-export function squareGrid(rows: number, columns: number, alt: string, shaded = 0) {
+/** Unit squares in a rectangle; the first `shaded` squares are filled, column by column. `countered` puts a counter in every square. */
+export function squareGrid(rows: number, columns: number, alt: string, shaded = 0, countered = false) {
   const cell = Math.min(236 / columns, 156 / rows, 34);
   const pen = new ScenePen(280, rows * cell + 28);
   const [left, top] = [(280 - columns * cell) / 2, 14];
@@ -614,6 +614,10 @@ export function squareGrid(rows: number, columns: number, alt: string, shaded = 
   for (let row = 1; row < rows; row += 1) pen.path([[left, top + row * cell], [right, top + row * cell]], { width: 1 });
   for (let column = 1; column < columns; column += 1) pen.path([[left + column * cell, top], [left + column * cell, bottom]], { width: 1 });
   pen.path([[left, top], [right, top], [right, bottom], [left, bottom]], { closed: true, width: 2 });
+  for (let index = 0; countered && index < rows * columns; index += 1) {
+    const [row, column] = [Math.floor(index / columns), index % columns];
+    pen.circle(left + (column + 0.5) * cell, top + (row + 0.5) * cell, cell * 0.36, { stroke: "blue", fill: { tone: "blue", style: "solid" } });
+  }
   return pen.done(alt);
 }
 
