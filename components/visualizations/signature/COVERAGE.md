@@ -12,6 +12,10 @@ Where a California student meets a bench, after Phases 1 and 2a of
 
 - **Visualization Lab page** — every CA topic renders its `primary` bench, with
   `related` benches on the `SignatureBenchSwitcher` chip row (unchanged).
+- **California K–3 (added 2026-12-26)** — the 19 K–3 topics open on a *play lab*
+  instead of their bench, on the lab page and in lessons: short tap-to-play games
+  in `../kidplay/`, listed in `data/kidPlayLabs.ts`. Their benches keep their
+  assignments and stay reachable from the lab page's "For grown-ups" drawer.
 - **Lesson embeds** — the lesson visualization block renders the topic's
   `primary` bench through `LessonSignatureLab` (Phase 1 lifted the old Phase-0
   boundary that kept lessons on the `ConfiguredVisualizationLab` template).

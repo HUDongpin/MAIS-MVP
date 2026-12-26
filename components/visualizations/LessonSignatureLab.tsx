@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import type { ComponentType, ReactNode } from "react";
 import { signatureLabImporters } from "@/components/visualizations/signatureLabImporters";
+import { hasKidPlayLab } from "@/data/kidPlayLabs";
 import { getSignatureLabAssignment, type SignatureLabId } from "@/data/signatureLabAssignments";
 import type { FeaturedLabDefinition } from "@/data/visualizationLabs";
 
@@ -23,6 +24,8 @@ import type { FeaturedLabDefinition } from "@/data/visualizationLabs";
  * - Only the topic's `primary` bench renders in a lesson. The `related`
  *   fan-out stays a Visualization Lab page affordance (owner decision,
  *   2026-08-25 replacement plan §5).
+ * - California K–3 topics render their play lab instead, the same one the
+ *   Visualization Lab page shows (see `data/kidPlayLabs.ts`).
  * - If a topic carries no signature assignment (possible only through data
  *   drift — `moduleId` and the assignment table share one source), the embed
  *   falls back to the template renderer rather than an empty panel.
@@ -55,6 +58,11 @@ const ConfiguredVisualizationLabFallback = dynamic<LessonSignatureLabProps>(
   { loading: () => <LessonSignatureLabLoading />, ssr: false }
 );
 
+const KidPlayLab = dynamic<SignatureBenchHostProps>(
+  () => import("@/components/visualizations/kidplay/KidPlayLab").then((module) => module.KidPlayLab),
+  { loading: () => <LessonSignatureLabLoading />, ssr: false }
+);
+
 /**
  * One dynamic component per bench, created on first use and cached so a lesson
  * revisit reuses the same component identity (remounts would drop bench state).
@@ -80,6 +88,8 @@ function getLessonBenchComponent(benchId: SignatureLabId) {
 
 export function LessonSignatureLab({ topicId, lab = null }: LessonSignatureLabProps) {
   const resolvedTopicId = lab?.topicId ?? topicId;
+  if (hasKidPlayLab(resolvedTopicId)) return <KidPlayLab lab={lab} topicId={resolvedTopicId} />;
+
   const assignment = getSignatureLabAssignment(resolvedTopicId);
 
   if (!assignment) {
