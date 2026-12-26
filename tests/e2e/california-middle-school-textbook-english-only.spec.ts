@@ -89,15 +89,14 @@ test("California Grade 6-8 interactive textbook renders every chapter with a hyd
   await expect.poll(async () => await main.innerText()).not.toMatch(cjkPattern);
 });
 
-test("California practice mode chooser stays English-only for US curriculum users", async ({ page }) => {
+test("California Unit Exercise stays English-only for US curriculum users", async ({ page }) => {
   await loginAsCaliforniaStudent(page, "S3");
 
   await page.goto("/practice");
 
-  const chooser = page.locator('[data-practice-mode="chooser"]');
-  await expect(chooser).toBeVisible();
-  await expect(chooser.getByRole("heading", { name: "Unit Exercise", exact: true })).toBeVisible();
-  await expect(chooser.getByRole("heading", { name: "Free Exploration", exact: true })).toBeVisible();
+  const mission = page.locator("[data-unit-exercise-mission-summary]");
+  await expect(mission).toBeVisible();
+  await expect(mission.locator("[data-unit-exercise-mode-label]")).toHaveText("Unit Exercise");
   await expect(page.getByLabel("California Math Practice Beta status")).toHaveCount(0);
-  await expect.poll(async () => await chooser.innerText()).not.toMatch(cjkPattern);
+  await expect.poll(async () => await mission.innerText()).not.toMatch(cjkPattern);
 });
