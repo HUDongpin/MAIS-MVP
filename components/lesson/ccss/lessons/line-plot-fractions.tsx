@@ -25,8 +25,9 @@ function frac(eighths: number): string {
 export default function Lesson() {
   const [counts, setCounts] = useState([2, 1, 3, 2, 1]);
   const withData = POINTS.filter((_, i) => counts[i] > 0);
-  const maxE = Math.max(...withData.map((p) => p.e));
-  const minE = Math.min(...withData.map((p) => p.e));
+  const hasData = withData.length > 0;
+  const maxE = hasData ? Math.max(...withData.map((p) => p.e)) : 0;
+  const minE = hasData ? Math.min(...withData.map((p) => p.e)) : 0;
   const diff = maxE - minE;
 
   return (
@@ -55,7 +56,7 @@ export default function Lesson() {
           <div className="rounded-xl bg-[var(--surface-2)] px-5 py-3 text-center">
             <div className="text-xs font-bold uppercase tracking-wide text-[var(--ink-faint)]">Longest − shortest</div>
             <div className="font-mono text-lg font-black" style={{ color: MARK }}>
-              {frac(maxE)} − {frac(minE)} = {frac(diff)} inch
+              {hasData ? <>{frac(maxE)} − {frac(minE)} = {frac(diff)} inch</> : "no ribbons yet"}
             </div>
           </div>
 
@@ -77,17 +78,20 @@ export default function Lesson() {
       <h2>Fractions from the data</h2>
       <p>
         The plot shows lengths as eighths. To subtract, give them a common
-        denominator of 8: {frac(maxE)} = {maxE}/8 and {frac(minE)} = {minE}/8, so
-        the difference is {maxE}/8 − {minE}/8 = {diff}/8 = {frac(diff)}.
+        denominator of 8.{" "}
+        {hasData
+          ? <>{frac(maxE)} = {maxE}/8 and {frac(minE)} = {minE}/8, so the difference
+            is {maxE}/8 − {minE}/8 = {diff}/8{frac(diff) === `${diff}/8` ? "" : ` = ${frac(diff)}`}.</>
+          : <>Add a ribbon to the plot to compare lengths.</>}
       </p>
 
       <MathCheck>
         <p>
           Making a line plot of measurement data in fractions of a unit (halves,
           quarters, <strong>eighths</strong>) and using it to solve add/subtract
-          problems is 4.MD.B.4. Here the longest ribbon minus the shortest is{" "}
+          problems is 4.MD.B.4. {hasData && <>Here the longest ribbon minus the shortest is{" "}
           {frac(maxE)} − {frac(minE)} = {frac(diff)} inch — a fraction subtraction
-          read straight off the plot.
+          read straight off the plot.</>}
         </p>
       </MathCheck>
     </div>

@@ -40,7 +40,7 @@ export default function Lesson() {
           <div className="rounded-xl border-2 px-6 py-2 text-center" style={{ borderColor: ACCENT }}>
             <div className="text-sm text-[var(--ink-soft)]">vertex</div>
             <div className="font-mono text-lg font-black" style={{ color: ACCENT }}>({h}, {k})</div>
-            <div className="text-xs text-[var(--ink-faint)]">{k <= 0 ? "crosses the x-axis (real roots)" : "sits above the x-axis (complex roots)"}</div>
+            <div className="text-xs text-[var(--ink-faint)]">{k < 0 ? "below the x-axis, so the graph crosses it twice (two real roots)" : k === 0 ? "touches the x-axis (one repeated real root)" : "sits above the x-axis (complex roots)"}</div>
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-6">

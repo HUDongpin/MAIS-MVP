@@ -56,7 +56,7 @@ export default function Lesson() {
         f({x}) = {f(x)} does not mean multiply f by {x}; it means "apply the rule f
         to {x}." The vertical-line test captures the one-output rule graphically. And
         a sequence like 3, 5, 7, 9, … is the function f(n) = 2n + 1 restricted to the
-        integers — its domain is the counting numbers.
+        counting numbers 1, 2, 3, … — a subset of the integers.
       </p>
 
       <MathCheck>

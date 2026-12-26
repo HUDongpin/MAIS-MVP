@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { MathCheck } from "@/components/lesson/ccss/MathCheck";
 import { Figure } from "@/components/lesson/ccss/Figure";
+import { factorText, isExactTo, signed } from "@/components/lesson/ccss/lessonMath";
 
 const ACCENT = "var(--band-high)";
 const r2 = (n: number) => Math.round(n * 100) / 100;
@@ -13,14 +14,17 @@ export default function Lesson() {
   const [c, setC] = useState(6);
 
   const disc = b * b - 4 * a * c;
+  const rel = (v: number) => (isExactTo(v, 2) ? "=" : "≈");
   let roots: string;
   if (disc > 0) {
     const s = Math.sqrt(disc);
-    roots = `x = ${r2((-b - s) / (2 * a))}  or  x = ${r2((-b + s) / (2 * a))}`;
+    const low = (-b - s) / (2 * a), high = (-b + s) / (2 * a);
+    roots = `x ${rel(low)} ${signed(r2(low))}  or  x ${rel(high)} ${signed(r2(high))}`;
   } else if (disc === 0) {
-    roots = `x = ${r2(-b / (2 * a))} (double root)`;
+    roots = `x ${rel(-b / (2 * a))} ${signed(r2(-b / (2 * a)))} (double root)`;
   } else {
-    roots = `x = ${r2(-b / (2 * a))} ± ${r2(Math.sqrt(-disc) / (2 * a))}i`;
+    const re = -b / (2 * a), im = Math.sqrt(-disc) / (2 * a);
+    roots = `x ${isExactTo(re, 2) && isExactTo(im, 2) ? "=" : "≈"} ${signed(r2(re))} ± ${r2(im)}i`;
   }
 
   return (
@@ -40,9 +44,9 @@ export default function Lesson() {
           </div>
 
           <div className="grid w-full max-w-md grid-cols-1 gap-2 font-mono text-sm">
-            <Row label="discriminant" value={`${b}² − 4·${a}·${c} = ${disc}`} />
+            <Row label="discriminant" value={`${factorText(b)}² − 4·${a}·${factorText(c)} = ${signed(disc)}`} />
             <Row label="nature" value={disc > 0 ? "two real roots" : disc === 0 ? "one real (repeated)" : "two complex roots"} />
-            <Row label="quadratic formula" value={`(−${b} ± √${disc}) / ${2 * a}`} />
+            <Row label="quadratic formula" value={`(−${factorText(b)} ± √${factorText(disc)}) / ${2 * a}`} />
           </div>
 
           <div className="rounded-2xl border-2 px-8 py-3 text-center font-mono text-xl font-black" style={{ borderColor: ACCENT, color: ACCENT }}>

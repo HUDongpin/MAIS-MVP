@@ -42,7 +42,7 @@ export default function Lesson() {
 
           <svg width="220" height="130" viewBox="0 0 220 130" role="img" aria-label={item.name}>
             <defs>
-              <marker id="arw" markerWidth="9" markerHeight="9" refX="5" refY="4.5" orient="auto"><path d="M0,0 L8,4.5 L0,9 Z" fill={C} /></marker>
+              <marker id="arw" markerWidth="9" markerHeight="9" refX="5" refY="4.5" orient="auto-start-reverse"><path d="M0,0 L8,4.5 L0,9 Z" fill={C} /></marker>
             </defs>
             {item.draw}
           </svg>

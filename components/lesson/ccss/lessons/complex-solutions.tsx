@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { MathCheck } from "@/components/lesson/ccss/MathCheck";
 import { Figure } from "@/components/lesson/ccss/Figure";
+import { factorText, isExactTo, signed } from "@/components/lesson/ccss/lessonMath";
 
 const ACCENT = "var(--band-high)";
 const r2 = (n: number) => Math.round(n * 100) / 100;
@@ -14,17 +15,17 @@ export default function Lesson() {
 
   const disc = b * b - 4 * c;
   const real = -b / 2;
-  const imag = r2(Math.sqrt(Math.abs(disc)) / 2);
+  const halfRoot = Math.sqrt(Math.abs(disc)) / 2;
+  const imag = r2(halfRoot);
+  const rel = isExactTo(halfRoot, 2) ? "=" : "≈";
 
   let roots: string;
   if (disc > 0) {
-    const s = r2(Math.sqrt(disc) / 2);
-    roots = `x = ${r2(real - s)}  or  x = ${r2(real + s)}`;
+    roots = `x ${rel} ${signed(r2(real - halfRoot))}  or  x ${rel} ${signed(r2(real + halfRoot))}`;
   } else if (disc === 0) {
-    roots = `x = ${r2(real)} (double root)`;
+    roots = `x = ${signed(real)} (double root)`;
   } else {
-    const rp = r2(real);
-    roots = `x = ${rp} ± ${imag}i`;
+    roots = `x ${rel} ${signed(real)} ± ${imag}i`;
   }
 
   return (
@@ -45,7 +46,7 @@ export default function Lesson() {
           <div className="grid w-full max-w-md grid-cols-1 gap-2 font-mono text-sm">
             <div className="flex justify-between rounded-lg bg-[var(--surface-2)] px-4 py-2">
               <span className="text-[var(--ink-faint)]">discriminant b² − 4c</span>
-              <span className="font-black" style={{ color: disc < 0 ? ACCENT : "var(--ink)" }}>{b}² − 4·{c} = {disc}</span>
+              <span className="font-black" style={{ color: disc < 0 ? ACCENT : "var(--ink)" }}>{factorText(b)}² − 4·{factorText(c)} = {signed(disc)}</span>
             </div>
             <div className="flex justify-between rounded-lg bg-[var(--surface-2)] px-4 py-2">
               <span className="text-[var(--ink-faint)]">nature of roots</span>
@@ -67,7 +68,8 @@ export default function Lesson() {
       <h2>The quadratic formula always works</h2>
       <p>
         x = (−b ± √(b² − 4c)) / 2. When b² − 4c &lt; 0, that square root is
-        imaginary, giving x = {r2(real)} ± {imag}i. The two roots are mirror
+        imaginary, giving two roots of the form a ± bi
+        {disc < 0 ? `: here, ${roots}` : `. Here b² − 4c = ${disc} is not negative, so the roots are real; raise c to see a complex pair`}. Complex roots are mirror
         images across the real axis — a <strong>conjugate pair</strong>{" "}— and
         multiplying (x − root)(x − root̄) rebuilds the original real polynomial.
       </p>
@@ -79,7 +81,7 @@ export default function Lesson() {
           negative discriminant yields conjugate roots a ± bi. Identities like{" "}
           x² + y² = (x + yi)(x − yi) extend factoring to ℂ (N-CN.8), and the{" "}
           <strong>Fundamental Theorem of Algebra</strong>{" "}guarantees a degree-n
-          polynomial has exactly n complex roots (N-CN.9).
+          polynomial has exactly n complex roots, counting repeated roots (N-CN.9).
         </p>
       </MathCheck>
     </div>

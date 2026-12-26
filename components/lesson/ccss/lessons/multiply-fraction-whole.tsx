@@ -57,7 +57,7 @@ export default function Lesson() {
 
       <h2>Multiply the top, keep the bottom</h2>
       <p>
-        The pieces are still {num > 1 ? `${num}` : "one"}-{b > 1 ? `${b}th` : ""}s — their size never changes. You
+        Every piece is still 1/{b} of a whole — the size of a piece never changes. You
         just end up with {n} times as many of them: {n} × {num} = {total} pieces,
         each 1/{b}. That is {total}/{b}.
       </p>
@@ -65,7 +65,7 @@ export default function Lesson() {
       <MathCheck>
         <p>
           Multiplying a fraction by a whole number (4.NF.B.4) uses the idea that{" "}
-          {num}/{b} = {num} × (1/{b}), so {n} × {num}/{b} = (n × {num})/{b} = {total}/{b}. It is repeated addition of the unit fraction 1/{b}, which is why
+          {num}/{b} = {num} × (1/{b}), so {n} × {num}/{b} = ({n} × {num})/{b} = {total}/{b}. It is repeated addition of the unit fraction 1/{b}, which is why
           only the numerator changes.
         </p>
       </MathCheck>

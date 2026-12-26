@@ -168,7 +168,7 @@ export default function Lesson() {
     <>The same subtraction in △DEF gives DE = {lengthText(exT.ab)}, EF = {lengthText(exT.bc)} and FD = {lengthText(exT.ca)}. Three matching measurements are a strong hint — but in this chapter congruence is not defined by measurements, so keep going.</>,
     <>Test the half turn about the origin, {EX_MOTION.rule}. It sends A{point(EX_ABC.a)} to {point(exImage.a)}, which is D; B{point(EX_ABC.b)} to {point(exImage.b)}, which is E; and C{point(EX_ABC.c)} to {point(exImage.c)}, which is F. One rotation carries all three vertices at once.</>,
     <>A rotation never changes a distance, so △ABC ≅ △DEF (G-CO.6). Because the motion paired A with D, B with E and C with F, every corresponding part matches: ∠A = ∠D, ∠B = ∠E = 90°, ∠C = ∠F, and FD = CA = {lengthText(exS.ca)} — read off without measuring FD (G-CO.7).</>,
-    <>Three parts would have been enough. AB = DE = {lengthText(exS.ab)}, the right angle at B matches the right angle at E, and BC = EF = {lengthText(exT.bc)}: two sides with the angle between them, which is SAS (G-CO.8). SSS and ASA would also have settled it here; SSA would not.</>,
+    <>Three parts would have been enough. AB = DE = {lengthText(exS.ab)}, the right angle at B matches the right angle at E, and BC = EF = {lengthText(exT.bc)}: two sides with the angle between them, which is SAS (G-CO.8). SSS and ASA would also have settled it here. SSA is not a criterion in general; it works here because the matching angle is a right angle, the case called hypotenuse-leg.</>,
   ];
 
   const answer = tryAnswerIndex(), right = TRY_CANDIDATES[answer];

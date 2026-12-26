@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { MathCheck } from "@/components/lesson/ccss/MathCheck";
 import { Figure } from "@/components/lesson/ccss/Figure";
+import { relationTo } from "@/components/lesson/ccss/lessonMath";
 
 const EST = "var(--band-middle)";
 const ACCENT = "var(--band-upper)";
@@ -14,7 +15,7 @@ export default function Lesson() {
   const q = Math.floor(dividend / divisor);
   const r = dividend % divisor;
   const dRound = Math.round(divisor / 10) * 10 || 10;
-  const est = Math.floor(dividend / dRound);
+  const est = Math.round(dividend / dRound);
 
   return (
     <div className="prose-lesson max-w-none">
@@ -32,12 +33,12 @@ export default function Lesson() {
             <div className="rounded-2xl border-2 px-6 py-4 text-center" style={{ borderColor: EST }}>
               <div className="text-xs font-bold uppercase tracking-wide" style={{ color: EST }}>Estimate</div>
               <div className="font-mono text-sm text-[var(--ink-soft)]">round {divisor} → {dRound}</div>
-              <div className="font-mono text-2xl font-black" style={{ color: EST }}>{dividend} ÷ {dRound} ≈ {est}</div>
+              <div className="font-mono text-2xl font-black" style={{ color: EST }}>{dividend} ÷ {dRound} {relationTo(dividend / dRound, 0)} {est}</div>
             </div>
             <div className="rounded-2xl border-2 px-6 py-4 text-center" style={{ borderColor: ACCENT }}>
               <div className="text-xs font-bold uppercase tracking-wide" style={{ color: ACCENT }}>Exact</div>
               <div className="font-mono text-sm text-[var(--ink-soft)]">{dividend} ÷ {divisor}</div>
-              <div className="font-mono text-2xl font-black" style={{ color: ACCENT }}>= {q} R {r}</div>
+              <div className="font-mono text-2xl font-black" style={{ color: ACCENT }}>= {q}{r > 0 ? ` R ${r}` : ""}</div>
             </div>
           </div>
 
@@ -55,8 +56,13 @@ export default function Lesson() {
       <h2>Estimate, then adjust</h2>
       <p>
         Rounding {divisor} to {dRound} gives a quick estimate of about {est}. The
-        exact quotient is {q}, which is close — so you know your answer is
-        reasonable. Multiplying back ({divisor} × {q} = {divisor * q}) confirms it.
+        exact quotient is {q}{r > 0 ? ` with remainder ${r}` : ""}.{" "}
+        {dRound > divisor
+          ? <>Because {dRound} is bigger than {divisor}, the estimate tends to come out low, so adjust up if you need to.</>
+          : dRound < divisor
+            ? <>Because {dRound} is smaller than {divisor}, the estimate tends to come out high, so adjust down if you need to.</>
+            : <>{divisor} is already a friendly ten, so no adjusting is needed.</>}{" "}
+        Multiplying back ({divisor} × {q}{r > 0 ? ` + ${r}` : ""} = {dividend}) confirms it.
       </p>
 
       <MathCheck>

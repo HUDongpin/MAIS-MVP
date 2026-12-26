@@ -3,9 +3,9 @@
 import { useState } from "react";
 import { MathCheck } from "@/components/lesson/ccss/MathCheck";
 import { Figure } from "@/components/lesson/ccss/Figure";
+import { equalsText, fitToBox } from "@/components/lesson/ccss/lessonMath";
 
 const ACCENT = "var(--band-high)";
-const r2 = (n: number) => Math.round(n * 100) / 100;
 
 export default function Lesson() {
   // Law of cosines demo: sides a, b and included angle C → find c
@@ -14,7 +14,10 @@ export default function Lesson() {
   const [C, setC] = useState(60);
 
   const cSq = a * a + b * b - 2 * a * b * Math.cos((C * Math.PI) / 180);
-  const c = r2(Math.sqrt(cSq));
+  const c = Math.sqrt(cSq);
+  const rad = (C * Math.PI) / 180;
+  // To scale: C at the origin, side a along the base, side b at angle C (which may be obtuse).
+  const [pC, pB, pA] = fitToBox([{ x: 0, y: 0 }, { x: a, y: 0 }, { x: b * Math.cos(rad), y: b * Math.sin(rad) }], { x: 45, y: 18, w: 135, h: 105 });
 
   return (
     <div className="prose-lesson max-w-none">
@@ -28,17 +31,17 @@ export default function Lesson() {
       <Figure caption="Two sides and the included angle → the Law of Cosines finds the third side.">
         <div className="flex flex-col items-center gap-6">
           <svg className="mx-auto h-auto max-w-full" width={240} height={160} viewBox="0 0 240 160" role="img" aria-label="general triangle">
-            <polygon points="40,130 200,130 100,40" fill={ACCENT} fillOpacity={0.12} stroke={ACCENT} strokeWidth={2.5} />
-            <text x={64} y={124} fontSize={12} fill="var(--band-middle)">C = {C}°</text>
-            <text x={115} y={148} fontSize={11} fill="var(--ink-faint)">a = {a}</text>
-            <text x={58} y={88} fontSize={11} fill="var(--ink-faint)">b = {b}</text>
-            <text x={158} y={82} fontSize={12} fontWeight={800} fill={ACCENT}>c = {c}</text>
+            <polygon points={`${pC.x},${pC.y} ${pB.x},${pB.y} ${pA.x},${pA.y}`} fill={ACCENT} fillOpacity={0.12} stroke={ACCENT} strokeWidth={2.5} />
+            <text x={pC.x} y={pC.y + 14} textAnchor="middle" fontSize={12} fill="var(--band-middle)">C = {C}°</text>
+            <text x={Math.max(pC.x + 50, (pC.x + pB.x) / 2)} y={pC.y + 28} textAnchor="middle" fontSize={11} fill="var(--ink-faint)">a = {a}</text>
+            <text x={(pC.x + pA.x) / 2 - 6} y={(pC.y + pA.y) / 2 + (C > 90 ? 12 : 0)} textAnchor="end" fontSize={11} fill="var(--ink-faint)">b = {b}</text>
+            <text x={(pA.x + pB.x) / 2 + 6} y={(pA.y + pB.y) / 2 - 4} fontSize={12} fontWeight={800} fill={ACCENT}>c {equalsText(c, 2)}</text>
           </svg>
 
           <div className="rounded-2xl border-2 px-8 py-3 text-center font-mono" style={{ borderColor: ACCENT }}>
             <div className="text-sm text-[var(--ink-soft)]">c² = a² + b² − 2ab·cos C</div>
-            <div className="mt-1 text-base font-black">= {a}² + {b}² − 2·{a}·{b}·cos {C}° = {r2(cSq)}</div>
-            <div className="mt-1 text-lg font-black" style={{ color: ACCENT }}>c = {c}</div>
+            <div className="mt-1 text-base font-black">= {a}² + {b}² − 2·{a}·{b}·cos {C}° {equalsText(cSq, 2)}</div>
+            <div className="mt-1 text-lg font-black" style={{ color: ACCENT }}>c {equalsText(c, 2)}</div>
           </div>
 
           <p className="m-0 max-w-md text-center text-sm text-[var(--ink-soft)]">

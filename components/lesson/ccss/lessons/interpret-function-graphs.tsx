@@ -14,15 +14,15 @@ export default function Lesson() {
   const [a, setA] = useState(2); // interval start for avg rate
   const [b, setB] = useState(6);
 
-  // h(t) = -(t-4)² + 8  (peak at t=4, height 8)
-  const h = (t: number) => -(t - 4) * (t - 4) + 8;
+  // h(t) = 8 - (t-4)²/2: on the ground at t = 0 and t = 8, peak (4, 8)
+  const h = (t: number) => 8 - ((t - 4) * (t - 4)) / 2;
   const avgRate = r2((h(b) - h(a)) / (b - a));
 
   const sx = (x: number) => PAD + x * PXX;
-  const sy = (y: number) => PAD + (YMAX - Math.max(0, Math.min(YMAX, y))) * PXY;
+  const sy = (y: number) => PAD + (YMAX - y) * PXY;
 
   const pts: string[] = [];
-  for (let t = 0; t <= XMAX + 0.001; t += 0.1) if (h(t) >= 0) pts.push(`${sx(t).toFixed(1)},${sy(h(t)).toFixed(1)}`);
+  for (let t = 0; t <= XMAX + 0.001; t += 0.1) pts.push(`${sx(t).toFixed(1)},${sy(h(t)).toFixed(1)}`);
 
   return (
     <div className="prose-lesson max-w-none">
@@ -67,9 +67,9 @@ export default function Lesson() {
 
       <h2>Features, domain, and average rate</h2>
       <p>
-        This rocket climbs until t = 4 (increasing), peaks at height 8, then falls
-        (decreasing), landing at t = {"≈"}6.83. The sensible <strong>domain</strong>{" "}
-        is 0 ≤ t ≤ landing — negative time or height is meaningless. The dashed
+        This rocket leaves the ground at t = 0, climbs until t = 4 (increasing), peaks at height 8, then falls
+        (decreasing), landing at t = 8. The sensible <strong>domain</strong>{" "}
+        is 0 ≤ t ≤ 8, from launch to landing — negative time or height is meaningless. The dashed
         secant&apos;s slope, {avgRate}, is the <strong>average rate of change</strong>{" "}
         over the interval.
       </p>

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { MathCheck } from "@/components/lesson/ccss/MathCheck";
 import { Figure } from "@/components/lesson/ccss/Figure";
+import { indexesOfMax, joinNames } from "@/components/lesson/ccss/lessonMath";
 
 const LENGTHS = [3, 4, 5, 6, 7]; // cm
 const MARK = "var(--band-middle)";
@@ -10,7 +11,8 @@ const MARK = "var(--band-middle)";
 export default function Lesson() {
   const [counts, setCounts] = useState([1, 3, 4, 2, 1]);
   const total = counts.reduce((s, n) => s + n, 0);
-  const maxIdx = counts.indexOf(Math.max(...counts));
+  const most = indexesOfMax(counts);
+  const cm = (i: number) => `${LENGTHS[i]} cm`;
 
   return (
     <div className="prose-lesson max-w-none">
@@ -38,7 +40,11 @@ export default function Lesson() {
           <div className="-mt-4 text-xs font-semibold uppercase tracking-wide text-[var(--ink-faint)]">length in centimeters</div>
 
           <p className="m-0 text-center text-[15px] font-semibold text-[var(--ink-soft)]">
-            {total} pencils measured. Most were <strong>{LENGTHS[maxIdx]} cm</strong>{" "}({counts[maxIdx]} of them).
+            {total === 0
+              ? <>No pencils measured yet.</>
+              : most.length === 1
+                ? <>{total} {total === 1 ? "pencil" : "pencils"} measured. The most common length is <strong>{cm(most[0])}</strong>{" "}({counts[most[0]]} of them).</>
+                : <>{total} pencils measured. Tied for most common: <strong>{joinNames(most.map(cm))}</strong>{" "}({counts[most[0]]} each).</>}
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-4">
@@ -59,8 +65,8 @@ export default function Lesson() {
       <h2>Reading the stacks</h2>
       <p>
         Each X is one measurement. Count a stack to see how many things had that
-        length. The tallest stack is the most common length — here,{" "}
-        {LENGTHS[maxIdx]} cm.
+        length. The tallest stack is the most common length
+        {total > 0 && <> — here, {most.length === 1 ? cm(most[0]) : `a tie between ${joinNames(most.map(cm))}`}</>}.
       </p>
 
       <MathCheck>

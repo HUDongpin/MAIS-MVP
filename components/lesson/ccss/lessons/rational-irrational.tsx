@@ -27,7 +27,7 @@ export default function Lesson() {
         Every number is either <strong>rational</strong>{" "}(a ratio of integers) or{" "}
         <strong>irrational</strong>. The secret is in the <strong>decimal</strong>:
         rationals either <em>stop</em>{" "}or <em>repeat</em>; irrationals go on
-        forever with no pattern.
+        forever without ever repeating.
       </p>
 
       <Figure caption="Look at the decimal expansion. Terminating or repeating means rational.">
@@ -62,8 +62,8 @@ export default function Lesson() {
           A number is <strong>rational</strong>{" "}if it equals a ratio of two
           integers; its decimal expansion <strong>terminates or eventually
           repeats</strong>{" "}(8.NS.A.1). A number whose decimal is non-terminating
-          and non-repeating is <strong>irrational</strong>{" "}— √2, π, and most square
-          roots of non-perfect-squares. Together they form the real numbers.
+          and non-repeating is <strong>irrational</strong>{" "}— π, √2, and the square
+          root of every whole number that is not a perfect square. Together they form the real numbers.
         </p>
       </MathCheck>
     </div>

@@ -49,7 +49,7 @@ export default function Lesson() {
 
           <div className="rounded-2xl border-2 px-8 py-3 text-center" style={{ borderColor: ACCENT }}>
             <div className="font-mono text-2xl font-black" style={{ color: ACCENT }}>= {value(base, resultExp)}</div>
-            {resultExp === 0 && <div className="text-sm text-[var(--ink-soft)]">any base to the 0 power is 1</div>}
+            {resultExp === 0 && <div className="text-sm text-[var(--ink-soft)]">any nonzero base to the 0 power is 1</div>}
             {resultExp < 0 && <div className="text-sm text-[var(--ink-soft)]">a negative exponent means a reciprocal</div>}
           </div>
 

@@ -7,6 +7,22 @@ import { Figure } from "@/components/lesson/ccss/Figure";
 const UNIT = 26;
 type Bar = { name: string; color: string; len: number };
 
+/** One true sentence about three strips already sorted by length, ties included. */
+export function orderSentence(sorted: readonly { name: string; len: number }[]): string {
+  const [low, mid, high] = sorted;
+  if (low.len === high.len) return `All three strips are the same length: ${low.len} ${low.len === 1 ? "unit" : "units"}.`;
+  if (low.len === mid.len) return `The ${low.name} and ${mid.name} strips are the same length, and the ${high.name} strip is longer than both — so the ${high.name} strip is the longest of all.`;
+  if (mid.len === high.len) return `The ${mid.name} and ${high.name} strips are the same length, and both are longer than the ${low.name} strip — so the ${low.name} strip is the shortest of all.`;
+  return `The ${high.name} strip is longer than the ${mid.name}, and the ${mid.name} is longer than the ${low.name} — so the ${high.name} strip is the longest of all.`;
+}
+
+/** The rank label of a strip; strips that tie for a place share its label. */
+export function rankLabel(sorted: readonly { len: number }[], rank: number): string {
+  const { len } = sorted[rank];
+  if (sorted[0].len === sorted[2].len) return "same";
+  return len === sorted[0].len ? "shortest" : len === sorted[2].len ? "longest" : "middle";
+}
+
 export default function Lesson() {
   const [bars, setBars] = useState<Bar[]>([
     { name: "red", color: "var(--band-early)", len: 5 },
@@ -31,22 +47,20 @@ export default function Lesson() {
             {sorted.map((bar, rank) => (
               <div key={bar.name} className="flex items-center gap-3">
                 <span className="w-16 shrink-0 text-right text-xs font-bold uppercase text-[var(--ink-faint)]">
-                  {rank === 0 ? "shortest" : rank === sorted.length - 1 ? "longest" : "middle"}
+                  {rankLabel(sorted, rank)}
                 </span>
                 <div className="flex gap-0.5">
                   {Array.from({ length: bar.len }, (_, i) => (
                     <div key={i} className="rounded-sm border border-white/50" style={{ width: UNIT, height: 24, background: bar.color }} />
                   ))}
                 </div>
-                <span className="text-sm font-bold" style={{ color: bar.color }}>{bar.len} units</span>
+                <span className="text-sm font-bold" style={{ color: bar.color }}>{bar.len} {bar.len === 1 ? "unit" : "units"}</span>
               </div>
             ))}
           </div>
 
           <p className="m-0 max-w-md text-center text-[15px] font-semibold text-[var(--ink-soft)]">
-            The {sorted[2].name} strip is longer than the {sorted[1].name}, and the{" "}
-            {sorted[1].name} is longer than the {sorted[0].name} — so the{" "}
-            {sorted[2].name} strip is the longest of all.
+            {orderSentence(sorted)}
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-6">
@@ -71,9 +85,8 @@ export default function Lesson() {
           A length can be given as a <strong>whole number of same-size units</strong>{" "}
           laid end to end with no gaps or overlaps (1.MD.A.2). To{" "}
           <strong>order three objects</strong>{" "}by length you compare them — and if
-          the {sorted[2].name} beats the {sorted[1].name}, and the {sorted[1].name}{" "}
-          beats the {sorted[0].name}, then the {sorted[2].name} beats the{" "}
-          {sorted[0].name} too (1.MD.A.1). That last step is comparing lengths{" "}
+          one strip is longer than a second, and the second is longer than a
+          third, then the first is longer than the third too (1.MD.A.1). That last step is comparing lengths{" "}
           <em>indirectly</em>.
         </p>
       </MathCheck>

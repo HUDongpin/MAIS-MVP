@@ -54,9 +54,10 @@ export default function Lesson() {
 
       <h2>Comparing by multiplying</h2>
       <p>
-        This is different from &ldquo;{times} more than {base}.&rdquo; <em>Times as
+        This is different from &ldquo;{times} more than {base},&rdquo; which is {base} + {times} = {base + times}
+        {base + times === product ? " — the same number here, but only by chance" : ""}. <em>Times as
         many</em>{" "}means copying, not adding. So {product} is {times} times {base},
-        while {base} is {times} times <em>smaller</em>{" "}— its {times}th part.
+        and {base} is <strong>1/{times} of</strong>{" "}{product}.
       </p>
 
       <MathCheck>

@@ -102,9 +102,9 @@ test("the control grid is declared as the lesson claims", () => {
   assert.equal(points(1), "1 percentage point");
   assert.equal(points(0), "0 percentage points");
   assert.equal(points(15), "15 percentage points");
-  // round1 rounds to a tenth and nothing else: 3.6514... -> 3.7, and 3.7 doubled is 7.4, not 7.3.
+  // Doubling a rounded standard error drifts (2 x 3.7 = 7.4); the true margin is 7.303, so it must print 7.3.
   assert.equal(round1(3.6514837167011076), 3.7);
-  assert.equal(tenths((2 * 3.7).toFixed(1)), 74);
+  assert.deepEqual(shownBand("random", 60, 180, 60), { seText: "3.65", halfText: "7.3", loText: "52.7", hiText: "67.3" });
   assert.equal(MID_Y, BAR_Y + BAR_H / 2);
 });
 
@@ -194,15 +194,17 @@ test("every reachable state keeps the drawing, the verdict, and every printed nu
           const at = `${tag}, ${key}`;
 
           // --- 3. every printed number agrees with every other printed number -----
-          const seT = tenths(s.seText), halfT = tenths(s.halfText);
-          assert.equal(halfT, 2 * seT, `printed margin is not twice the printed standard error (${at})`);
+          const hundredths = (text: string) => Math.round(Number(text) * 100);
+          const seH = hundredths(s.seText), halfT = tenths(s.halfText);
+          assert.equal(halfT, Math.round((2 * seH) / 10), `the printed margin is not twice the printed standard error, rounded (${at})`);
           assert.equal(tenths(s.loText), pct * 10 - halfT, `printed low end is not estimate minus printed margin (${at})`);
           assert.equal(tenths(s.hiText), pct * 10 + halfT, `printed high end is not estimate plus printed margin (${at})`);
           // The approximation uses the pooled rate of this observed pair.
           const trueSe = key === "experiment"
             ? Math.sqrt((2 * pooled * (100 - pooled)) / n)
             : Math.sqrt((pct * (100 - pct)) / n);
-          assert.ok(Math.abs(seT / 10 - trueSe) <= 0.05 + 1e-12, `the printed standard error is not the real one rounded (${at})`);
+          assert.ok(Math.abs(seH / 100 - trueSe) <= 0.005 + 1e-12, `the printed standard error is not the real one rounded (${at})`);
+          if (key !== "volunteer") assert.ok(Math.abs(halfT / 10 - 2 * trueSe) <= 0.05 + 1e-12, `the printed margin is not the real one rounded (${at})`);
 
           // --- 4. the band each design draws --------------------------------------
           assert.equal(band.show, key !== "volunteer", at);
@@ -232,26 +234,27 @@ test("every reachable state keeps the drawing, the verdict, and every printed nu
           } else {
             assert.equal(box.headline, `${s.loText}% to ${s.hiText}%`, at);
             // The rendered multiplication, checked as characters: "2 x 3.7 = 7.4", never "= 7.3".
-            const product = /2 × (\d+\.\d) = (\d+\.\d) points/u.exec(box.arithmetic);
+            const product = /2 × (\d+\.\d\d) ([=≈]) (\d+\.\d) points/u.exec(box.arithmetic);
             assert.ok(product, `the readout must show the doubling (${at})`);
-            assert.equal(tenths(product[1]), seT, at);
-            assert.equal(tenths(product[2]), 2 * tenths(product[1]), `the printed product is not the product of the printed operands (${at})`);
+            assert.equal(hundredths(product[1]), seH, at);
+            assert.equal(tenths(product[3]), Math.round((2 * hundredths(product[1])) / 10), `the printed product is not the product of the printed operands (${at})`);
+            assert.equal(product[2] === "=", 2 * hundredths(product[1]) === hundredths(product[3]), `"=" may stand only before an exact product (${at})`);
             // The rendered square root, EVALUATED — not pasted. Interpolating s.seText into
             // the expected string only proves the component agrees with itself about the
             // characters; it let the experiment readout spell one formula while the band
             // was drawn from another, false at the printed tenth in 144 of 225 states.
             const root = key === "experiment"
-              ? /sqrt\(2 × (\d+(?:\.\d+)?) × (\d+(?:\.\d+)?) \/ (\d+)\) ≈ (\d+\.\d)/u.exec(box.arithmetic)
-              : /sqrt\((\d+) × (\d+) \/ (\d+)\) ≈ (\d+\.\d)/u.exec(box.arithmetic);
+              ? /sqrt\(2 × (\d+(?:\.\d+)?) × (\d+(?:\.\d+)?) \/ (\d+)\) ≈ (\d+\.\d\d)/u.exec(box.arithmetic)
+              : /sqrt\((\d+) × (\d+) \/ (\d+)\) ≈ (\d+\.\d\d)/u.exec(box.arithmetic);
             assert.ok(root, `the readout must show the standard error it used (${at})`);
             const [, ra, rb, rn, rv] = root;
             const factor = key === "experiment" ? 2 : 1;
             assert.equal(
-              tenths(rv),
-              tenths(round1(Math.sqrt((factor * Number(ra) * Number(rb)) / Number(rn))).toFixed(1)),
+              hundredths(rv),
+              Math.round(Math.sqrt((factor * Number(ra) * Number(rb)) / Number(rn)) * 100),
               `the printed square root does not equal the printed value (${at}): sqrt of the shown operands is ${Math.sqrt((factor * Number(ra) * Number(rb)) / Number(rn))}`
             );
-            assert.equal(tenths(rv), seT, `${at} must print the standard error the band was drawn from`);
+            assert.equal(hundredths(rv), seH, `${at} must print the standard error the band was drawn from`);
           }
           if (key === "random") assert.ok(box.meaning.includes(DISTRICT_LABEL), at);
 

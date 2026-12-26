@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { MathCheck } from "@/components/lesson/ccss/MathCheck";
 import { Figure } from "@/components/lesson/ccss/Figure";
+import { fractionText, isExactTo, roundTo, signed } from "@/components/lesson/ccss/lessonMath";
 
 const POS = "var(--band-upper)";
 const NEG = "var(--band-early)";
@@ -12,8 +13,12 @@ export default function Lesson() {
   const [b, setB] = useState(4);
   const [op, setOp] = useState<"mul" | "div">("mul");
 
-  const result = op === "mul" ? a * b : b === 0 ? 0 : a / b;
-  const sameSign = a > 0 === b > 0 || a === 0 || b === 0;
+  const result = op === "mul" ? a * b : a / b; // b is never 0 when dividing
+  const resultText = op === "mul" || result % 1 === 0
+    ? signed(result)
+    : `${fractionText(a, b)} ${isExactTo(result, 2) ? "=" : "≈"} ${signed(roundTo(result, 2))}`;
+  const isZero = result === 0;
+  const sameSign = a > 0 === b > 0;
   const resultColor = result > 0 ? POS : result < 0 ? NEG : "var(--ink)";
 
   return (
@@ -29,16 +34,16 @@ export default function Lesson() {
         <div className="flex flex-col items-center gap-6">
           <div className="flex items-center gap-2">
             {(["mul", "div"] as const).map((o) => (
-              <button key={o} type="button" onClick={() => setOp(o)} className="grid h-10 w-10 place-items-center rounded-lg border text-xl font-black" style={op === o ? { background: "var(--band-middle)", color: "white", borderColor: "var(--band-middle)" } : { borderColor: "var(--line)", color: "var(--ink-soft)" }}>{o === "mul" ? "×" : "÷"}</button>
+              <button key={o} type="button" onClick={() => { setOp(o); if (o === "div" && b === 0) setB(1); }} className="grid h-10 w-10 place-items-center rounded-lg border text-xl font-black" style={op === o ? { background: "var(--band-middle)", color: "white", borderColor: "var(--band-middle)" } : { borderColor: "var(--line)", color: "var(--ink-soft)" }}>{o === "mul" ? "×" : "÷"}</button>
             ))}
           </div>
 
           <div className="font-mono text-4xl font-black">
-            <span style={{ color: a >= 0 ? POS : NEG }}>{a}</span> {op === "mul" ? "×" : "÷"} <span style={{ color: b >= 0 ? POS : NEG }}>{b}</span> = <span style={{ color: resultColor }}>{op === "div" && result % 1 !== 0 ? result.toFixed(2) : result}</span>
+            <span style={{ color: a >= 0 ? POS : NEG }}>{signed(a)}</span> {op === "mul" ? "×" : "÷"} <span style={{ color: b >= 0 ? POS : NEG }}>{signed(b)}</span> = <span style={{ color: resultColor }}>{resultText}</span>
           </div>
 
-          <div className="rounded-xl px-5 py-2 text-center text-lg font-black" style={{ color: sameSign ? POS : NEG }}>
-            {sameSign ? "Same signs → positive result" : "Different signs → negative result"}
+          <div className="rounded-xl px-5 py-2 text-center text-lg font-black" style={{ color: isZero ? "var(--ink)" : sameSign ? POS : NEG }}>
+            {isZero ? (op === "mul" ? "Zero times any number is 0, which has no sign" : "0 divided by any other number is 0, which has no sign") : sameSign ? "Same signs → positive result" : "Different signs → negative result"}
           </div>
 
           {/* sign rules table */}
@@ -74,7 +79,7 @@ export default function Lesson() {
         <p>
           Multiplying and dividing rational numbers (7.NS.A.2): the{" "}
           <strong>sign rule</strong>{" "}is that like signs give a positive result and
-          unlike signs give a negative one. So {a} {op === "mul" ? "×" : "÷"} {b} = {op === "div" && result % 1 !== 0 ? result.toFixed(2) : result}. Division by 0 is
+          unlike signs give a negative one. So {signed(a)} {op === "mul" ? "×" : "÷"} {signed(b)} = {resultText}. Division by 0 is
           undefined, but every other quotient of integers is a rational number.
         </p>
       </MathCheck>

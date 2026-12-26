@@ -51,7 +51,9 @@ export default function Lesson() {
           </div>
 
           <p className="m-0 text-center text-[15px] font-semibold text-[var(--ink-soft)]">
-            The exact answer {exact.toLocaleString()} is close to the estimate {estimate.toLocaleString()} — so it is reasonable. ✓
+            {exact === estimate
+              ? "The exact answer matches the estimate"
+              : `The exact answer and the estimate are ${Math.abs(exact - estimate)} apart`} — within 100, so it is reasonable. ✓
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-8">
@@ -64,9 +66,10 @@ export default function Lesson() {
       <h2>Estimate to check</h2>
       <p>
         Rounding {top.toLocaleString()} and {bot.toLocaleString()} to the nearest
-        hundred gives a quick estimate of {estimate.toLocaleString()}. Because the
-        exact answer {exact.toLocaleString()} lands near it, you can trust you did
-        not slip a digit.
+        hundred gives a quick estimate of {estimate.toLocaleString()}. Rounding
+        moves each number by 50 at most, so the exact answer,{" "}
+        {exact.toLocaleString()}, should land within 100 of it. An answer farther
+        away means a digit slipped.
       </p>
 
       <MathCheck>

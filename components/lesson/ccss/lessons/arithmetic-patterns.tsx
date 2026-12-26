@@ -9,7 +9,7 @@ const HL = "var(--band-upper)";
 const PATTERNS: Record<number, string> = {
   2: "Multiples of 2 are the even numbers — they fill every other column and always end in 0, 2, 4, 6, or 8.",
   5: "Multiples of 5 line up in two straight columns and always end in 0 or 5.",
-  9: "Multiples of 9 fall on a diagonal, and their digits always add up to 9 (18 → 1+8, 27 → 2+7).",
+  9: "Multiples of 9 fall on a diagonal, and their digits always add up to 9 or another multiple of 9 (27 → 2+7 = 9, 99 → 9+9 = 18).",
   10: "Multiples of 10 fill the last column and always end in 0.",
 };
 
@@ -59,7 +59,7 @@ export default function Lesson() {
           Identifying arithmetic patterns — in the addition table, the
           multiplication table, or a hundred chart — and explaining them using
           properties of operations is 3.OA.D.9. For example, multiples of {k}{" "}
-          {k === 9 ? "have digits that sum to 9" : `end in ${k === 2 ? "an even digit" : k === 5 ? "0 or 5" : "0"}`},
+          {k === 9 ? "have digits that sum to a multiple of 9" : `end in ${k === 2 ? "an even digit" : k === 5 ? "0 or 5" : "0"}`},
           and that pattern follows directly from how place value and repeated
           addition work.
         </p>

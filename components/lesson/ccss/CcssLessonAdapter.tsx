@@ -10,7 +10,8 @@ import { CcssLessonStandardsFooter } from "./CcssLessonStandardsFooter";
  * Adapter for interactive CCSS textbook lessons ported from the
  * CCSS-Math-Textbook app into `components/lesson/ccss/lessons/`.
  *
- * The lesson bodies are never edited (same rule as the signature-lab port).
+ * The lesson bodies were ported unchanged and have since been corrected here
+ * (mathematical fixes, December 2026), so this repository is their source of truth.
  * Everything MAIS-specific is supplied from outside, once:
  *
  *   1. The `.ccss-lesson` theme scope — the upstream design tokens

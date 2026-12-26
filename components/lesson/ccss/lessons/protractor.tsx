@@ -13,7 +13,8 @@ function pt(deg: number, rad: number) {
   return { x: r3(CX + rad * Math.cos(a)), y: r3(CY - rad * Math.sin(a)) };
 }
 
-function angleType(d: number) {
+export function angleType(d: number) {
+  if (d === 0) return "a zero angle (both rays point the same way)";
   if (d === 90) return "a right angle";
   if (d < 90) return "an acute angle";
   if (d < 180) return "an obtuse angle";
@@ -32,7 +33,7 @@ export default function Lesson() {
         crosses the scale. That number is the angle in <strong>degrees</strong>.
       </p>
 
-      <Figure caption="Read the scale where the orange ray crosses it. Slide to change the angle.">
+      <Figure caption="Read the scale where the green ray crosses it. Slide to change the angle.">
         <div className="flex flex-col items-center gap-6">
           <svg className="mx-auto max-w-none self-start" width="320" height="180" viewBox="0 0 320 180" role="img" aria-label={`angle of ${deg} degrees`}>
             {/* protractor body */}
@@ -70,7 +71,7 @@ export default function Lesson() {
 
       <h2>Acute, right, obtuse</h2>
       <p>
-        Angles smaller than 90° are <strong>acute</strong>; exactly 90° is a{" "}
+        Angles between 0° and 90° are <strong>acute</strong>; exactly 90° is a{" "}
         <strong>right</strong>{" "}angle; between 90° and 180° is <strong>obtuse</strong>.
         At {deg}°, this is {angleType(deg)}.
       </p>

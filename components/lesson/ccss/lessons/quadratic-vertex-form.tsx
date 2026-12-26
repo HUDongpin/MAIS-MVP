@@ -67,7 +67,7 @@ export default function Lesson() {
               );
             })}
             {/* axis of symmetry */}
-            <line
+            {a !== 0 && <line
               x1={sx(h)}
               y1={sy(-R)}
               x2={sx(h)}
@@ -76,7 +76,7 @@ export default function Lesson() {
               strokeWidth={1.5}
               strokeDasharray="5 5"
               opacity={0.5}
-            />
+            />}
             {/* axes */}
             <line x1={sx(-R)} y1={sy(0)} x2={sx(R)} y2={sy(0)} stroke="var(--ink-soft)" strokeWidth={1.75} />
             <line x1={sx(0)} y1={sy(-R)} x2={sx(0)} y2={sy(R)} stroke="var(--ink-soft)" strokeWidth={1.75} />
@@ -93,7 +93,7 @@ export default function Lesson() {
               />
             )}
             {/* vertex */}
-            <circle cx={sx(h)} cy={sy(k)} r={6} fill={CURVE} stroke="white" strokeWidth={2.5} />
+            {a !== 0 && <circle cx={sx(h)} cy={sy(k)} r={6} fill={CURVE} stroke="white" strokeWidth={2.5} />}
           </svg>
 
           <div className="rounded-xl bg-[var(--surface-2)] px-6 py-3 text-center">
@@ -101,11 +101,12 @@ export default function Lesson() {
               y = {fmt(a)}(x {sign(h)})² {k < 0 ? `− ${-k}` : `+ ${k}`}
             </div>
             <div className="mt-1 text-sm text-[var(--ink-soft)]">
-              Vertex at <strong>({fmt(h)}, {fmt(k)})</strong>{" "}· opens{" "}
-              <strong>{a > 0 ? "upward" : a < 0 ? "downward" : "flat (a = 0)"}</strong>
-              {a !== 0 && (
+              {a === 0 ? (
+                <>With a = 0 the squared term disappears: this is the horizontal line y = {fmt(k)}, not a parabola, so it has no vertex.</>
+              ) : (
                 <>
-                  {" "}
+                  Vertex at <strong>({fmt(h)}, {fmt(k)})</strong>{" "}· opens{" "}
+                  <strong>{a > 0 ? "upward" : "downward"}</strong>{" "}
                   · {Math.abs(a) > 1 ? "narrower" : Math.abs(a) < 1 ? "wider" : "same width"} than y = x²
                 </>
               )}
@@ -136,9 +137,9 @@ export default function Lesson() {
           <strong>(x − h)²</strong>{" "}equals 0 only at <strong>x = h</strong>{" "}and
           is positive otherwise, so the graph turns around at the point{" "}
           <strong>(h, k)</strong>{" "}— the vertex (F-IF.8). Replacing x with (x − h)
-          shifts the graph right by h; adding k shifts it up by k; multiplying by
-          a scales it vertically and, if a &lt; 0, reflects it over its axis
-          (F-BF.3). Because (x − h)² gives the same value for inputs the same
+          shifts the graph right by h; adding k shifts it up by k; multiplying (x − h)² by
+          a stretches it vertically and, if a &lt; 0, flips it upside down — a reflection
+          over the x-axis, done before the shift up by k (F-BF.3). Because (x − h)² gives the same value for inputs the same
           distance on either side of h, the parabola is symmetric about the line{" "}
           <strong>x = h</strong>.
         </p>

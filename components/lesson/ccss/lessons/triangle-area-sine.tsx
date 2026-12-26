@@ -3,17 +3,20 @@
 import { useState } from "react";
 import { MathCheck } from "@/components/lesson/ccss/MathCheck";
 import { Figure } from "@/components/lesson/ccss/Figure";
+import { equalsText, fitToBox } from "@/components/lesson/ccss/lessonMath";
 
 const ACCENT = "var(--band-high)";
-const r2 = (n: number) => Math.round(n * 100) / 100;
 
 export default function Lesson() {
   const [a, setA] = useState(8);
   const [b, setB] = useState(6);
   const [C, setC] = useState(50); // included angle
 
-  const area = r2(0.5 * a * b * Math.sin((C * Math.PI) / 180));
-  const height = r2(b * Math.sin((C * Math.PI) / 180));
+  const rad = (C * Math.PI) / 180;
+  const height = b * Math.sin(rad);
+  const area = 0.5 * a * height;
+  // The triangle itself, to scale: C at the origin, side a along the base, side b at angle C.
+  const [pC, pB, pA] = fitToBox([{ x: 0, y: 0 }, { x: a, y: 0 }, { x: b * Math.cos(rad), y: height }], { x: 45, y: 20, w: 150, h: 115 });
 
   return (
     <div className="prose-lesson max-w-none">
@@ -27,19 +30,20 @@ export default function Lesson() {
       <Figure caption="The height onto side a equals b·sin C, so the area is ½·a·(b sin C).">
         <div className="flex flex-col items-center gap-6">
           <svg className="mx-auto h-auto max-w-full" width={240} height={170} viewBox="0 0 240 170" role="img" aria-label="triangle with included angle">
-            <polygon points="30,140 210,140 90,50" fill={ACCENT} fillOpacity={0.12} stroke={ACCENT} strokeWidth={2.5} />
+            <polygon points={`${pC.x},${pC.y} ${pB.x},${pB.y} ${pA.x},${pA.y}`} fill={ACCENT} fillOpacity={0.12} stroke={ACCENT} strokeWidth={2.5} />
             {/* height */}
-            <line x1={90} y1={50} x2={90} y2={140} stroke="var(--band-upper)" strokeWidth={2} strokeDasharray="4 3" />
-            <rect x={90} y={128} width={12} height={12} fill="none" stroke="var(--ink-soft)" strokeWidth={1.5} />
-            <text x={40} y={135} fontSize={11} fill="var(--band-middle)">C = {C}°</text>
-            <text x={130} y={158} fontSize={11} fill="var(--ink-faint)">side a = {a}</text>
-            <text x={48} y={95} fontSize={11} fill="var(--ink-faint)">b = {b}</text>
-            <text x={96} y={100} fontSize={11} fill="var(--band-upper)">h = {height}</text>
+            {pA.x > pB.x && <line x1={pB.x} y1={pB.y} x2={pA.x} y2={pB.y} stroke="var(--ink-faint)" strokeWidth={1.5} strokeDasharray="2 3" />}
+            <line x1={pA.x} y1={pA.y} x2={pA.x} y2={pC.y} stroke="var(--band-upper)" strokeWidth={2} strokeDasharray="4 3" />
+            <rect x={pA.x} y={pC.y - 9} width={9} height={9} fill="none" stroke="var(--ink-soft)" strokeWidth={1.5} />
+            <text x={pC.x - 4} y={pC.y + 12} textAnchor="middle" fontSize={11} fill="var(--band-middle)">C = {C}°</text>
+            <text x={Math.max(pC.x + 62, (pC.x + pB.x) / 2)} y={pC.y + 26} textAnchor="middle" fontSize={11} fill="var(--ink-faint)">side a = {a}</text>
+            <text x={(pC.x + pA.x) / 2 - 6} y={(pC.y + pA.y) / 2} textAnchor="end" fontSize={11} fill="var(--ink-faint)">b = {b}</text>
+            <text x={pA.x + 6} y={pA.y - 5} fontSize={11} fill="var(--band-upper)">h {equalsText(height, 2)}</text>
           </svg>
 
           <div className="rounded-2xl border-2 px-8 py-3 text-center font-mono" style={{ borderColor: ACCENT }}>
             <div className="text-sm text-[var(--ink-soft)]">Area = ½·a·b·sin C</div>
-            <div className="mt-1 text-lg font-black">= ½·{a}·{b}·sin {C}° = <span style={{ color: ACCENT }}>{area}</span></div>
+            <div className="mt-1 text-lg font-black">= ½·{a}·{b}·sin {C}° <span style={{ color: ACCENT }}>{equalsText(area, 2)}</span></div>
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-6">
@@ -53,8 +57,8 @@ export default function Lesson() {
       <h2>Height hidden in the sine</h2>
       <p>
         Drop a perpendicular from the top vertex to side a. In the little right
-        triangle, that height is the opposite side over hypotenuse b, so h = b·sin C
-        = {height}. Then the familiar ½·base·height becomes ½·a·b·sin C = {area}. One
+        triangle, that height is the opposite side over hypotenuse b, so h = b·sin C{" "}
+        {equalsText(height, 2)}. Then the familiar ½·base·height becomes ½·a·b·sin C {equalsText(area, 2)}. One
         formula, two sides and an angle.
       </p>
 

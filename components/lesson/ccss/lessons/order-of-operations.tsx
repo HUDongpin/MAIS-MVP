@@ -66,8 +66,10 @@ export default function Lesson() {
       <h2>Grouping changes everything</h2>
       <p>
         With parentheses, {a} + {b} = {a + b} happens first, giving {withParen}.
-        Without them, {b} × {c} = {b * c} happens first, giving {noParen}. Same
-        digits, different answers — that is why we group with symbols.
+        Without them, {b} × {c} = {b * c} happens first, giving {noParen}.{" "}
+        {withParen === noParen
+          ? <>Multiplying by 1 changes nothing, so the answers match here. Raise c to see the grouping matter.</>
+          : <>Same digits, different answers — that is why we group with symbols.</>}
       </p>
 
       <MathCheck>
@@ -76,7 +78,7 @@ export default function Lesson() {
           (5.OA.A.1) follows the order of operations: work inside grouping symbols
           first, then multiplication and division (left to right), then addition
           and subtraction. Grouping ({a} + {b}) forces that sum to happen before
-          the multiplication — changing {noParen} into {withParen}.
+          the multiplication{withParen === noParen ? "" : ` — changing ${noParen} into ${withParen}`}.
         </p>
       </MathCheck>
     </div>

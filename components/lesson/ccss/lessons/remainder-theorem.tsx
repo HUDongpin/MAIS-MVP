@@ -20,14 +20,15 @@ export default function Lesson() {
 
   const p = (x: number) => roots.reduce((prod, r) => prod * (x - r), 1);
   const pa = p(a);
+  const inView = Math.abs(pa) <= YR;
+  const repeated = roots.filter((r, i) => roots.indexOf(r) !== i);
 
   const sx = (x: number) => PAD + (x + XR) * PXX;
-  const sy = (y: number) => PAD + (YR - Math.max(-YR, Math.min(YR, y))) * PXY;
+  const sy = (y: number) => PAD + (YR - y) * PXY;
 
   const pts: string[] = [];
   for (let x = -XR; x <= XR + 0.001; x += 0.1) {
-    const y = p(x);
-    if (y >= -YR - 1 && y <= YR + 1) pts.push(`${sx(x).toFixed(1)},${sy(y).toFixed(1)}`);
+    pts.push(`${sx(x).toFixed(1)},${sy(p(x)).toFixed(1)}`);
   }
 
   const setRoot = (i: number, v: number) => setRoots((rs) => rs.map((r, ri) => (ri === i ? v : r)));
@@ -38,10 +39,10 @@ export default function Lesson() {
         Dividing a polynomial p(x) by (x − a) leaves a remainder — and that
         remainder is simply <strong>p(a)</strong>. So <strong>p(a) = 0 means
         (x − a) is a factor</strong>, and the <strong>zeros</strong>{" "}are exactly
-        where the graph crosses the x-axis.
+        where the graph meets the x-axis.
       </p>
 
-      <Figure caption="The curve crosses the axis at each root. Evaluating p(a) gives the remainder on dividing by (x − a).">
+      <Figure caption="The curve meets the axis at each root. Evaluating p(a) gives the remainder on dividing by (x − a).">
         <div className="flex flex-col items-center gap-6">
           <FigureScroll>
             <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} className="mx-auto max-w-full" style={{ maxHeight: 320 }} role="img" aria-label="cubic polynomial graph">
@@ -50,13 +51,15 @@ export default function Lesson() {
               {Array.from({ length: 2 * XR + 1 }, (_, i) => i - XR).map((x) => (
                 <text key={x} x={sx(x)} y={sy(0) + 14} textAnchor="middle" fontSize={9} fill="var(--ink-faint)" fontFamily="var(--font-mono)">{x}</text>
               ))}
-              <polyline points={pts.join(" ")} fill="none" stroke={ACCENT} strokeWidth={2.5} />
+              {/* the true curve, cut off at the edge of the window rather than flattened */}
+              <clipPath id="remainder-theorem-window"><rect x={sx(-XR)} y={sy(YR)} width={2 * XR * PXX} height={2 * YR * PXY} /></clipPath>
+              <polyline points={pts.join(" ")} fill="none" stroke={ACCENT} strokeWidth={2.5} clipPath="url(#remainder-theorem-window)" />
               {roots.map((r, i) => (
                 <circle key={i} cx={sx(r)} cy={sy(0)} r={5} fill={ACCENT} stroke="white" strokeWidth={1.5} />
               ))}
               {/* point at a */}
-              <circle cx={sx(a)} cy={sy(Math.max(-YR, Math.min(YR, pa)))} r={5} fill="var(--band-upper)" stroke="white" strokeWidth={1.5} />
-              <line x1={sx(a)} y1={sy(0)} x2={sx(a)} y2={sy(Math.max(-YR, Math.min(YR, pa)))} stroke="var(--band-upper)" strokeWidth={1} strokeDasharray="3 2" />
+              {inView && <circle cx={sx(a)} cy={sy(pa)} r={5} fill="var(--band-upper)" stroke="white" strokeWidth={1.5} />}
+              <line x1={sx(a)} y1={sy(0)} x2={sx(a)} y2={sy(inView ? pa : Math.sign(pa) * YR)} stroke="var(--band-upper)" strokeWidth={1} strokeDasharray="3 2" />
             </svg>
           </FigureScroll>
 
@@ -65,7 +68,7 @@ export default function Lesson() {
           </div>
           <div className="rounded-xl border-2 px-6 py-2 text-center font-mono" style={{ borderColor: "var(--band-upper)" }}>
             p({a}) = <strong style={{ color: "var(--band-upper)" }}>{pa}</strong>
-            <span className="ml-2 text-xs text-[var(--ink-faint)]">= remainder when dividing by (x − {a}){pa === 0 ? " → (x − " + a + ") is a factor!" : ""}</span>
+            <span className="ml-2 text-xs text-[var(--ink-faint)]">= remainder when dividing by (x − {a}){pa === 0 ? " → (x − " + a + ") is a factor!" : ""}{!inView && " (this point is off the graph)"}</span>
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-4">
@@ -78,9 +81,11 @@ export default function Lesson() {
       <h2>Zeros build the graph</h2>
       <p>
         Because p(a) is the remainder, checking a value tells you instantly whether
-        (x − a) divides evenly. The roots {roots.join(", ")} are where p crosses
-        zero, and between them the sign of p can&apos;t change without a crossing —
-        so the roots alone sketch the curve&apos;s shape.
+        (x − a) divides evenly. The roots {roots.join(", ")} are where p equals
+        zero, and between them the sign of p can&apos;t change —
+        so the roots alone sketch the curve&apos;s shape.{" "}
+        {repeated.length === 1 && <>Because {repeated[0]} is a double root, the curve only touches the axis there and turns back.</>}
+        {repeated.length === 2 && <>Because {repeated[0]} is a triple root, the curve flattens out as it crosses there.</>}
       </p>
 
       <MathCheck>
@@ -88,8 +93,8 @@ export default function Lesson() {
           The <strong>Remainder Theorem</strong>{" "}says dividing p(x) by (x − a)
           gives remainder p(a) (A-APR.2); hence a is a zero exactly when (x − a) is
           a factor. Knowing the <strong>zeros</strong>{" "}lets you construct a rough
-          graph (A-APR.3) — the curve crosses the x-axis at each root and keeps its
-          sign between them.
+          graph (A-APR.3) — the curve crosses the x-axis at each root that is not repeated
+          (at a double root it touches and turns back) and keeps its sign between them.
         </p>
       </MathCheck>
     </div>

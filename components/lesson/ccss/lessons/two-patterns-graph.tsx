@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { MathCheck } from "@/components/lesson/ccss/MathCheck";
 import { Figure } from "@/components/lesson/ccss/Figure";
+import { fractionText } from "@/components/lesson/ccss/lessonMath";
 
 const N = 12;
 const CELL = 22;
@@ -66,9 +67,14 @@ export default function Lesson() {
               ))}
             </svg>
           </div>
+          {inRange.length < terms.length && (
+            <p className="m-0 text-center text-sm text-[var(--ink-faint)]">
+              This grid stops at {N}, so {terms.length - inRange.length === 1 ? "one point" : `${terms.length - inRange.length} points`} from the table would land above or beyond it.
+            </p>
+          )}
 
           <p className="m-0 text-center text-[15px] font-semibold text-[var(--ink-soft)]">
-            {s1 > 0 && `Each y is ${(s2 / s1) % 1 === 0 ? s2 / s1 : (s2 / s1).toFixed(2)} times its x — the points climb in a straight line.`}
+            {s1 > 0 && `Each y is ${fractionText(s2, s1)} times its x — the points climb in a straight line.`}
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-6">
@@ -81,7 +87,7 @@ export default function Lesson() {
       <h2>Two patterns, one line</h2>
       <p>
         Pattern 1 grows by {s1}; pattern 2 by {s2}. Because both start at 0, every
-        ordered pair follows the rule y = {(s2 / s1) % 1 === 0 ? s2 / s1 : (s2 / s1).toFixed(2)} × x, so the plotted points fall on a straight line through the origin.
+        ordered pair follows the rule y = {fractionText(s2, s1)} × x, so the plotted points fall on a straight line through the origin.
       </p>
 
       <MathCheck>
@@ -89,7 +95,7 @@ export default function Lesson() {
           Generating two numerical patterns from two rules, forming{" "}
           <strong>ordered pairs</strong>{" "}from corresponding terms, and graphing
           them (5.OA.B.3) makes the relationship visible. Here the pairs satisfy y
-          = {(s2 / s1) % 1 === 0 ? s2 / s1 : (s2 / s1).toFixed(2)}x, which is why
+          = {fractionText(s2, s1)}x, which is why
           they line up — a first look at proportional relationships and functions.
         </p>
       </MathCheck>

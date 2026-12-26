@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { MathCheck } from "@/components/lesson/ccss/MathCheck";
 import { Figure } from "@/components/lesson/ccss/Figure";
+import { equalsText } from "@/components/lesson/ccss/lessonMath";
 
 const ACCENT = "var(--band-high)";
 const XMAX = 10, YMAX = 60, PXX = 26, PXY = 4, PAD = 32;
@@ -14,10 +15,13 @@ export default function Lesson() {
   const [total, setTotal] = useState(26);
 
   const miles = (total - base) / rate; // solve base + rate·m = total
+  const possible = total >= base;
   const cost = (x: number) => base + rate * x;
+  // Stop where the line reaches the top of the graph, so its slope stays true.
+  const xEnd = Math.min(XMAX, (YMAX - base) / rate);
 
   const sx = (x: number) => PAD + x * PXX;
-  const sy = (y: number) => PAD + (YMAX - Math.min(y, YMAX)) * PXY;
+  const sy = (y: number) => PAD + (YMAX - y) * PXY;
 
   return (
     <div className="prose-lesson max-w-none">
@@ -32,7 +36,9 @@ export default function Lesson() {
         <div className="flex flex-col items-center gap-6">
           <div className="rounded-lg bg-[var(--surface-2)] px-6 py-2 text-center font-mono">
             <div className="text-lg font-black">{base} + {rate}·m = {total}</div>
-            <div className="mt-1 text-sm text-[var(--ink-soft)]">m = ({total} − {base}) / {rate} = <strong style={{ color: ACCENT }}>{Number.isInteger(miles) ? miles : miles.toFixed(2)}</strong>{" "}miles</div>
+            <div className="mt-1 text-sm text-[var(--ink-soft)]">{possible
+              ? <>m = ({total} − {base}) / {rate} <strong style={{ color: ACCENT }}>{equalsText(miles, 2)}</strong>{" "}miles</>
+              : <>No trip costs ${total}: the flat fee alone is ${base}.</>}</div>
           </div>
 
           <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} className="max-w-full" style={{ maxHeight: 260 }} role="img" aria-label="cost versus miles line">
@@ -44,8 +50,8 @@ export default function Lesson() {
             ))}
             <line x1={sx(0)} y1={sy(0)} x2={sx(XMAX)} y2={sy(0)} stroke="var(--ink-soft)" strokeWidth={2} />
             <line x1={sx(0)} y1={sy(0)} x2={sx(0)} y2={sy(YMAX)} stroke="var(--ink-soft)" strokeWidth={2} />
-            <line x1={sx(0)} y1={sy(cost(0))} x2={sx(XMAX)} y2={sy(Math.min(cost(XMAX), YMAX))} stroke={ACCENT} strokeWidth={3} />
-            {Number.isInteger(miles) && miles >= 0 && miles <= XMAX && (
+            <line x1={sx(0)} y1={sy(cost(0))} x2={sx(xEnd)} y2={sy(cost(xEnd))} stroke={ACCENT} strokeWidth={3} />
+            {possible && miles <= XMAX && (
               <circle cx={sx(miles)} cy={sy(total)} r={5} fill="var(--band-upper)" stroke="white" strokeWidth={2} />
             )}
             <text x={sx(XMAX)} y={sy(0) + 16} textAnchor="end" fontSize={9} fill="var(--ink-faint)">miles</text>

@@ -80,8 +80,9 @@ export default function Lesson() {
       <h2>Make the pieces match</h2>
       <p>
         You can only compare numerators when the denominators agree. A quick
-        shortcut is the <strong>benchmark 1/2</strong>: 2/3 is more than half and
-        3/5 is more than half too, so you rewrite to be sure — {na}/{lcm} vs {nc}/{lcm}.
+        shortcut is the <strong>benchmark 1/2</strong>: 3/8 is less than half and
+        2/3 is more than half, so 3/8 &lt; 2/3. When both fractions are on the same
+        side of 1/2, rewrite them to be sure — here, {na}/{lcm} vs {nc}/{lcm}.
       </p>
 
       <MathCheck>
@@ -89,7 +90,7 @@ export default function Lesson() {
           Comparing two fractions with different numerators and denominators
           (4.NF.A.2) works by creating <strong>common denominators</strong>{" "}(or
           common numerators), or by comparing to a <strong>benchmark</strong>{" "}like
-          1/2. Here both become fractions of {lcm}ths, so {n1}/{d1} {symbol} {n2}/{d2}. A comparison is only valid when the two wholes are the same.
+          1/2. Here both get the denominator {lcm}, so {n1}/{d1} {symbol} {n2}/{d2}. A comparison is only valid when the two wholes are the same.
         </p>
       </MathCheck>
     </div>

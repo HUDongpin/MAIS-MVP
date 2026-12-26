@@ -29,8 +29,8 @@ export default function Lesson() {
       <p>
         In a right triangle, the square on the <strong>hypotenuse</strong>{" "}equals
         the sum of the squares on the two <strong>legs</strong>:{" "}
-        <strong>a² + b² = c²</strong>. The picture proves it — the two smaller
-        squares exactly fill the big one.
+        <strong>a² + b² = c²</strong>. The picture shows what that means — the areas of
+        the two smaller squares add up to the area of the big one.
       </p>
 
       <Figure caption="The two leg squares (a² and b²) together equal the hypotenuse square (c²).">
@@ -50,7 +50,7 @@ export default function Lesson() {
 
           <div className="rounded-2xl border-2 px-8 py-3 text-center" style={{ borderColor: HYP }}>
             <div className="font-mono text-xl font-black">{a}² + {b}² = {a * a} + {b * b} = {a * a + b * b}</div>
-            <div className="mt-1 font-mono text-2xl font-black" style={{ color: HYP }}>c = √{a * a + b * b} = {perfect ? c : c.toFixed(2) + "…"}</div>
+            <div className="mt-1 font-mono text-2xl font-black" style={{ color: HYP }}>c = √{a * a + b * b} {perfect ? `= ${c}` : `≈ ${c.toFixed(2)}`}</div>
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-6">
@@ -62,14 +62,14 @@ export default function Lesson() {
 
       <h2>Finding the missing side</h2>
       <p>
-        With legs {a} and {b}, the hypotenuse is √({a}² + {b}²) = √{a * a + b * b} = {perfect ? c : c.toFixed(2)}. {perfect ? `${a}, ${b}, ${c} is a Pythagorean triple.` : "This length is irrational."}{" "}
+        With legs {a} and {b}, the hypotenuse is √({a}² + {b}²) = √{a * a + b * b} {perfect ? `= ${c}` : `≈ ${c.toFixed(2)}`}. {perfect ? `${a}, ${b}, ${c} is a Pythagorean triple.` : "This length is irrational."}{" "}
         Rearranging also finds a leg when the hypotenuse is known.
       </p>
 
       <MathCheck>
         <p>
           The <strong>Pythagorean theorem</strong>, a² + b² = c², holds for every
-          right triangle (8.G.B.6) — the area picture is one classic proof. Applied
+          right triangle (8.G.B.6) — rearranging areas like these is one classic way to prove it. Applied
           in reverse, it finds an unknown side length (8.G.B.7): the hypotenuse is{" "}
           √(a² + b²), and a leg is √(c² − a²).
         </p>

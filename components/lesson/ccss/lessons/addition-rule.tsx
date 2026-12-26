@@ -7,10 +7,23 @@ import { Figure } from "@/components/lesson/ccss/Figure";
 const ACCENT = "var(--band-high)";
 const r2 = (n: number) => Math.round(n * 100) / 100;
 
+/** The possible percentages for P(A and B), given P(A) and P(B) in percent. */
+export function overlapRange(pa: number, pb: number) {
+  return { min: Math.max(0, pa + pb - 100), max: Math.min(pa, pb) };
+}
+
 export default function Lesson() {
   const [pa, setPa] = useState(50);
   const [pb, setPb] = useState(40);
   const [pab, setPab] = useState(20);
+
+  // P(A and B) can be no larger than either event, and no smaller than what
+  // keeps P(A or B) at 1 or less.
+  const update = (nextA: number, nextB: number, nextAB: number) => {
+    const { min, max } = overlapRange(nextA, nextB);
+    setPa(nextA); setPb(nextB); setPab(Math.max(min, Math.min(max, nextAB)));
+  };
+  const range = overlapRange(pa, pb);
 
   const pOr = r2((pa + pb - pab) / 100);
   const naive = r2((pa + pb) / 100);
@@ -36,13 +49,13 @@ export default function Lesson() {
           <div className="rounded-2xl border-2 px-8 py-3 text-center font-mono" style={{ borderColor: ACCENT }}>
             <div className="text-sm text-[var(--ink-soft)]">P(A) + P(B) − P(A∩B)</div>
             <div className="mt-1 text-lg font-black">{r2(pa / 100)} + {r2(pb / 100)} − {r2(pab / 100)} = <span style={{ color: ACCENT }}>{pOr}</span></div>
-            <div className="mt-1 text-xs text-[var(--ink-faint)]">(naively adding would give {naive} — too big by {r2(pab / 100)})</div>
+            <div className="mt-1 text-xs text-[var(--ink-faint)]">{pab === 0 ? "(no overlap, so plain adding is right here)" : `(naively adding would give ${naive} — too big by ${r2(pab / 100)})`}</div>
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-6">
-            <Stepper label="P(A) %" value={pa} min={10} max={90} onChange={setPa} />
-            <Stepper label="P(B) %" value={pb} min={10} max={90} onChange={setPb} />
-            <Stepper label="P(A∩B) %" value={pab} min={0} max={Math.min(pa, pb)} onChange={setPab} />
+            <Stepper label="P(A) %" value={pa} min={10} max={90} onChange={(v) => update(v, pb, pab)} />
+            <Stepper label="P(B) %" value={pb} min={10} max={90} onChange={(v) => update(pa, v, pab)} />
+            <Stepper label="P(A∩B) %" value={pab} min={range.min} max={range.max} onChange={(v) => update(pa, pb, v)} />
           </div>
         </div>
       </Figure>

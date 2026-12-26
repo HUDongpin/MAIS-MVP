@@ -35,7 +35,7 @@ export default function Lesson() {
         the same start and see how much longer one is.
       </p>
 
-      <Figure caption="Guess first, then reveal the lengths. The orange piece shows how much longer.">
+      <Figure caption="Guess first, then reveal the lengths. The purple piece shows how much longer.">
         <div className="flex flex-col items-center gap-6">
           <div className="flex flex-col gap-3">
             <Bar len={la} color={A} extra={longer === "top" ? diff : 0} />
@@ -45,8 +45,10 @@ export default function Lesson() {
           <div className="text-center">
             {reveal ? (
               <div className="text-2xl font-black">
-                The {longer === "top" ? "top" : "bottom"} bar is{" "}
-                <span style={{ color: DIFF }}>{diff} unit{diff === 1 ? "" : "s"}</span> longer.
+                {diff === 0
+                  ? "The two bars are the same length."
+                  : <>The {longer} bar is{" "}
+                    <span style={{ color: DIFF }}>{diff} unit{diff === 1 ? "" : "s"}</span> longer.</>}
                 <div className="mt-1 font-mono text-lg text-[var(--ink-soft)]">{Math.max(la, lb)} − {Math.min(la, lb)} = {diff}</div>
               </div>
             ) : (

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { MathCheck } from "@/components/lesson/ccss/MathCheck";
 import { Figure } from "@/components/lesson/ccss/Figure";
+import { isExactTo } from "@/components/lesson/ccss/lessonMath";
 
 const ACCENT = "var(--band-high)";
 const r2 = (n: number) => Math.round(n * 100) / 100;
@@ -24,14 +25,14 @@ export default function Lesson() {
     solid === "cylinder" ? "V = πr²h" :
     solid === "cone" ? "V = ⅓πr²h" :
     solid === "sphere" ? "V = 4⁄3·πr³" :
-    "V = ⅓·(base area)·h";
+    "V = ⅓·(2r)²·h, with a square base of side 2r";
 
   return (
     <div className="prose-lesson max-w-none">
       <p>
         Every 3-D volume formula is really "<strong>how much fits inside</strong>."
         A cone is exactly <strong>one-third</strong>{" "}its enclosing cylinder; a sphere
-        is 4⁄3·πr³. Change the radius and height and watch the volume respond.
+        is 4⁄3·πr³. Change the measurements and watch the volume respond.
       </p>
 
       <Figure caption="Cylinder, cone, sphere, pyramid — each has its own volume formula.">
@@ -63,11 +64,11 @@ export default function Lesson() {
 
           <div className="rounded-2xl border-2 px-8 py-3 text-center font-mono" style={{ borderColor: ACCENT }}>
             <div className="text-sm text-[var(--ink-soft)]">{formula}</div>
-            <div className="mt-1 text-2xl font-black" style={{ color: ACCENT }}>≈ {vol}</div>
+            <div className="mt-1 text-2xl font-black" style={{ color: ACCENT }}>{solid === "pyramid" && isExactTo((4 * r * r * h) / 3, 2) ? "=" : "≈"} {vol}</div>
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-6">
-            <Stepper label="radius r" value={r} min={1} max={6} onChange={setR} />
+            <Stepper label={solid === "pyramid" ? "half the base side, r" : "radius r"} value={r} min={1} max={6} onChange={setR} />
             {solid !== "sphere" && <Stepper label="height h" value={h} min={1} max={9} onChange={setH} />}
           </div>
         </div>

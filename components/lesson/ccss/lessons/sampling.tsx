@@ -39,7 +39,7 @@ export default function Lesson() {
           </div>
 
           <div className="rounded-2xl border-2 px-8 py-3 text-center" style={{ borderColor: BLUE }}>
-            <div className="font-mono text-2xl font-black" style={{ color: BLUE }}>{liked} of {sample.length} = {est}%</div>
+            <div className="font-mono text-2xl font-black" style={{ color: BLUE }}>{liked} of {sample.length} {(liked * 100) % sample.length === 0 ? "=" : "≈"} {est}%</div>
             <div className="mt-1 text-sm text-[var(--ink-soft)]">estimated to like soccer</div>
           </div>
 
@@ -48,7 +48,7 @@ export default function Lesson() {
             <Stepper label="Sample size" value={size} min={10} max={50} step={10} onChange={setSize} />
           </div>
           <p className="m-0 text-center text-sm text-[var(--ink-faint)]">
-            Resample a few times: small samples jump around; larger samples stay closer to the true 60%.
+            Resample a few times: small samples jump around; larger samples tend to land closer to the true 60%.
           </p>
         </div>
       </Figure>

@@ -11,15 +11,15 @@ export default function Lesson() {
   const [exp, setExp] = useState(4);
 
   const value = Math.pow(base, exp);
-  const expansion = exp === 0 ? "1 (any base to the 0 power)" : Array.from({ length: exp }, () => base).join(" × ");
+  const expansion = exp === 0 ? "1 (any nonzero base to the 0 power)" : Array.from({ length: exp }, () => base).join(" × ");
   const nameFor = exp === 2 ? "“" + base + " squared”" : exp === 3 ? "“" + base + " cubed”" : null;
 
   return (
     <div className="prose-lesson max-w-none">
       <p>
         An <strong>exponent</strong>{" "}is a shortcut for repeated multiplication.{" "}
-        <strong>{base}<sup>{exp}</sup></strong>{" "}means multiply {base} by itself{" "}
-        {exp} time{exp === 1 ? "" : "s"} — not {base} × {exp}!
+        <strong>{base}<sup>{exp}</sup></strong>{" "}means{" "}
+        {exp === 0 ? <>use no factors of {base} at all, which leaves 1</> : <>use {base} as a factor {exp} time{exp === 1 ? "" : "s"}</>} — not {base} × {exp}!
       </p>
 
       <Figure caption="The small raised number counts the factors, not what you multiply by.">
@@ -48,9 +48,11 @@ export default function Lesson() {
       <h2>Base and exponent</h2>
       <p>
         The <strong>base</strong>{" "}({base}) is what gets multiplied; the{" "}
-        <strong>exponent</strong>{" "}({exp}) is how many times. A common mistake is
-        to compute {base} × {exp} = {base * exp} — but {base}<sup>{exp}</sup> is
-        actually {value.toLocaleString()}.
+        <strong>exponent</strong>{" "}({exp}) is how many times it is used as a factor. A common mistake is
+        to compute {base} × {exp} = {base * exp}
+        {base * exp === value
+          ? <>. Here that happens to match {base}<sup>{exp}</sup> = {value}, but it almost never does: 3<sup>4</sup> is 81, not 12.</>
+          : <> — but {base}<sup>{exp}</sup> is actually {value.toLocaleString()}.</>}
       </p>
 
       <MathCheck>

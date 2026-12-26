@@ -3,14 +3,14 @@
 import { useState } from "react";
 import { MathCheck } from "@/components/lesson/ccss/MathCheck";
 import { Figure } from "@/components/lesson/ccss/Figure";
+import { equalsText } from "@/components/lesson/ccss/lessonMath";
 
 const ACCENT = "var(--band-high)";
-const r2 = (n: number) => Math.round(n * 100) / 100;
 
 const FORMULAS = [
-  { name: "Area of triangle", forward: "A = ½bh", solveFor: "h", rearranged: "h = 2A / b", compute: (A: number, b: number) => r2((2 * A) / b) },
-  { name: "Distance", forward: "d = rt", solveFor: "t", rearranged: "t = d / r", compute: (d: number, r: number) => r2(d / r) },
-  { name: "Circle area", forward: "A = πr²", solveFor: "r", rearranged: "r = √(A / π)", compute: (A: number) => r2(Math.sqrt(A / Math.PI)) },
+  { name: "Area of triangle", forward: "A = ½bh", solveFor: "h", rearranged: "h = 2A / b", compute: (A: number, b: number) => (2 * A) / b },
+  { name: "Distance", forward: "d = rt", solveFor: "t", rearranged: "t = d / r", compute: (d: number, r: number) => d / r },
+  { name: "Circle area", forward: "A = πr²", solveFor: "r", rearranged: "r = √(A / π)", compute: (A: number) => Math.sqrt(A / Math.PI) },
 ];
 
 export default function Lesson() {
@@ -45,9 +45,9 @@ export default function Lesson() {
 
           <div className="rounded-xl border-2 px-6 py-2 text-center font-mono" style={{ borderColor: ACCENT }}>
             {idx === 2 ? (
-              <div>with A = {x}: {f.solveFor} = <strong style={{ color: ACCENT }}>{val}</strong></div>
+              <div>with A = {x}: {f.solveFor} <strong style={{ color: ACCENT }}>{equalsText(val, 2)}</strong></div>
             ) : (
-              <div>with {idx === 0 ? "A" : "d"} = {x}, {idx === 0 ? "b" : "r"} = {y}: {f.solveFor} = <strong style={{ color: ACCENT }}>{val}</strong></div>
+              <div>with {idx === 0 ? "A" : "d"} = {x}, {idx === 0 ? "b" : "r"} = {y}: {f.solveFor} <strong style={{ color: ACCENT }}>{equalsText(val, 2)}</strong></div>
             )}
           </div>
 

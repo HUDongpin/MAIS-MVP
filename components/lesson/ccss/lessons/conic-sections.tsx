@@ -7,7 +7,7 @@ import { Figure } from "@/components/lesson/ccss/Figure";
 const ACCENT = "var(--band-high)";
 
 const CONICS = [
-  { name: "Parabola", def: "All points equidistant from a focus point and a directrix line.", eq: "y = (1/4p)x²", draw: "parabola" },
+  { name: "Parabola", def: "All points equidistant from a focus point and a directrix line.", eq: "y = x²/(4p)", draw: "parabola" },
   { name: "Ellipse", def: "All points whose distances to two foci add to a constant.", eq: "x²/a² + y²/b² = 1", draw: "ellipse" },
   { name: "Hyperbola", def: "All points whose distances to two foci differ by a constant.", eq: "x²/a² − y²/b² = 1", draw: "hyperbola" },
 ];
@@ -34,31 +34,34 @@ export default function Lesson() {
           </div>
 
           <svg className="mx-auto h-auto max-w-full" width={240} height={190} viewBox="0 0 240 190" role="img" aria-label={c.name}>
-            <line x1={20} y1={95} x2={220} y2={95} stroke="var(--line)" strokeWidth={1} />
+            <line x1={20} y1={c.draw === "parabola" ? 115 : 95} x2={220} y2={c.draw === "parabola" ? 115 : 95} stroke="var(--line)" strokeWidth={1} />
             <line x1={120} y1={20} x2={120} y2={170} stroke="var(--line)" strokeWidth={1} />
             {c.draw === "parabola" && (
               <>
                 <path d="M 60 40 Q 120 190 180 40" fill="none" stroke={ACCENT} strokeWidth={2.5} />
-                <line x1={40} y1={130} x2={200} y2={130} stroke="var(--band-upper)" strokeWidth={2} strokeDasharray="4 3" />
-                <circle cx={120} cy={80} r={4} fill="var(--band-upper)" />
-                <text x={128} y={78} fontSize={10} fill="var(--band-upper)">focus</text>
-                <text x={150} y={144} fontSize={10} fill="var(--band-upper)">directrix</text>
+                {/* vertex (120, 115) and p = 12, so the focus is 12 above it and the directrix 12 below */}
+                <line x1={40} y1={127} x2={200} y2={127} stroke="var(--band-upper)" strokeWidth={2} strokeDasharray="4 3" />
+                <circle cx={120} cy={103} r={4} fill="var(--band-upper)" />
+                <text x={120} y={94} textAnchor="middle" fontSize={10} fill="var(--band-upper)">focus</text>
+                <text x={150} y={141} fontSize={10} fill="var(--band-upper)">directrix</text>
               </>
             )}
             {c.draw === "ellipse" && (
               <>
                 <ellipse cx={120} cy={95} rx={80} ry={45} fill="none" stroke={ACCENT} strokeWidth={2.5} />
-                <circle cx={85} cy={95} r={4} fill="var(--band-upper)" />
-                <circle cx={155} cy={95} r={4} fill="var(--band-upper)" />
-                <text x={70} y={86} fontSize={10} fill="var(--band-upper)">foci</text>
+                {/* c = √(80² − 45²) ≈ 66 */}
+                <circle cx={53.86} cy={95} r={4} fill="var(--band-upper)" />
+                <circle cx={186.14} cy={95} r={4} fill="var(--band-upper)" />
+                <text x={53.86} y={85} textAnchor="middle" fontSize={10} fill="var(--band-upper)">foci</text>
               </>
             )}
             {c.draw === "hyperbola" && (
               <>
                 <path d="M 70 25 Q 100 95 70 165" fill="none" stroke={ACCENT} strokeWidth={2.5} />
                 <path d="M 170 25 Q 140 95 170 165" fill="none" stroke={ACCENT} strokeWidth={2.5} />
-                <circle cx={55} cy={95} r={4} fill="var(--band-upper)" />
-                <circle cx={185} cy={95} r={4} fill="var(--band-upper)" />
+                {/* a = 35 and c ≈ 77 for the curve drawn */}
+                <circle cx={43} cy={95} r={4} fill="var(--band-upper)" />
+                <circle cx={197} cy={95} r={4} fill="var(--band-upper)" />
               </>
             )}
           </svg>

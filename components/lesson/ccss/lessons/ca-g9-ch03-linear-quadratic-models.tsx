@@ -45,7 +45,7 @@ export function meetingSummary(m: ReturnType<typeof meetings>) {
   if (m.D < 0) return "is negative, so the equation has no real solution: the two paths never meet.";
   if (m.D === 0) return m.times.length ? "is zero, so there is exactly one solution: the ball just grazes the drone's path." : "is zero, so there is exactly one solution, but it comes before the throw.";
   const gone = m.rejected.length;
-  return `is positive, so the equation has two real solutions${gone === 0 ? ", both after the throw." : gone === 1 ? ", but one of them comes before the throw and does not count." : ", but both come before the throw."}`;
+  return `is positive, so the equation has two real solutions${gone === 0 ? (m.times.includes(0) ? ", one at the moment of the throw (t = 0) and one after it." : ", both after the throw.") : gone === 1 ? ", but one of them comes before the throw and does not count." : ", but both come before the throw."}`;
 }
 
 export const SVG_W = 480, SVG_H = 270, PAD_L = 50, PAD_R = 18, PAD_T = 28, PAD_B = 40, PATH_STEPS = 48;

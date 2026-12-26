@@ -3,9 +3,9 @@
 import { useState } from "react";
 import { MathCheck } from "@/components/lesson/ccss/MathCheck";
 import { Figure } from "@/components/lesson/ccss/Figure";
+import { equalsText } from "@/components/lesson/ccss/lessonMath";
 
 const ACCENT = "var(--band-high)";
-const r2 = (n: number) => Math.round(n * 100) / 100;
 
 export default function Lesson() {
   // rows: owns a bike?, cols: rides to school?
@@ -17,10 +17,10 @@ export default function Lesson() {
   const ridesTot = g[0][0] + g[1][0];
 
   const QUESTIONS = [
-    { text: "P(owns bike AND rides)", val: r2(g[0][0] / total), work: `${g[0][0]}/${total}` },
-    { text: "P(owns bike)", val: r2(bikeTot / total), work: `${bikeTot}/${total}` },
-    { text: "P(rides | owns bike)", val: r2(g[0][0] / bikeTot), work: `${g[0][0]}/${bikeTot}` },
-    { text: "P(owns bike | rides)", val: r2(g[0][0] / ridesTot), work: `${g[0][0]}/${ridesTot}` },
+    { text: "P(owns bike AND rides)", val: g[0][0] / total, work: `${g[0][0]}/${total}` },
+    { text: "P(owns bike)", val: bikeTot / total, work: `${bikeTot}/${total}` },
+    { text: "P(rides | owns bike)", val: g[0][0] / bikeTot, work: `${g[0][0]}/${bikeTot}` },
+    { text: "P(owns bike | rides)", val: g[0][0] / ridesTot, work: `${g[0][0]}/${ridesTot}` },
   ];
 
   return (
@@ -50,7 +50,7 @@ export default function Lesson() {
           </div>
 
           <div className="rounded-2xl border-2 px-6 py-2 text-center font-mono" style={{ borderColor: ACCENT }}>
-            {QUESTIONS[q].text} = {QUESTIONS[q].work} = <strong style={{ color: ACCENT }}>{QUESTIONS[q].val}</strong>
+            {QUESTIONS[q].text} = {QUESTIONS[q].work} <strong style={{ color: ACCENT }}>{equalsText(QUESTIONS[q].val, 2)}</strong>
           </div>
         </div>
       </Figure>
@@ -59,8 +59,8 @@ export default function Lesson() {
       <p>
         A <strong>joint</strong>{" "}probability divides by the grand total ({total}); a{" "}
         <strong>conditional</strong>{" "}one divides by a row or column total, restricting
-        the sample space. Compare P(rides | owns bike) = {r2(g[0][0] / bikeTot)} with the
-        overall P(rides) = {r2(ridesTot / total)}: since they differ, owning a bike and
+        the sample space. Compare P(rides | owns bike) {equalsText(g[0][0] / bikeTot, 2)} with the
+        overall P(rides) {equalsText(ridesTot / total, 2)}: since they differ, owning a bike and
         riding are <strong>not independent</strong>.
       </p>
 

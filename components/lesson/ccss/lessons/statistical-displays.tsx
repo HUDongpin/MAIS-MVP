@@ -40,14 +40,14 @@ export default function Lesson() {
 
           <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} className="max-w-full" role="img" aria-label={`${mode} plot`}>
             <line x1={PAD} y1={H - PAD} x2={W - PAD} y2={H - PAD} stroke="var(--ink-soft)" strokeWidth={2} />
-            {Array.from({ length: 11 }, (_, i) => i + 2).map((v) => (
+            {Array.from({ length: 13 }, (_, i) => i + 2).map((v) => (
               <text key={v} x={sx(v)} y={H - PAD + 15} textAnchor="middle" fontSize={9} fill="var(--ink-faint)" fontFamily="var(--font-mono)">{v}</text>
             ))}
             {mode === "dot" && Array.from({ length: 13 }, (_, i) => i + 2).map((v) => {
               const count = DATA.filter((d) => d === v).length;
               return Array.from({ length: count }, (_, j) => <circle key={`${v}-${j}`} cx={sx(v)} cy={H - PAD - 10 - j * 11} r={4} fill={ACCENT} />);
             })}
-            {mode === "histogram" && [[4, 5], [6, 7], [8, 9], [10, 12]].map(([lo, hi], i) => {
+            {mode === "histogram" && [[4, 5], [6, 7], [8, 9], [10, 11], [12, 13]].map(([lo, hi], i) => {
               const count = DATA.filter((d) => d >= lo && d <= hi).length;
               const bw = (sx(hi + 1) - sx(lo)) - 4;
               return <rect key={i} x={sx(lo)} y={H - PAD - count * 14} width={bw} height={count * 14} fill={ACCENT} fillOpacity={0.5} stroke={ACCENT} strokeWidth={1.5} />;
@@ -74,7 +74,7 @@ export default function Lesson() {
         A dot plot keeps every value visible — great for small sets and spotting the
         outlier at 12. A histogram reveals overall shape (here, a peak around 7). A
         box plot compresses to five numbers, ideal for comparing groups. The median
-        {" "}{q2} and IQR ({q1}–{q3}) resist that outlier better than the mean would.
+        {" "}{q2} and the IQR ({q3} − {q1} = {q3 - q1}) resist that outlier better than the mean would.
       </p>
 
       <MathCheck>

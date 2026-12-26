@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { MathCheck } from "@/components/lesson/ccss/MathCheck";
 import { Figure } from "@/components/lesson/ccss/Figure";
+import { approxText } from "@/components/lesson/ccss/lessonMath";
 
 const ACCENT = "var(--band-high)";
 const CX = 130, CY = 130, RAD = 100;
@@ -12,8 +13,8 @@ export default function Lesson() {
   const [deg, setDeg] = useState(40);
 
   const rad = (deg * Math.PI) / 180;
-  const cos = r2(Math.cos(rad));
-  const sin = r2(Math.sin(rad));
+  const cos = approxText(Math.cos(rad), 2), minusCos = approxText(-Math.cos(rad), 2);
+  const sin = approxText(Math.sin(rad), 2);
   const px = r2(CX + RAD * Math.cos(rad));
   const py = r2(CY - RAD * Math.sin(rad));
   // reflection across y-axis: 180 - deg (same sine, opposite cosine)
@@ -49,7 +50,7 @@ export default function Lesson() {
               θ = {deg}°<br />(cos, sin) = ({cos}, {sin})
             </div>
             <div className="rounded-lg bg-[var(--surface-2)] px-4 py-2" style={{ color: "var(--band-upper)" }}>
-              180° − θ = {180 - deg}°<br />(cos, sin) = ({r2(-cos)}, {sin})
+              180° − θ = {180 - deg}°<br />(cos, sin) = ({minusCos}, {sin})
             </div>
           </div>
           <p className="m-0 text-center text-sm text-[var(--ink-soft)]">Same sine ({sin}), opposite cosine — the reflection across the y-axis.</p>

@@ -133,9 +133,6 @@ function patternDistractors(question, needed) {
 
 /** Extra accepted spellings for decimal / fraction-valued fill-ins. */
 const curatedAcceptedAnswers = {
-  // The prompt rounds to a whole number, but the exact value is worth accepting too:
-  // a student who computes 2 × 3.14 × 5 and types 31.4 has done the mathematics right.
-  "circle-pi#1": ["31.4"],
   "powers-of-ten#1": ["0.45", ".45"],
   "round-decimals#0": ["3.5", "3.50"],
   "round-decimals#2": ["3.47"],

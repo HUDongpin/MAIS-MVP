@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { MathCheck } from "@/components/lesson/ccss/MathCheck";
 import { Figure } from "@/components/lesson/ccss/Figure";
+import { equalsText } from "@/components/lesson/ccss/lessonMath";
 
 const ACCENT = "var(--band-upper)";
 
@@ -44,7 +45,7 @@ export default function Lesson() {
 
           <div className="rounded-2xl border-2 px-8 py-3 text-center" style={{ borderColor: ACCENT }}>
             <div className="font-mono text-2xl font-black" style={{ color: ACCENT }}>
-              {total > 0 ? `${heads} / ${total} = ${exp.toFixed(3)}` : "flip to begin"}
+              {total > 0 ? `${heads} / ${total} ${equalsText(exp, 3)}` : "flip to begin"}
             </div>
             <div className="mt-1 text-sm text-[var(--ink-soft)]">experimental P(heads){total > 0 ? ` — theory says 0.5` : ""}</div>
           </div>

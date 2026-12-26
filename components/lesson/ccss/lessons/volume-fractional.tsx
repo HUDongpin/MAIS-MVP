@@ -62,15 +62,16 @@ export default function Lesson() {
       <h2>Fractional cubes fill it up</h2>
       <p>
         You can pack the box with cubes that are ½ unit on each side (each worth ⅛
-        of a unit cube). Counting them gives the same answer as{" "}
-        {fmtFrac(lh)} × {fmtFrac(wh)} × {fmtFrac(hh)} = {fmt(vol)} cubic units.
+        of a unit cube). This box holds {lh * wh * hh} of them, and {lh * wh * hh} × ⅛ = {fmt(vol)}{" "}
+        cubic units — the same answer as{" "}
+        {fmtFrac(lh)} × {fmtFrac(wh)} × {fmtFrac(hh)}.
       </p>
 
       <MathCheck>
         <p>
           The volume of a right rectangular prism with <strong>fractional edge
           lengths</strong>{" "}is still V = l × w × h (6.G.A.2), and it equals the
-          number of unit-fraction cubes that fill it. It also equals{" "}
+          number of ½-unit cubes that fill it times the volume of each one, ⅛. It also equals{" "}
           <strong>B × h</strong>, the base area times the height: here {fmt(base)} × {fmt(h)} = {fmt(vol)}.
         </p>
       </MathCheck>

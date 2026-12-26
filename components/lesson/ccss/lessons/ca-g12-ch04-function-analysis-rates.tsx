@@ -4,6 +4,7 @@ import { useId, useState } from "react";
 import { MathCheck } from "@/components/lesson/ccss/MathCheck";
 import { Figure } from "@/components/lesson/ccss/Figure";
 import { pickSpot, textBox, type LabelBox } from "@/components/lesson/ccss/labelSpacing";
+import { relationTo } from "@/components/lesson/ccss/lessonMath";
 
 const ACCENT = "var(--band-high)", SECANT = "var(--band-upper)", DATA_INK = "var(--band-middle)";
 
@@ -68,7 +69,7 @@ export function rationalText(r: Rational): string { return r.den === 1 ? numText
 /** A rate of exactly 1 takes a singular noun; every other value, negatives included, takes the plural. */
 export function rateNoun(r: Rational): string { return r.num === 1 && r.den === 1 ? "member" : "members"; }
 /** A fraction that is not a whole number also gets a rounded decimal, so its size reads at a glance. */
-export function rationalLong(r: Rational): string { return r.den === 1 ? numText(r.num) : `${numText(r.num)}/${r.den} ≈ ${numText(Math.round(rationalValue(r) * 100) / 100)}`; }
+export function rationalLong(r: Rational): string { return r.den === 1 ? numText(r.num) : `${numText(r.num)}/${r.den} ${relationTo(rationalValue(r), 2)} ${numText(Math.round(rationalValue(r) * 100) / 100)}`; }
 /** A count beside its noun: "1 member", "14 members". */
 export function memberPhrase(n: number): string { return `${n} ${n === 1 ? "member" : "members"}`; }
 /** The whole sentence, so the verb agrees with the count as well as the noun does. */
@@ -189,7 +190,7 @@ export default function Lesson() {
   ];
 
   const choices = tryChoices(), answer = tryAnswerIndex(), answerRate = choices[answer].rate;
-  const trySentence = `Between week ${TRY_A_WEEK} and week ${TRY_B_WEEK} the chess club runs ${members("chess", TRY_A_WEEK)} to ${members("chess", TRY_B_WEEK)}, an average of ${rationalText(averageRate("chess", TRY_A_WEEK, TRY_B_WEEK))} a week; the game club runs ${members("game", TRY_A_WEEK)} to ${members("game", TRY_B_WEEK)}, which is only ${rationalLong(averageRate("game", TRY_A_WEEK, TRY_B_WEEK))} a week; the ski club is already shrinking at ${rationalText(averageRate("ski", TRY_A_WEEK, TRY_B_WEEK))} a week. Notice what the comparison needed: a rule for the chess club, two table entries for the game club, and the same subtraction and division for both. Doubling wins eventually, not immediately: from week ${LATE_A_WEEK} to week ${LATE_B_WEEK} the game club averages ${rationalLong(averageRate("game", LATE_A_WEEK, LATE_B_WEEK))} a week.`;
+  const trySentence = `Between week ${TRY_A_WEEK} and week ${TRY_B_WEEK} the chess club runs ${members("chess", TRY_A_WEEK)} to ${members("chess", TRY_B_WEEK)}, an average of ${rationalText(averageRate("chess", TRY_A_WEEK, TRY_B_WEEK))} a week; the game club runs ${members("game", TRY_A_WEEK)} to ${members("game", TRY_B_WEEK)}, which is only ${rationalLong(averageRate("game", TRY_A_WEEK, TRY_B_WEEK))} a week; the ski club is already shrinking, with an average rate of change of ${rationalText(averageRate("ski", TRY_A_WEEK, TRY_B_WEEK))} a week. Notice what the comparison needed: a rule for the chess club, two table entries for the game club, and the same subtraction and division for both. Doubling wins eventually, not immediately: from week ${LATE_A_WEEK} to week ${LATE_B_WEEK} the game club averages ${rationalLong(averageRate("game", LATE_A_WEEK, LATE_B_WEEK))} a week.`;
 
   return (
     <div className="prose-lesson max-w-none">
@@ -275,7 +276,7 @@ export default function Lesson() {
       <MathCheck>
         <p>A <strong>function</strong>{" "}assigns exactly one output to each input, which is why {club.letter}({a}) names a single number, {fa} (F-IF.1, F-IF.2); and because these counts exist only at whole weeks, {club.letter} is also a <strong>sequence</strong>, a function whose domain is a set of integers (F-IF.3, F-IF.5). The{" "}
           <strong>average rate of change</strong>{" "}of {club.letter} on [{a}, {b}] is ({club.letter}({b}) − {club.letter}({a})) / ({b} − {a}) = {numText(rise)}/{run} = {rationalText(rate)} {rateNoun(rate)} per week, and that is exactly the slope of the secant drawn through the two marked points, because slope is defined as rise over run (F-IF.6). Averaging the {run} highlighted weekly {run === 1 ? "change" : "changes"} gives the same number: the {run === 1 ? "single change is" : "changes total"} {numText(rise)}, shared over {run} {run === 1 ? "week" : "weeks"}. Reading a graph means reading these{" "}
-          <strong>key features</strong>{" "}— where it rises, where it falls, where it peaks (F-IF.4, F-IF.7) — and the weekly changes tell you which family you are looking at, tested in this order: changes that never move at all mean linear; changes that step by the same non-zero amount mean quadratic; changes that multiply by a fixed factor other than 1 mean exponential. That arithmetic asks only for two counts and never for the rule, which is why the game club, handed to you as a bare table, can be set beside the chess club, handed to you as a rule, and compared rate against rate (F-IF.9). Rewriting a rule can also hand you a feature outright: completing the square turned h(t) = {numText(BALL_A)}t² + {BALL_B}t + {BALL_C} into {numText(BALL_A)}(t − {k.peakT})² + {k.hPeak}, and since a squared quantity is never negative, the maximum height {k.hPeak} at t = {k.peakT} can be read straight off (F-IF.8).</p>
+          <strong>key features</strong>{" "}— where it rises, where it falls, where it peaks (F-IF.4, F-IF.7) — and the weekly changes tell you which family you are looking at, tested in this order: changes that never move at all mean linear; changes that step by the same non-zero amount mean quadratic; changes that multiply by a fixed factor other than 1 mean exponential (possibly with a constant added, as in 2^w + 5; the counts themselves multiply by that factor only when nothing is added). That arithmetic asks only for two counts and never for the rule, which is why the game club, handed to you as a bare table, can be set beside the chess club, handed to you as a rule, and compared rate against rate (F-IF.9). Rewriting a rule can also hand you a feature outright: completing the square turned h(t) = {numText(BALL_A)}t² + {BALL_B}t + {BALL_C} into {numText(BALL_A)}(t − {k.peakT})² + {k.hPeak}, and since a squared quantity is never negative, the maximum height {k.hPeak} at t = {k.peakT} can be read straight off (F-IF.8).</p>
       </MathCheck>
     </div>
   );

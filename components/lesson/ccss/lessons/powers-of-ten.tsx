@@ -19,7 +19,8 @@ export default function Lesson() {
   const result = base * power;
   const dir = e > 0 ? "right" : "left";
   const zeros = Math.abs(e);
-  const powerStr = e > 0 ? `1${"0".repeat(e)}` : `0.${"0".repeat(-e - 1)}1`;
+  // The text always shows the positive power being multiplied or divided by.
+  const powerStr = `1${"0".repeat(zeros)}`;
 
   return (
     <div className="prose-lesson max-w-none">

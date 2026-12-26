@@ -11,7 +11,7 @@ export default function Lesson() {
   const [diff, setDiff] = useState(8); // observed difference in means
   const [threshold] = useState(5); // significance cutoff from simulation
 
-  const significant = diff >= threshold;
+  const significant = diff > threshold;
 
   return (
     <div className="prose-lesson max-w-none">

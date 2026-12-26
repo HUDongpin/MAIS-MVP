@@ -3,15 +3,14 @@
 import { useState } from "react";
 import { MathCheck } from "@/components/lesson/ccss/MathCheck";
 import { Figure } from "@/components/lesson/ccss/Figure";
+import { fractionText } from "@/components/lesson/ccss/lessonMath";
 
 const ACCENT = "var(--band-high)";
 const G = "var(--band-upper)";
 const XR = 4, YR = 8, PXX = 40, PXY = 18, PAD = 26;
 const W = 2 * XR * PXX + 2 * PAD, H = 2 * YR * PXY + 2 * PAD;
-const r2 = (n: number) => Math.round(n * 100) / 100;
 
 export default function Lesson() {
-  // f(x) = m x + b  vs  g(x) = x²... use g fixed parabola x²-? Keep f line, g = 2 (horizontal) or line.
   const [m, setM] = useState(1);
   const [b, setB] = useState(1);
   // g(x) = -x + 5 fixed second line for f(x)=g(x)
@@ -20,11 +19,14 @@ export default function Lesson() {
 
   // solve m x + b = -x + 5
   const denom = m + 1;
-  const xstar = denom !== 0 ? r2((5 - b) / denom) : NaN;
-  const ystar = denom !== 0 ? r2(f(xstar)) : NaN;
+  const xNum = 5 - b, yNum = m * xNum + b * denom;
+  const xstar = denom !== 0 ? xNum / denom : NaN;
+  const ystar = denom !== 0 ? yNum / denom : NaN;
+  const xText = denom !== 0 ? fractionText(xNum, denom) : "";
+  const inView = denom !== 0 && Math.abs(xstar) <= XR && Math.abs(ystar) <= YR;
 
   const sx = (x: number) => PAD + (x + XR) * PXX;
-  const sy = (y: number) => PAD + (YR - Math.max(-YR, Math.min(YR, y))) * PXY;
+  const sy = (y: number) => PAD + (YR - y) * PXY;
 
   return (
     <div className="prose-lesson max-w-none">
@@ -48,18 +50,22 @@ export default function Lesson() {
             ))}
             <line x1={sx(-XR)} y1={sy(0)} x2={sx(XR)} y2={sy(0)} stroke="var(--ink-soft)" strokeWidth={2} />
             <line x1={sx(0)} y1={PAD} x2={sx(0)} y2={H - PAD} stroke="var(--ink-soft)" strokeWidth={2} />
-            <line x1={sx(-XR)} y1={sy(f(-XR))} x2={sx(XR)} y2={sy(f(XR))} stroke={ACCENT} strokeWidth={2.5} />
-            <line x1={sx(-XR)} y1={sy(g(-XR))} x2={sx(XR)} y2={sy(g(XR))} stroke={G} strokeWidth={2.5} />
-            {denom !== 0 && xstar >= -XR && xstar <= XR && (
+            {/* true lines, cut off at the edge of the grid so their slopes stay right */}
+            <clipPath id="graphs-and-solutions-grid"><rect x={sx(-XR)} y={sy(YR)} width={2 * XR * PXX} height={2 * YR * PXY} /></clipPath>
+            <g clipPath="url(#graphs-and-solutions-grid)">
+              <line x1={sx(-XR)} y1={sy(f(-XR))} x2={sx(XR)} y2={sy(f(XR))} stroke={ACCENT} strokeWidth={2.5} />
+              <line x1={sx(-XR)} y1={sy(g(-XR))} x2={sx(XR)} y2={sy(g(XR))} stroke={G} strokeWidth={2.5} strokeDasharray={denom === 0 && b === 5 ? "8 6" : undefined} />
+            </g>
+            {inView && (
               <g>
                 <circle cx={sx(xstar)} cy={sy(ystar)} r={6} fill="var(--ink)" stroke="white" strokeWidth={2} />
-                <text x={sx(xstar)} y={sy(ystar) - 10} textAnchor="middle" fontSize={12} fontWeight={800} fill="var(--ink)" fontFamily="var(--font-mono)">({xstar}, {ystar})</text>
+                <text x={sx(xstar)} y={sy(ystar) - 10} textAnchor="middle" fontSize={12} fontWeight={800} fill="var(--ink)" fontFamily="var(--font-mono)">({xText}, {fractionText(yNum, denom)})</text>
               </g>
             )}
           </svg>
 
           <div className="rounded-xl border-2 px-6 py-2 text-center font-mono text-sm" style={{ borderColor: ACCENT }}>
-            {denom !== 0 ? <>solve {m}x + {b} = −x + 5 → x = <strong style={{ color: ACCENT }}>{xstar}</strong></> : "parallel — no solution"}
+            {denom !== 0 ? <>solve {m}x + {b} = −x + 5 → x = <strong style={{ color: ACCENT }}>{xText}</strong>{!inView && " (the crossing is off this grid)"}</> : b === 5 ? "same line — every x is a solution" : "parallel — no solution"}
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-6">

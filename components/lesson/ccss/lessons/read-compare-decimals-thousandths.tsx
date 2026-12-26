@@ -62,8 +62,8 @@ export default function Lesson() {
 
       <h2>Line up the places</h2>
       <p>
-        A tenth beats any number of hundredths or thousandths, so the tenths place
-        decides first. Writing {strA} in expanded form as {da[0]}/10 + {da[1]}/100
+        One tenth is worth more than any single hundredths digit and thousandths
+        digit put together (0.1 &gt; 0.099), so the tenths place decides first. Writing {strA} in expanded form as {da[0]}/10 + {da[1]}/100
         + {da[2]}/1000 shows exactly what each digit is worth.
       </p>
 

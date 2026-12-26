@@ -48,7 +48,7 @@ export default function Lesson() {
           </div>
 
           <div className="text-center">
-            <div className="font-mono text-2xl font-black">{problem.eq.replace("?", "")}= <span style={{ color: A }}>{problem.ans}</span></div>
+            <div className="font-mono text-2xl font-black">{problem.eq.replace("= ?", "")}= <span style={{ color: A }}>{problem.ans}</span></div>
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-6">
@@ -67,7 +67,7 @@ export default function Lesson() {
       <MathCheck>
         <p>
           Solving multiplication and division word problems within 100 — equal
-          groups, arrays, and comparisons — is 3.OA.A.3. The unknown can be the{" "}
+          groups, arrays, and measurement quantities — is 3.OA.A.3. The unknown can be the{" "}
           <strong>product</strong>{" "}({groups} × {per} = {total}), the{" "}
           <strong>group size</strong>{" "}({total} ÷ {groups} = {per}), or the{" "}
           <strong>number of groups</strong>{" "}({total} ÷ {per} = {groups}). Finding

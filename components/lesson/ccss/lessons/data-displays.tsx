@@ -6,9 +6,9 @@ import { Figure } from "@/components/lesson/ccss/Figure";
 import { FigureScroll } from "@/components/lesson/ccss/FigureScroll";
 
 const DATA = [3, 5, 6, 6, 7, 8, 8, 9, 10, 12, 14, 15];
-const MAXX = 16;
+const MAXX = 18; // the last histogram bin runs from 15 to 18
 const PAD = 30;
-const STEP = 26;
+const STEP = 23;
 const W = MAXX * STEP + 2 * PAD;
 const ACCENT = "var(--band-middle)";
 const BOX = "var(--band-upper)";

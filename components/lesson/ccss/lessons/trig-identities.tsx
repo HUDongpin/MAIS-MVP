@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { MathCheck } from "@/components/lesson/ccss/MathCheck";
 import { Figure } from "@/components/lesson/ccss/Figure";
+import { equalsText } from "@/components/lesson/ccss/lessonMath";
 
 const ACCENT = "var(--band-high)";
 const CX = 120, CY = 120, RAD = 90;
@@ -11,9 +12,7 @@ const r2 = (n: number) => Math.round(n * 100) / 100;
 export default function Lesson() {
   const [deg, setDeg] = useState(37);
   const rad = (deg * Math.PI) / 180;
-  const cos = r2(Math.cos(rad));
-  const sin = r2(Math.sin(rad));
-  const sumSquares = r2(cos * cos + sin * sin);
+  const cos = Math.cos(rad), sin = Math.sin(rad);
   const px = r2(CX + RAD * Math.cos(rad));
   const py = r2(CY - RAD * Math.sin(rad));
 
@@ -42,8 +41,8 @@ export default function Lesson() {
 
           <div className="rounded-2xl border-2 px-8 py-3 text-center font-mono" style={{ borderColor: ACCENT }}>
             <div className="text-sm text-[var(--ink-soft)]">sin²θ + cos²θ =</div>
-            <div className="text-lg font-black">({sin})² + ({cos})² = <span style={{ color: ACCENT }}>{sumSquares}</span></div>
-            <div className="text-xs text-[var(--ink-faint)]">= 1 for every angle θ</div>
+            <div className="text-lg font-black">(sin {deg}°)² + (cos {deg}°)² = <span style={{ color: ACCENT }}>1</span></div>
+            <div className="text-xs text-[var(--ink-faint)]">sin {deg}° {equalsText(sin, 2)} and cos {deg}° {equalsText(cos, 2)}; the unrounded squares add to exactly 1 for every angle θ</div>
           </div>
 
           <Slider label="angle θ" value={deg} onChange={setDeg} />
@@ -52,7 +51,7 @@ export default function Lesson() {
 
       <h2>One identity leads to many</h2>
       <p>
-        For any θ, {sin}² + {cos}² ≈ 1 (rounding aside). Dividing by cos²θ gives
+        For any θ, sin²θ + cos²θ = 1. Dividing by cos²θ gives
         1 + tan²θ = sec²θ. And the <strong>addition formulas</strong>{" "}—
         sin(A + B) = sin A cos B + cos A sin B, cos(A + B) = cos A cos B − sin A sin B
         — let you find exact values like sin 75° = sin(45° + 30°). Identities turn

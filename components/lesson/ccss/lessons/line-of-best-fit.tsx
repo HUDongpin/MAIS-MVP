@@ -20,6 +20,8 @@ export default function Lesson() {
   const sx = (x: number) => PAD + (x / 10) * GW;
   const sy = (y: number) => PAD + GH - (y / 100) * GH;
   const predict = (x: number) => m * x + b;
+  // Stop drawing where the line leaves the 0-100 score axis; bending it would change its slope.
+  const xEnd = Math.min(10, (100 - b) / m);
 
   return (
     <div className="prose-lesson max-w-none">
@@ -44,14 +46,14 @@ export default function Lesson() {
             <line x1={PAD} y1={sy(0)} x2={PAD + GW} y2={sy(0)} stroke="var(--ink-soft)" strokeWidth={2} />
             <line x1={PAD} y1={sy(0)} x2={PAD} y2={sy(100)} stroke="var(--ink-soft)" strokeWidth={2} />
             {/* best-fit line */}
-            <line x1={sx(0)} y1={sy(Math.max(0, Math.min(100, predict(0))))} x2={sx(10)} y2={sy(Math.max(0, Math.min(100, predict(10))))} stroke={LINE} strokeWidth={3} />
+            <line x1={sx(0)} y1={sy(predict(0))} x2={sx(xEnd)} y2={sy(predict(xEnd))} stroke={LINE} strokeWidth={3} />
             {DATA.map(([x, y], i) => <circle key={i} cx={sx(x)} cy={sy(y)} r={5} fill={DOT} />)}
             <text x={PAD + GW / 2} y={H - 6} textAnchor="middle" fontSize={10} fill="var(--ink-faint)">hours studied</text>
           </svg>
 
           <div className="rounded-xl bg-[var(--surface-2)] px-6 py-2 text-center">
             <div className="font-mono text-xl font-black" style={{ color: LINE }}>y = {m}x + {b}</div>
-            <div className="mt-1 text-sm text-[var(--ink-soft)]">predicts a score of <strong>{predict(5)}</strong>{" "}for 5 hours of study</div>
+            <div className="mt-1 text-sm text-[var(--ink-soft)]">predicts a score of <strong>{predict(5)}</strong>{" "}for 5 hours of study{predict(5) > 100 && " — more than the 100 points possible, so this line is too steep to trust there"}</div>
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-6">

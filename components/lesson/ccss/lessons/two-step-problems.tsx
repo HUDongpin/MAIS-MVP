@@ -14,13 +14,17 @@ export default function Lesson() {
 
   const made = packs * per;
   const left = made - give;
+  const wrongOrder = packs * (per - give);
+  // You cannot give away more pens than you bought.
+  const changePacks = (v: number) => { setPacks(v); setGive((n) => Math.min(n, v * per)); };
+  const changePer = (v: number) => { setPer(v); setGive((n) => Math.min(n, packs * v)); };
 
   return (
     <div className="prose-lesson max-w-none">
       <p>
         A <strong>two-step problem</strong>{" "}needs two operations, one after the
-        other. The trick is doing them <strong>in the right order</strong>:
-        multiply and divide before you add or subtract.
+        other. The trick is doing them <strong>in the right order</strong>. In
+        this story, find how many pens you have first, then take some away.
       </p>
 
       <Figure caption="Do the multiplication first, then the subtraction. Order matters!">
@@ -51,8 +55,8 @@ export default function Lesson() {
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-6">
-            <Stepper label="Packs" value={packs} min={1} max={8} onChange={setPacks} />
-            <Stepper label="Pens each" value={per} min={1} max={9} onChange={setPer} />
+            <Stepper label="Packs" value={packs} min={1} max={8} onChange={changePacks} />
+            <Stepper label="Pens each" value={per} min={1} max={9} onChange={changePer} />
             <Stepper label="Give away" value={give} min={0} max={made} onChange={setGive} />
           </div>
         </div>
@@ -60,10 +64,14 @@ export default function Lesson() {
 
       <h2>Order keeps it correct</h2>
       <p>
-        If you subtracted first, you would get the wrong answer. Multiplication
-        groups the pens together, so it has to happen before the subtraction.
-        That is why <strong>{packs} × {per} − {give} = {left}</strong>, not{" "}
-        {packs} × ({per} − {give}).
+        Multiplication counts all the pens, so here it has to happen before the
+        subtraction: <strong>{packs} × {per} − {give} = {left}</strong>.{" "}
+        {wrongOrder === left
+          ? <>With {packs === 1 ? "only 1 pack" : "0 pens given away"}, subtracting first would happen to
+            give the same number. Try more packs and give some pens away to see the order matter.</>
+          : <>Subtracting first means {packs} × ({per} − {give}), which takes {give}{" "}
+            {give === 1 ? "pen" : "pens"} out of <em>every</em> pack — a different story with a
+            different answer.</>}
       </p>
 
       <MathCheck>
@@ -72,7 +80,10 @@ export default function Lesson() {
           <strong>order of operations</strong>{" "}says multiplication and division
           come before addition and subtraction, so{" "}
           <strong>{packs} × {per} − {give}</strong>{" "}means &ldquo;multiply {packs}×{per} first
-          ({made}), then subtract {give}&rdquo; = {left}. Estimating first ({packs}×{per} ≈ {Math.round(made / 10) * 10}) helps check that the answer is reasonable.
+          ({made}), then subtract {give}&rdquo; = {left}.{" "}
+          {made >= 10
+            ? <>Estimating first ({packs}×{per} {made % 10 === 0 ? "=" : "≈"} {Math.round(made / 10) * 10}) helps check that the answer is reasonable.</>
+            : <>With bigger numbers, estimating first helps check that the answer is reasonable.</>}
         </p>
       </MathCheck>
     </div>

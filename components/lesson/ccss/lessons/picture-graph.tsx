@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { MathCheck } from "@/components/lesson/ccss/MathCheck";
 import { Figure } from "@/components/lesson/ccss/Figure";
+import { indexesOfMax, joinNames } from "@/components/lesson/ccss/lessonMath";
 
 type Row = { name: string; emoji: string; color: string };
 const ROWS: Row[] = [
@@ -17,6 +18,8 @@ export default function Lesson() {
   const maxIdx = counts.indexOf(Math.max(...counts));
   const minIdx = counts.indexOf(Math.min(...counts));
   const diff = counts[maxIdx] - counts[minIdx];
+  const most = indexesOfMax(counts);
+  const allTied = diff === 0;
 
   return (
     <div className="prose-lesson max-w-none">
@@ -43,8 +46,8 @@ export default function Lesson() {
 
           <div className="grid grid-cols-1 gap-2 text-center sm:grid-cols-3">
             <Fact label="In all" value={`${total} pets`} />
-            <Fact label="Most" value={`${ROWS[maxIdx].name} (${counts[maxIdx]})`} />
-            <Fact label={`${ROWS[maxIdx].name} vs ${ROWS[minIdx].name}`} value={`${diff} more`} />
+            <Fact label="Most" value={allTied ? "all tied" : `${joinNames(most.map((i) => ROWS[i].name))} (${counts[maxIdx]}${most.length > 1 ? " each" : ""})`} />
+            <Fact label={allTied ? "Difference" : `${ROWS[maxIdx].name} vs ${ROWS[minIdx].name}`} value={allTied ? "0" : `${diff} more`} />
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-6">
@@ -57,8 +60,9 @@ export default function Lesson() {
 
       <h2>Reading the graph</h2>
       <p>
-        There are <strong>{total}</strong>{" "}pets in all. There are{" "}
-        <strong>{diff} more {ROWS[maxIdx].name}</strong>{" "}than {ROWS[minIdx].name}.
+        There are <strong>{total}</strong>{" "}pets in all. {allTied
+          ? <>Every row has the <strong>same number</strong>, {counts[0]}.</>
+          : <>There {diff === 1 ? "is" : "are"} <strong>{diff} more {ROWS[maxIdx].name}</strong>{" "}than {ROWS[minIdx].name}.</>}{" "}
         The graph makes the comparison easy to see.
       </p>
 

@@ -3,16 +3,17 @@
 import { useState } from "react";
 import { MathCheck } from "@/components/lesson/ccss/MathCheck";
 import { Figure } from "@/components/lesson/ccss/Figure";
+import { equalsText } from "@/components/lesson/ccss/lessonMath";
 
 const ACCENT = "var(--band-high)";
-const r2 = (n: number) => Math.round(n * 100) / 100;
 
 export default function Lesson() {
   const [deg, setDeg] = useState(30);
   const rad = (deg * Math.PI) / 180;
-  const s = r2(Math.sin(rad));
+  const sine = Math.sin(rad);
   // arcsin returns principal value in [-90, 90]
-  const principal = r2((Math.asin(s) * 180) / Math.PI);
+  // The slider stays inside that range, so arcsin undoes sine exactly.
+  const principal = deg;
   const secondSolution = 180 - deg; // same sine in [0,360)
 
   return (
@@ -27,12 +28,12 @@ export default function Lesson() {
       <Figure caption="sin(θ) = value has many solutions; arcsin returns the one principal angle in [−90°, 90°].">
         <div className="flex flex-col items-center gap-6">
           <div className="rounded-2xl border-2 px-8 py-4 text-center font-mono" style={{ borderColor: ACCENT }}>
-            <div className="text-lg">sin({deg}°) = <strong style={{ color: ACCENT }}>{s}</strong></div>
-            <div className="mt-2 text-lg">arcsin({s}) = <strong style={{ color: ACCENT }}>{principal}°</strong></div>
+            <div className="text-lg">sin({deg}°) <strong style={{ color: ACCENT }}>{equalsText(sine, 2)}</strong></div>
+            <div className="mt-2 text-lg">arcsin(sin {deg}°) = <strong style={{ color: ACCENT }}>{principal}°</strong></div>
           </div>
 
           <div className="rounded-xl bg-[var(--surface-2)] px-6 py-3 text-center text-sm">
-            <div className="font-bold">Solving sin(x) = {s} on [0°, 360°):</div>
+            <div className="font-bold">Solving sin(x) = sin {deg}° {equalsText(sine, 2)} on [0°, 360°):</div>
             <div className="mt-1 font-mono">x = {deg}° or x = {secondSolution}°</div>
             <div className="mt-1 text-xs text-[var(--ink-faint)]">arcsin gives the principal value; add symmetry &amp; periodicity for the rest.</div>
           </div>
@@ -43,7 +44,7 @@ export default function Lesson() {
 
       <h2>Restrict, invert, then solve</h2>
       <p>
-        Because sine repeats, sin(x) = {s} has infinitely many solutions. The
+        Because sine repeats, sin(x) = sin {deg}° has infinitely many solutions. The
         calculator&apos;s arcsin returns just the <strong>principal</strong>{" "}one,
         {principal}°. To find <em>all</em>{" "}solutions in a range you use the unit
         circle&apos;s symmetry (a second angle {secondSolution}°) and add multiples

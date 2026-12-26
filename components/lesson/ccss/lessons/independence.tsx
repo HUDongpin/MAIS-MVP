@@ -7,13 +7,27 @@ import { Figure } from "@/components/lesson/ccss/Figure";
 const ACCENT = "var(--band-high)";
 const r2 = (n: number) => Math.round(n * 100) / 100;
 
+/** The possible percentages for P(A and B), given P(A) and P(B) in percent. */
+export function overlapRange(pa: number, pb: number) {
+  return { min: Math.max(0, pa + pb - 100), max: Math.min(pa, pb) };
+}
+
 export default function Lesson() {
   const [pa, setPa] = useState(50); // P(A) percent
   const [pb, setPb] = useState(40); // P(B) percent
   const [pab, setPab] = useState(20); // P(A and B) percent
 
-  const product = r2((pa / 100) * (pb / 100) * 100);
-  const independent = Math.abs(product - pab) < 0.5;
+  // P(A and B) can be no larger than either event, and no smaller than what
+  // keeps P(A or B) at 1 or less.
+  const update = (nextA: number, nextB: number, nextAB: number) => {
+    const { min, max } = overlapRange(nextA, nextB);
+    setPa(nextA); setPb(nextB); setPab(Math.max(min, Math.min(max, nextAB)));
+  };
+  const range = overlapRange(pa, pb);
+
+  // Whole-number percents, so the test is exact: no "close enough".
+  const product = (pa * pb) / 10000;
+  const independent = pa * pb === pab * 100;
 
   return (
     <div className="prose-lesson max-w-none">
@@ -28,7 +42,7 @@ export default function Lesson() {
         <div className="flex flex-col items-center gap-6">
           <div className="grid grid-cols-2 gap-4 text-center font-mono">
             <div className="rounded-lg bg-[var(--surface-2)] px-4 py-2"><div className="text-xs text-[var(--ink-faint)]">P(A and B) observed</div><div className="text-xl font-black" style={{ color: ACCENT }}>{r2(pab / 100)}</div></div>
-            <div className="rounded-lg bg-[var(--surface-2)] px-4 py-2"><div className="text-xs text-[var(--ink-faint)]">P(A)·P(B)</div><div className="text-xl font-black">{r2(product / 100)}</div></div>
+            <div className="rounded-lg bg-[var(--surface-2)] px-4 py-2"><div className="text-xs text-[var(--ink-faint)]">P(A)·P(B)</div><div className="text-xl font-black">{Math.round(product * 10000) / 10000}</div></div>
           </div>
 
           <div className="rounded-2xl border-2 px-6 py-3 text-center" style={{ borderColor: independent ? ACCENT : "var(--band-upper)" }}>
@@ -38,9 +52,9 @@ export default function Lesson() {
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-6">
-            <Stepper label="P(A) %" value={pa} min={10} max={90} onChange={setPa} />
-            <Stepper label="P(B) %" value={pb} min={10} max={90} onChange={setPb} />
-            <Stepper label="P(A∩B) %" value={pab} min={0} max={Math.min(pa, pb)} onChange={setPab} />
+            <Stepper label="P(A) %" value={pa} min={10} max={90} onChange={(v) => update(v, pb, pab)} />
+            <Stepper label="P(B) %" value={pb} min={10} max={90} onChange={(v) => update(pa, v, pab)} />
+            <Stepper label="P(A∩B) %" value={pab} min={range.min} max={range.max} onChange={(v) => update(pa, pb, v)} />
           </div>
         </div>
       </Figure>

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { MathCheck } from "@/components/lesson/ccss/MathCheck";
 import { Figure } from "@/components/lesson/ccss/Figure";
+import { indexesOfMax, joinNames } from "@/components/lesson/ccss/lessonMath";
 
 const MARK = "var(--band-upper)";
 const POINTS = [
@@ -16,6 +17,8 @@ const POINTS = [
 export default function Lesson() {
   const [counts, setCounts] = useState([2, 1, 3, 1, 2]);
   const total = counts.reduce((s, n) => s + n, 0);
+  const most = indexesOfMax(counts);
+  const inches = (i: number) => `${POINTS[i].label} in`;
 
   return (
     <div className="prose-lesson max-w-none">
@@ -42,8 +45,11 @@ export default function Lesson() {
           <div className="-mt-4 text-xs font-semibold uppercase tracking-wide text-[var(--ink-faint)]">length in inches</div>
 
           <p className="m-0 text-center text-[15px] font-semibold text-[var(--ink-soft)]">
-            {total} crayons measured. The most common length is{" "}
-            <strong>{POINTS[counts.indexOf(Math.max(...counts))].label} in</strong>.
+            {total === 0
+              ? <>No crayons measured yet.</>
+              : most.length === 1
+                ? <>{total} {total === 1 ? "crayon" : "crayons"} measured. The most common length is <strong>{inches(most[0])}</strong>{" "}({counts[most[0]]} of them).</>
+                : <>{total} crayons measured. Tied for most common: <strong>{joinNames(most.map(inches))}</strong>{" "}({counts[most[0]]} each).</>}
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-3">

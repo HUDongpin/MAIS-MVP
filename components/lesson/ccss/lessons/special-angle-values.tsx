@@ -36,23 +36,24 @@ export default function Lesson() {
 
           <svg className="mx-auto h-auto max-w-full" width={240} height={180} viewBox="0 0 240 180" role="img" aria-label={`${a.tri} triangle`}>
             {/* right triangle: right angle at bottom-left */}
-            <polygon points="40,150 200,150 40,40" fill={ACCENT} fillOpacity={0.15} stroke={ACCENT} strokeWidth={2.5} />
+            <polygon points={a.tri === "45-45-90" ? "40,150 150,150 40,40" : "40,150 200,150 40,57.62"} fill={ACCENT} fillOpacity={0.15} stroke={ACCENT} strokeWidth={2.5} />
             <rect x="40" y="138" width="12" height="12" fill="none" stroke="var(--ink-soft)" strokeWidth={1.5} />
             {/* labels depend on triangle */}
             {a.tri === "45-45-90" ? (
               <>
-                <text x="120" y="168" textAnchor="middle" fontSize={13} fontWeight={700} fill="var(--ink)">1</text>
+                <text x="95" y="168" textAnchor="middle" fontSize={13} fontWeight={700} fill="var(--ink)">1</text>
                 <text x="24" y="98" textAnchor="middle" fontSize={13} fontWeight={700} fill="var(--ink)">1</text>
-                <text x="128" y="90" fontSize={13} fontWeight={700} fill={ACCENT}>√2</text>
-                <text x="180" y="145" fontSize={12} fill="var(--ink-soft)">45°</text>
+                <text x="103" y="90" fontSize={13} fontWeight={700} fill={ACCENT}>√2</text>
+                <text x="112" y="145" fontSize={12} fill="var(--ink-soft)">45°</text>
+                <text x="44" y="68" fontSize={12} fill="var(--ink-soft)">45°</text>
               </>
             ) : (
               <>
                 <text x="120" y="168" textAnchor="middle" fontSize={13} fontWeight={700} fill="var(--ink)">√3</text>
-                <text x="24" y="98" textAnchor="middle" fontSize={13} fontWeight={700} fill="var(--ink)">1</text>
-                <text x="128" y="90" fontSize={13} fontWeight={700} fill={ACCENT}>2</text>
-                <text x="176" y="145" fontSize={12} fill="var(--ink-soft)">30°</text>
-                <text x="46" y="58" fontSize={12} fill="var(--ink-soft)">60°</text>
+                <text x="24" y="108" textAnchor="middle" fontSize={13} fontWeight={700} fill="var(--ink)">1</text>
+                <text x="128" y="96" fontSize={13} fontWeight={700} fill={ACCENT}>2</text>
+                <text x="150" y="145" fontSize={12} fill="var(--ink-soft)">30°</text>
+                <text x="44" y="82" fontSize={12} fill="var(--ink-soft)">60°</text>
               </>
             )}
           </svg>

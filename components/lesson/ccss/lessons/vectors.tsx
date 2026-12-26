@@ -3,21 +3,22 @@
 import { useState } from "react";
 import { MathCheck } from "@/components/lesson/ccss/MathCheck";
 import { Figure } from "@/components/lesson/ccss/Figure";
+import { approxText, equalsText } from "@/components/lesson/ccss/lessonMath";
 
 const R = 5;
 const CELL = 30;
 const PAD = 24;
 const SIZE = 2 * R * CELL + 2 * PAD;
 const VEC = "var(--band-high)";
-const r2 = (n: number) => Math.round(n * 100) / 100;
 
 export default function Lesson() {
   const [p1, setP1] = useState({ x: -3, y: -2 });
   const [p2, setP2] = useState({ x: 2, y: 3 });
 
   const cx = p2.x - p1.x, cy = p2.y - p1.y;
-  const mag = r2(Math.sqrt(cx * cx + cy * cy));
-  const dir = r2((Math.atan2(cy, cx) * 180) / Math.PI);
+  const mag = Math.sqrt(cx * cx + cy * cy);
+  const isZero = cx === 0 && cy === 0; // the zero vector points nowhere
+  const dir = isZero ? "undefined" : `${approxText((Math.atan2(cy, cx) * 180) / Math.PI, 2)}°`;
 
   const sx = (x: number) => PAD + (x + R) * CELL;
   const sy = (y: number) => SIZE - PAD - (y + R) * CELL;
@@ -62,8 +63,8 @@ export default function Lesson() {
 
           <div className="grid w-full max-w-md grid-cols-3 gap-2 font-mono text-center text-sm">
             <Info label="components" value={`⟨${cx}, ${cy}⟩`} />
-            <Info label="magnitude" value={`${mag}`} />
-            <Info label="direction" value={`${dir}°`} />
+            <Info label="magnitude" value={approxText(mag, 2)} />
+            <Info label="direction" value={dir} />
           </div>
 
           <div className="grid grid-cols-2 gap-x-8 gap-y-2 sm:grid-cols-4">
@@ -78,8 +79,8 @@ export default function Lesson() {
       <h2>Components, length, and angle</h2>
       <p>
         From tail (x₁, y₁) to tip (x₂, y₂), the components are ⟨x₂ − x₁, y₂ − y₁⟩
-        = ⟨{cx}, {cy}⟩. The magnitude √(Δx² + Δy²) = {mag} is the Pythagorean
-        length, and the direction {dir}° is the angle it points. Same arrow, same
+        = ⟨{cx}, {cy}⟩. The magnitude √(Δx² + Δy²) {equalsText(mag, 2)} is the Pythagorean
+        length, and {isZero ? "with length 0 it has no direction" : <>the direction {dir} is the angle it points</>}. Same arrow, same
         vector, no matter where you place its tail.
       </p>
 

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { MathCheck } from "@/components/lesson/ccss/MathCheck";
 import { Figure } from "@/components/lesson/ccss/Figure";
+import { equalsText } from "@/components/lesson/ccss/lessonMath";
 
 type Color = { name: string; emoji: string; color: string };
 const COLORS: Color[] = [
@@ -43,7 +44,7 @@ export default function Lesson() {
                 <div key={c.name} className="rounded-xl border-2 px-4 py-2" style={{ borderColor: c.color }}>
                   <div className="text-xs font-bold uppercase" style={{ color: c.color }}>P({c.name})</div>
                   <div className="font-mono text-xl font-black">{frac}</div>
-                  <div className="text-[10px] text-[var(--ink-faint)]">{counts[i]}/{total} = {(counts[i] / total).toFixed(2)}</div>
+                  <div className="text-[10px] text-[var(--ink-faint)]">{counts[i]}/{total} {equalsText(counts[i] / total, 2)}</div>
                 </div>
               );
             })}

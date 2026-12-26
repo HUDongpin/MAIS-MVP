@@ -4487,9 +4487,9 @@
           "zhHans": "circle"
         },
         {
-          "en": "square",
-          "zh": "square",
-          "zhHans": "square"
+          "en": "oval",
+          "zh": "oval",
+          "zhHans": "oval"
         }
       ],
       "answer": "hexagon",
@@ -19401,9 +19401,9 @@
           "zhHans": "square"
         },
         {
-          "en": "trapezoid",
-          "zh": "trapezoid",
-          "zhHans": "trapezoid"
+          "en": "pentagon",
+          "zh": "pentagon",
+          "zhHans": "pentagon"
         }
       ],
       "answer": "parallelogram",
@@ -27564,13 +27564,12 @@
       "manualQaStatus": "accepted-ccss-textbook-hand-check",
       "type": "fill-in",
       "prompt": {
-        "en": "A circle has radius 5. Using π ≈ 3.14, the circumference 2πr is about…",
-        "zh": "A circle has radius 5. Using π ≈ 3.14, the circumference 2πr is about…",
-        "zhHans": "A circle has radius 5. Using π ≈ 3.14, the circumference 2πr is about…"
+        "en": "A circle has radius 5. Using π ≈ 3.14, what is the circumference 2πr, to the nearest tenth?",
+        "zh": "A circle has radius 5. Using π ≈ 3.14, what is the circumference 2πr, to the nearest tenth?",
+        "zhHans": "A circle has radius 5. Using π ≈ 3.14, what is the circumference 2πr, to the nearest tenth?"
       },
-      "answer": "31",
+      "answer": "31.4",
       "acceptedAnswers": [
-        "31",
         "31.4"
       ],
       "explanation": {
@@ -27578,7 +27577,7 @@
         "zh": "2 × 3.14 × 5 = 31.4.",
         "zhHans": "2 × 3.14 × 5 = 31.4."
       },
-      "independentAnswer": "31",
+      "independentAnswer": "31.4",
       "independentSolution": "2 × 3.14 × 5 = 31.4."
     },
     {
@@ -37857,9 +37856,9 @@
       },
       "options": [
         {
-          "en": "the integers (counting numbers)",
-          "zh": "the integers (counting numbers)",
-          "zhHans": "the integers (counting numbers)"
+          "en": "the counting numbers",
+          "zh": "the counting numbers",
+          "zhHans": "the counting numbers"
         },
         {
           "en": "all real numbers",
@@ -37877,16 +37876,16 @@
           "zhHans": "all real numbers between 0 and 1"
         }
       ],
-      "answer": "the integers (counting numbers)",
+      "answer": "the counting numbers",
       "acceptedAnswers": [
-        "the integers (counting numbers)"
+        "the counting numbers"
       ],
       "explanation": {
         "en": "Sequences are indexed by n.",
         "zh": "Sequences are indexed by n.",
         "zhHans": "Sequences are indexed by n."
       },
-      "independentAnswer": "the integers (counting numbers)",
+      "independentAnswer": "the counting numbers",
       "independentSolution": "Sequences are indexed by n."
     },
     {

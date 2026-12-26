@@ -84,7 +84,7 @@ export default function Lesson() {
 
       <h2>Every minute counts</h2>
       <p>
-        Between each number are 5 small ticks — one per minute. Reading to the
+        There are 5 one-minute spaces from each number to the next. Reading to the
         minute, and adding or subtracting minutes, lets you answer &ldquo;what
         time will it be?&rdquo; and &ldquo;how long until?&rdquo;
       </p>

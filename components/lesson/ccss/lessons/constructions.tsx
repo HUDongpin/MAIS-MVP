@@ -80,7 +80,7 @@ export default function Lesson() {
       <h2>Why the construction works</h2>
       <p>
         Both arcs use the <em>same radius</em>, so each crossing point is exactly as
-        far from A as from B — it lies on the perpendicular bisector by definition.
+        far from A as from B, so, by the perpendicular bisector theorem, it lies on the perpendicular bisector.
         Two such points determine the line. Stepping a circle&apos;s radius around it
         marks six equally spaced points: an <strong>inscribed regular hexagon</strong>.
       </p>

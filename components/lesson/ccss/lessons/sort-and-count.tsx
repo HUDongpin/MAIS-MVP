@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { MathCheck } from "@/components/lesson/ccss/MathCheck";
 import { Figure } from "@/components/lesson/ccss/Figure";
+import { indexesOfMax, joinNames } from "@/components/lesson/ccss/lessonMath";
 
 type Cat = { name: string; color: string; emoji: string };
 const CATS: Cat[] = [
@@ -19,7 +20,7 @@ export default function Lesson() {
   const [counts, setCounts] = useState([5, 3, 4]); // apples, bananas, grapes
 
   const total = counts.reduce((s, n) => s + n, 0);
-  const maxIdx = counts.indexOf(Math.max(...counts));
+  const most = indexesOfMax(counts);
 
   // build the jumble to display before sorting, honoring current counts
   const jumbleItems = useMemo(() => {
@@ -75,7 +76,12 @@ export default function Lesson() {
 
           {sorted && (
             <p className="m-0 text-center text-lg font-bold">
-              Most of all: <span style={{ color: CATS[maxIdx].color }}>{CATS[maxIdx].emoji} {CATS[maxIdx].name}</span> ({counts[maxIdx]}). Total fruit: {total}.
+              {most.length === 1
+                ? <>Most of all: <span style={{ color: CATS[most[0]].color }}>{CATS[most[0]].emoji} {CATS[most[0]].name}</span> ({counts[most[0]]}).</>
+                : most.length === CATS.length
+                  ? <>All the groups have the same number ({counts[0]} each).</>
+                  : <>Tied for the most: {joinNames(most.map((i) => `${CATS[i].emoji} ${CATS[i].name}`))} ({counts[most[0]]} each).</>}{" "}
+              Total fruit: {total}.
             </p>
           )}
 

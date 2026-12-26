@@ -70,14 +70,17 @@ export default function Lesson() {
       <h2>Ten more, ten less</h2>
       <p>
         Adding ten adds one more rod; the ones do not move. That is why{" "}
-        <strong>10 more than {n}</strong>{" "}is {Math.min(99, n + 10)} and{" "}
-        <strong>10 less</strong>{" "}is {Math.max(0, n - 10)} — quick mental math.
+        <strong>10 more than {n}</strong>{" "}is {n + 10}{" "}
+        {n >= 10
+          ? <>and <strong>10 less</strong>{" "}is {n - 10} — quick mental math.</>
+          : <>— quick mental math. ({n} has no ten to take away yet.)</>}{" "}
+        {n >= 90 && <>Here the tens go from 9 to 10, and ten tens make <strong>one hundred</strong>.</>}
       </p>
 
       <MathCheck>
         <p>
           A two-digit number is <strong>some tens and some ones</strong>{" "}
-          (1.NBT.B.2): {n} is {tens} tens and {ones} ones. Because the ones never
+          (1.NBT.B.2): {n} is {tens} {tens === 1 ? "ten" : "tens"} and {ones} {ones === 1 ? "one" : "ones"}. Because the ones never
           change, you can find <strong>10 more or 10 less</strong>{" "}in your head by
           just changing the tens digit (1.NBT.C.5).
         </p>

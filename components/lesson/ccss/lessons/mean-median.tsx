@@ -4,6 +4,7 @@ import { useState } from "react";
 import { MathCheck } from "@/components/lesson/ccss/MathCheck";
 import { Figure } from "@/components/lesson/ccss/Figure";
 import { FigureScroll } from "@/components/lesson/ccss/FigureScroll";
+import { roundTo } from "@/components/lesson/ccss/lessonMath";
 
 const MAXV = 10;
 const PAD = 24;
@@ -63,7 +64,7 @@ export default function Lesson() {
             <Fact label="Mean" value={mean.toFixed(1)} color={MEAN} />
             <Fact label="Median" value={`${median}`} color={MED} />
             <Fact label="Range" value={`${range}`} />
-            <Fact label="MAD" value={mad.toFixed(1)} />
+            <Fact label="MAD" value={`${roundTo(mad, 2)}`} />
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-3">
@@ -78,7 +79,7 @@ export default function Lesson() {
       <p>
         The mean {mean.toFixed(1)} balances the data; the median {median} sits in
         the middle. The range {range} and the mean absolute deviation (MAD){" "}
-        {mad.toFixed(1)} measure how spread out the values are — bigger means more
+        {roundTo(mad, 2)} measure how spread out the values are — bigger means more
         variable.
       </p>
 
@@ -88,7 +89,7 @@ export default function Lesson() {
           typical value, while a <strong>measure of variability</strong>{" "}(range,
           IQR, or MAD) describes how spread out the data is (6.SP.A.3). Summarizing
           a data set means reporting both (6.SP.B.5): here mean = {mean.toFixed(1)},
-          median = {median}, range = {range}, MAD = {mad.toFixed(1)}.
+          median = {median}, range = {range}, MAD = {roundTo(mad, 2)}.
         </p>
       </MathCheck>
     </div>

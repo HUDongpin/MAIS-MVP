@@ -3,9 +3,11 @@
 import { useState } from "react";
 import { MathCheck } from "@/components/lesson/ccss/MathCheck";
 import { Figure } from "@/components/lesson/ccss/Figure";
+import { roundTo } from "@/components/lesson/ccss/lessonMath";
 
 const ACCENT = "var(--band-high)";
-const r2 = (n: number) => Math.round(n * 100) / 100;
+// Every probability is a multiple of 1/8, so three decimals are always exact.
+const r3 = (n: number) => roundTo(n, 3);
 
 export default function Lesson() {
   // spinner: values with probabilities
@@ -13,7 +15,7 @@ export default function Lesson() {
   const probs = [1, 2, 3, 2]; // weights out of 8
   const totalW = probs.reduce((a, b) => a + b, 0);
 
-  const ev = r2(values.reduce((s, v, i) => s + v * (probs[i] / totalW), 0));
+  const ev = r3(values.reduce((s, v, i) => s + v * (probs[i] / totalW), 0));
 
   const setVal = (i: number, d: number) => setValues((vs) => vs.map((v, vi) => (vi === i ? v + d : v)));
 
@@ -39,7 +41,7 @@ export default function Lesson() {
                     <button type="button" onClick={() => setVal(i, 1)} className="ml-1 text-xs font-bold text-[var(--ink-faint)]">+</button>
                   </td>
                   <td className="px-3 py-1">{probs[i]}/{totalW}</td>
-                  <td className="px-3 py-1" style={{ color: ACCENT }}>{r2(v * probs[i] / totalW)}</td>
+                  <td className="px-3 py-1" style={{ color: ACCENT }}>{r3(v * probs[i] / totalW)}</td>
                 </tr>
               ))}
             </tbody>

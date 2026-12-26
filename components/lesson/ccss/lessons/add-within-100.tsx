@@ -24,13 +24,26 @@ function Blocks({ tens, ones, extraTens = 0, extraOnes = 0 }: { tens: number; on
   );
 }
 
+/** The largest amount that keeps the result between 0 and 99. */
+export function maxAmount(mode: Mode, base: number): number {
+  if (mode === "ones") return 9;
+  const tens = Math.floor(base / 10);
+  return Math.min(5, mode === "tens" ? 9 - tens : tens);
+}
+
 export default function Lesson() {
   const [base, setBase] = useState(34);
   const [amt, setAmt] = useState(7);
   const [mode, setMode] = useState<Mode>("ones");
 
+  // The controls keep every sum within 99 and every difference at 0 or more,
+  // so the answer shown is always the true answer.
+  const maxAmt = maxAmount(mode, base);
+  const changeBase = (v: number) => { setBase(v); setAmt((n) => Math.min(n, maxAmount(mode, v))); };
+  const changeMode = (m: Mode) => { setMode(m); setAmt((n) => Math.min(n, maxAmount(m, base))); };
+
   const delta = mode === "ones" ? amt : mode === "tens" ? amt * 10 : -amt * 10;
-  const result = Math.max(0, Math.min(99, base + delta));
+  const result = base + delta;
   const carry = mode === "ones" && (base % 10) + amt >= 10;
 
   const baseTens = Math.floor(base / 10), baseOnes = base % 10;
@@ -43,11 +56,11 @@ export default function Lesson() {
         <strong>ten</strong>.
       </p>
 
-      <Figure caption="Purple blocks are what you add or take away. Watch the tens and ones.">
+      <Figure caption="Blue blocks are what you add. Watch the tens and ones.">
         <div className="flex flex-col items-center gap-6">
           <div className="flex flex-wrap justify-center gap-2">
             {([["ones", "+ ones"], ["tens", "+ tens"], ["subtens", "− tens"]] as [Mode, string][]).map(([m, lbl]) => (
-              <button key={m} type="button" onClick={() => setMode(m)} className="rounded-lg border px-3 py-1.5 text-sm font-bold" style={mode === m ? { background: ADDC, color: "white", borderColor: ADDC } : { borderColor: "var(--line)", color: "var(--ink-soft)" }}>{lbl}</button>
+              <button key={m} type="button" onClick={() => changeMode(m)} className="rounded-lg border px-3 py-1.5 text-sm font-bold" style={mode === m ? { background: ADDC, color: "white", borderColor: ADDC } : { borderColor: "var(--line)", color: "var(--ink-soft)" }}>{lbl}</button>
             ))}
           </div>
 
@@ -70,8 +83,8 @@ export default function Lesson() {
           )}
 
           <div className="flex flex-wrap items-center justify-center gap-6">
-            <Stepper label="Start number" value={base} min={10} max={89} onChange={setBase} />
-            <Stepper label={mode === "ones" ? "ones to add" : "tens"} value={amt} min={1} max={mode === "ones" ? 9 : 5} onChange={setAmt} />
+            <Stepper label="Start number" value={base} min={10} max={89} onChange={changeBase} />
+            <Stepper label={mode === "ones" ? "ones to add" : "tens"} value={amt} min={1} max={maxAmt} onChange={setAmt} />
           </div>
         </div>
       </Figure>
@@ -79,9 +92,9 @@ export default function Lesson() {
       <h2>Line up tens with tens</h2>
       <p>
         {mode === "subtens"
-          ? `Taking away ${amt} tens removes ${amt} rods: ${base} − ${amt * 10} = ${result}.`
+          ? `Taking away ${amt} ${amt === 1 ? "ten removes 1 rod" : `tens removes ${amt} rods`}: ${base} − ${amt * 10} = ${result}.`
           : mode === "tens"
-            ? `Adding ${amt} tens adds ${amt} rods, and the ones stay put: ${result}.`
+            ? `Adding ${amt} ${amt === 1 ? "ten adds 1 rod" : `tens adds ${amt} rods`}, and the ones stay put: ${result}.`
             : `Add the ones together${carry ? ", and if you reach ten, make a new ten" : ""}: ${result}.`}
       </p>
 

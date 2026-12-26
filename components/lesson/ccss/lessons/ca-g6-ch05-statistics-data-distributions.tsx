@@ -152,7 +152,7 @@ export default function Lesson() {
 
           <div className="grid grid-cols-3 gap-3 text-center">
             <Fact label="Median (center)" value={`${med}`} color={MED_C} />
-            <Fact label="Mean (center)" value={fmt(mu)} color={MEAN_C} />
+            <Fact label="Mean (center)" value={approx(mu)} color={MEAN_C} />
             <Fact label="Range (variability)" value={`${range}`} />
           </div>
           <p className="m-0 max-w-md text-center text-[15px] text-[var(--ink-soft)]">{shapeNote(spacing, shape, med, mu)}</p>

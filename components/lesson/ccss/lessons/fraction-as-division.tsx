@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { MathCheck } from "@/components/lesson/ccss/MathCheck";
 import { Figure } from "@/components/lesson/ccss/Figure";
+import { equalsText, isExactTo, roundTo } from "@/components/lesson/ccss/lessonMath";
 
 const SHARE = "var(--band-upper)";
 const BARW = 220;
@@ -11,7 +12,6 @@ export default function Lesson() {
   const [a, setA] = useState(3); // things to share
   const [b, setB] = useState(4); // people
 
-  const decimal = +(a / b).toFixed(3);
 
   return (
     <div className="prose-lesson max-w-none">
@@ -39,7 +39,7 @@ export default function Lesson() {
           </div>
 
           <div className="text-center">
-            <div className="font-mono text-2xl font-black">{a} ÷ {b} = <span style={{ color: SHARE }}>{a}/{b}</span> = {decimal}</div>
+            <div className="font-mono text-2xl font-black">{a} ÷ {b} = <span style={{ color: SHARE }}>{a}/{b}</span> {equalsText(a / b, 3)}</div>
             <p className="mt-1 text-[15px] text-[var(--ink-soft)]">
               Each friend gets one piece from each of the {a} cookies — that is {a} pieces of size 1/{b}, or {a}/{b} of a cookie.
             </p>
@@ -56,7 +56,7 @@ export default function Lesson() {
       <p>
         This is why <strong>a/b = a ÷ b</strong>. Whether you think &ldquo;{a}{" "}
         cut into {b} equal shares&rdquo; or &ldquo;{a} divided by {b},&rdquo; the
-        answer is the same fraction, {a}/{b} — which equals the decimal {decimal}.
+        answer is the same fraction, {a}/{b} — which {isExactTo(a / b, 3) ? "equals the decimal" : "as a decimal is about"} {roundTo(a / b, 3)}.
       </p>
 
       <MathCheck>

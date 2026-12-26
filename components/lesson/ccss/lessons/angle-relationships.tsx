@@ -21,6 +21,8 @@ const REL: Record<Rel, { name: string; total: number; verb: string }> = {
   vert: { name: "Vertical", total: 0, verb: "are equal" },
 };
 
+export const maxAngle = (rel: Rel) => (rel === "supp" ? 160 : 80);
+
 export default function Lesson() {
   const [rel, setRel] = useState<Rel>("supp");
   const [a, setA] = useState(50);
@@ -40,7 +42,7 @@ export default function Lesson() {
         <div className="flex flex-col items-center gap-6">
           <div className="flex max-w-full flex-wrap items-center justify-center gap-2">
             {(Object.keys(REL) as Rel[]).map((rk) => (
-              <button key={rk} type="button" onClick={() => setRel(rk)} className="rounded-lg border px-3 py-1.5 text-sm font-bold" style={rel === rk ? { background: B, color: "white", borderColor: B } : { borderColor: "var(--line)", color: "var(--ink-soft)" }}>{REL[rk].name}</button>
+              <button key={rk} type="button" onClick={() => { setRel(rk); setA((v) => Math.min(v, maxAngle(rk))); }} className="rounded-lg border px-3 py-1.5 text-sm font-bold" style={rel === rk ? { background: B, color: "white", borderColor: B } : { borderColor: "var(--line)", color: "var(--ink-soft)" }}>{REL[rk].name}</button>
             ))}
           </div>
 
@@ -65,9 +67,9 @@ export default function Lesson() {
             {rel === "vert" && (
               <g>
                 <line x1={pt(a).x} y1={pt(a).y} x2={pt(a + 180).x} y2={pt(a + 180).y} stroke="var(--ink)" strokeWidth={2.5} />
-                <line x1={pt(-30).x} y1={pt(-30).y} x2={pt(150).x} y2={pt(150).y} stroke="var(--ink)" strokeWidth={2.5} />
-                <text x={pt((a - 30) / 2 + 15, 45).x} y={pt((a - 30) / 2 + 15, 45).y} fontSize={12} fontWeight={800} fill={A}>{a}°</text>
-                <text x={pt(a + 180 + 30, 45).x} y={pt(a + 180 + 30, 45).y} fontSize={12} fontWeight={800} fill={B}>{a}°</text>
+                <line x1={pt(0).x} y1={pt(0).y} x2={pt(180).x} y2={pt(180).y} stroke="var(--ink)" strokeWidth={2.5} />
+                <text x={pt(a / 2, 60).x} y={pt(a / 2, 60).y + 4} fontSize={12} fontWeight={800} fill={A}>{a}°</text>
+                <text textAnchor="end" x={pt(180 + a / 2, 60).x + 10} y={pt(180 + a / 2, 60).y + 4} fontSize={12} fontWeight={800} fill={B}>{a}°</text>
               </g>
             )}
           </svg>
@@ -83,7 +85,7 @@ export default function Lesson() {
 
           <div className="flex flex-col items-center gap-1">
             <span className="text-xs font-semibold uppercase tracking-wide text-[var(--ink-faint)]">known angle: {a}°</span>
-            <input type="range" min={20} max={rel === "comp" ? 80 : rel === "vert" ? 80 : 160} step={5} value={a} onChange={(e) => setA(Number(e.target.value))} className="w-56 accent-[var(--band-upper)]" aria-label="known angle" />
+            <input type="range" min={20} max={maxAngle(rel)} step={5} value={a} onChange={(e) => setA(Number(e.target.value))} className="w-56 accent-[var(--band-upper)]" aria-label="known angle" />
           </div>
         </div>
       </Figure>

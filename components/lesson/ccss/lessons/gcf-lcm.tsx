@@ -17,6 +17,13 @@ function gcd(a: number, b: number): number {
   return b === 0 ? a : gcd(b, a % b);
 }
 
+/** The first six multiples of n, or the first five, a gap (null), and the LCM when it lies further on. */
+export function multiplesTo(n: number, lcm: number): (number | null)[] {
+  const firstSix = Array.from({ length: 6 }, (_, i) => n * (i + 1));
+  if (firstSix.includes(lcm)) return firstSix;
+  return lcm === n * 7 ? [...firstSix, lcm] : [...firstSix.slice(0, 5), null, lcm];
+}
+
 export default function Lesson() {
   const [a, setA] = useState(12);
   const [b, setB] = useState(18);
@@ -25,8 +32,8 @@ export default function Lesson() {
   const fa = factors(a), fb = factors(b);
   const g = gcd(a, b);
   const lcm = (a * b) / g;
-  const multA = Array.from({ length: 6 }, (_, i) => a * (i + 1));
-  const multB = Array.from({ length: 6 }, (_, i) => b * (i + 1));
+  const multA = multiplesTo(a, lcm);
+  const multB = multiplesTo(b, lcm);
 
   return (
     <div className="prose-lesson max-w-none">
@@ -83,11 +90,13 @@ export default function Lesson() {
   );
 }
 
-function Row({ label, nums, color, highlight }: { label: string; nums: number[]; color: string; highlight: (n: number) => boolean }) {
+function Row({ label, nums, color, highlight }: { label: string; nums: (number | null)[]; color: string; highlight: (n: number) => boolean }) {
   return (
     <div className="flex flex-wrap items-center gap-2">
       <span className="w-28 shrink-0 text-right text-xs font-bold" style={{ color }}>{label}:</span>
-      {nums.map((n) => (
+      {nums.map((n) => n === null ? (
+        <span key="gap" className="px-1 font-mono text-sm font-bold text-[var(--ink-faint)]">…</span>
+      ) : (
         <span key={n} className="grid h-8 min-w-8 place-items-center rounded px-1.5 font-mono text-sm font-bold" style={{ background: highlight(n) ? "var(--band-high)" : "var(--surface-2)", color: highlight(n) ? "white" : "var(--ink-soft)" }}>{n}</span>
       ))}
     </div>

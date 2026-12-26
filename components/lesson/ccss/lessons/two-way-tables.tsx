@@ -11,9 +11,11 @@ export default function Lesson() {
   const [g, setG] = useState([[18, 6], [7, 9]]); // [pet][movie]
 
   const rowTot = g.map((r) => r[0] + r[1]);
-  const pctPetYes = Math.round((g[0][0] / rowTot[0]) * 100);
-  const pctPetNo = Math.round((g[1][0] / rowTot[1]) * 100);
-  const association = Math.abs(pctPetYes - pctPetNo) >= 15;
+  const hasData = rowTot[0] > 0 && rowTot[1] > 0;
+  const pct = (i: number) => (rowTot[i] > 0 ? Math.round((g[i][0] / rowTot[i]) * 100) : null);
+  const pctPetYes = pct(0), pctPetNo = pct(1);
+  const gap = hasData ? (g[0][0] / rowTot[0] - g[1][0] / rowTot[1]) * 100 : 0;
+  const association = Math.abs(gap) >= 15;
 
   const set = (i: number, j: number, d: number) => setG((prev) => prev.map((r, ri) => r.map((v, ci) => (ri === i && ci === j ? Math.max(0, v + d) : v))));
 
@@ -52,15 +54,17 @@ export default function Lesson() {
                     </td>
                   ))}
                   <td className="p-2 font-bold text-[var(--ink-soft)]">{rowTot[i]}</td>
-                  <td className="p-2 font-black" style={{ color: ACCENT }}>{i === 0 ? pctPetYes : pctPetNo}%</td>
+                  <td className="p-2 font-black" style={{ color: ACCENT }}>{pct(i) === null ? "—" : `${pct(i)}%`}</td>
                 </tr>
               ))}
             </tbody>
           </table>
 
           <div className="rounded-xl px-5 py-2 text-center text-[15px] font-bold" style={{ color: association ? ACCENT : "var(--ink-soft)" }}>
-            {association
-              ? `Association! Pet owners like animal movies (${pctPetYes}%) much more than non-owners (${pctPetNo}%).`
+            {!hasData
+              ? "Each row needs at least one person before the percentages can be compared."
+              : association
+              ? `Association! Pet owners like animal movies (${pctPetYes}%) much ${gap > 0 ? "more" : "less"} than non-owners (${pctPetNo}%).`
               : `Little association — the two groups like movies at similar rates (${pctPetYes}% vs ${pctPetNo}%).`}
           </div>
         </div>
@@ -69,8 +73,8 @@ export default function Lesson() {
       <h2>Compare the percentages</h2>
       <p>
         Raw counts can mislead when group sizes differ, so convert to relative
-        frequencies within each row: {pctPetYes}% of pet owners like animal movies
-        versus {pctPetNo}% of non-owners. A big gap signals the two categories are
+        frequencies within each row{hasData && <>: {pctPetYes}% of pet owners like animal movies
+        versus {pctPetNo}% of non-owners</>}. A big gap signals the two categories are
         related.
       </p>
 
