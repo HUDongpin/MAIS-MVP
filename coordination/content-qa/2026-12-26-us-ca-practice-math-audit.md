@@ -54,11 +54,39 @@ No stored answer was wrong.
 
 ## Open items
 
-- **Fixed in PR 338, not here:** `compose-2d-q02`, `shape-hierarchy-q03`, `circle-pi-q02`, `function-notation-q03`. They stay wrong until that PR merges. The two branches merge without conflicts.
-- **Independent re-review:** 15 textbook items changed. Review digests were not re-signed. Audits that already failed on `main` for stale digests still fail; no audit that passed now fails.
+- **Independent re-review:** 20 textbook items changed. Review digests were not re-signed. `audit-us-ca-ccss-textbook-k5-independent.mjs` passes on `main` and now reports three unreviewed items: `compose-2d-q02`, `shape-hierarchy-q03`, `compare-decimals-q03`. The other digest audits already failed on `main`.
+- **Do not re-run `build-ccss-practice-pack.mjs` as is.** Its source lacks the nine reviewed data displays, so it overwrites them with older text.
 - **Not changed (style, not math):** "1x", "(x − 0)", "1 units", repeated equalities such as "1/9 = 1/9", and very short explanations.
 - **Chapter checks:** all 105 answers are correct. Two explanations in `ccss-textbook-claude-v1` write "=" for a rounded value (8.33, 4.33). Left alone because the CA004 review covers that file's lessons.
 
 ## Regression test
 
 `components/practice/californiaPracticeMath.test.ts` checks the whole live bank: explanation arithmetic, one correct option, prices, option case and dot cards. Four of its five tests fail on the old code; the fifth (one correct option) already held.
+
+## Second pass (2026-12-26): remaining errors and graphs
+
+### Math
+
+A separately written solver re-solved all 1,500 generated questions from their prompts: no mismatch, and no two options with the same value. All 810 textbook items were read again.
+
+| Item | Error → fix |
+|---|---|
+| compare-decimals-q03 | "To compare decimals, look at the tenths first" is false for 1.2 and 0.9 → limited to equal whole-number parts |
+| compose-2d-q02, shape-hierarchy-q03 | A second option was also correct → replaced, with the same text as PR 338 |
+| circle-pi-q02 | Stored answer 31 for 31.4 → 31.4, same as PR 338 |
+| function-notation-q03 | "The integers (counting numbers)" → the counting numbers, same as PR 338 |
+
+### Graphs
+
+Before: 9 of 2,310 questions had a figure. Now: 1,347 (896 generated, 451 textbook). The 359 textbook questions without one were listed and read again; they are arithmetic, algebra steps, vocabulary, or questions where the figure would be the answer. The 604 generated questions without one were grouped by template and judged the same way: equations, conversions, function values, discriminants, logarithms and probability or statistics facts.
+
+- **Rule:** a question gets a figure when it is about a shape, angle, coordinates, graph, plotted data, number-line position, clock, or a counting or fraction model. Plain arithmetic, algebraic manipulation and vocabulary do not.
+- **No answers given away:** unknown measures are drawn as "?". Some graphs, such as a parabola in a vertex question, can be read for the answer, as in class.
+- **Where:** `data/usCaliforniaPracticeGraphs.ts` (what to draw), `lib/figureScenes.ts` (how), and a new validated `scene` figure kind. The question packs are not used, because they carry review digests.
+- **Scatter plots:** the points are illustrative, but their least-squares line is exactly the line in the question.
+
+### Checks
+
+- `components/practice/californiaPracticeGraphs.test.ts` measures the finished drawings and compares them with the prompts: curves, points, angles, side ratios, scale factors, data values, clock hands.
+- Every textbook figure and up to three per generated template were viewed in light mode, and a sample in dark mode. The production build passes.
+- In the running app, on the final state: the API returned all 2,310 questions with the expected figure, and the Practice page rendered 195 different questions (15 per grade, desktop and phone widths) correctly with no page errors. The demo student is fixed to Grade 1, so other grades were shown by changing the grade in the page's question request. All 64 lesson pages were checked just before the last 104 generated figures were added.

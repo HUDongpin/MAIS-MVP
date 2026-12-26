@@ -15,6 +15,9 @@ import type {
   PlaneFigureQuestionDiagram,
   PlaneFigureSegment,
   QuestionDiagram,
+  SceneElement,
+  SceneQuestionDiagram,
+  SceneTone,
   SolidFigureDimensionLabels,
   SolidFigureQuestionDiagram,
   SolidFigureShape,
@@ -1810,6 +1813,7 @@ function dataDisplayAltText(diagram: DataDisplayQuestionDiagram): LocalizedText 
 }
 
 export function questionDiagramAltText(diagram: QuestionDiagram): LocalizedText {
+  if (diagram.kind === "scene") return diagram.alt;
   if (diagram.kind === "data-display") return dataDisplayAltText(diagram);
   if (diagram.kind === "ten-frame") return tenFrameAltText(diagram);
 
@@ -2371,8 +2375,126 @@ function normalizeDataDisplay(value: Record<string, unknown>): DataDisplayQuesti
   return normalized;
 }
 
+const sceneTones: readonly SceneTone[] = ["main", "muted", "grid", "accent", "red", "blue", "green", "orange", "purple"];
+const maxSceneSize = 400;
+const maxSceneElements = 420;
+const maxScenePathPoints = 400;
+const maxSceneAltLength = 400;
+
+function isSceneTone(value: unknown): value is SceneTone {
+  return sceneTones.includes(value as SceneTone);
+}
+
+function isOptional<T>(value: unknown, check: (candidate: unknown) => candidate is T): value is T | undefined {
+  return typeof value === "undefined" || check(value);
+}
+
+const isSceneStroke = (value: unknown): value is SceneTone | "none" => value === "none" || isSceneTone(value);
+const isSceneWidth = (value: unknown): value is number => readBoundedNumber(value, 0.2, 8) !== null;
+const isBoolean = (value: unknown): value is boolean => typeof value === "boolean";
+const isSceneCoordinate = (value: unknown): value is number => readBoundedNumber(value, -maxSceneSize, 2 * maxSceneSize) !== null;
+
+function isSceneElement(value: unknown): value is SceneElement {
+  if (!isRecord(value)) return false;
+  if (value.type === "path") {
+    return (
+      hasOnlyKeys(value, ["type", "points", "closed", "stroke", "width", "dashed", "arrow", "fill"]) &&
+      Array.isArray(value.points) &&
+      value.points.length >= 2 &&
+      value.points.length <= maxScenePathPoints &&
+      value.points.every((point) => Array.isArray(point) && point.length === 2 && point.every(isSceneCoordinate)) &&
+      isOptional(value.closed, isBoolean) &&
+      isOptional(value.dashed, isBoolean) &&
+      isOptional(value.stroke, isSceneStroke) &&
+      isOptional(value.width, isSceneWidth) &&
+      isOptional(value.fill, isSceneTone) &&
+      (typeof value.arrow === "undefined" || value.arrow === "end" || value.arrow === "both")
+    );
+  }
+  if (value.type === "circle") {
+    const fill = value.fill;
+    return (
+      hasOnlyKeys(value, ["type", "cx", "cy", "r", "stroke", "width", "fill"]) &&
+      isSceneCoordinate(value.cx) &&
+      isSceneCoordinate(value.cy) &&
+      readBoundedNumber(value.r, 0.5, maxSceneSize) !== null &&
+      isOptional(value.stroke, isSceneStroke) &&
+      isOptional(value.width, isSceneWidth) &&
+      (typeof fill === "undefined" ||
+        fill === "open" ||
+        (isRecord(fill) &&
+          hasOnlyKeys(fill, ["tone", "style"]) &&
+          isSceneTone(fill.tone) &&
+          (fill.style === "solid" || fill.style === "soft")))
+    );
+  }
+  return (
+    value.type === "text" &&
+    hasOnlyKeys(value, ["type", "x", "y", "text", "size", "tone", "anchor"]) &&
+    isSceneCoordinate(value.x) &&
+    isSceneCoordinate(value.y) &&
+    readLocalizedLabel(value.text) !== null &&
+    (typeof value.size === "undefined" || readBoundedNumber(value.size, 7, 28) !== null) &&
+    isOptional(value.tone, isSceneTone) &&
+    (typeof value.anchor === "undefined" || ["start", "middle", "end"].includes(value.anchor as string))
+  );
+}
+
+function normalizeScene(value: Record<string, unknown>): SceneQuestionDiagram | undefined {
+  if (!hasOnlyKeys(value, ["kind", "width", "height", "alt", "elements"])) return undefined;
+  const width = readBoundedNumber(value.width, 40, maxSceneSize);
+  const height = readBoundedNumber(value.height, 40, maxSceneSize);
+  const alt = value.alt;
+  if (width === null || height === null || !isRecord(alt) || !hasOnlyKeys(alt, ["en", "zh", "zhHans"])) return undefined;
+  if (![alt.en, alt.zh].every((text) => typeof text === "string" && text.trim() && text.length <= maxSceneAltLength)) return undefined;
+  if (typeof alt.zhHans !== "undefined" && (typeof alt.zhHans !== "string" || alt.zhHans.length > maxSceneAltLength)) return undefined;
+  if (!Array.isArray(value.elements) || !value.elements.length || value.elements.length > maxSceneElements) return undefined;
+  if (!value.elements.every(isSceneElement)) return undefined;
+  return { kind: "scene", width, height, alt: alt as LocalizedText, elements: value.elements };
+}
+
+/** Approximate drawn box of a scene label; the font averages about 0.6em per character. */
+export function sceneTextRect(element: Extract<SceneElement, { type: "text" }>, language: "en" | "zh" = "en"): SvgRect {
+  const size = element.size ?? 11;
+  const width = resolveDiagramText(element.text, language).length * size * 0.6;
+  const anchor = element.anchor ?? "middle";
+  const left = anchor === "middle" ? element.x - width / 2 : anchor === "start" ? element.x : element.x - width;
+  return { left, right: left + width, top: element.y - size * 0.45, bottom: element.y + size * 0.45 };
+}
+
+function sceneIssues(diagram: SceneQuestionDiagram, language: "en" | "zh") {
+  const issues: string[] = [];
+  const bounds: SvgRect = { left: 0, top: 0, right: diagram.width, bottom: diagram.height };
+  const texts: { text: string; rect: SvgRect }[] = [];
+
+  diagram.elements.forEach((element, index) => {
+    if (element.type === "text") {
+      const text = resolveDiagramText(element.text, language);
+      const rect = sceneTextRect(element, language);
+      if (!rectContains(bounds, rect)) issues.push(`scene: label "${text}" leaves the figure`);
+      const clash = texts.find((other) => rectsOverlap(rect, other.rect));
+      if (clash) issues.push(`scene: labels "${clash.text}" and "${text}" overlap`);
+      texts.push({ text, rect });
+      return;
+    }
+    const inside =
+      element.type === "circle"
+        ? rectContains(bounds, {
+            left: element.cx - element.r,
+            right: element.cx + element.r,
+            top: element.cy - element.r,
+            bottom: element.cy + element.r
+          })
+        : element.points.every(([x, y]) => pointInRect({ x, y }, bounds));
+    if (!inside) issues.push(`scene: ${element.type} ${index} leaves the figure`);
+  });
+  return issues;
+}
+
 export function normalizeQuestionDiagram(value: unknown): QuestionDiagram | undefined {
   if (!isRecord(value)) return undefined;
+
+  if (value.kind === "scene") return normalizeScene(value);
 
   if (value.kind === "coordinate-grid") return normalizeCoordinateGrid(value);
   if (value.kind === "plane-figure") return normalizePlaneFigure(value);
@@ -2475,6 +2597,10 @@ export function validateQuestionDiagram(diagram: QuestionDiagram): string[] {
     (value) => resolveDiagramText(value, "en"),
     (value) => resolveDiagramText(value, "zh")
   ];
+
+  if (diagram.kind === "scene") {
+    return Array.from(new Set([...sceneIssues(diagram, "en"), ...sceneIssues(diagram, "zh")]));
+  }
 
   if (diagram.kind === "ten-frame") {
     resolvers.forEach((textFor, index) => {

@@ -5023,14 +5023,14 @@
       },
       {
         "kind": "mc",
-        "prompt": "To compare decimals, look at the ___ place first.",
+        "prompt": "To compare decimals with equal whole-number parts, look at the ___ place first.",
         "choices": [
           "tenths",
           "hundredths",
           "thousandths"
         ],
         "answer": 0,
-        "explanation": "Biggest place first."
+        "explanation": "Tenths are the largest decimal place, so compare them first."
       }
     ],
     "measurement-conversion": [
@@ -6998,9 +6998,9 @@
       },
       {
         "kind": "numeric",
-        "prompt": "A circle has radius 5. Using π ≈ 3.14, the circumference 2πr is about…",
-        "answer": 31,
-        "tolerance": 1,
+        "prompt": "A circle has radius 5. Using π ≈ 3.14, what is the circumference 2πr, to the nearest tenth?",
+        "answer": 31.4,
+        "tolerance": 0.05,
         "explanation": "2 × 3.14 × 5 = 31.4."
       },
       {
@@ -8625,7 +8625,7 @@
         "kind": "mc",
         "prompt": "A sequence is a function whose domain is…",
         "choices": [
-          "the integers (counting numbers)",
+          "the counting numbers",
           "all real numbers",
           "negative numbers"
         ],

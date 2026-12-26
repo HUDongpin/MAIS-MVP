@@ -6,5 +6,5 @@
 - target PR: https://github.com/HUDongpin/MAIS-MVP/pull/340
 - creation date: 2026-12-26
 - expected closeout date: 2027-01-02
-- state: committed; PR 340 open for review
+- state: PR 340 open for review; second pass (remaining math errors, 1,338 new graphs) is on the PR branch, awaiting independent review
 - details: `coordination/content-qa/2026-12-26-us-ca-practice-math-audit.md`
