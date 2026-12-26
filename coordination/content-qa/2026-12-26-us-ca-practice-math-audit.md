@@ -57,7 +57,7 @@ No stored answer was wrong.
 - **Independent re-review:** done for the seven K–5 items that `audit-us-ca-ccss-textbook-k5-independent.mjs` bound to older wording (see "K–5 re-review" below); that audit passes again, 336 of 336. The other digest audits already failed on `main` and were not re-signed.
 - **Do not re-run `build-ccss-practice-pack.mjs` as is.** Its source lacks the nine reviewed data displays, so it overwrites them with older text.
 - **Not changed (style, not math):** "1 units", repeated equalities such as "1/9 = 1/9", and very short explanations.
-- **Chapter checks:** all 105 answers are correct. Two explanations in `ccss-textbook-claude-v1` write "=" for a rounded value (8.33, 4.33). Left alone because the CA004 review covers that file's lessons.
+- **Chapter checks:** all 105 answers are correct. Two explanations in `ccss-textbook-claude-v1` wrote "=" for a rounded value (8.33, 4.33); now "≈". The CA004 records are frozen evidence for PR 308 and were not edited.
 
 ## Regression test
 
@@ -115,3 +115,18 @@ Not acted on: templates it rated optional, parabola and sine graphs that can be 
 At the owner's request, a new AI reviewer derived the answers to the seven changed K–5 items from the prompt, options and diagram only, without stored answers or this record. This is an AI review, not a human one. All seven resolved to one answer, matching the stored answers, and the review ledger holds its answers, reasons and digests: `compose-2d-q02`, `shape-hierarchy-q03`, `compare-decimals-q03`, `flat-shapes-q02`, `compose-shapes-q01`, `scaled-graphs-q01`, `place-value-relationship-q01`.
 
 Notes left open, none of them a math error: `flat-shapes-q02` names its answer in the prompt ("A square … is still a…"); `compare-decimals-q03` has one option that does not fit the sentence; `compose-2d-q02` and `compose-shapes-q01` are true for suitable shapes only, which "can" allows.
+
+## K–5 explanations review (2026-12-26): follow-up PR
+
+`audit-us-ca-ccss-textbook-k5-explanations.mjs` listed 33 items changed since their last sign-off. A new AI reviewer (not a human) derived each answer from the visible question first, then judged the explanation. It found no false equation, approved 23 and rejected 10. After the fixes it derived the answers again and approved all of them. The audit now passes, 336 of 336, and so does the independent answer audit.
+
+| Item | Change |
+|---|---|
+| fluent-within-20-q01, multiplication-fluency-q01, multiply-whole-numbers-q02, multiply-whole-numbers-q03, decimal-operations-q01 | Explanation showed no working → worked calculation |
+| arithmetic-patterns-q01, shape-hierarchy-q03, compose-2d-q02 | Explanation gave no reason, or an unclear one → reason stated |
+| measure-line-plot-q01 | "Every other length has one X" was false for the option 2½ → corrected |
+| two-patterns-graph-q02 | Prompt never said which pattern is x or y; explanation ignored the start at 0 → both stated |
+| count-to-100-q03 | Starting at 0 gives 11, which is an option → "Start at 10" |
+| divide-two-digit-q02 | "Whole number" allowed 21 → "Round to the nearest whole number" |
+
+The reviewer proposed most of the new explanations, so its second approval is not fully independent of the wording. Left alone as minor: symbols a grade early (< in kindergarten, × in Grade 2), and "a partial product" in multiply-whole-numbers-q02 and -q03, which names no larger product.

@@ -2882,7 +2882,7 @@
       },
       {
         "kind": "mc",
-        "prompt": "Counting to 100 by tens — how many numbers do you say?",
+        "prompt": "Start at 10 and count by tens to 100. How many numbers do you say?",
         "choices": [
           "5",
           "10",
@@ -3507,7 +3507,7 @@
           "circle"
         ],
         "answer": 0,
-        "explanation": "Two trapezoids fit together into a hexagon."
+        "explanation": "Two matching trapezoids can join along their long sides. The new shape can have 3 + 3 = 6 sides, a hexagon."
       },
       {
         "kind": "mc",
@@ -3581,7 +3581,7 @@
         "kind": "numeric",
         "prompt": "Doubles: 7 + 7 = ?",
         "answer": 14,
-        "explanation": "A double you can memorize."
+        "explanation": "7 + 7 = 7 + 3 + 4 = 10 + 4 = 14."
       },
       {
         "kind": "numeric",
@@ -4179,7 +4179,7 @@
         "kind": "numeric",
         "prompt": "6 × 7 = ?",
         "answer": 42,
-        "explanation": "A fact to know from memory."
+        "explanation": "5 × 7 = 35, and one more 7 makes 42. So 6 × 7 = 42."
       },
       {
         "kind": "numeric",
@@ -4229,7 +4229,7 @@
           "1"
         ],
         "answer": 0,
-        "explanation": "Ten is one full place."
+        "explanation": "10, 20, 30, 40: a multiple of 10 is all tens and 0 ones, so it ends in 0."
       },
       {
         "kind": "mc",
@@ -5372,14 +5372,14 @@
       },
       {
         "kind": "mc",
-        "prompt": "Pattern 1 adds 1, pattern 2 adds 2 (both from 0). Each y is ___ its x.",
+        "prompt": "Pattern 1 (x) adds 1 and pattern 2 (y) adds 2, both starting at 0. Each y is ___ its x.",
         "choices": [
           "2 times",
           "half of",
           "3 times"
         ],
         "answer": 0,
-        "explanation": "y grows twice as fast as x."
+        "explanation": "Both start at 0, so the pairs are (0, 0), (1, 2), (2, 4), (3, 6). Each y is 2 × x."
       },
       {
         "kind": "mc",
@@ -5507,13 +5507,13 @@
         "kind": "numeric",
         "prompt": "34 × 7 = ?  (a partial product)",
         "answer": 238,
-        "explanation": "The ones partial product."
+        "explanation": "30 × 7 = 210 and 4 × 7 = 28. 210 + 28 = 238."
       },
       {
         "kind": "numeric",
         "prompt": "34 × 20 = ?  (the other partial product)",
         "answer": 680,
-        "explanation": "The tens partial product."
+        "explanation": "34 × 2 = 68, and 68 × 10 = 680."
       }
     ],
     "divide-two-digit": [
@@ -5525,7 +5525,7 @@
       },
       {
         "kind": "numeric",
-        "prompt": "Estimate 432 ÷ 16 by rounding 16 to 20: 432 ÷ 20 ≈ ? (whole number)",
+        "prompt": "Estimate 432 ÷ 16 by rounding 16 to 20: 432 ÷ 20 ≈ ? (Round to the nearest whole number.)",
         "answer": 22,
         "explanation": "432 ÷ 20 = 21.6, which rounds to about 22."
       },
@@ -5542,7 +5542,7 @@
         "prompt": "1.25 + 0.4 = ?",
         "answer": 1.65,
         "tolerance": 0.001,
-        "explanation": "Line up the points."
+        "explanation": "Line up the decimal points: 1.25 + 0.40 = 1.65."
       },
       {
         "kind": "numeric",
@@ -5743,7 +5743,7 @@
           "square"
         ],
         "answer": 0,
-        "explanation": "A rhombus is a special parallelogram."
+        "explanation": "A rhombus has two pairs of parallel sides, so it is always a parallelogram."
       }
     ],
     "volume-unit-cubes": [
