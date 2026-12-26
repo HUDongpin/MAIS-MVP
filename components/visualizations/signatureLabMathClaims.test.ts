@@ -97,6 +97,17 @@ test("displayed equations are true in every state, not only the opening one", ()
   assert.match(bench("EqualShares"), /shade: liveShade/);
 });
 
+test("lesson statements agree with the picture beside them", () => {
+  // "Middle angles fly farthest" sat beside a U-shaped plot with 0 in the middle.
+  assert.match(bench("ScatterPlot"), /\[6, 9\], \[8, 8\], \[10, 5\], \[12, 0\]/);
+  assert.match(bench("PrimeNumbers"), /can hold a prime above \{w\}/); // 2 and 3 are primes too
+  assert.match(bench("Irrational"), /capB\.exact \? `\$\{sp\.sym\} = /); // never 3 < √9
+  assert.doesNotMatch(bench("Decimal"), /LEFT of a whole/); // the 0 in 30 is on the right
+  assert.doesNotMatch(bench("CoordinateMethods"), /a rounding of it/); // 8.5 is 17/2 exactly
+  assert.match(bench("Composition"), /order === 'add-first' \? `\+\$\{b\} · ×\$\{c\}`/);
+  for (const name of ["Fraction", "Ratio", "EquivalentFractions"]) assert.doesNotMatch(bench(name), /1000\) \/ 1000\)? \+ '…'/); // 1/11 is 0.0909…, not 0.091…
+});
+
 test("fraction and root bars drawn by helper components are styled globally", () => {
   // styled-jsx scopes plain selectors to the component that owns the <style>.
   // A helper such as Frac never received them, so x²/25 rendered as "x²25".

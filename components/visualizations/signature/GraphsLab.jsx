@@ -1052,7 +1052,7 @@ export default function GraphsLab() {
         `The most common is ${modeNames}. ` +
         (focusCat
           ? `${focusCat.name} has ${counts[focus]} students — a bar of length ${counts[focus]}, ` +
-            `${fmtIcons(counts[focus], KEY)} icons, and a ${fmtRatio(counts[focus] * 360, total).text}-degree slice.`
+            `${fmtIcons(counts[focus], KEY)} icons, and a slice of ${fmtRatio(counts[focus] * 360, total).approx ? 'about ' : ''}${fmtRatio(counts[focus] * 360, total).text} degrees.`
           : '');
 
   return (

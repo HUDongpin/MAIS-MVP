@@ -583,7 +583,7 @@ export default function PatternsLab() {
 
   const spoken = solo
     ? `Machine A, start ${startA} add ${a}: ${rows.map(([A]) => A).join(', ')}.`
-    : `After ${n} cranks the pairs are ${rows.map(([A, B]) => `(${A}, ${B})`).join(' ')}.${calibrated ? ' Calibrated.' : ''}`;
+    : `After ${n} crank${n === 1 ? '' : 's'} the pairs are ${rows.map(([A, B]) => `(${A}, ${B})`).join(' ')}.${calibrated ? ' Calibrated.' : ''}`;
 
   return (
     <div className="palab">

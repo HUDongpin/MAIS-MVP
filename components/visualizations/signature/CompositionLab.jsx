@@ -482,7 +482,7 @@ export default function CompositionLab() {
           <div className="stage-head">
             <p className="equation">{headline}</p>
             <p className="equation-sub mono">
-              ×{c} · +{b} · x={x} · out={chain.out}
+              x={x} · {order === 'add-first' ? `+${b} · ×${c}` : `×${c} · +${b}`} · out={chain.out}
             </p>
           </div>
           <div className="stage" ref={stageRef}>

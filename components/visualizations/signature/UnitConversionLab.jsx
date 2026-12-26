@@ -729,7 +729,7 @@ export default function UnitConversionLab() {
   const canNext = step < STEPS.length - 1 && (!hasQuestion || answered);
 
   const spoken =
-    `A double number line shows one length two ways. On the top ruler it reads ` +
+    `A double number line shows one amount two ways. On the top ruler it reads ` +
     `${bigReadingWords(whole, part, fam)}. On the bottom ruler it reads ` +
     `${plu(total, fam.smallOne, fam.smallMany)}. ` +
     `The conversion factor is 1 ${fam.bigOne} equals ${fam.F} ${fam.smallMany}. ` +

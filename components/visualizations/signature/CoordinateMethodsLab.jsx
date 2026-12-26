@@ -249,7 +249,7 @@ const STEPS = [
     focus: 'area',
     unlock: 2,
     body:
-      'A tilted triangle cannot be measured by counting unit squares — no whole square fits. But the ' +
+      'A tilted triangle cannot be measured by counting unit squares — the slanted sides cut through them. But the ' +
       'corners are numbers, and the SHOELACE SUM turns them straight into twice the area: multiply ' +
       'across the pairs, subtract back, take the size. The area is exact, in halves.',
     q: 'Why is a lattice polygon’s area always a whole number of halves?',
@@ -261,8 +261,8 @@ const STEPS = [
     answer: 0,
     feedback:
       'Every term xᵢ·yᵢ₊₁ − xᵢ₊₁·yᵢ is a product of integers, so the whole sum is an integer — and the ' +
-      'area is half of it. That is why the readout says 17/2 and not 8.5: the fraction is the exact ' +
-      'answer, and the decimal is a rounding of it.',
+      'area is half of it. That is why the readout says 17/2: a whole number over 2, which ' +
+      'is exactly 8.5.',
   },
   {
     title: 'The surveyor’s stamp',

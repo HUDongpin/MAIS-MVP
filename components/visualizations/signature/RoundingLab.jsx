@@ -384,7 +384,7 @@ const STEPS = [
     body:
       'Your turn. Build a number with the dials so it rounds to the TARGET shown, using the place ' +
       'given. Remember the winning zone: for the nearest ten, everything from 5 below the target ' +
-      'to 4 above it rounds to the target. Land anywhere in the gold zone for CALIBRATED. Press ' +
+      'up to, but not including, 5 above it rounds to the target. Land anywhere in the gold zone for CALIBRATED. Press ' +
       '“New target” for another.',
     calib: true,
   },

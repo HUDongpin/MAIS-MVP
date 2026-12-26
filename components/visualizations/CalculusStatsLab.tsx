@@ -264,7 +264,7 @@ export function CalculusStatsLab({ topicId = "calculus" }: { topicId?: string })
                 strokeWidth="2"
               />
               <text x="56" y="58" fill={vizTheme.text} className="text-lg font-bold">
-                f'({formatNumber(tangentX, 1)}) = {formatNumber(slope, 2)}
+                f'({formatNumber(tangentX, 1)}) {relationAndNumber(slope)}
               </text>
             </>
           ) : (

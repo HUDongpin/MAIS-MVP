@@ -533,8 +533,8 @@ export default function ProportionalLab() {
   /* accessibility — the spoken summary for screen readers */
   const spoken = calib
     ? `The stamp: a hidden four-row ledger. Verdict ${verdictPick ?? 'unruled'}; k ${kPick ?? 'unruled'}. ${calibrated ? 'Calibrated.' : ''}`
-    : `${M.story}. At x = ${walkX}, y = ${fracText(yOf(M, frac(Math.max(walkX, 1))))}; ${
-        isProp(M) ? `y over x is always ${fracText(M.k)}` : 'y over x drifts — not proportional'
+    : `${M.story}. At x = ${walkX}, y = ${fracText(yOf(M, frac(walkX)))}; ${
+        isProp(M) ? `away from x = 0, y over x is always ${fracText(M.k)}` : 'y over x drifts — not proportional'
       }.`;
 
   return (

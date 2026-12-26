@@ -274,7 +274,7 @@ const STEPS = [
     feedback:
       '0.3 = 0.30. Three tenths and thirty hundredths shade exactly the same part of the ' +
       'whole. Adding a zero to the RIGHT of a decimal does not change its value — it just ' +
-      'renames the same amount in a smaller unit. (Adding a zero on the LEFT of a whole ' +
+      'renames the same amount in a smaller unit. (Adding a zero to the right end of a WHOLE ' +
       'number is different — 30 ≠ 3.)',
   },
   {

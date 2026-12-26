@@ -935,7 +935,7 @@ export default function AreaLab() {
               <span className="fact-v mono">{trim(h)}</span>
             </div>
             <div className="fact">
-              <span className="fact-k">Area</span>
+              <span className="fact-k">{diagonal ? 'Area of one triangle' : 'Area'}</span>
               <span className="fact-v mono accent">
                 {diagonal ? `${trim((w * h) / 2)} (½·b·h)` : trim(w * h)}
               </span>

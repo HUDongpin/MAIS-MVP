@@ -360,10 +360,12 @@ function SystemHead({ m1, b1, m2, b2, sys, showSolution }) {
 }
 
 /* spoken description for screen readers */
+const spokenLine = (m, b) =>
+  lineEqStr(m, b).replace(`= ${MINUS}`, '= negative ').replace(` ${MINUS} `, ' minus ');
 function spokenText(m1, b1, m2, b2, sys, calib) {
   const base =
-    `System of two lines. Line 1, ${lineEqStr(m1, b1).replace(MINUS, 'negative ')}. ` +
-    `Line 2, ${lineEqStr(m2, b2).replace(MINUS, 'negative ')}. `;
+    `System of two lines. Line 1, ${spokenLine(m1, b1)}. ` +
+    `Line 2, ${spokenLine(m2, b2)}. `;
   if (calib) return base + 'Find the point that lies on both lines.';
   if (sys.type === 'parallel') return base + 'The lines are parallel, so there is no solution.';
   if (sys.type === 'coincident') return base + 'The lines are identical, so there are infinitely many solutions.';

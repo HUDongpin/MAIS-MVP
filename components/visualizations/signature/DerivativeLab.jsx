@@ -876,11 +876,11 @@ export default function DerivativeLab() {
             </div>
             <div className="fact">
               <span className="fact-k">Avg rate (a→a+h)</span>
-              <span className="fact-v mono">{step >= SECANT_STEP ? trim(slopeAvg) : '— unlock h'}</span>
+              <span className="fact-v mono">{step >= SECANT_STEP ? `${rel(slopeAvg)} ${trim(slopeAvg)}` : '— unlock h'}</span>
             </div>
             <div className="fact">
               <span className="fact-k">Tangent slope f&#8242;(a)</span>
-              <span className="fact-v mono">{trim(slopeInstant)}</span>
+              <span className="fact-v mono">{rel(slopeInstant)} {trim(slopeInstant)}</span>
             </div>
             <div className="fact">
               <span className="fact-k">At P the curve is</span>

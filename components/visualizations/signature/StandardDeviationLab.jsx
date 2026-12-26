@@ -823,7 +823,7 @@ export default function StandardDeviationLab() {
           ctx.font = '700 11px ui-monospace, "SF Mono", Menlo, monospace';
           ctx.textAlign = 'right';
           ctx.textBaseline = 'bottom';
-          ctx.fillText('σ = ' + Sc.sigmaText, Wd - padR, sigmaY - 3);
+          ctx.fillText('σ ' + (Sc.sigmaText.startsWith('≈') ? '' : '= ') + Sc.sigmaText, Wd - padR, sigmaY - 3);
           ctx.restore();
         }
 

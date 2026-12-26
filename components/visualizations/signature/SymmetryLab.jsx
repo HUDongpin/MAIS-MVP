@@ -535,7 +535,7 @@ export default function SymmetryLab() {
     ? `The axis census: surveying a ${fig.label}. ${claimed.length} mirror lines claimed. ${
         declared == null ? 'No count declared yet.' : `Declared ${declared}.`
       } ${calibrated ? 'Calibrated.' : ''}`
-    : `A ${fig.label} with the candidate mirror at ${phi} degrees: ${
+    : `${/^[aeiou]/i.test(fig.label) ? 'An' : 'A'} ${fig.label} with the candidate mirror at ${phi} degrees: ${
         hit ? 'the reflection lands exactly on the figure.' : 'the reflection misses.'
       } ${claimed.length} mirror lines claimed so far.`;
 

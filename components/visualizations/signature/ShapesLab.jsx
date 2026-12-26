@@ -1150,7 +1150,7 @@ export default function ShapesLab() {
                 the numbered dots than read out of a table. */}
             <canvas
               ref={canvasRef}
-              aria-label={`A ${nm.name}${nm.specific ? `, ${nm.specific}` : ''}, drawn with ${nSides === 0 ? 'no straight sides' : `${nSides} straight sides`} and ${nCorners} corners, turned ${st.turn} degrees. ${nm.note}`}
+              aria-label={`${/^not /.test(nm.name) ? 'This is' : /^[aeiou]/i.test(nm.name) ? 'An' : 'A'} ${nm.name}${nm.specific ? `, ${nm.specific}` : ''}, drawn with ${nSides === 0 ? 'no straight sides' : `${nSides} straight sides`} and ${nCorners} corners, turned ${st.turn} degrees. ${nm.note}`}
             />
           </div>
 

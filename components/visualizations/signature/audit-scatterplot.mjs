@@ -80,7 +80,7 @@ check(assocOf(DATA.bounce.pts) === 'nonlinear', 'bounce: and yet a perfect arch 
 {
   const q = quadraticThrough(DATA.bounce.pts);
   check(q && q.aNum !== 0, 'bounce: a genuine quadratic passes through every dot');
-  for (const [x, y] of DATA.bounce.pts) check(4 * y === (x - 6) * (x - 6), 'bounce: y = (x−6)²/4 exactly');
+  for (const [x, y] of DATA.bounce.pts) check(4 * y === 36 - (x - 6) * (x - 6), 'bounce: y = 9 − (x−6)²/4 exactly, highest in the middle');
 }
 /* THE BLIND RUGS: shuffled is a true permutation of study, with zero trend */
 check(multiset(DATA.study.pts.map(([x]) => x)) === multiset(DATA.shuffled.pts.map(([x]) => x)), 'shuffle: x-rug identical');
@@ -101,7 +101,8 @@ for (const [name, pts] of allSets) {
   check(outliersOf(pts).join(',') === expected.join(','), `${name}: outlier rule agrees with first principles`);
 }
 check(outliersOf(DATA.teams.pts).length === 1, 'teams: exactly one visitor');
-check(DATA.teams.pts[outliersOf(DATA.teams.pts)[0]].join(',') === '3,11', 'teams: the visitor is (3,11)');
+check(DATA.teams.pts[outliersOf(DATA.teams.pts)[0]].join(',') === '3,9', 'teams: the visitor is (3,9)');
+check(DATA.teams.pts.filter(([, y]) => y === 9).length > 1 && Math.max(...DATA.teams.pts.map(([, y]) => y)) > 9, 'teams: the visitor is not the highest dot, as step 6 says');
 for (const key of ['study', 'shuffled', 'screens', 'shoes', 'bounce']) {
   check(outliersOf(DATA[key].pts).length === 0, `${key}: no accidental outlier`);
 }

@@ -228,7 +228,7 @@ function classify(type, d, r) {
   if (type === 'geom') {
     if (r === 1) return 'geometric (r = 1 — constant)';
     if (r === -1) return 'geometric (r = −1 — alternating)';
-    return r < 0 ? 'geometric (alternating)' : 'geometric (growing)';
+    return r < 0 ? 'geometric (alternating)' : 'geometric (growing in size)';
   }
   if (d === 0) return 'arithmetic (d = 0 — constant)';
   return d < 0 ? 'arithmetic (decreasing)' : 'arithmetic (increasing)';
@@ -1165,7 +1165,7 @@ export default function SequencesLab() {
     equation =
       type === 'geom'
         ? `${aOf('n')} = ${fmt(a1)} · ${paren(r)}${supDigits('n−1')}`
-        : `${aOf('n')} = ${fmt(a1)} + (n − 1)·${fmt(d)}`;
+        : `${aOf('n')} = ${fmt(a1)} + (n − 1)·${paren(d)}`;
     verdict = calibrated
       ? `both terms land — you rebuilt the sequence from ${aOf(target.i1)} and ${aOf(target.i2)}`
       : `make ${aOf(target.i1)} = ${fmtBig(target.v1)} and ${aOf(target.i2)} = ${fmtBig(target.v2)}`;
@@ -1175,7 +1175,7 @@ export default function SequencesLab() {
     verdict = `start at ${fmt(a1)}, multiply by ${fmt(r)} each hop`;
     headClass = 'curve';
   } else {
-    equation = `${aOf('n')} = ${fmt(a1)} + (n − 1)·${fmt(d)}`;
+    equation = `${aOf('n')} = ${fmt(a1)} + (n − 1)·${paren(d)}`;
     verdict = d === 0 ? `start at ${fmt(a1)} and stand still (d = 0)` : `start at ${fmt(a1)}, ${d < 0 ? 'subtract' : 'add'} ${fmt(Math.abs(d))} each hop`;
     headClass = 'curve';
   }
@@ -1289,7 +1289,7 @@ export default function SequencesLab() {
                     </>
                   ) : (
                     <>
-                      {aOf('n')} = {fmt(a1)} + (n − 1)·{fmt(d)} ={' '}
+                      {aOf('n')} = {fmt(a1)} + (n − 1)·{paren(d)} ={' '}
                       <b style={{ color: CURVE }}>
                         {slope === 0 ? '' : (slope === 1 ? 'n' : slope === -1 ? '−n' : fmt(slope) + 'n')}
                         {slope === 0 ? fmt(intercept) : intercept === 0 ? '' : ' ' + signed(intercept)}
