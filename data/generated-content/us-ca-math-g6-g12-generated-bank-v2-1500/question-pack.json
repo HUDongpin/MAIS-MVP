@@ -15562,9 +15562,9 @@
         "24"
       ],
       "explanation": {
-        "en": "Mean = (19, 21, 27, 29) sum 96 ÷ 4 = 24.",
-        "zh": "Mean = (19, 21, 27, 29) sum 96 ÷ 4 = 24.",
-        "zhHans": "Mean = (19, 21, 27, 29) sum 96 ÷ 4 = 24."
+        "en": "Sum = 19 + 21 + 27 + 29 = 96. Mean = 96 ÷ 4 = 24.",
+        "zh": "Sum = 19 + 21 + 27 + 29 = 96. Mean = 96 ÷ 4 = 24.",
+        "zhHans": "Sum = 19 + 21 + 27 + 29 = 96. Mean = 96 ÷ 4 = 24."
       },
       "independentAnswer": "24",
       "independentSolution": "(19+21+27+29)/4 = 24",
@@ -15647,9 +15647,9 @@
         "49"
       ],
       "explanation": {
-        "en": "Mean = (35, 42, 52, 56, 60) sum 245 ÷ 5 = 49.",
-        "zh": "Mean = (35, 42, 52, 56, 60) sum 245 ÷ 5 = 49.",
-        "zhHans": "Mean = (35, 42, 52, 56, 60) sum 245 ÷ 5 = 49."
+        "en": "Sum = 35 + 42 + 52 + 56 + 60 = 245. Mean = 245 ÷ 5 = 49.",
+        "zh": "Sum = 35 + 42 + 52 + 56 + 60 = 245. Mean = 245 ÷ 5 = 49.",
+        "zhHans": "Sum = 35 + 42 + 52 + 56 + 60 = 245. Mean = 245 ÷ 5 = 49."
       },
       "independentAnswer": "49",
       "independentSolution": "(35+42+52+56+60)/5 = 49",
@@ -15840,9 +15840,9 @@
         "38"
       ],
       "explanation": {
-        "en": "Mean = (30, 31, 33, 45, 51) sum 190 ÷ 5 = 38.",
-        "zh": "Mean = (30, 31, 33, 45, 51) sum 190 ÷ 5 = 38.",
-        "zhHans": "Mean = (30, 31, 33, 45, 51) sum 190 ÷ 5 = 38."
+        "en": "Sum = 30 + 31 + 33 + 45 + 51 = 190. Mean = 190 ÷ 5 = 38.",
+        "zh": "Sum = 30 + 31 + 33 + 45 + 51 = 190. Mean = 190 ÷ 5 = 38.",
+        "zhHans": "Sum = 30 + 31 + 33 + 45 + 51 = 190. Mean = 190 ÷ 5 = 38."
       },
       "independentAnswer": "38",
       "independentSolution": "(30+31+33+45+51)/5 = 38",
@@ -16033,9 +16033,9 @@
         "55"
       ],
       "explanation": {
-        "en": "Mean = (42, 51, 52, 64, 66) sum 275 ÷ 5 = 55.",
-        "zh": "Mean = (42, 51, 52, 64, 66) sum 275 ÷ 5 = 55.",
-        "zhHans": "Mean = (42, 51, 52, 64, 66) sum 275 ÷ 5 = 55."
+        "en": "Sum = 42 + 51 + 52 + 64 + 66 = 275. Mean = 275 ÷ 5 = 55.",
+        "zh": "Sum = 42 + 51 + 52 + 64 + 66 = 275. Mean = 275 ÷ 5 = 55.",
+        "zhHans": "Sum = 42 + 51 + 52 + 64 + 66 = 275. Mean = 275 ÷ 5 = 55."
       },
       "independentAnswer": "55",
       "independentSolution": "(42+51+52+64+66)/5 = 55",
@@ -16205,9 +16205,9 @@
         "29"
       ],
       "explanation": {
-        "en": "Mean = (21, 26, 30, 34, 34) sum 145 ÷ 5 = 29.",
-        "zh": "Mean = (21, 26, 30, 34, 34) sum 145 ÷ 5 = 29.",
-        "zhHans": "Mean = (21, 26, 30, 34, 34) sum 145 ÷ 5 = 29."
+        "en": "Sum = 21 + 26 + 30 + 34 + 34 = 145. Mean = 145 ÷ 5 = 29.",
+        "zh": "Sum = 21 + 26 + 30 + 34 + 34 = 145. Mean = 145 ÷ 5 = 29.",
+        "zhHans": "Sum = 21 + 26 + 30 + 34 + 34 = 145. Mean = 145 ÷ 5 = 29."
       },
       "independentAnswer": "29",
       "independentSolution": "(21+26+30+34+34)/5 = 29",
@@ -16312,9 +16312,9 @@
         "24"
       ],
       "explanation": {
-        "en": "Mean = (19, 25, 26, 26) sum 96 ÷ 4 = 24.",
-        "zh": "Mean = (19, 25, 26, 26) sum 96 ÷ 4 = 24.",
-        "zhHans": "Mean = (19, 25, 26, 26) sum 96 ÷ 4 = 24."
+        "en": "Sum = 19 + 25 + 26 + 26 = 96. Mean = 96 ÷ 4 = 24.",
+        "zh": "Sum = 19 + 25 + 26 + 26 = 96. Mean = 96 ÷ 4 = 24.",
+        "zhHans": "Sum = 19 + 25 + 26 + 26 = 96. Mean = 96 ÷ 4 = 24."
       },
       "independentAnswer": "24",
       "independentSolution": "(19+25+26+26)/4 = 24",
@@ -16397,9 +16397,9 @@
         "62"
       ],
       "explanation": {
-        "en": "Mean = (47, 57, 63, 70, 73) sum 310 ÷ 5 = 62.",
-        "zh": "Mean = (47, 57, 63, 70, 73) sum 310 ÷ 5 = 62.",
-        "zhHans": "Mean = (47, 57, 63, 70, 73) sum 310 ÷ 5 = 62."
+        "en": "Sum = 47 + 57 + 63 + 70 + 73 = 310. Mean = 310 ÷ 5 = 62.",
+        "zh": "Sum = 47 + 57 + 63 + 70 + 73 = 310. Mean = 310 ÷ 5 = 62.",
+        "zhHans": "Sum = 47 + 57 + 63 + 70 + 73 = 310. Mean = 310 ÷ 5 = 62."
       },
       "independentAnswer": "62",
       "independentSolution": "(47+57+63+70+73)/5 = 62",
@@ -16590,9 +16590,9 @@
         "28"
       ],
       "explanation": {
-        "en": "Mean = (22, 23, 29, 33, 33) sum 140 ÷ 5 = 28.",
-        "zh": "Mean = (22, 23, 29, 33, 33) sum 140 ÷ 5 = 28.",
-        "zhHans": "Mean = (22, 23, 29, 33, 33) sum 140 ÷ 5 = 28."
+        "en": "Sum = 22 + 23 + 29 + 33 + 33 = 140. Mean = 140 ÷ 5 = 28.",
+        "zh": "Sum = 22 + 23 + 29 + 33 + 33 = 140. Mean = 140 ÷ 5 = 28.",
+        "zhHans": "Sum = 22 + 23 + 29 + 33 + 33 = 140. Mean = 140 ÷ 5 = 28."
       },
       "independentAnswer": "28",
       "independentSolution": "(22+23+29+33+33)/5 = 28",
@@ -16955,9 +16955,9 @@
         "23"
       ],
       "explanation": {
-        "en": "Mean = (11, 16, 24, 30, 34) sum 115 ÷ 5 = 23.",
-        "zh": "Mean = (11, 16, 24, 30, 34) sum 115 ÷ 5 = 23.",
-        "zhHans": "Mean = (11, 16, 24, 30, 34) sum 115 ÷ 5 = 23."
+        "en": "Sum = 11 + 16 + 24 + 30 + 34 = 115. Mean = 115 ÷ 5 = 23.",
+        "zh": "Sum = 11 + 16 + 24 + 30 + 34 = 115. Mean = 115 ÷ 5 = 23.",
+        "zhHans": "Sum = 11 + 16 + 24 + 30 + 34 = 115. Mean = 115 ÷ 5 = 23."
       },
       "independentAnswer": "23",
       "independentSolution": "(11+16+24+30+34)/5 = 23",
@@ -17148,9 +17148,9 @@
         "37"
       ],
       "explanation": {
-        "en": "Mean = (32, 33, 36, 41, 43) sum 185 ÷ 5 = 37.",
-        "zh": "Mean = (32, 33, 36, 41, 43) sum 185 ÷ 5 = 37.",
-        "zhHans": "Mean = (32, 33, 36, 41, 43) sum 185 ÷ 5 = 37."
+        "en": "Sum = 32 + 33 + 36 + 41 + 43 = 185. Mean = 185 ÷ 5 = 37.",
+        "zh": "Sum = 32 + 33 + 36 + 41 + 43 = 185. Mean = 185 ÷ 5 = 37.",
+        "zhHans": "Sum = 32 + 33 + 36 + 41 + 43 = 185. Mean = 185 ÷ 5 = 37."
       },
       "independentAnswer": "37",
       "independentSolution": "(32+33+36+41+43)/5 = 37",
@@ -17234,9 +17234,9 @@
         "53"
       ],
       "explanation": {
-        "en": "Mean = (38, 54, 56, 57, 60) sum 265 ÷ 5 = 53.",
-        "zh": "Mean = (38, 54, 56, 57, 60) sum 265 ÷ 5 = 53.",
-        "zhHans": "Mean = (38, 54, 56, 57, 60) sum 265 ÷ 5 = 53."
+        "en": "Sum = 38 + 54 + 56 + 57 + 60 = 265. Mean = 265 ÷ 5 = 53.",
+        "zh": "Sum = 38 + 54 + 56 + 57 + 60 = 265. Mean = 265 ÷ 5 = 53.",
+        "zhHans": "Sum = 38 + 54 + 56 + 57 + 60 = 265. Mean = 265 ÷ 5 = 53."
       },
       "independentAnswer": "53",
       "independentSolution": "(38+54+56+57+60)/5 = 53",
@@ -17320,9 +17320,9 @@
         "27"
       ],
       "explanation": {
-        "en": "Mean = (19, 22, 24, 30, 40) sum 135 ÷ 5 = 27.",
-        "zh": "Mean = (19, 22, 24, 30, 40) sum 135 ÷ 5 = 27.",
-        "zhHans": "Mean = (19, 22, 24, 30, 40) sum 135 ÷ 5 = 27."
+        "en": "Sum = 19 + 22 + 24 + 30 + 40 = 135. Mean = 135 ÷ 5 = 27.",
+        "zh": "Sum = 19 + 22 + 24 + 30 + 40 = 135. Mean = 135 ÷ 5 = 27.",
+        "zhHans": "Sum = 19 + 22 + 24 + 30 + 40 = 135. Mean = 135 ÷ 5 = 27."
       },
       "independentAnswer": "27",
       "independentSolution": "(19+22+24+30+40)/5 = 27",
@@ -17706,9 +17706,9 @@
         "21"
       ],
       "explanation": {
-        "en": "Mean = (17, 21, 22, 24) sum 84 ÷ 4 = 21.",
-        "zh": "Mean = (17, 21, 22, 24) sum 84 ÷ 4 = 21.",
-        "zhHans": "Mean = (17, 21, 22, 24) sum 84 ÷ 4 = 21."
+        "en": "Sum = 17 + 21 + 22 + 24 = 84. Mean = 84 ÷ 4 = 21.",
+        "zh": "Sum = 17 + 21 + 22 + 24 = 84. Mean = 84 ÷ 4 = 21.",
+        "zhHans": "Sum = 17 + 21 + 22 + 24 = 84. Mean = 84 ÷ 4 = 21."
       },
       "independentAnswer": "21",
       "independentSolution": "(17+21+22+24)/4 = 21",
@@ -17877,9 +17877,9 @@
         "33"
       ],
       "explanation": {
-        "en": "Mean = (20, 25, 32, 42, 46) sum 165 ÷ 5 = 33.",
-        "zh": "Mean = (20, 25, 32, 42, 46) sum 165 ÷ 5 = 33.",
-        "zhHans": "Mean = (20, 25, 32, 42, 46) sum 165 ÷ 5 = 33."
+        "en": "Sum = 20 + 25 + 32 + 42 + 46 = 165. Mean = 165 ÷ 5 = 33.",
+        "zh": "Sum = 20 + 25 + 32 + 42 + 46 = 165. Mean = 165 ÷ 5 = 33.",
+        "zhHans": "Sum = 20 + 25 + 32 + 42 + 46 = 165. Mean = 165 ÷ 5 = 33."
       },
       "independentAnswer": "33",
       "independentSolution": "(20+25+32+42+46)/5 = 33",
@@ -18156,9 +18156,9 @@
         "29"
       ],
       "explanation": {
-        "en": "Mean = (17, 28, 31, 34, 35) sum 145 ÷ 5 = 29.",
-        "zh": "Mean = (17, 28, 31, 34, 35) sum 145 ÷ 5 = 29.",
-        "zhHans": "Mean = (17, 28, 31, 34, 35) sum 145 ÷ 5 = 29."
+        "en": "Sum = 17 + 28 + 31 + 34 + 35 = 145. Mean = 145 ÷ 5 = 29.",
+        "zh": "Sum = 17 + 28 + 31 + 34 + 35 = 145. Mean = 145 ÷ 5 = 29.",
+        "zhHans": "Sum = 17 + 28 + 31 + 34 + 35 = 145. Mean = 145 ÷ 5 = 29."
       },
       "independentAnswer": "29",
       "independentSolution": "(17+28+31+34+35)/5 = 29",
@@ -18435,9 +18435,9 @@
         "28"
       ],
       "explanation": {
-        "en": "Mean = (19, 30, 31, 32) sum 112 ÷ 4 = 28.",
-        "zh": "Mean = (19, 30, 31, 32) sum 112 ÷ 4 = 28.",
-        "zhHans": "Mean = (19, 30, 31, 32) sum 112 ÷ 4 = 28."
+        "en": "Sum = 19 + 30 + 31 + 32 = 112. Mean = 112 ÷ 4 = 28.",
+        "zh": "Sum = 19 + 30 + 31 + 32 = 112. Mean = 112 ÷ 4 = 28.",
+        "zhHans": "Sum = 19 + 30 + 31 + 32 = 112. Mean = 112 ÷ 4 = 28."
       },
       "independentAnswer": "28",
       "independentSolution": "(19+30+31+32)/4 = 28",
@@ -18627,9 +18627,9 @@
         "22"
       ],
       "explanation": {
-        "en": "Mean = (18, 19, 22, 29) sum 88 ÷ 4 = 22.",
-        "zh": "Mean = (18, 19, 22, 29) sum 88 ÷ 4 = 22.",
-        "zhHans": "Mean = (18, 19, 22, 29) sum 88 ÷ 4 = 22."
+        "en": "Sum = 18 + 19 + 22 + 29 = 88. Mean = 88 ÷ 4 = 22.",
+        "zh": "Sum = 18 + 19 + 22 + 29 = 88. Mean = 88 ÷ 4 = 22.",
+        "zhHans": "Sum = 18 + 19 + 22 + 29 = 88. Mean = 88 ÷ 4 = 22."
       },
       "independentAnswer": "22",
       "independentSolution": "(18+19+22+29)/4 = 22",
@@ -18905,9 +18905,9 @@
         "32"
       ],
       "explanation": {
-        "en": "Mean = (22, 31, 35, 36, 36) sum 160 ÷ 5 = 32.",
-        "zh": "Mean = (22, 31, 35, 36, 36) sum 160 ÷ 5 = 32.",
-        "zhHans": "Mean = (22, 31, 35, 36, 36) sum 160 ÷ 5 = 32."
+        "en": "Sum = 22 + 31 + 35 + 36 + 36 = 160. Mean = 160 ÷ 5 = 32.",
+        "zh": "Sum = 22 + 31 + 35 + 36 + 36 = 160. Mean = 160 ÷ 5 = 32.",
+        "zhHans": "Sum = 22 + 31 + 35 + 36 + 36 = 160. Mean = 160 ÷ 5 = 32."
       },
       "independentAnswer": "32",
       "independentSolution": "(22+31+35+36+36)/5 = 32",
@@ -18991,9 +18991,9 @@
         "30"
       ],
       "explanation": {
-        "en": "Mean = (20, 23, 33, 35, 39) sum 150 ÷ 5 = 30.",
-        "zh": "Mean = (20, 23, 33, 35, 39) sum 150 ÷ 5 = 30.",
-        "zhHans": "Mean = (20, 23, 33, 35, 39) sum 150 ÷ 5 = 30."
+        "en": "Sum = 20 + 23 + 33 + 35 + 39 = 150. Mean = 150 ÷ 5 = 30.",
+        "zh": "Sum = 20 + 23 + 33 + 35 + 39 = 150. Mean = 150 ÷ 5 = 30.",
+        "zhHans": "Sum = 20 + 23 + 33 + 35 + 39 = 150. Mean = 150 ÷ 5 = 30."
       },
       "independentAnswer": "30",
       "independentSolution": "(20+23+33+35+39)/5 = 30",
@@ -19184,9 +19184,9 @@
         "25"
       ],
       "explanation": {
-        "en": "Mean = (15, 23, 24, 25, 38) sum 125 ÷ 5 = 25.",
-        "zh": "Mean = (15, 23, 24, 25, 38) sum 125 ÷ 5 = 25.",
-        "zhHans": "Mean = (15, 23, 24, 25, 38) sum 125 ÷ 5 = 25."
+        "en": "Sum = 15 + 23 + 24 + 25 + 38 = 125. Mean = 125 ÷ 5 = 25.",
+        "zh": "Sum = 15 + 23 + 24 + 25 + 38 = 125. Mean = 125 ÷ 5 = 25.",
+        "zhHans": "Sum = 15 + 23 + 24 + 25 + 38 = 125. Mean = 125 ÷ 5 = 25."
       },
       "independentAnswer": "25",
       "independentSolution": "(15+23+24+25+38)/5 = 25",
@@ -38958,9 +38958,9 @@
       "difficulty": "Challenge",
       "type": "short-answer",
       "prompt": {
-        "en": "Solve for x: 5x + 17 = 1x + 61.",
-        "zh": "Solve for x: 5x + 17 = 1x + 61.",
-        "zhHans": "Solve for x: 5x + 17 = 1x + 61."
+        "en": "Solve for x: 5x + 17 = x + 61.",
+        "zh": "Solve for x: 5x + 17 = x + 61.",
+        "zhHans": "Solve for x: 5x + 17 = x + 61."
       },
       "options": [],
       "answer": "11",
@@ -39226,9 +39226,9 @@
       "difficulty": "Foundation",
       "type": "short-answer",
       "prompt": {
-        "en": "Solve for x: 4x + 3 = 1x + 21.",
-        "zh": "Solve for x: 4x + 3 = 1x + 21.",
-        "zhHans": "Solve for x: 4x + 3 = 1x + 21."
+        "en": "Solve for x: 4x + 3 = x + 21.",
+        "zh": "Solve for x: 4x + 3 = x + 21.",
+        "zhHans": "Solve for x: 4x + 3 = x + 21."
       },
       "options": [],
       "answer": "6",
@@ -39579,9 +39579,9 @@
       "difficulty": "Foundation",
       "type": "multiple-choice",
       "prompt": {
-        "en": "Solve for x: 3x + 10 = 1x + 16.",
-        "zh": "Solve for x: 3x + 10 = 1x + 16.",
-        "zhHans": "Solve for x: 3x + 10 = 1x + 16."
+        "en": "Solve for x: 3x + 10 = x + 16.",
+        "zh": "Solve for x: 3x + 10 = x + 16.",
+        "zhHans": "Solve for x: 3x + 10 = x + 16."
       },
       "options": [
         {
@@ -40753,9 +40753,9 @@
       "difficulty": "Challenge",
       "type": "fill-in",
       "prompt": {
-        "en": "Solve for x: 3x + 22 = 1x + 52.",
-        "zh": "Solve for x: 3x + 22 = 1x + 52.",
-        "zhHans": "Solve for x: 3x + 22 = 1x + 52."
+        "en": "Solve for x: 3x + 22 = x + 52.",
+        "zh": "Solve for x: 3x + 22 = x + 52.",
+        "zhHans": "Solve for x: 3x + 22 = x + 52."
       },
       "options": [],
       "answer": "15",
@@ -40919,9 +40919,9 @@
       "difficulty": "Foundation",
       "type": "multiple-choice",
       "prompt": {
-        "en": "Solve for x: 3x + 11 = 1x + 19.",
-        "zh": "Solve for x: 3x + 11 = 1x + 19.",
-        "zhHans": "Solve for x: 3x + 11 = 1x + 19."
+        "en": "Solve for x: 3x + 11 = x + 19.",
+        "zh": "Solve for x: 3x + 11 = x + 19.",
+        "zhHans": "Solve for x: 3x + 11 = x + 19."
       },
       "options": [
         {
@@ -41104,9 +41104,9 @@
       "difficulty": "Core",
       "type": "short-answer",
       "prompt": {
-        "en": "Solve for x: 6x + 11 = 1x + 66.",
-        "zh": "Solve for x: 6x + 11 = 1x + 66.",
-        "zhHans": "Solve for x: 6x + 11 = 1x + 66."
+        "en": "Solve for x: 6x + 11 = x + 66.",
+        "zh": "Solve for x: 6x + 11 = x + 66.",
+        "zhHans": "Solve for x: 6x + 11 = x + 66."
       },
       "options": [],
       "answer": "11",
@@ -41991,9 +41991,9 @@
       "difficulty": "Foundation",
       "type": "multiple-choice",
       "prompt": {
-        "en": "Solve for x: 3x + 5 = 1x + 11.",
-        "zh": "Solve for x: 3x + 5 = 1x + 11.",
-        "zhHans": "Solve for x: 3x + 5 = 1x + 11."
+        "en": "Solve for x: 3x + 5 = x + 11.",
+        "zh": "Solve for x: 3x + 5 = x + 11.",
+        "zhHans": "Solve for x: 3x + 5 = x + 11."
       },
       "options": [
         {
@@ -42525,9 +42525,9 @@
       "difficulty": "Core",
       "type": "multiple-choice",
       "prompt": {
-        "en": "Solve for x: 7x + 16 = 1x + 28.",
-        "zh": "Solve for x: 7x + 16 = 1x + 28.",
-        "zhHans": "Solve for x: 7x + 16 = 1x + 28."
+        "en": "Solve for x: 7x + 16 = x + 28.",
+        "zh": "Solve for x: 7x + 16 = x + 28.",
+        "zhHans": "Solve for x: 7x + 16 = x + 28."
       },
       "options": [
         {
@@ -43115,9 +43115,9 @@
       "difficulty": "Foundation",
       "type": "short-answer",
       "prompt": {
-        "en": "For the line y = 4x + 0, what is the value of y when x = 4?",
-        "zh": "For the line y = 4x + 0, what is the value of y when x = 4?",
-        "zhHans": "For the line y = 4x + 0, what is the value of y when x = 4?"
+        "en": "For the line y = 4x, what is the value of y when x = 4?",
+        "zh": "For the line y = 4x, what is the value of y when x = 4?",
+        "zhHans": "For the line y = 4x, what is the value of y when x = 4?"
       },
       "options": [],
       "answer": "16",
@@ -43127,9 +43127,9 @@
         "y = 16"
       ],
       "explanation": {
-        "en": "y = 4×4 + 0 = 16.",
-        "zh": "y = 4×4 + 0 = 16.",
-        "zhHans": "y = 4×4 + 0 = 16."
+        "en": "y = 4×4 = 16.",
+        "zh": "y = 4×4 = 16.",
+        "zhHans": "y = 4×4 = 16."
       },
       "independentAnswer": "16",
       "independentSolution": "4*4+0 = 16",
@@ -63640,9 +63640,9 @@
       "difficulty": "Foundation",
       "type": "multiple-choice",
       "prompt": {
-        "en": "Given f(x) = 5x + 0, solve f(x) = 10.",
-        "zh": "Given f(x) = 5x + 0, solve f(x) = 10.",
-        "zhHans": "Given f(x) = 5x + 0, solve f(x) = 10."
+        "en": "Given f(x) = 5x, solve f(x) = 10.",
+        "zh": "Given f(x) = 5x, solve f(x) = 10.",
+        "zhHans": "Given f(x) = 5x, solve f(x) = 10."
       },
       "options": [
         {
@@ -63671,9 +63671,9 @@
         "2"
       ],
       "explanation": {
-        "en": "5x = 10 − 0 = 10, so x = 2.",
-        "zh": "5x = 10 − 0 = 10, so x = 2.",
-        "zhHans": "5x = 10 − 0 = 10, so x = 2."
+        "en": "5x = 10, so x = 2.",
+        "zh": "5x = 10, so x = 2.",
+        "zhHans": "5x = 10, so x = 2."
       },
       "independentAnswer": "2",
       "independentSolution": "x = (10-(0))/5 = 2",
@@ -64180,9 +64180,9 @@
       "difficulty": "Core",
       "type": "multiple-choice",
       "prompt": {
-        "en": "Given f(x) = 5x + 0, solve f(x) = 30.",
-        "zh": "Given f(x) = 5x + 0, solve f(x) = 30.",
-        "zhHans": "Given f(x) = 5x + 0, solve f(x) = 30."
+        "en": "Given f(x) = 5x, solve f(x) = 30.",
+        "zh": "Given f(x) = 5x, solve f(x) = 30.",
+        "zhHans": "Given f(x) = 5x, solve f(x) = 30."
       },
       "options": [
         {
@@ -64211,9 +64211,9 @@
         "6"
       ],
       "explanation": {
-        "en": "5x = 30 − 0 = 30, so x = 6.",
-        "zh": "5x = 30 − 0 = 30, so x = 6.",
-        "zhHans": "5x = 30 − 0 = 30, so x = 6."
+        "en": "5x = 30, so x = 6.",
+        "zh": "5x = 30, so x = 6.",
+        "zhHans": "5x = 30, so x = 6."
       },
       "independentAnswer": "6",
       "independentSolution": "x = (30-(0))/5 = 6",
@@ -64824,9 +64824,9 @@
       "difficulty": "Core",
       "type": "fill-in",
       "prompt": {
-        "en": "Given f(x) = 5x + 0, solve f(x) = 15.",
-        "zh": "Given f(x) = 5x + 0, solve f(x) = 15.",
-        "zhHans": "Given f(x) = 5x + 0, solve f(x) = 15."
+        "en": "Given f(x) = 5x, solve f(x) = 15.",
+        "zh": "Given f(x) = 5x, solve f(x) = 15.",
+        "zhHans": "Given f(x) = 5x, solve f(x) = 15."
       },
       "options": [],
       "answer": "3",
@@ -64836,9 +64836,9 @@
         "x = 3"
       ],
       "explanation": {
-        "en": "5x = 15 − 0 = 15, so x = 3.",
-        "zh": "5x = 15 − 0 = 15, so x = 3.",
-        "zhHans": "5x = 15 − 0 = 15, so x = 3."
+        "en": "5x = 15, so x = 3.",
+        "zh": "5x = 15, so x = 3.",
+        "zhHans": "5x = 15, so x = 3."
       },
       "independentAnswer": "3",
       "independentSolution": "x = (15-(0))/5 = 3",
@@ -65095,9 +65095,9 @@
       "difficulty": "Challenge",
       "type": "fill-in",
       "prompt": {
-        "en": "Given f(x) = 9x + 0, find f(5).",
-        "zh": "Given f(x) = 9x + 0, find f(5).",
-        "zhHans": "Given f(x) = 9x + 0, find f(5)."
+        "en": "Given f(x) = 9x, find f(5).",
+        "zh": "Given f(x) = 9x, find f(5).",
+        "zhHans": "Given f(x) = 9x, find f(5)."
       },
       "options": [],
       "answer": "45",
@@ -65106,9 +65106,9 @@
         "f(5)=45"
       ],
       "explanation": {
-        "en": "f(5) = 9×5 + 0 = 45.",
-        "zh": "f(5) = 9×5 + 0 = 45.",
-        "zhHans": "f(5) = 9×5 + 0 = 45."
+        "en": "f(5) = 9×5 = 45.",
+        "zh": "f(5) = 9×5 = 45.",
+        "zhHans": "f(5) = 9×5 = 45."
       },
       "independentAnswer": "45",
       "independentSolution": "9*5+0 = 45",
@@ -66017,9 +66017,9 @@
         "y=-4"
       ],
       "explanation": {
-        "en": "y = 3² − 3×3 − 4 = 9 + -9 + -4 = -4.",
-        "zh": "y = 3² − 3×3 − 4 = 9 + -9 + -4 = -4.",
-        "zhHans": "y = 3² − 3×3 − 4 = 9 + -9 + -4 = -4."
+        "en": "y = 3² − 3×3 − 4 = 9 − 9 − 4 = -4.",
+        "zh": "y = 3² − 3×3 − 4 = 9 − 9 − 4 = -4.",
+        "zhHans": "y = 3² − 3×3 − 4 = 9 − 9 − 4 = -4."
       },
       "independentAnswer": "-4",
       "independentSolution": "3^2+-3*3+-4 = -4",
@@ -66285,9 +66285,9 @@
         "y=24"
       ],
       "explanation": {
-        "en": "y = 6² − 3×6 + 6 = 36 + -18 + 6 = 24.",
-        "zh": "y = 6² − 3×6 + 6 = 36 + -18 + 6 = 24.",
-        "zhHans": "y = 6² − 3×6 + 6 = 36 + -18 + 6 = 24."
+        "en": "y = 6² − 3×6 + 6 = 36 − 18 + 6 = 24.",
+        "zh": "y = 6² − 3×6 + 6 = 36 − 18 + 6 = 24.",
+        "zhHans": "y = 6² − 3×6 + 6 = 36 − 18 + 6 = 24."
       },
       "independentAnswer": "24",
       "independentSolution": "6^2+-3*6+6 = 24",
@@ -66471,9 +66471,9 @@
         "16"
       ],
       "explanation": {
-        "en": "y = 3² + 3×3 − 2 = 9 + 9 + -2 = 16.",
-        "zh": "y = 3² + 3×3 − 2 = 9 + 9 + -2 = 16.",
-        "zhHans": "y = 3² + 3×3 − 2 = 9 + 9 + -2 = 16."
+        "en": "y = 3² + 3×3 − 2 = 9 + 9 − 2 = 16.",
+        "zh": "y = 3² + 3×3 − 2 = 9 + 9 − 2 = 16.",
+        "zhHans": "y = 3² + 3×3 − 2 = 9 + 9 − 2 = 16."
       },
       "independentAnswer": "16",
       "independentSolution": "3^2+3*3+-2 = 16",
@@ -66637,9 +66637,9 @@
         "y=27"
       ],
       "explanation": {
-        "en": "y = 4² + 3×4 − 1 = 16 + 12 + -1 = 27.",
-        "zh": "y = 4² + 3×4 − 1 = 16 + 12 + -1 = 27.",
-        "zhHans": "y = 4² + 3×4 − 1 = 16 + 12 + -1 = 27."
+        "en": "y = 4² + 3×4 − 1 = 16 + 12 − 1 = 27.",
+        "zh": "y = 4² + 3×4 − 1 = 16 + 12 − 1 = 27.",
+        "zhHans": "y = 4² + 3×4 − 1 = 16 + 12 − 1 = 27."
       },
       "independentAnswer": "27",
       "independentSolution": "4^2+3*4+-1 = 27",
@@ -66709,9 +66709,9 @@
       "difficulty": "Challenge",
       "type": "multiple-choice",
       "prompt": {
-        "en": "For y = x² + 1x + 1, what is the value of y when x = 3?",
-        "zh": "For y = x² + 1x + 1, what is the value of y when x = 3?",
-        "zhHans": "For y = x² + 1x + 1, what is the value of y when x = 3?"
+        "en": "For y = x² + x + 1, what is the value of y when x = 3?",
+        "zh": "For y = x² + x + 1, what is the value of y when x = 3?",
+        "zhHans": "For y = x² + x + 1, what is the value of y when x = 3?"
       },
       "options": [
         {
@@ -66740,9 +66740,9 @@
         "13"
       ],
       "explanation": {
-        "en": "y = 3² + 1×3 + 1 = 9 + 3 + 1 = 13.",
-        "zh": "y = 3² + 1×3 + 1 = 9 + 3 + 1 = 13.",
-        "zhHans": "y = 3² + 1×3 + 1 = 9 + 3 + 1 = 13."
+        "en": "y = 3² + 3 + 1 = 9 + 3 + 1 = 13.",
+        "zh": "y = 3² + 3 + 1 = 9 + 3 + 1 = 13.",
+        "zhHans": "y = 3² + 3 + 1 = 9 + 3 + 1 = 13."
       },
       "independentAnswer": "13",
       "independentSolution": "3^2+1*3+1 = 13",
@@ -67174,9 +67174,9 @@
         "y=1"
       ],
       "explanation": {
-        "en": "y = 2² − 4×2 + 5 = 4 + -8 + 5 = 1.",
-        "zh": "y = 2² − 4×2 + 5 = 4 + -8 + 5 = 1.",
-        "zhHans": "y = 2² − 4×2 + 5 = 4 + -8 + 5 = 1."
+        "en": "y = 2² − 4×2 + 5 = 4 − 8 + 5 = 1.",
+        "zh": "y = 2² − 4×2 + 5 = 4 − 8 + 5 = 1.",
+        "zhHans": "y = 2² − 4×2 + 5 = 4 − 8 + 5 = 1."
       },
       "independentAnswer": "1",
       "independentSolution": "2^2+-4*2+5 = 1",
@@ -67246,9 +67246,9 @@
       "difficulty": "Exam",
       "type": "multiple-choice",
       "prompt": {
-        "en": "For y = x² + 3x + 0, what is the value of y when x = 3?",
-        "zh": "For y = x² + 3x + 0, what is the value of y when x = 3?",
-        "zhHans": "For y = x² + 3x + 0, what is the value of y when x = 3?"
+        "en": "For y = x² + 3x, what is the value of y when x = 3?",
+        "zh": "For y = x² + 3x, what is the value of y when x = 3?",
+        "zhHans": "For y = x² + 3x, what is the value of y when x = 3?"
       },
       "options": [
         {
@@ -67277,9 +67277,9 @@
         "18"
       ],
       "explanation": {
-        "en": "y = 3² + 3×3 + 0 = 9 + 9 + 0 = 18.",
-        "zh": "y = 3² + 3×3 + 0 = 9 + 9 + 0 = 18.",
-        "zhHans": "y = 3² + 3×3 + 0 = 9 + 9 + 0 = 18."
+        "en": "y = 3² + 3×3 = 9 + 9 = 18.",
+        "zh": "y = 3² + 3×3 = 9 + 9 = 18.",
+        "zhHans": "y = 3² + 3×3 = 9 + 9 = 18."
       },
       "independentAnswer": "18",
       "independentSolution": "3^2+3*3+0 = 18",
@@ -67349,9 +67349,9 @@
       "difficulty": "Core",
       "type": "fill-in",
       "prompt": {
-        "en": "For y = x² + 1x + 5, what is the value of y when x = 5?",
-        "zh": "For y = x² + 1x + 5, what is the value of y when x = 5?",
-        "zhHans": "For y = x² + 1x + 5, what is the value of y when x = 5?"
+        "en": "For y = x² + x + 5, what is the value of y when x = 5?",
+        "zh": "For y = x² + x + 5, what is the value of y when x = 5?",
+        "zhHans": "For y = x² + x + 5, what is the value of y when x = 5?"
       },
       "options": [],
       "answer": "35",
@@ -67360,9 +67360,9 @@
         "y=35"
       ],
       "explanation": {
-        "en": "y = 5² + 1×5 + 5 = 25 + 5 + 5 = 35.",
-        "zh": "y = 5² + 1×5 + 5 = 25 + 5 + 5 = 35.",
-        "zhHans": "y = 5² + 1×5 + 5 = 25 + 5 + 5 = 35."
+        "en": "y = 5² + 5 + 5 = 25 + 5 + 5 = 35.",
+        "zh": "y = 5² + 5 + 5 = 25 + 5 + 5 = 35.",
+        "zhHans": "y = 5² + 5 + 5 = 25 + 5 + 5 = 35."
       },
       "independentAnswer": "35",
       "independentSolution": "5^2+1*5+5 = 35",
@@ -67886,9 +67886,9 @@
       "difficulty": "Foundation",
       "type": "fill-in",
       "prompt": {
-        "en": "For y = x² − 4x + 0, what is the value of y when x = 4?",
-        "zh": "For y = x² − 4x + 0, what is the value of y when x = 4?",
-        "zhHans": "For y = x² − 4x + 0, what is the value of y when x = 4?"
+        "en": "For y = x² − 4x, what is the value of y when x = 4?",
+        "zh": "For y = x² − 4x, what is the value of y when x = 4?",
+        "zhHans": "For y = x² − 4x, what is the value of y when x = 4?"
       },
       "options": [],
       "answer": "0",
@@ -67897,9 +67897,9 @@
         "y=0"
       ],
       "explanation": {
-        "en": "y = 4² − 4×4 + 0 = 16 + -16 + 0 = 0.",
-        "zh": "y = 4² − 4×4 + 0 = 16 + -16 + 0 = 0.",
-        "zhHans": "y = 4² − 4×4 + 0 = 16 + -16 + 0 = 0."
+        "en": "y = 4² − 4×4 = 16 − 16 = 0.",
+        "zh": "y = 4² − 4×4 = 16 − 16 = 0.",
+        "zhHans": "y = 4² − 4×4 = 16 − 16 = 0."
       },
       "independentAnswer": "0",
       "independentSolution": "4^2+-4*4+0 = 0",
@@ -68083,9 +68083,9 @@
         "-1"
       ],
       "explanation": {
-        "en": "y = 2² − 2×2 − 1 = 4 + -4 + -1 = -1.",
-        "zh": "y = 2² − 2×2 − 1 = 4 + -4 + -1 = -1.",
-        "zhHans": "y = 2² − 2×2 − 1 = 4 + -4 + -1 = -1."
+        "en": "y = 2² − 2×2 − 1 = 4 − 4 − 1 = -1.",
+        "zh": "y = 2² − 2×2 − 1 = 4 − 4 − 1 = -1.",
+        "zhHans": "y = 2² − 2×2 − 1 = 4 − 4 − 1 = -1."
       },
       "independentAnswer": "-1",
       "independentSolution": "2^2+-2*2+-1 = -1",
@@ -68166,9 +68166,9 @@
         "y=43"
       ],
       "explanation": {
-        "en": "y = 8² − 2×8 − 5 = 64 + -16 + -5 = 43.",
-        "zh": "y = 8² − 2×8 − 5 = 64 + -16 + -5 = 43.",
-        "zhHans": "y = 8² − 2×8 − 5 = 64 + -16 + -5 = 43."
+        "en": "y = 8² − 2×8 − 5 = 64 − 16 − 5 = 43.",
+        "zh": "y = 8² − 2×8 − 5 = 64 − 16 − 5 = 43.",
+        "zhHans": "y = 8² − 2×8 − 5 = 64 − 16 − 5 = 43."
       },
       "independentAnswer": "43",
       "independentSolution": "8^2+-2*8+-5 = 43",
@@ -68249,9 +68249,9 @@
         "y=7"
       ],
       "explanation": {
-        "en": "y = 4² − 2×4 − 1 = 16 + -8 + -1 = 7.",
-        "zh": "y = 4² − 2×4 − 1 = 16 + -8 + -1 = 7.",
-        "zhHans": "y = 4² − 2×4 − 1 = 16 + -8 + -1 = 7."
+        "en": "y = 4² − 2×4 − 1 = 16 − 8 − 1 = 7.",
+        "zh": "y = 4² − 2×4 − 1 = 16 − 8 − 1 = 7.",
+        "zhHans": "y = 4² − 2×4 − 1 = 16 − 8 − 1 = 7."
       },
       "independentAnswer": "7",
       "independentSolution": "4^2+-2*4+-1 = 7",
@@ -68517,9 +68517,9 @@
         "y=69"
       ],
       "explanation": {
-        "en": "y = 6² + 6×6 − 3 = 36 + 36 + -3 = 69.",
-        "zh": "y = 6² + 6×6 − 3 = 36 + 36 + -3 = 69.",
-        "zhHans": "y = 6² + 6×6 − 3 = 36 + 36 + -3 = 69."
+        "en": "y = 6² + 6×6 − 3 = 36 + 36 − 3 = 69.",
+        "zh": "y = 6² + 6×6 − 3 = 36 + 36 − 3 = 69.",
+        "zhHans": "y = 6² + 6×6 − 3 = 36 + 36 − 3 = 69."
       },
       "independentAnswer": "69",
       "independentSolution": "6^2+6*6+-3 = 69",
@@ -68774,9 +68774,9 @@
       "difficulty": "Challenge",
       "type": "short-answer",
       "prompt": {
-        "en": "For y = x² + 4x + 0, what is the value of y when x = 4?",
-        "zh": "For y = x² + 4x + 0, what is the value of y when x = 4?",
-        "zhHans": "For y = x² + 4x + 0, what is the value of y when x = 4?"
+        "en": "For y = x² + 4x, what is the value of y when x = 4?",
+        "zh": "For y = x² + 4x, what is the value of y when x = 4?",
+        "zhHans": "For y = x² + 4x, what is the value of y when x = 4?"
       },
       "options": [],
       "answer": "32",
@@ -68785,9 +68785,9 @@
         "y=32"
       ],
       "explanation": {
-        "en": "y = 4² + 4×4 + 0 = 16 + 16 + 0 = 32.",
-        "zh": "y = 4² + 4×4 + 0 = 16 + 16 + 0 = 32.",
-        "zhHans": "y = 4² + 4×4 + 0 = 16 + 16 + 0 = 32."
+        "en": "y = 4² + 4×4 = 16 + 16 = 32.",
+        "zh": "y = 4² + 4×4 = 16 + 16 = 32.",
+        "zhHans": "y = 4² + 4×4 = 16 + 16 = 32."
       },
       "independentAnswer": "32",
       "independentSolution": "4^2+4*4+0 = 32",
@@ -69393,9 +69393,9 @@
       "difficulty": "Core",
       "type": "multiple-choice",
       "prompt": {
-        "en": "For y = x² + 0x + 3, what is the value of y when x = 2?",
-        "zh": "For y = x² + 0x + 3, what is the value of y when x = 2?",
-        "zhHans": "For y = x² + 0x + 3, what is the value of y when x = 2?"
+        "en": "For y = x² + 3, what is the value of y when x = 2?",
+        "zh": "For y = x² + 3, what is the value of y when x = 2?",
+        "zhHans": "For y = x² + 3, what is the value of y when x = 2?"
       },
       "options": [
         {
@@ -69424,9 +69424,9 @@
         "7"
       ],
       "explanation": {
-        "en": "y = 2² + 0×2 + 3 = 4 + 0 + 3 = 7.",
-        "zh": "y = 2² + 0×2 + 3 = 4 + 0 + 3 = 7.",
-        "zhHans": "y = 2² + 0×2 + 3 = 4 + 0 + 3 = 7."
+        "en": "y = 2² + 3 = 4 + 3 = 7.",
+        "zh": "y = 2² + 3 = 4 + 3 = 7.",
+        "zhHans": "y = 2² + 3 = 4 + 3 = 7."
       },
       "independentAnswer": "7",
       "independentSolution": "2^2+0*2+3 = 7",
@@ -69507,9 +69507,9 @@
         "y=9"
       ],
       "explanation": {
-        "en": "y = 4² − 2×4 + 1 = 16 + -8 + 1 = 9.",
-        "zh": "y = 4² − 2×4 + 1 = 16 + -8 + 1 = 9.",
-        "zhHans": "y = 4² − 2×4 + 1 = 16 + -8 + 1 = 9."
+        "en": "y = 4² − 2×4 + 1 = 16 − 8 + 1 = 9.",
+        "zh": "y = 4² − 2×4 + 1 = 16 − 8 + 1 = 9.",
+        "zhHans": "y = 4² − 2×4 + 1 = 16 − 8 + 1 = 9."
       },
       "independentAnswer": "9",
       "independentSolution": "4^2+-2*4+1 = 9",
@@ -69693,9 +69693,9 @@
         "21"
       ],
       "explanation": {
-        "en": "y = 3² + 5×3 − 3 = 9 + 15 + -3 = 21.",
-        "zh": "y = 3² + 5×3 − 3 = 9 + 15 + -3 = 21.",
-        "zhHans": "y = 3² + 5×3 − 3 = 9 + 15 + -3 = 21."
+        "en": "y = 3² + 5×3 − 3 = 9 + 15 − 3 = 21.",
+        "zh": "y = 3² + 5×3 − 3 = 9 + 15 − 3 = 21.",
+        "zhHans": "y = 3² + 5×3 − 3 = 9 + 15 − 3 = 21."
       },
       "independentAnswer": "21",
       "independentSolution": "3^2+5*3+-3 = 21",
@@ -70223,9 +70223,9 @@
         "-2.5"
       ],
       "explanation": {
-        "en": "Perpendicular slopes are negative reciprocals: −1 ÷ 2/5 = -5/2.",
-        "zh": "Perpendicular slopes are negative reciprocals: −1 ÷ 2/5 = -5/2.",
-        "zhHans": "Perpendicular slopes are negative reciprocals: −1 ÷ 2/5 = -5/2."
+        "en": "Perpendicular slopes are negative reciprocals: −1 ÷ (2/5) = -5/2.",
+        "zh": "Perpendicular slopes are negative reciprocals: −1 ÷ (2/5) = -5/2.",
+        "zhHans": "Perpendicular slopes are negative reciprocals: −1 ÷ (2/5) = -5/2."
       },
       "independentAnswer": "-5/2",
       "independentSolution": "-1/(2/5) = -5/2",
@@ -70328,9 +70328,9 @@
         "-2.5"
       ],
       "explanation": {
-        "en": "Perpendicular slopes are negative reciprocals: −1 ÷ 2/5 = -5/2.",
-        "zh": "Perpendicular slopes are negative reciprocals: −1 ÷ 2/5 = -5/2.",
-        "zhHans": "Perpendicular slopes are negative reciprocals: −1 ÷ 2/5 = -5/2."
+        "en": "Perpendicular slopes are negative reciprocals: −1 ÷ (2/5) = -5/2.",
+        "zh": "Perpendicular slopes are negative reciprocals: −1 ÷ (2/5) = -5/2.",
+        "zhHans": "Perpendicular slopes are negative reciprocals: −1 ÷ (2/5) = -5/2."
       },
       "independentAnswer": "-5/2",
       "independentSolution": "-1/(2/5) = -5/2",
@@ -70412,9 +70412,9 @@
         "-2.5"
       ],
       "explanation": {
-        "en": "Perpendicular slopes are negative reciprocals: −1 ÷ 2/5 = -5/2.",
-        "zh": "Perpendicular slopes are negative reciprocals: −1 ÷ 2/5 = -5/2.",
-        "zhHans": "Perpendicular slopes are negative reciprocals: −1 ÷ 2/5 = -5/2."
+        "en": "Perpendicular slopes are negative reciprocals: −1 ÷ (2/5) = -5/2.",
+        "zh": "Perpendicular slopes are negative reciprocals: −1 ÷ (2/5) = -5/2.",
+        "zhHans": "Perpendicular slopes are negative reciprocals: −1 ÷ (2/5) = -5/2."
       },
       "independentAnswer": "-5/2",
       "independentSolution": "-1/(2/5) = -5/2",
@@ -70679,9 +70679,9 @@
         "-2.5"
       ],
       "explanation": {
-        "en": "Perpendicular slopes are negative reciprocals: −1 ÷ 2/5 = -5/2.",
-        "zh": "Perpendicular slopes are negative reciprocals: −1 ÷ 2/5 = -5/2.",
-        "zhHans": "Perpendicular slopes are negative reciprocals: −1 ÷ 2/5 = -5/2."
+        "en": "Perpendicular slopes are negative reciprocals: −1 ÷ (2/5) = -5/2.",
+        "zh": "Perpendicular slopes are negative reciprocals: −1 ÷ (2/5) = -5/2.",
+        "zhHans": "Perpendicular slopes are negative reciprocals: −1 ÷ (2/5) = -5/2."
       },
       "independentAnswer": "-5/2",
       "independentSolution": "-1/(2/5) = -5/2",
@@ -70868,9 +70868,9 @@
         "-2.5"
       ],
       "explanation": {
-        "en": "Perpendicular slopes are negative reciprocals: −1 ÷ 2/5 = -5/2.",
-        "zh": "Perpendicular slopes are negative reciprocals: −1 ÷ 2/5 = -5/2.",
-        "zhHans": "Perpendicular slopes are negative reciprocals: −1 ÷ 2/5 = -5/2."
+        "en": "Perpendicular slopes are negative reciprocals: −1 ÷ (2/5) = -5/2.",
+        "zh": "Perpendicular slopes are negative reciprocals: −1 ÷ (2/5) = -5/2.",
+        "zhHans": "Perpendicular slopes are negative reciprocals: −1 ÷ (2/5) = -5/2."
       },
       "independentAnswer": "-5/2",
       "independentSolution": "-1/(2/5) = -5/2",
@@ -70951,9 +70951,9 @@
         "-4"
       ],
       "explanation": {
-        "en": "Midpoint x = (-6 + -2) ÷ 2 = -4.",
-        "zh": "Midpoint x = (-6 + -2) ÷ 2 = -4.",
-        "zhHans": "Midpoint x = (-6 + -2) ÷ 2 = -4."
+        "en": "Midpoint x = (-6 + (-2)) ÷ 2 = -4.",
+        "zh": "Midpoint x = (-6 + (-2)) ÷ 2 = -4.",
+        "zhHans": "Midpoint x = (-6 + (-2)) ÷ 2 = -4."
       },
       "independentAnswer": "-4",
       "independentSolution": "(-6+-2)/2 = -4",
@@ -71032,9 +71032,9 @@
         "-5/3"
       ],
       "explanation": {
-        "en": "Perpendicular slopes are negative reciprocals: −1 ÷ 3/5 = -5/3.",
-        "zh": "Perpendicular slopes are negative reciprocals: −1 ÷ 3/5 = -5/3.",
-        "zhHans": "Perpendicular slopes are negative reciprocals: −1 ÷ 3/5 = -5/3."
+        "en": "Perpendicular slopes are negative reciprocals: −1 ÷ (3/5) = -5/3.",
+        "zh": "Perpendicular slopes are negative reciprocals: −1 ÷ (3/5) = -5/3.",
+        "zhHans": "Perpendicular slopes are negative reciprocals: −1 ÷ (3/5) = -5/3."
       },
       "independentAnswer": "-5/3",
       "independentSolution": "-1/(3/5) = -5/3",
@@ -71136,9 +71136,9 @@
         "-2/3"
       ],
       "explanation": {
-        "en": "Perpendicular slopes are negative reciprocals: −1 ÷ 3/2 = -2/3.",
-        "zh": "Perpendicular slopes are negative reciprocals: −1 ÷ 3/2 = -2/3.",
-        "zhHans": "Perpendicular slopes are negative reciprocals: −1 ÷ 3/2 = -2/3."
+        "en": "Perpendicular slopes are negative reciprocals: −1 ÷ (3/2) = -2/3.",
+        "zh": "Perpendicular slopes are negative reciprocals: −1 ÷ (3/2) = -2/3.",
+        "zhHans": "Perpendicular slopes are negative reciprocals: −1 ÷ (3/2) = -2/3."
       },
       "independentAnswer": "-2/3",
       "independentSolution": "-1/(3/2) = -2/3",
@@ -71220,9 +71220,9 @@
         "-1.5"
       ],
       "explanation": {
-        "en": "Perpendicular slopes are negative reciprocals: −1 ÷ 2/3 = -3/2.",
-        "zh": "Perpendicular slopes are negative reciprocals: −1 ÷ 2/3 = -3/2.",
-        "zhHans": "Perpendicular slopes are negative reciprocals: −1 ÷ 2/3 = -3/2."
+        "en": "Perpendicular slopes are negative reciprocals: −1 ÷ (2/3) = -3/2.",
+        "zh": "Perpendicular slopes are negative reciprocals: −1 ÷ (2/3) = -3/2.",
+        "zhHans": "Perpendicular slopes are negative reciprocals: −1 ÷ (2/3) = -3/2."
       },
       "independentAnswer": "-3/2",
       "independentSolution": "-1/(2/3) = -3/2",
@@ -71405,9 +71405,9 @@
         "-5/3"
       ],
       "explanation": {
-        "en": "Perpendicular slopes are negative reciprocals: −1 ÷ 3/5 = -5/3.",
-        "zh": "Perpendicular slopes are negative reciprocals: −1 ÷ 3/5 = -5/3.",
-        "zhHans": "Perpendicular slopes are negative reciprocals: −1 ÷ 3/5 = -5/3."
+        "en": "Perpendicular slopes are negative reciprocals: −1 ÷ (3/5) = -5/3.",
+        "zh": "Perpendicular slopes are negative reciprocals: −1 ÷ (3/5) = -5/3.",
+        "zhHans": "Perpendicular slopes are negative reciprocals: −1 ÷ (3/5) = -5/3."
       },
       "independentAnswer": "-5/3",
       "independentSolution": "-1/(3/5) = -5/3",
@@ -71569,9 +71569,9 @@
         "-2/3"
       ],
       "explanation": {
-        "en": "Perpendicular slopes are negative reciprocals: −1 ÷ 3/2 = -2/3.",
-        "zh": "Perpendicular slopes are negative reciprocals: −1 ÷ 3/2 = -2/3.",
-        "zhHans": "Perpendicular slopes are negative reciprocals: −1 ÷ 3/2 = -2/3."
+        "en": "Perpendicular slopes are negative reciprocals: −1 ÷ (3/2) = -2/3.",
+        "zh": "Perpendicular slopes are negative reciprocals: −1 ÷ (3/2) = -2/3.",
+        "zhHans": "Perpendicular slopes are negative reciprocals: −1 ÷ (3/2) = -2/3."
       },
       "independentAnswer": "-2/3",
       "independentSolution": "-1/(3/2) = -2/3",
@@ -71673,9 +71673,9 @@
         "-3"
       ],
       "explanation": {
-        "en": "Perpendicular slopes are negative reciprocals: −1 ÷ 1/3 = -3.",
-        "zh": "Perpendicular slopes are negative reciprocals: −1 ÷ 1/3 = -3.",
-        "zhHans": "Perpendicular slopes are negative reciprocals: −1 ÷ 1/3 = -3."
+        "en": "Perpendicular slopes are negative reciprocals: −1 ÷ (1/3) = -3.",
+        "zh": "Perpendicular slopes are negative reciprocals: −1 ÷ (1/3) = -3.",
+        "zhHans": "Perpendicular slopes are negative reciprocals: −1 ÷ (1/3) = -3."
       },
       "independentAnswer": "-3",
       "independentSolution": "-1/(1/3) = -3",
@@ -71939,9 +71939,9 @@
         "-5/3"
       ],
       "explanation": {
-        "en": "Perpendicular slopes are negative reciprocals: −1 ÷ 3/5 = -5/3.",
-        "zh": "Perpendicular slopes are negative reciprocals: −1 ÷ 3/5 = -5/3.",
-        "zhHans": "Perpendicular slopes are negative reciprocals: −1 ÷ 3/5 = -5/3."
+        "en": "Perpendicular slopes are negative reciprocals: −1 ÷ (3/5) = -5/3.",
+        "zh": "Perpendicular slopes are negative reciprocals: −1 ÷ (3/5) = -5/3.",
+        "zhHans": "Perpendicular slopes are negative reciprocals: −1 ÷ (3/5) = -5/3."
       },
       "independentAnswer": "-5/3",
       "independentSolution": "-1/(3/5) = -5/3",
@@ -72022,9 +72022,9 @@
         "-2"
       ],
       "explanation": {
-        "en": "Perpendicular slopes are negative reciprocals: −1 ÷ 1/2 = -2.",
-        "zh": "Perpendicular slopes are negative reciprocals: −1 ÷ 1/2 = -2.",
-        "zhHans": "Perpendicular slopes are negative reciprocals: −1 ÷ 1/2 = -2."
+        "en": "Perpendicular slopes are negative reciprocals: −1 ÷ (1/2) = -2.",
+        "zh": "Perpendicular slopes are negative reciprocals: −1 ÷ (1/2) = -2.",
+        "zhHans": "Perpendicular slopes are negative reciprocals: −1 ÷ (1/2) = -2."
       },
       "independentAnswer": "-2",
       "independentSolution": "-1/(1/2) = -2",
@@ -72106,9 +72106,9 @@
         "-2.5"
       ],
       "explanation": {
-        "en": "Perpendicular slopes are negative reciprocals: −1 ÷ 2/5 = -5/2.",
-        "zh": "Perpendicular slopes are negative reciprocals: −1 ÷ 2/5 = -5/2.",
-        "zhHans": "Perpendicular slopes are negative reciprocals: −1 ÷ 2/5 = -5/2."
+        "en": "Perpendicular slopes are negative reciprocals: −1 ÷ (2/5) = -5/2.",
+        "zh": "Perpendicular slopes are negative reciprocals: −1 ÷ (2/5) = -5/2.",
+        "zhHans": "Perpendicular slopes are negative reciprocals: −1 ÷ (2/5) = -5/2."
       },
       "independentAnswer": "-5/2",
       "independentSolution": "-1/(2/5) = -5/2",
@@ -72292,9 +72292,9 @@
         "-3.5"
       ],
       "explanation": {
-        "en": "Perpendicular slopes are negative reciprocals: −1 ÷ 2/7 = -7/2.",
-        "zh": "Perpendicular slopes are negative reciprocals: −1 ÷ 2/7 = -7/2.",
-        "zhHans": "Perpendicular slopes are negative reciprocals: −1 ÷ 2/7 = -7/2."
+        "en": "Perpendicular slopes are negative reciprocals: −1 ÷ (2/7) = -7/2.",
+        "zh": "Perpendicular slopes are negative reciprocals: −1 ÷ (2/7) = -7/2.",
+        "zhHans": "Perpendicular slopes are negative reciprocals: −1 ÷ (2/7) = -7/2."
       },
       "independentAnswer": "-7/2",
       "independentSolution": "-1/(2/7) = -7/2",
@@ -72376,9 +72376,9 @@
         "-1.5"
       ],
       "explanation": {
-        "en": "Perpendicular slopes are negative reciprocals: −1 ÷ 2/3 = -3/2.",
-        "zh": "Perpendicular slopes are negative reciprocals: −1 ÷ 2/3 = -3/2.",
-        "zhHans": "Perpendicular slopes are negative reciprocals: −1 ÷ 2/3 = -3/2."
+        "en": "Perpendicular slopes are negative reciprocals: −1 ÷ (2/3) = -3/2.",
+        "zh": "Perpendicular slopes are negative reciprocals: −1 ÷ (2/3) = -3/2.",
+        "zhHans": "Perpendicular slopes are negative reciprocals: −1 ÷ (2/3) = -3/2."
       },
       "independentAnswer": "-3/2",
       "independentSolution": "-1/(2/3) = -3/2",
@@ -72642,9 +72642,9 @@
         "-2"
       ],
       "explanation": {
-        "en": "Perpendicular slopes are negative reciprocals: −1 ÷ 1/2 = -2.",
-        "zh": "Perpendicular slopes are negative reciprocals: −1 ÷ 1/2 = -2.",
-        "zhHans": "Perpendicular slopes are negative reciprocals: −1 ÷ 1/2 = -2."
+        "en": "Perpendicular slopes are negative reciprocals: −1 ÷ (1/2) = -2.",
+        "zh": "Perpendicular slopes are negative reciprocals: −1 ÷ (1/2) = -2.",
+        "zhHans": "Perpendicular slopes are negative reciprocals: −1 ÷ (1/2) = -2."
       },
       "independentAnswer": "-2",
       "independentSolution": "-1/(1/2) = -2",
@@ -72746,9 +72746,9 @@
         "-5/3"
       ],
       "explanation": {
-        "en": "Perpendicular slopes are negative reciprocals: −1 ÷ 3/5 = -5/3.",
-        "zh": "Perpendicular slopes are negative reciprocals: −1 ÷ 3/5 = -5/3.",
-        "zhHans": "Perpendicular slopes are negative reciprocals: −1 ÷ 3/5 = -5/3."
+        "en": "Perpendicular slopes are negative reciprocals: −1 ÷ (3/5) = -5/3.",
+        "zh": "Perpendicular slopes are negative reciprocals: −1 ÷ (3/5) = -5/3.",
+        "zhHans": "Perpendicular slopes are negative reciprocals: −1 ÷ (3/5) = -5/3."
       },
       "independentAnswer": "-5/3",
       "independentSolution": "-1/(3/5) = -5/3",
@@ -72830,9 +72830,9 @@
         "-1.5"
       ],
       "explanation": {
-        "en": "Perpendicular slopes are negative reciprocals: −1 ÷ 2/3 = -3/2.",
-        "zh": "Perpendicular slopes are negative reciprocals: −1 ÷ 2/3 = -3/2.",
-        "zhHans": "Perpendicular slopes are negative reciprocals: −1 ÷ 2/3 = -3/2."
+        "en": "Perpendicular slopes are negative reciprocals: −1 ÷ (2/3) = -3/2.",
+        "zh": "Perpendicular slopes are negative reciprocals: −1 ÷ (2/3) = -3/2.",
+        "zhHans": "Perpendicular slopes are negative reciprocals: −1 ÷ (2/3) = -3/2."
       },
       "independentAnswer": "-3/2",
       "independentSolution": "-1/(2/3) = -3/2",
@@ -72914,9 +72914,9 @@
         "-1.25"
       ],
       "explanation": {
-        "en": "Perpendicular slopes are negative reciprocals: −1 ÷ 4/5 = -5/4.",
-        "zh": "Perpendicular slopes are negative reciprocals: −1 ÷ 4/5 = -5/4.",
-        "zhHans": "Perpendicular slopes are negative reciprocals: −1 ÷ 4/5 = -5/4."
+        "en": "Perpendicular slopes are negative reciprocals: −1 ÷ (4/5) = -5/4.",
+        "zh": "Perpendicular slopes are negative reciprocals: −1 ÷ (4/5) = -5/4.",
+        "zhHans": "Perpendicular slopes are negative reciprocals: −1 ÷ (4/5) = -5/4."
       },
       "independentAnswer": "-5/4",
       "independentSolution": "-1/(4/5) = -5/4",
@@ -73018,9 +73018,9 @@
         "-4"
       ],
       "explanation": {
-        "en": "Midpoint x = (-6 + -2) ÷ 2 = -4.",
-        "zh": "Midpoint x = (-6 + -2) ÷ 2 = -4.",
-        "zhHans": "Midpoint x = (-6 + -2) ÷ 2 = -4."
+        "en": "Midpoint x = (-6 + (-2)) ÷ 2 = -4.",
+        "zh": "Midpoint x = (-6 + (-2)) ÷ 2 = -4.",
+        "zhHans": "Midpoint x = (-6 + (-2)) ÷ 2 = -4."
       },
       "independentAnswer": "-4",
       "independentSolution": "(-6+-2)/2 = -4",
@@ -73282,9 +73282,9 @@
         "-2"
       ],
       "explanation": {
-        "en": "Midpoint x = (-3 + -1) ÷ 2 = -2.",
-        "zh": "Midpoint x = (-3 + -1) ÷ 2 = -2.",
-        "zhHans": "Midpoint x = (-3 + -1) ÷ 2 = -2."
+        "en": "Midpoint x = (-3 + (-1)) ÷ 2 = -2.",
+        "zh": "Midpoint x = (-3 + (-1)) ÷ 2 = -2.",
+        "zhHans": "Midpoint x = (-3 + (-1)) ÷ 2 = -2."
       },
       "independentAnswer": "-2",
       "independentSolution": "(-3+-1)/2 = -2",
@@ -73364,9 +73364,9 @@
         "-0.75"
       ],
       "explanation": {
-        "en": "Perpendicular slopes are negative reciprocals: −1 ÷ 4/3 = -3/4.",
-        "zh": "Perpendicular slopes are negative reciprocals: −1 ÷ 4/3 = -3/4.",
-        "zhHans": "Perpendicular slopes are negative reciprocals: −1 ÷ 4/3 = -3/4."
+        "en": "Perpendicular slopes are negative reciprocals: −1 ÷ (4/3) = -3/4.",
+        "zh": "Perpendicular slopes are negative reciprocals: −1 ÷ (4/3) = -3/4.",
+        "zhHans": "Perpendicular slopes are negative reciprocals: −1 ÷ (4/3) = -3/4."
       },
       "independentAnswer": "-3/4",
       "independentSolution": "-1/(4/3) = -3/4",
@@ -85374,12 +85374,14 @@
       "answer": "314/3",
       "acceptedAnswers": [
         "314/3",
-        "314/3 cm^2"
+        "314/3 cm^2",
+        "104.67",
+        "104.7"
       ],
       "explanation": {
-        "en": "Sector area = (120/360) × π r² ≈ (120/360) × 3.14 × 100 = 314/3 cm².",
-        "zh": "Sector area = (120/360) × π r² ≈ (120/360) × 3.14 × 100 = 314/3 cm².",
-        "zhHans": "Sector area = (120/360) × π r² ≈ (120/360) × 3.14 × 100 = 314/3 cm²."
+        "en": "Sector area = (120/360) × π r² ≈ (120/360) × 3.14 × 100 = 314/3 cm², or about 104.67 cm².",
+        "zh": "Sector area = (120/360) × π r² ≈ (120/360) × 3.14 × 100 = 314/3 cm², or about 104.67 cm².",
+        "zhHans": "Sector area = (120/360) × π r² ≈ (120/360) × 3.14 × 100 = 314/3 cm², or about 104.67 cm²."
       },
       "independentAnswer": "314/3",
       "independentSolution": "(120/360)*3.14*10^2 = 314/3",
@@ -86154,12 +86156,14 @@
       "answer": "314/75",
       "acceptedAnswers": [
         "314/75",
-        "314/75 cm^2"
+        "314/75 cm^2",
+        "4.19",
+        "4.187"
       ],
       "explanation": {
-        "en": "Sector area = (120/360) × π r² ≈ (120/360) × 3.14 × 4 = 314/75 cm².",
-        "zh": "Sector area = (120/360) × π r² ≈ (120/360) × 3.14 × 4 = 314/75 cm².",
-        "zhHans": "Sector area = (120/360) × π r² ≈ (120/360) × 3.14 × 4 = 314/75 cm²."
+        "en": "Sector area = (120/360) × π r² ≈ (120/360) × 3.14 × 4 = 314/75 cm², or about 4.19 cm².",
+        "zh": "Sector area = (120/360) × π r² ≈ (120/360) × 3.14 × 4 = 314/75 cm², or about 4.19 cm².",
+        "zhHans": "Sector area = (120/360) × π r² ≈ (120/360) × 3.14 × 4 = 314/75 cm², or about 4.19 cm²."
       },
       "independentAnswer": "314/75",
       "independentSolution": "(120/360)*3.14*2^2 = 314/75",
@@ -86494,12 +86498,14 @@
       "answer": "314/3",
       "acceptedAnswers": [
         "314/3",
-        "314/3 cm^2"
+        "314/3 cm^2",
+        "104.67",
+        "104.7"
       ],
       "explanation": {
-        "en": "Sector area = (120/360) × π r² ≈ (120/360) × 3.14 × 100 = 314/3 cm².",
-        "zh": "Sector area = (120/360) × π r² ≈ (120/360) × 3.14 × 100 = 314/3 cm².",
-        "zhHans": "Sector area = (120/360) × π r² ≈ (120/360) × 3.14 × 100 = 314/3 cm²."
+        "en": "Sector area = (120/360) × π r² ≈ (120/360) × 3.14 × 100 = 314/3 cm², or about 104.67 cm².",
+        "zh": "Sector area = (120/360) × π r² ≈ (120/360) × 3.14 × 100 = 314/3 cm², or about 104.67 cm².",
+        "zhHans": "Sector area = (120/360) × π r² ≈ (120/360) × 3.14 × 100 = 314/3 cm², or about 104.67 cm²."
       },
       "independentAnswer": "314/3",
       "independentSolution": "(120/360)*3.14*10^2 = 314/3",
@@ -88234,12 +88240,14 @@
       "answer": "314/75",
       "acceptedAnswers": [
         "314/75",
-        "314/75 cm^2"
+        "314/75 cm^2",
+        "4.19",
+        "4.187"
       ],
       "explanation": {
-        "en": "Sector area = (120/360) × π r² ≈ (120/360) × 3.14 × 4 = 314/75 cm².",
-        "zh": "Sector area = (120/360) × π r² ≈ (120/360) × 3.14 × 4 = 314/75 cm².",
-        "zhHans": "Sector area = (120/360) × π r² ≈ (120/360) × 3.14 × 4 = 314/75 cm²."
+        "en": "Sector area = (120/360) × π r² ≈ (120/360) × 3.14 × 4 = 314/75 cm², or about 4.19 cm².",
+        "zh": "Sector area = (120/360) × π r² ≈ (120/360) × 3.14 × 4 = 314/75 cm², or about 4.19 cm².",
+        "zhHans": "Sector area = (120/360) × π r² ≈ (120/360) × 3.14 × 4 = 314/75 cm², or about 4.19 cm²."
       },
       "independentAnswer": "314/75",
       "independentSolution": "(120/360)*3.14*2^2 = 314/75",
@@ -88494,12 +88502,14 @@
       "answer": "314/75",
       "acceptedAnswers": [
         "314/75",
-        "314/75 cm^2"
+        "314/75 cm^2",
+        "4.19",
+        "4.187"
       ],
       "explanation": {
-        "en": "Sector area = (120/360) × π r² ≈ (120/360) × 3.14 × 4 = 314/75 cm².",
-        "zh": "Sector area = (120/360) × π r² ≈ (120/360) × 3.14 × 4 = 314/75 cm².",
-        "zhHans": "Sector area = (120/360) × π r² ≈ (120/360) × 3.14 × 4 = 314/75 cm²."
+        "en": "Sector area = (120/360) × π r² ≈ (120/360) × 3.14 × 4 = 314/75 cm², or about 4.19 cm².",
+        "zh": "Sector area = (120/360) × π r² ≈ (120/360) × 3.14 × 4 = 314/75 cm², or about 4.19 cm².",
+        "zhHans": "Sector area = (120/360) × π r² ≈ (120/360) × 3.14 × 4 = 314/75 cm², or about 4.19 cm²."
       },
       "independentAnswer": "314/75",
       "independentSolution": "(120/360)*3.14*2^2 = 314/75",
@@ -97754,9 +97764,9 @@
       "difficulty": "Challenge",
       "type": "short-answer",
       "prompt": {
-        "en": "Let f(x) = 2x + 0. What is f⁻¹(26)?",
-        "zh": "Let f(x) = 2x + 0. What is f⁻¹(26)?",
-        "zhHans": "Let f(x) = 2x + 0. What is f⁻¹(26)?"
+        "en": "Let f(x) = 2x. What is f⁻¹(26)?",
+        "zh": "Let f(x) = 2x. What is f⁻¹(26)?",
+        "zhHans": "Let f(x) = 2x. What is f⁻¹(26)?"
       },
       "options": [],
       "answer": "13",
@@ -97764,9 +97774,9 @@
         "13"
       ],
       "explanation": {
-        "en": "Solve 2x + 0 = 26: x = (26 − 0) ÷ 2 = 13.",
-        "zh": "Solve 2x + 0 = 26: x = (26 − 0) ÷ 2 = 13.",
-        "zhHans": "Solve 2x + 0 = 26: x = (26 − 0) ÷ 2 = 13."
+        "en": "Solve 2x = 26: x = 26 ÷ 2 = 13.",
+        "zh": "Solve 2x = 26: x = 26 ÷ 2 = 13.",
+        "zhHans": "Solve 2x = 26: x = 26 ÷ 2 = 13."
       },
       "independentAnswer": "13",
       "independentSolution": "(26-(0))/2 = 13",
@@ -97939,9 +97949,9 @@
       "difficulty": "Foundation",
       "type": "fill-in",
       "prompt": {
-        "en": "Let f(x) = 3x + 0. What is f⁻¹(18)?",
-        "zh": "Let f(x) = 3x + 0. What is f⁻¹(18)?",
-        "zhHans": "Let f(x) = 3x + 0. What is f⁻¹(18)?"
+        "en": "Let f(x) = 3x. What is f⁻¹(18)?",
+        "zh": "Let f(x) = 3x. What is f⁻¹(18)?",
+        "zhHans": "Let f(x) = 3x. What is f⁻¹(18)?"
       },
       "options": [],
       "answer": "6",
@@ -97949,9 +97959,9 @@
         "6"
       ],
       "explanation": {
-        "en": "Solve 3x + 0 = 18: x = (18 − 0) ÷ 3 = 6.",
-        "zh": "Solve 3x + 0 = 18: x = (18 − 0) ÷ 3 = 6.",
-        "zhHans": "Solve 3x + 0 = 18: x = (18 − 0) ÷ 3 = 6."
+        "en": "Solve 3x = 18: x = 18 ÷ 3 = 6.",
+        "zh": "Solve 3x = 18: x = 18 ÷ 3 = 6.",
+        "zhHans": "Solve 3x = 18: x = 18 ÷ 3 = 6."
       },
       "independentAnswer": "6",
       "independentSolution": "(18-(0))/3 = 6",
@@ -104789,9 +104799,9 @@
       "difficulty": "Exam",
       "type": "fill-in",
       "prompt": {
-        "en": "What is the amplitude of y = 4 sin(1x)?",
-        "zh": "What is the amplitude of y = 4 sin(1x)?",
-        "zhHans": "What is the amplitude of y = 4 sin(1x)?"
+        "en": "What is the amplitude of y = 4 sin(x)?",
+        "zh": "What is the amplitude of y = 4 sin(x)?",
+        "zhHans": "What is the amplitude of y = 4 sin(x)?"
       },
       "options": [],
       "answer": "4",
@@ -105136,9 +105146,9 @@
       "difficulty": "Exam",
       "type": "short-answer",
       "prompt": {
-        "en": "What is the amplitude of y = 2 sin(1x)?",
-        "zh": "What is the amplitude of y = 2 sin(1x)?",
-        "zhHans": "What is the amplitude of y = 2 sin(1x)?"
+        "en": "What is the amplitude of y = 2 sin(x)?",
+        "zh": "What is the amplitude of y = 2 sin(x)?",
+        "zhHans": "What is the amplitude of y = 2 sin(x)?"
       },
       "options": [],
       "answer": "2",
@@ -105217,9 +105227,9 @@
       "difficulty": "Foundation",
       "type": "multiple-choice",
       "prompt": {
-        "en": "What is the amplitude of y = 5 sin(1x)?",
-        "zh": "What is the amplitude of y = 5 sin(1x)?",
-        "zhHans": "What is the amplitude of y = 5 sin(1x)?"
+        "en": "What is the amplitude of y = 5 sin(x)?",
+        "zh": "What is the amplitude of y = 5 sin(x)?",
+        "zhHans": "What is the amplitude of y = 5 sin(x)?"
       },
       "options": [
         {
@@ -106113,9 +106123,9 @@
       "difficulty": "Challenge",
       "type": "fill-in",
       "prompt": {
-        "en": "What is the amplitude of y = 5 sin(1x)?",
-        "zh": "What is the amplitude of y = 5 sin(1x)?",
-        "zhHans": "What is the amplitude of y = 5 sin(1x)?"
+        "en": "What is the amplitude of y = 5 sin(x)?",
+        "zh": "What is the amplitude of y = 5 sin(x)?",
+        "zhHans": "What is the amplitude of y = 5 sin(x)?"
       },
       "options": [],
       "answer": "5",
@@ -107254,9 +107264,9 @@
       "difficulty": "Challenge",
       "type": "short-answer",
       "prompt": {
-        "en": "What is the amplitude of y = 3 sin(1x)?",
-        "zh": "What is the amplitude of y = 3 sin(1x)?",
-        "zhHans": "What is the amplitude of y = 3 sin(1x)?"
+        "en": "What is the amplitude of y = 3 sin(x)?",
+        "zh": "What is the amplitude of y = 3 sin(x)?",
+        "zhHans": "What is the amplitude of y = 3 sin(x)?"
       },
       "options": [],
       "answer": "3",
@@ -107335,9 +107345,9 @@
       "difficulty": "Core",
       "type": "multiple-choice",
       "prompt": {
-        "en": "What is the amplitude of y = 6 sin(1x)?",
-        "zh": "What is the amplitude of y = 6 sin(1x)?",
-        "zhHans": "What is the amplitude of y = 6 sin(1x)?"
+        "en": "What is the amplitude of y = 6 sin(x)?",
+        "zh": "What is the amplitude of y = 6 sin(x)?",
+        "zhHans": "What is the amplitude of y = 6 sin(x)?"
       },
       "options": [
         {
@@ -107519,9 +107529,9 @@
       "difficulty": "Core",
       "type": "short-answer",
       "prompt": {
-        "en": "What is the amplitude of y = 3 sin(1x)?",
-        "zh": "What is the amplitude of y = 3 sin(1x)?",
-        "zhHans": "What is the amplitude of y = 3 sin(1x)?"
+        "en": "What is the amplitude of y = 3 sin(x)?",
+        "zh": "What is the amplitude of y = 3 sin(x)?",
+        "zhHans": "What is the amplitude of y = 3 sin(x)?"
       },
       "options": [],
       "answer": "3",
@@ -120584,9 +120594,9 @@
       "difficulty": "Foundation",
       "type": "fill-in",
       "prompt": {
-        "en": "The polynomial (x + 1)(x + 2)(x − 0) = 0 has three roots. What is the sum of the roots?",
-        "zh": "The polynomial (x + 1)(x + 2)(x − 0) = 0 has three roots. What is the sum of the roots?",
-        "zhHans": "The polynomial (x + 1)(x + 2)(x − 0) = 0 has three roots. What is the sum of the roots?"
+        "en": "The polynomial x(x + 1)(x + 2) = 0 has three roots. What is the sum of the roots?",
+        "zh": "The polynomial x(x + 1)(x + 2) = 0 has three roots. What is the sum of the roots?",
+        "zhHans": "The polynomial x(x + 1)(x + 2) = 0 has three roots. What is the sum of the roots?"
       },
       "options": [],
       "answer": "-3",
@@ -121722,9 +121732,9 @@
       "difficulty": "Exam",
       "type": "short-answer",
       "prompt": {
-        "en": "The polynomial (x + 4)(x − 2)(x − 0) = 0 has three roots. What is the sum of the roots?",
-        "zh": "The polynomial (x + 4)(x − 2)(x − 0) = 0 has three roots. What is the sum of the roots?",
-        "zhHans": "The polynomial (x + 4)(x − 2)(x − 0) = 0 has three roots. What is the sum of the roots?"
+        "en": "The polynomial x(x + 4)(x − 2) = 0 has three roots. What is the sum of the roots?",
+        "zh": "The polynomial x(x + 4)(x − 2) = 0 has three roots. What is the sum of the roots?",
+        "zhHans": "The polynomial x(x + 4)(x − 2) = 0 has three roots. What is the sum of the roots?"
       },
       "options": [],
       "answer": "-2",
