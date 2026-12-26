@@ -85,6 +85,18 @@ test("readouts found by driving every bench stay marked", () => {
   assert.deepEqual([probeDecimal(-10, 1, 2), probeDecimal(19, 10, 2), probeDecimal(1, 3, 2)], ["", " = 1.9", " ≈ 0.33"]);
 });
 
+test("displayed equations are true in every state, not only the opening one", () => {
+  // 3 × 250 was printed with whatever the beaker read; 947 + 100 was printed "= 999".
+  assert.match(bench("GramsAndLiters"), /S\.mul && S\.reading === MUL\.n \* MUL\.cup/);
+  assert.match(bench("PlaceJump"), /if \(j\.blocked\) \{ setLast\(\{ \.\.\.j, to: n \}\); return; \}/);
+  assert.match(bench("PlaceJump"), /S\.last\.blocked\s*\? `[^`=]*no jump`/);
+  // −3² is −9, so a squared negative component needs brackets.
+  assert.match(bench("Vector"), /squared reach: \$\{squareOf\(S\.v\[0\]\)\} \+ \$\{squareOf\(S\.v\[1\]\)\}/);
+  assert.match(bench("SystemsOfEquations"), /xN \* sys\.xD < 0 \? `\(\$\{xStr\}\)`/);
+  // Shading piece 4 and then cutting the cake in halves used to crash the bench.
+  assert.match(bench("EqualShares"), /shade: liveShade/);
+});
+
 test("fraction and root bars drawn by helper components are styled globally", () => {
   // styled-jsx scopes plain selectors to the component that owns the <style>.
   // A helper such as Frac never received them, so x²/25 rendered as "x²25".

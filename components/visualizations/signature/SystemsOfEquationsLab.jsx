@@ -876,12 +876,13 @@ export default function SystemsOfEquationsLab() {
                   ].map((e) => {
                     const xStr = fmtFrac(sys.xN, sys.xD);
                     const yStr = fmtFrac(sys.yN, sys.yD);
+                    const xIn = sys.xN * sys.xD < 0 ? `(${xStr})` : xStr;
                     // build "m·x + b" with the solution's x substituted
                     let rhs;
                     if (Math.abs(e.m) < 1e-9) rhs = trim(e.b);
                     else {
                       const mPart =
-                        Math.abs(Math.abs(e.m) - 1) < 1e-9 ? (e.m < 0 ? MINUS : '') + xStr : `${trim(e.m)}·${xStr}`;
+                        Math.abs(Math.abs(e.m) - 1) < 1e-9 ? (e.m < 0 ? MINUS + xIn : xStr) : `${trim(e.m)}·${xIn}`;
                       const bPart = e.b === 0 ? '' : (e.b > 0 ? ' + ' : ' ' + MINUS + ' ') + trim(Math.abs(e.b));
                       rhs = `${mPart}${bPart}`;
                     }

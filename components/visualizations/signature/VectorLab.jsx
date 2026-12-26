@@ -62,6 +62,7 @@ const CALIB_STEP = 5;
 const MINUS = '−'; /* U+2212 */
 
 const fmtInt = (n) => (n < 0 ? MINUS + String(-n) : String(n));
+const squareOf = (n) => (n < 0 ? `(${fmtInt(n)})²` : `${n}²`); // (−3)² is 9, −3² is −9
 const vecText = ([x, y]) => `(${fmtInt(x)}, ${fmtInt(y)})`;
 
 /* the errand algebra */
@@ -400,7 +401,7 @@ export default function VectorLab() {
       ctx.fillStyle = GOLD;
       ctx.fillText(`east ${fmtInt(S.v[0])} · north ${fmtInt(S.v[1])}`, 22, bandH + 26);
       ctx.fillStyle = CARMINE;
-      ctx.fillText(`squared reach: ${fmtInt(S.v[0])}² + ${fmtInt(S.v[1])}² = ${mag2Of(S.v)}`, 22, bandH + 44);
+      ctx.fillText(`squared reach: ${squareOf(S.v[0])} + ${squareOf(S.v[1])} = ${mag2Of(S.v)}`, 22, bandH + 44);
     } else {
       ctx.fillStyle = GOLD;
       ctx.fillText(

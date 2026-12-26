@@ -234,7 +234,7 @@ const CHIP_BASE = {
   lineHeight: 1,
   whiteSpace: 'nowrap',
 };
-function ProbEquation({ prob, showComplement, showExp, expText, trials }) {
+function ProbEquation({ prob, showComplement, showExp, expText, expRel, trials }) {
   const { k, N, big, dec, pct, comp, word } = prob;
   return (
     <span style={{ display: 'inline-flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
@@ -271,7 +271,7 @@ function ProbEquation({ prob, showComplement, showExp, expText, trials }) {
       )}
       {showExp && trials > 0 && (
         <span style={{ ...CHIP_BASE, color: '#c81e4f', background: 'rgba(200,30,79,0.12)' }}>
-          exp ≈ {expText} ({trials})
+          exp {expRel} {expText} ({trials})
         </span>
       )}
       {!showComplement && !showExp && (
@@ -424,6 +424,7 @@ export default function ProbabilityLab() {
 
   // experimental probability, exact-ish for display (a genuine ratio hits/trials)
   const expText = exp.trials > 0 ? (exp.hits / exp.trials).toFixed(3) : '—';
+  const expRel = (exp.hits * 1000) % (exp.trials || 1) === 0 ? '=' : '≈';
 
   // Snapshot everything the renderer needs so draw() (a stable callback) and the
   // pointer / animation handlers never read stale values.
@@ -1086,6 +1087,7 @@ export default function ProbabilityLab() {
                   showComplement={eff.complement}
                   showExp={eff.longrun}
                   expText={expText}
+                  expRel={expRel}
                   trials={exp.trials}
                 />
               ) : (
@@ -1244,7 +1246,7 @@ export default function ProbabilityLab() {
                 Reset trials
               </button>
               <span className="trial-read mono">
-                {exp.trials > 0 ? `${exp.hits} hits / ${exp.trials} spins = ${expText}` : 'no spins yet'}
+                {exp.trials > 0 ? `${exp.hits} hits / ${exp.trials} spins ${expRel} ${expText}` : 'no spins yet'}
                 {exp.trials >= MAX_TRIALS ? ' · max' : ''}
               </span>
             </div>

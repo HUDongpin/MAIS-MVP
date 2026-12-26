@@ -300,8 +300,9 @@ export default function PlaceJumpLab() {
       ctx.font = '600 15px ui-monospace, Menlo, monospace';
       ctx.fillStyle = CARM;
       const sign = S.last.delta > 0 ? '+' : '−';
-      const msg = `${S.last.from} ${sign} ${Math.abs(S.last.delta)} = ${S.last.to}` +
-        (casc ? '   (cascade!)' : '');
+      const msg = S.last.blocked
+        ? `${S.last.from} ${sign} ${Math.abs(S.last.delta)}: no jump`
+        : `${S.last.from} ${sign} ${Math.abs(S.last.delta)} = ${S.last.to}` + (casc ? '   (cascade!)' : '');
       ctx.fillText(msg, W / 2, cy + cardH / 2 + 68);
       if (S.last.blocked) {
         ctx.fillStyle = SOFT; ctx.font = '12px system-ui, sans-serif';
@@ -334,6 +335,8 @@ export default function PlaceJumpLab() {
 
   const doJump = (delta) => {
     const j = jump(n, delta);
+    // A jump past the wall is not made: 947 + 100 is 1,047, never 999.
+    if (j.blocked) { setLast({ ...j, to: n }); return; }
     setN(j.to);
     setLast(j);
   };
@@ -348,6 +351,8 @@ export default function PlaceJumpLab() {
     const d = digitsOf(n);
     if (focus === 'calib' && target)
       return `Start ${target.start}, target ${target.target}. You are on ${n}.`;
+    if (last && last.blocked)
+      return `${last.from} ${last.delta > 0 ? 'plus' : 'minus'} ${Math.abs(last.delta)} would leave 0 to 999, so no jump was made.`;
     if (last) {
       const casc = changedColumns(last.from, last.to).length > 1;
       return `${last.from} ${last.delta > 0 ? 'plus' : 'minus'} ${Math.abs(last.delta)} is ${last.to}. ` +

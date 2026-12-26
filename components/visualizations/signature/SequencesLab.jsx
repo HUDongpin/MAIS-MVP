@@ -1185,7 +1185,7 @@ export default function SequencesLab() {
 
   const spoken = calib && target
     ? `Rebuild the sequence. The goal is ${withArticle(target.type)} sequence with ${aOf(target.i1)} equal to ${fmt(target.v1)} and ${aOf(target.i2)} equal to ${fmt(target.v2)}. Your sequence is currently ${termsText(type, a1, d, r, 5)}. ${calibrated ? 'Calibrated — both terms land.' : 'Not yet on target.'}`
-    : `A ${classify(type, d, r)} sequence. The first terms are ${termsText(type, a1, d, r, Math.min(nClamped, 5))}. Term number ${fmt(nClamped)} is ${fmtBig(an)}, reached in ${fmt(hops(nClamped))} hops from the first term.`;
+    : `${/^[aeiou]/i.test(classify(type, d, r)) ? 'An' : 'A'} ${classify(type, d, r)} sequence. The first terms are ${termsText(type, a1, d, r, Math.min(nClamped, 5))}. Term number ${fmt(nClamped)} is ${fmtBig(an)}, reached in ${fmt(hops(nClamped))} hops from the first term.`;
 
   const hopParam = type === 'geom'
     ? { key: 'hop', label: 'r', min: 0, max: R_VALUES.length - 1, step: 1, unlock: 2, hop: true, role: 'the common ratio — what you multiply by' }

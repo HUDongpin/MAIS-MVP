@@ -442,7 +442,7 @@ export default function GramsAndLitersLab() {
     ctx.fillStyle = CARMINE;
     ctx.font = `700 ${Math.min(23, W / 25)}px ui-monospace, Menlo, monospace`;
     ctx.fillText(
-      S.mul
+      S.mul && S.reading === MUL.n * MUL.cup
         ? `${MUL.n} × ${MUL.cup} = ${S.reading} ${unit}`
         : S.dir !== 0 && S.chg > 0
           ? `${S.amt} ${S.dir > 0 ? '+' : '−'} ${S.chg} = ${S.reading} ${unit}`

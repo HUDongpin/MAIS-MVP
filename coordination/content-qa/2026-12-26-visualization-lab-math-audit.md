@@ -56,6 +56,8 @@ A third review found two more (`area = 68.3%` on the normal curve and a rounded 
 
 Limits of the sweep: it covers only the 192 benches, not the shared template lab, the explorers or the 3D scenes; it samples states, it does not cover integers produced by plain rounding, and rounded coordinates of a dragged or preset point (Triangle vertices, the Derivative point) stay unmarked by convention. A reviewer repeated the sweep with mouse hover and dragging, which found one more unmarked value (Cotangent, near an asymptote), now fixed.
 
+A later review found displayed equations that were false, which no check of rounding signs could see: Grams and Liters (`3 × 250 = 500 mL` after moving the dial), Place Jump (`947 + 100 = 999` when a jump hit the 0 to 999 limit) and Vector (`−3² + −1² = 10`, missing brackets). The sweep was then extended to evaluate every numeric equation shown on the 192 benches, about 16,000 per run over every lesson step. It also found `−−4` on Systems of Equations and a crash on Equal Shares (shade piece 4, then cut the cake in halves). Mean, Probability, the spoken text on Sequences and the z-score in `CalculusStatsLab.tsx` were corrected in the same pass. The other mismatches were deliberate wrong answers, notation such as `13 ÷ 5 = 2 R 3`, or lines the parser split badly. The evaluator reads numbers only, so it does not test equations with variables or statements in words.
+
 ## Regression tests
 
 `mathScenePanelAgreement.test.ts`, `signatureLabMathClaims.test.ts`, and additions to `configuredVisualizationLabModel.test.ts` and `mathSceneCurriculumMath.test.ts`.
