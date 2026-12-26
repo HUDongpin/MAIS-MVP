@@ -238,9 +238,17 @@ function signed(op, v) {
   return op === "-" ? -v : v;
 }
 
+// Simplified notation: "x" has coefficient 1, and an omitted term is 0.
+function coefficient(m, i) {
+  return m[i] === "" ? 1 : num(m, i);
+}
+function optionalTerm(op, v) {
+  return op === undefined ? 0 : signed(op, v);
+}
+
 const templateSolvers = {
   t_amplitude(p) {
-    const m = p.match(rx(F`y = (-?\d+(?:\.\d+)?) ?sin\((-?\d+(?:\.\d+)?)x\)`));
+    const m = p.match(rx(F`y = (-?\d+(?:\.\d+)?) ?sin\((?:-?\d+(?:\.\d+)?)?x\)`));
     return m ? Math.abs(num(m, 1)) : null;
   },
   t_arc_length(p) {
@@ -312,8 +320,8 @@ const templateSolvers = {
     return m ? num(m, 1) * num(m, 4) + signed(m[2], num(m, 3)) : null;
   },
   t_evaluate_y_mx_b(p) {
-    const m = p.match(rx(F`y = (-?\d+)x ([+-]) (\d+), what is the value of y when x = (-?\d+)`));
-    return m ? num(m, 1) * num(m, 4) + signed(m[2], num(m, 3)) : null;
+    const m = p.match(rx(F`y = (-?\d+)x(?: ([+-]) (\d+))?, what is the value of y when x = (-?\d+)`));
+    return m ? num(m, 1) * num(m, 4) + optionalTerm(m[2], num(m, 3)) : null;
   },
   t_expected_value(p) {
     const m = p.match(rx(F`ticket costs \$(\d+(?:\.\d+)?)\. One of every (\d+) tickets wins \$(\d+(?:\.\d+)?)`));
@@ -328,12 +336,12 @@ const templateSolvers = {
     return m ? (num(m, 1) * num(m, 3)) / (num(m, 2) * num(m, 4)) : null;
   },
   t_fx_evaluate(p) {
-    const m = p.match(rx(F`f\(x\) = (\d+)x ([+-]) (\d+), find f\((-?\d+)\)`));
-    return m ? num(m, 1) * num(m, 4) + signed(m[2], num(m, 3)) : null;
+    const m = p.match(rx(F`f\(x\) = (\d+)x(?: ([+-]) (\d+))?, find f\((-?\d+)\)`));
+    return m ? num(m, 1) * num(m, 4) + optionalTerm(m[2], num(m, 3)) : null;
   },
   t_fx_solve(p) {
-    const m = p.match(rx(F`f\(x\) = (\d+)x ([+-]) (\d+), solve f\(x\) = (-?\d+)`));
-    return m ? (num(m, 4) - signed(m[2], num(m, 3))) / num(m, 1) : null;
+    const m = p.match(rx(F`f\(x\) = (\d+)x(?: ([+-]) (\d+))?, solve f\(x\) = (-?\d+)`));
+    return m ? (num(m, 4) - optionalTerm(m[2], num(m, 3))) / num(m, 1) : null;
   },
   t_hypotenuse(p) {
     const m = p.match(rx(F`legs of (\d+(?:\.\d+)?) cm and (\d+(?:\.\d+)?) cm`));
@@ -344,8 +352,8 @@ const templateSolvers = {
     return m ? num(m, 1) + num(m, 2) - num(m, 3) : null;
   },
   t_inverse_linear(p) {
-    const m = p.match(rx(F`f\(x\) = (\d+)x ([+-]) (\d+)\. What is f⁻¹\((-?\d+)\)`));
-    return m ? (num(m, 4) - signed(m[2], num(m, 3))) / num(m, 1) : null;
+    const m = p.match(rx(F`f\(x\) = (\d+)x(?: ([+-]) (\d+))?\. What is f⁻¹\((-?\d+)\)`));
+    return m ? (num(m, 4) - optionalTerm(m[2], num(m, 3))) / num(m, 1) : null;
   },
   t_kmh_to_ms(p) {
     const m = p.match(rx(F`Convert (\d+(?:\.\d+)?) km/h`));
@@ -444,10 +452,10 @@ const templateSolvers = {
     return m ? (num(m, 1) - num(m, 2)) * num(m, 4) - num(m, 3) : null;
   },
   t_quadratic_evaluate(p) {
-    const m = p.match(rx(F`y = x\^2 ([+-]) (\d+)x ([+-]) (\d+), what is the value of y when x = (-?\d+)`));
+    const m = p.match(rx(F`y = x\^2(?: ([+-]) (\d*)x)?(?: ([+-]) (\d+))?, what is the value of y when x = (-?\d+)`));
     if (!m) return null;
     const k = num(m, 5);
-    return k * k + signed(m[1], num(m, 2)) * k + signed(m[3], num(m, 4));
+    return k * k + optionalTerm(m[1], coefficient(m, 2)) * k + optionalTerm(m[3], num(m, 4));
   },
   t_reflect_point(p) {
     const m = p.match(rx(F`point \((-?\d+), (-?\d+)\) is reflected over the ([xy])-axis\. What is the ([xy])-coordinate`));
@@ -510,11 +518,11 @@ const templateSolvers = {
     return m ? (num(m, 4) - num(m, 2)) / (num(m, 3) - num(m, 1)) : null;
   },
   t_solve_both_sides(p) {
-    const m = p.match(rx(F`Solve for x: (\d+)x ([+-]) (\d+) = (\d+)x ([+-]) (\d+)`));
+    const m = p.match(rx(F`Solve for x: (\d*)x ([+-]) (\d+) = (\d*)x ([+-]) (\d+)`));
     if (!m) return null;
-    const a = num(m, 1);
+    const a = coefficient(m, 1);
     const b = signed(m[2], num(m, 3));
-    const c = num(m, 4);
+    const c = coefficient(m, 4);
     const d = signed(m[5], num(m, 6));
     if (a === c) return null;
     return (d - b) / (a - c);
@@ -534,9 +542,10 @@ const templateSolvers = {
     return { text: num(m, 1) < num(m, 2) ? "f" : "g" };
   },
   t_sum_of_roots(p) {
-    const m = p.match(rx(F`\(x ([+-]) (\d+)\)\(x ([+-]) (\d+)\)\(x ([+-]) (\d+)\) = 0`));
+    // A root of 0 is written as a bare leading "x".
+    const m = p.match(rx(F`(?:\bx|\(x ([+-]) (\d+)\))\(x ([+-]) (\d+)\)\(x ([+-]) (\d+)\) = 0`));
     if (!m) return null;
-    return -signed(m[1], num(m, 2)) - signed(m[3], num(m, 4)) - signed(m[5], num(m, 6));
+    return -optionalTerm(m[1], num(m, 2)) - signed(m[3], num(m, 4)) - signed(m[5], num(m, 6));
   },
   t_third_angle(p) {
     const m = p.match(rx(F`angles of a triangle measure (\d+(?:\.\d+)?)° and (\d+(?:\.\d+)?)°`));

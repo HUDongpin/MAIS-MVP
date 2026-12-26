@@ -2440,6 +2440,12 @@ function isSceneElement(value: unknown): value is SceneElement {
   );
 }
 
+/** Fills in the languages a scene label leaves out, as for every other figure kind. */
+function withCompleteLabel(element: SceneElement): SceneElement {
+  if (element.type !== "text") return element;
+  return { ...element, text: readLocalizedLabel(element.text) ?? element.text };
+}
+
 function normalizeScene(value: Record<string, unknown>): SceneQuestionDiagram | undefined {
   if (!hasOnlyKeys(value, ["kind", "width", "height", "alt", "elements"])) return undefined;
   const width = readBoundedNumber(value.width, 40, maxSceneSize);
@@ -2450,7 +2456,7 @@ function normalizeScene(value: Record<string, unknown>): SceneQuestionDiagram | 
   if (typeof alt.zhHans !== "undefined" && (typeof alt.zhHans !== "string" || alt.zhHans.length > maxSceneAltLength)) return undefined;
   if (!Array.isArray(value.elements) || !value.elements.length || value.elements.length > maxSceneElements) return undefined;
   if (!value.elements.every(isSceneElement)) return undefined;
-  return { kind: "scene", width, height, alt: alt as LocalizedText, elements: value.elements };
+  return { kind: "scene", width, height, alt: alt as LocalizedText, elements: value.elements.map(withCompleteLabel) };
 }
 
 /** Approximate drawn box of a scene label; the font averages about 0.6em per character. */

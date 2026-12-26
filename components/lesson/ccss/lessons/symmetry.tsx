@@ -25,8 +25,8 @@ const SHAPES: Shape[] = [
   },
   {
     key: "tri", name: "Equilateral triangle", count: 3,
-    shape: <polygon points="100,20 160,135 40,135" fill={FILL} fillOpacity={0.75} stroke="var(--ink)" strokeWidth={2} />,
-    lines: <>{dash(100, 12, 100, 135, "a")}{dash(40, 135, 130, 77, "b")}{dash(160, 135, 70, 77, "c")}</>,
+    shape: <polygon points="100,31.08 160,135 40,135" fill={FILL} fillOpacity={0.75} stroke="var(--ink)" strokeWidth={2} />,
+    lines: <>{dash(100, 20, 100, 145, "a")}{dash(31.34, 140, 138.66, 78.04, "b")}{dash(168.66, 140, 61.34, 78.04, "c")}</>,
   },
 ];
 

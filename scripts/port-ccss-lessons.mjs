@@ -2,7 +2,12 @@
  * port-ccss-lessons.mjs — bulk-copy the K–G5 interactive lesson bodies from
  * the CCSS-Math-Textbook app into `components/lesson/ccss/lessons/<slug>.tsx`.
  *
- * Lessons are never edited: the ONLY transform is rewriting the two shared
+ * WARNING: the ported lessons were corrected in this repository in December 2026
+ * (see coordination/content-qa/2026-12-25-us-ca-lesson-math-audit.md). Re-running
+ * this script overwrites those mathematical fixes with the upstream errors unless
+ * the upstream app has been corrected first.
+ *
+ * The ONLY transform is rewriting the two shared
  * component import paths (Figure, MathCheck) to their ported locations. A
  * reverse-diff fidelity check proves nothing else changed. Slugs come from the
  * committed snapshot (`ccss-textbook-source-v1/source.json`), so the port is

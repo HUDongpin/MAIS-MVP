@@ -46,6 +46,7 @@ export function trendSentence(m: number, s: number) {
   const stray = s === 0 ? "Every dot sits exactly on the line." : `Every dot stays within ${shotsWord(2 * s)} of the line.`;
   if (m > 0) return `The line climbs ${rise} shots from 1 to 8 hours: a positive association. ${stray}`;
   if (m < 0) return `The line drops ${rise} shots from 1 to 8 hours: a negative association. ${stray}`;
+  if (s === 0) return "The fitted line is flat: no linear association. Shots made are the same at every hour, so there is no association of any other shape either. Every dot sits exactly on the line.";
   return `The fitted line is flat: no linear association. This linear model predicts the same number of shots at every hour; a nonlinear pattern may still be present. ${stray}`;
 }
 export function twoWayCounts(points: Point[]) {

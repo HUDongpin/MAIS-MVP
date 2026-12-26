@@ -6,5 +6,6 @@
 - target PR: https://github.com/HUDongpin/MAIS-MVP/pull/340
 - creation date: 2026-12-26
 - expected closeout date: 2027-01-02
+- admission worktrees (detached, same owner, PR and dates): `.worktrees/pr340-admission`, `.worktrees/pr340-admission-v2`
 - state: PR 340 open; graphs stay in it by owner decision; AI reviews done and their fixes included; ready for admission
 - details: `coordination/content-qa/2026-12-26-us-ca-practice-math-audit.md`

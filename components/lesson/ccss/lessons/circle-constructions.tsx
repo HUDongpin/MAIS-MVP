@@ -6,16 +6,20 @@ import { Figure } from "@/components/lesson/ccss/Figure";
 
 const ACCENT = "var(--band-high)";
 
-const MODES = [
+// Triangle (40, 135.38), (200, 135.38), (120, 5.38): sides 160, 152.64, 152.64.
+// Incenter 44.7 above the base; circumcenter 40.38 above it, 89.62 from every vertex.
+export const TRIANGLE: [number, number][] = [[40, 135.38], [200, 135.38], [120, 5.38]];
+
+export const MODES = [
   {
     name: "Inscribed circle",
     desc: "The incircle touches all three sides. Its center is the incenter — where the three angle bisectors meet.",
-    center: [120, 105] as [number, number], r: 34, kind: "in",
+    center: [120, 90.68] as [number, number], r: 44.7, kind: "in",
   },
   {
     name: "Circumscribed circle",
     desc: "The circumcircle passes through all three vertices. Its center is the circumcenter — where the perpendicular bisectors of the sides meet.",
-    center: [120, 95] as [number, number], r: 78, kind: "circum",
+    center: [120, 95] as [number, number], r: 89.62, kind: "circum",
   },
   {
     name: "Tangent line",
@@ -46,7 +50,7 @@ export default function Lesson() {
           </div>
 
           <svg className="mx-auto h-auto max-w-full" width={240} height={190} viewBox="0 0 240 190" role="img" aria-label={m.name}>
-            <polygon points="40,160 200,160 120,30" fill={ACCENT} fillOpacity={0.1} stroke={ACCENT} strokeWidth={2} />
+            {m.kind !== "tangent" && <polygon points={TRIANGLE.map((p) => p.join(",")).join(" ")} fill={ACCENT} fillOpacity={0.1} stroke={ACCENT} strokeWidth={2} />}
             <circle cx={m.center[0]} cy={m.center[1]} r={m.r} fill="none" stroke="var(--band-upper)" strokeWidth={2.5} />
             <circle cx={m.center[0]} cy={m.center[1]} r={3} fill="var(--band-upper)" />
             {m.kind === "tangent" && (

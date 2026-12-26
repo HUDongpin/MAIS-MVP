@@ -62,9 +62,11 @@ export default function Lesson() {
 
       <h2>What to do with the remainder</h2>
       <p>
-        Here the leftover means you need one <em>more</em>{" "}van, so you round up.
+        {leftover > 0
+          ? <>Here the leftover means you need one <em>more</em>{" "}van, so you round up.</>
+          : <>Here nothing is left over, so the quotient is the answer. If even one student were left over, you would round up to one more van.</>}{" "}
         In other problems the remainder might be the answer, or you might drop it.
-        Estimating first ({students} ÷ {perVan} is about {Math.round(students / perVan)}) helps you check.
+        Estimating first ({students} ÷ {perVan} {leftover === 0 ? "=" : "is about"} {Math.round(students / perVan)}) helps you check.
       </p>
 
       <MathCheck>
@@ -72,8 +74,10 @@ export default function Lesson() {
           Multistep word problems use the four operations, and answers must be
           reasonable — checked with <strong>estimation</strong>{" "}and mental math
           (4.OA.A.3). When you divide, the <strong>remainder</strong>{" "}must be
-          interpreted: here {students} ÷ {perVan} = {vans} R {leftover}, but since
-          every student needs a seat you round up to {vansNeeded}.
+          interpreted: here {students} ÷ {perVan} = {vans} R {leftover},{" "}
+          {leftover > 0
+            ? <>but since every student needs a seat you round up to {vansNeeded}.</>
+            : <>so exactly {vansNeeded} vans are full and no rounding is needed.</>}
         </p>
       </MathCheck>
     </div>

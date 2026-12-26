@@ -3,9 +3,9 @@
 import { useState } from "react";
 import { MathCheck } from "@/components/lesson/ccss/MathCheck";
 import { Figure } from "@/components/lesson/ccss/Figure";
+import { equalsText } from "@/components/lesson/ccss/lessonMath";
 
 const ACCENT = "var(--band-high)";
-const r2 = (n: number) => Math.round(n * 100) / 100;
 
 export default function Lesson() {
   // 2x2: rows = has umbrella?, cols = rains?
@@ -16,8 +16,8 @@ export default function Lesson() {
   // P(umbrella | rain): among rain days, fraction with umbrella
   const rainTotal = g[0][1] + g[1][1];
   const umbTotal = g[0][0] + g[0][1];
-  const pUmbGivenRain = r2(g[0][1] / rainTotal);
-  const pRainGivenUmb = r2(g[0][1] / umbTotal);
+  const pUmbGivenRain = g[0][1] / rainTotal;
+  const pRainGivenUmb = g[0][1] / umbTotal;
 
   return (
     <div className="prose-lesson max-w-none">
@@ -49,16 +49,16 @@ export default function Lesson() {
 
           <div className="rounded-2xl border-2 px-6 py-2 text-center font-mono" style={{ borderColor: ACCENT }}>
             {condOn === "rain"
-              ? <>P(umbrella | rain) = {g[0][1]}/{rainTotal} = <strong style={{ color: ACCENT }}>{pUmbGivenRain}</strong></>
-              : <>P(rain | umbrella) = {g[0][1]}/{umbTotal} = <strong style={{ color: ACCENT }}>{pRainGivenUmb}</strong></>}
+              ? <>P(umbrella | rain) = {g[0][1]}/{rainTotal} <strong style={{ color: ACCENT }}>{equalsText(pUmbGivenRain, 2)}</strong></>
+              : <>P(rain | umbrella) = {g[0][1]}/{umbTotal} <strong style={{ color: ACCENT }}>{equalsText(pRainGivenUmb, 2)}</strong></>}
           </div>
         </div>
       </Figure>
 
       <h2>Order matters</h2>
       <p>
-        P(umbrella | rain) = {pUmbGivenRain} is <em>not</em>{" "}the same as
-        P(rain | umbrella) = {pRainGivenUmb} — conditioning on a different event uses a
+        P(umbrella | rain) {equalsText(pUmbGivenRain, 2)} is <em>not</em>{" "}the same as
+        P(rain | umbrella) {equalsText(pRainGivenUmb, 2)} — conditioning on a different event uses a
         different subset as the denominator. As a fraction of outcomes, P(A | B)
         counts the A-and-B cases out of all the B cases. Confusing the two directions
         is a classic mistake.

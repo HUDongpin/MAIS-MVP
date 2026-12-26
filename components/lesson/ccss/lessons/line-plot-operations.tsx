@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { MathCheck } from "@/components/lesson/ccss/MathCheck";
 import { Figure } from "@/components/lesson/ccss/Figure";
+import { approxText } from "@/components/lesson/ccss/lessonMath";
 
 const MARK = "var(--band-upper)";
 const POINTS = [
@@ -55,8 +56,10 @@ export default function Lesson() {
           <div className="rounded-xl bg-[var(--surface-2)] px-5 py-3 text-center">
             <div className="font-mono text-[15px]">Total = <strong style={{ color: MARK }}>{simplify(totalEighths, 8)}</strong>{" "}cups, in {n} beakers</div>
             <div className="mt-1 font-mono text-lg font-black">
-              {simplify(totalEighths, 8)} ÷ {n} = <span style={{ color: MARK }}>{simplify(totalEighths, 8 * n)}</span> cup each
-              <span className="text-[var(--ink-soft)]"> ({shareDecimal.toFixed(3)})</span>
+              {n > 0
+                ? <>{simplify(totalEighths, 8)} ÷ {n} = <span style={{ color: MARK }}>{simplify(totalEighths, 8 * n)}</span> cup each
+                  <span className="text-[var(--ink-soft)]"> ({approxText(shareDecimal, 3)})</span></>
+                : "Add a beaker to share the liquid."}
             </div>
           </div>
 
@@ -78,8 +81,11 @@ export default function Lesson() {
       <h2>Add, then share</h2>
       <p>
         Adding fractions of a cup gives a total of {simplify(totalEighths, 8)}{" "}
-        cups. Dividing that equally among the {n} beakers — a fraction ÷ whole
-        number — puts {simplify(totalEighths, 8 * n)} cup in each.
+        cups.{" "}
+        {n > 0
+          ? <>Dividing that equally among the {n} {n === 1 ? "beaker" : "beakers"} — a fraction ÷ whole
+            number — puts {simplify(totalEighths, 8 * n)} cup in each.</>
+          : <>With no beakers there is nothing to share, and dividing by 0 has no answer.</>}
       </p>
 
       <MathCheck>
@@ -87,8 +93,8 @@ export default function Lesson() {
           Making a line plot of fractional measurements and using{" "}
           <strong>operations on fractions</strong>{" "}to solve problems is 5.MD.B.2.
           Here you add unlike fractions to a total ({simplify(totalEighths, 8)}{" "}
-          cups) and then divide by a whole number to redistribute equally
-          ({simplify(totalEighths, 8 * n)} cup each) — combining fraction addition
+          cups) and then divide by a whole number to redistribute equally{" "}
+          {n > 0 ? `(${simplify(totalEighths, 8 * n)} cup each) ` : ""}— combining fraction addition
           and division.
         </p>
       </MathCheck>

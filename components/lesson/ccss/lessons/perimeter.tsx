@@ -9,7 +9,7 @@ const EDGE = "var(--band-upper)";
 const FILL = "color-mix(in oklab, var(--band-upper) 14%, var(--surface))";
 
 export default function Lesson() {
-  const [w, setW] = useState(6);
+  const [w, setW] = useState(7);
   const [h, setH] = useState(3);
   const perimeter = 2 * (w + h);
   const area = w * h;
@@ -51,8 +51,12 @@ export default function Lesson() {
 
       <h2>Around versus inside</h2>
       <p>
-        This rectangle has perimeter {perimeter} but area {area} — two different
-        numbers measuring two different things. Two shapes can even share a
+        {perimeter === area
+          ? <>This rectangle has perimeter {perimeter} units and area {area} square units. The
+            numbers happen to match, but they measure two different things: a length and a space.</>
+          : <>This rectangle has perimeter {perimeter} units but area {area} square units — two
+            different numbers measuring two different things.</>}{" "}
+        Two shapes can even share a
         perimeter yet have different areas.
       </p>
 

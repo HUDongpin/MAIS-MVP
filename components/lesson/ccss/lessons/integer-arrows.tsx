@@ -136,7 +136,7 @@ export default function Lesson() {
       <h2>Same direction or opposite?</h2>
       <p>
         When both steps go the <strong>same way</strong>, the distances add and
-        the answer is bigger. When they go <strong>opposite ways</strong>, they
+        the answer lands farther from 0. When they go <strong>opposite ways</strong>, they
         partly cancel — you end up at the difference of their sizes, pointed the
         way of the longer arrow. Here the two arrows are{" "}
         <strong>

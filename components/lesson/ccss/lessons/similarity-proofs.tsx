@@ -3,9 +3,9 @@
 import { useState } from "react";
 import { MathCheck } from "@/components/lesson/ccss/MathCheck";
 import { Figure } from "@/components/lesson/ccss/Figure";
+import { equalsText } from "@/components/lesson/ccss/lessonMath";
 
 const ACCENT = "var(--band-high)";
-const r2 = (n: number) => Math.round(n * 100) / 100;
 
 export default function Lesson() {
   // A line parallel to the base cuts the sides proportionally.
@@ -14,9 +14,7 @@ export default function Lesson() {
   const ratio = cut / 6;
   const [full, setFull] = useState(9); // full base length
 
-  const topBase = r2(full * ratio); // similar-scaled base at the cut
-  const leftFull = 6; // side length proxy
-  const leftTop = r2(leftFull * ratio);
+  const topBase = full * ratio; // similar-scaled base at the cut
 
   return (
     <div className="prose-lesson max-w-none">
@@ -47,8 +45,8 @@ export default function Lesson() {
           </svg>
 
           <div className="grid grid-cols-2 gap-4 text-center font-mono text-sm">
-            <div className="rounded-lg bg-[var(--surface-2)] px-4 py-2">top base = {topBase}<br /><span className="text-xs text-[var(--ink-faint)]">of full base {full}</span></div>
-            <div className="rounded-lg bg-[var(--surface-2)] px-4 py-2">ratio = {cut}/6 = <strong style={{ color: ACCENT }}>{r2(ratio)}</strong><br /><span className="text-xs text-[var(--ink-faint)]">same on every side</span></div>
+            <div className="rounded-lg bg-[var(--surface-2)] px-4 py-2">top base {equalsText(topBase, 2)}<br /><span className="text-xs text-[var(--ink-faint)]">of full base {full}</span></div>
+            <div className="rounded-lg bg-[var(--surface-2)] px-4 py-2">ratio = {cut}/6 <strong style={{ color: ACCENT }}>{equalsText(ratio, 2)}</strong><br /><span className="text-xs text-[var(--ink-faint)]">top part ÷ whole side, on every side</span></div>
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-6">
@@ -62,7 +60,7 @@ export default function Lesson() {
       <p>
         The top triangle shares the apex angle and has equal corresponding angles
         (parallel lines!), so it&apos;s similar to the whole by AA. Similar triangles
-        have proportional sides, so the cut divides each side in the ratio {r2(ratio)}.
+        have proportional sides, so the top part is {cut}/6 of each side — the cut splits both sides {cut} : {6 - cut}.
         The <strong>Pythagorean theorem itself</strong>{" "}can be proved this way, by
         dropping an altitude to make two similar sub-triangles.
       </p>

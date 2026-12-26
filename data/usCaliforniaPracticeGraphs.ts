@@ -765,7 +765,7 @@ const outlierCloud: XY[] = [[1, 2], [2, 2.6], [3, 3.9], [4, 4.3], [5, 5.6], [6, 
 
 const textbookFigures: Record<string, () => QuestionDiagram> = {
   // Kindergarten
-  "counting-ten-frame-q01": () => tenFrame([10, "blue"]),
+  "counting-ten-frame-q01": () => squareGrid(2, 5, "Ten-frame with 2 rows of 5 spaces and a blue counter in every space.", 0, true),
   "counting-ten-frame-q02": () => tenFrame([7, "blue"]),
   "counting-ten-frame-q03": () => counters([{ count: 5 }], "A row of blue counters to count."),
   "compare-groups-q01": () => counters([{ count: 7, name: "Group A" }, { count: 4, name: "Group B" }], "Group A has 7 counters and group B has 4, lined up from the left."),
@@ -862,7 +862,7 @@ const textbookFigures: Record<string, () => QuestionDiagram> = {
   "time-to-minute-q01": () => clock([2, 47], "Clock showing 2:47."),
   "time-to-minute-q02": () => clock([4, 20], "Clock showing 4:20."),
   "time-to-minute-q03": () => clock(null, "Clock face with the numbers 1 to 12 and a mark for every minute."),
-  "scaled-graphs-q01": () => pictureGraph([["Books", 20]], "books", 5),
+  "scaled-graphs-q01": () => counters([{ count: 4, name: "Books" }], "Picture graph row with 4 symbols; each symbol stands for 5 books."),
   "scaled-graphs-q02": () => counters([{ count: 6, name: "Room" }], "Picture graph row for one room with 6 symbols; each symbol stands for 10."),
   "measure-line-plot-q03": () => ({ kind: "data-display", display: "line-plot", title: text("Ribbon Lengths"), unit: text("inches"), values: [1, 1.25, 1.5, 1.5, 1.75, 2], range: [1, 2], tickInterval: 0.25 }),
   "area-count-q01": () => squareGrid(3, 5, "Shape covered by equal unit squares with no gaps."),

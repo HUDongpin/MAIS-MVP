@@ -17,7 +17,8 @@ const STORIES: Story[] = [
   {
     title: "A ball thrown up",
     desc: "Height rises, slows, peaks, then falls faster and faster — a curved, nonlinear path.",
-    path: `${PAD},${H - PAD} 90,50 150,35 210,50 ${W - PAD},${H - PAD}`, nonlinear: true,
+    // A quadratic Bézier with its control point above the middle is a true parabola, peaking at y = 35.
+    path: `M ${PAD},${H - PAD} Q ${W / 2},${70 - (H - PAD)} ${W - PAD},${H - PAD}`, nonlinear: true,
   },
   {
     title: "Coasting to a stop",
@@ -54,7 +55,9 @@ export default function Lesson() {
           <svg className="mx-auto max-w-none self-start" width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={s.title}>
             <line x1={PAD} y1={H - PAD} x2={W - PAD} y2={H - PAD} stroke="var(--ink-soft)" strokeWidth={2} />
             <line x1={PAD} y1={PAD} x2={PAD} y2={H - PAD} stroke="var(--ink-soft)" strokeWidth={2} />
-            <polyline points={s.path} fill="none" stroke={LINE} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />
+            {s.nonlinear
+              ? <path d={s.path} fill="none" stroke={LINE} strokeWidth={3} strokeLinecap="round" />
+              : <polyline points={s.path} fill="none" stroke={LINE} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />}
             <text x={W / 2} y={H - 6} textAnchor="middle" fontSize={10} fill="var(--ink-faint)">time →</text>
           </svg>
 

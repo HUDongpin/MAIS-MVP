@@ -28,7 +28,8 @@ export default function Lesson() {
         Round solids have their own volume formulas, all built on π and the radius.
         A <strong>cone</strong>{" "}is exactly <strong>one-third</strong>{" "}of the
         cylinder that surrounds it, and a <strong>sphere</strong>{" "}is{" "}
-        <strong>two-thirds</strong>{" "}of it.
+        <strong>two-thirds</strong>{" "}of the cylinder that just fits around it
+        (height 2r).
       </p>
 
       <Figure caption="Pick a solid and its dimensions. Each formula uses π and the radius.">
@@ -85,7 +86,8 @@ export default function Lesson() {
           The volume formulas for round solids (8.G.C.9):{" "}
           <strong>cylinder = πr²h</strong>, <strong>cone = ⅓πr²h</strong>, and{" "}
           <strong>sphere = 4⁄3·πr³</strong>. The cone is one-third of its enclosing
-          cylinder, and the sphere fills two-thirds — relationships you can use to
+          cylinder, and the sphere fills two-thirds of the cylinder of height 2r
+          that just fits around it — relationships you can use to
           solve real-world volume problems.
         </p>
       </MathCheck>

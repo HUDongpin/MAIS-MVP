@@ -61,7 +61,7 @@ No stored answer was wrong.
 
 ## Regression test
 
-`components/practice/californiaPracticeMath.test.ts` checks the whole live bank: explanation arithmetic, one correct option, prices, option case and dot cards. Four of its five tests fail on the old code; the fifth (one correct option) already held.
+`components/practice/californiaPracticeMath.test.ts` checks the whole live bank: explanation arithmetic, one correct option, prices, option case and dot cards. Five of its six tests fail on the old code; the sixth (one correct option) already held.
 
 ## Second pass (2026-12-26): remaining errors and graphs
 
@@ -115,6 +115,16 @@ Not acted on: templates it rated optional, parabola and sine graphs that can be 
 At the owner's request, a new AI reviewer derived the answers to the seven changed K–5 items from the prompt, options and diagram only, without stored answers or this record. This is an AI review, not a human one. All seven resolved to one answer, matching the stored answers, and the review ledger holds its answers, reasons and digests: `compose-2d-q02`, `shape-hierarchy-q03`, `compare-decimals-q03`, `flat-shapes-q02`, `compose-shapes-q01`, `scaled-graphs-q01`, `place-value-relationship-q01`.
 
 Notes left open, none of them a math error: `flat-shapes-q02` names its answer in the prompt ("A square … is still a…"); `compare-decimals-q03` has one option that does not fit the sentence; `compose-2d-q02` and `compose-shapes-q01` are true for suitable shapes only, which "can" allows.
+
+## Admission review (2026-12-26): two AI reviewers
+
+Two separate AI reviewers (A11, A23) checked the finished change for the PR 340 admission and rejected its first version for one reason: the CI audit `audit:us-math-items` could not parse the 30 simplified generated prompts, so 1,470 of 1,500 rows were independently verified. They found no wrong answer. Acted on:
+
+- The audit's solvers read "x" as "1x" and a missing constant as 0. It again verifies 1,500 of 1,500, and the provenance baseline is unchanged.
+- The text alternatives of `counting-ten-frame-q01` and `scaled-graphs-q01` stated the answer; both now describe what to count.
+- A scene label given in one language only is completed, so it cannot crash the page. No California figure had one.
+
+Left open: 184 of the 336 K-5 ledger items have a figure attached in code, which the ledger's digests do not cover; in `us-ca-g6-g12-v2-s4-c01-q38` the 96° label sits away from its narrow angle; and figures make the Grade 8 question data about 1 MB larger before compression.
 
 ## K–5 explanations review (2026-12-26): follow-up PR
 

@@ -14,6 +14,16 @@ const RES = "var(--band-middle)";
 
 type Op = "add" | "sub" | "scale";
 
+/** What multiplying u by k does to its arrow. */
+export function scaleSentence(k: number, u: { x: number; y: number }): string {
+  if (k === 0 || (u.x === 0 && u.y === 0)) return "the zero vector";
+  if (k === 1) return "the very same arrow";
+  if (k === -1) return "an arrow of the same length in the opposite direction";
+  return k > 0
+    ? `an arrow ${k} times as long in the same direction`
+    : `an arrow ${-k} times as long in the opposite direction`;
+}
+
 export default function Lesson() {
   const [u, setU] = useState({ x: 3, y: 1 });
   const [v, setV] = useState({ x: -1, y: 3 });
@@ -100,14 +110,14 @@ export default function Lesson() {
       <p>
         u + v = ⟨{u.x}+{v.x}, {u.y}+{v.y}⟩ = ⟨{u.x + v.x}, {u.y + v.y}⟩. Subtracting
         is adding the opposite. Multiplying by a <strong>scalar</strong>{" "}k
-        multiplies both components — k = {k} makes {k > 0 ? "a longer arrow in the same direction" : k < 0 ? "a flipped, reversed arrow" : "the zero vector"}.
+        multiplies both components — k = {k} makes {scaleSentence(k, u)}.
       </p>
 
       <MathCheck>
         <p>
           Vectors <strong>add and subtract componentwise</strong>, visualized
           tip-to-tail or as a parallelogram (N-VM.4). Multiplying a vector by a{" "}
-          <strong>scalar</strong>{" "}k scales each component, changing magnitude by
+          <strong>scalar</strong>{" "}k scales each component, multiplying magnitude by
           |k| and reversing direction when k &lt; 0 (N-VM.5). These operations
           make vectors an algebraic system, not just arrows.
         </p>
