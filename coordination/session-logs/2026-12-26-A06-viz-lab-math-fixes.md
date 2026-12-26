@@ -4,7 +4,7 @@
 - Owner: repository owner
 - Branch: `claude/viz-lab-math-fixes-20261226`
 - Baseline: `f2d7c46a5` (`origin/main`)
-- Target PR: pending
+- Target PR: https://github.com/HUDongpin/MAIS-MVP/pull/341
 - Creation date: 2026-12-26
 - Expected closeout date: 2027-01-02
 - Scope: `components/visualizations/**`, one badge in `data/visualizationLabs.ts`, this log and the audit record. No lesson, practice, server or dependency changes.
