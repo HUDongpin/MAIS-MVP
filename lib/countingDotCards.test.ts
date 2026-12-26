@@ -34,6 +34,11 @@ test("rejects prompts without dots, too many quantities, or uncountable numbers"
   deepEqual(extractCountingDotQuantities("The pattern uses 0 dots."), []);
 });
 
+test("draws nothing when some of the prompt's quantities would be missing", () => {
+  deepEqual(extractCountingDotQuantities("5 apples + 3 bananas + 4 grapes. How many pieces of fruit in all?"), []);
+  deepEqual(extractCountingDotQuantities("5 balls and 5 blocks. The two groups are…"), []);
+});
+
 test("only K and P1 questions without existing visuals get dot cards", () => {
   deepEqual(countingDotCardQuantitiesFor(kQuestion("One card has 10 dots. Another has 12 dots.")), [10, 12]);
   deepEqual(countingDotCardQuantitiesFor(kQuestion("One card has 10 dots.", { grade: "P1" })), [10]);

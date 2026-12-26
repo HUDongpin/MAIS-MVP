@@ -6,6 +6,7 @@ import {
   generatedCaliforniaQuestions,
   usCaliforniaTopicById
 } from "./usCaliforniaTopics";
+import { californiaPracticeGraphFor } from "./usCaliforniaPracticeGraphs";
 import { mapDifficultyToActive } from "@/lib/difficulty";
 import type { CurriculumProfile, Difficulty, Question, QuestionType } from "@/types";
 
@@ -82,7 +83,8 @@ function manualQaStatusFor(question: GeneratedCaliforniaQuestion): CaliforniaQue
 function toQuestion(question: GeneratedCaliforniaQuestion): Question {
   const topic = usCaliforniaTopicById.get(question.topicId);
   if (!topic) throw new Error(`Missing California topic for ${question.topicId}`);
-  const figure = question.batch === "ccss-textbook-practice-v1" ? question.diagram : undefined;
+  const packFigure = question.batch === "ccss-textbook-practice-v1" ? question.diagram : undefined;
+  const figure = packFigure ?? californiaPracticeGraphFor({ id: question.id, prompt: question.prompt.en });
   return {
     id: question.id,
     curriculumTrack: "US_CA_MATH",

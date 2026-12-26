@@ -9,6 +9,8 @@ const countingDotPattern =
 export function extractCountingDotQuantities(promptEn: string) {
   const quantities = [...promptEn.matchAll(countingDotPattern)].map((match) => Number(match[1]));
   if (!quantities.length || quantities.length > maxCountingDotCardCount) return [];
+  // Drawing only some of the groups ("5 apples + 3 bananas") would show a wrong total.
+  if (quantities.length !== (promptEn.match(/\d+/g) ?? []).length) return [];
   if (quantities.some((quantity) => quantity < 1 || quantity > maxCountingDotCardDots)) return [];
   return quantities;
 }

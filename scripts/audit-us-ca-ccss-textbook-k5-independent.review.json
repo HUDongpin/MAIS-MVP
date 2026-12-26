@@ -36,9 +36,9 @@
     "ccss-textbook-practice-v1-sort-and-count-q02": "5bd3ecd2a817bfdd69b2d7fcecb2957fabeeb22c0356360ebffc1e4072cdf656",
     "ccss-textbook-practice-v1-sort-and-count-q03": "dee4a8daa560a8799d8cedd3b981b31de1740268191d833534f192d6aa701293",
     "ccss-textbook-practice-v1-flat-shapes-q01": "d87598ae7b2d96525362896aaa27dd01e8869767cf810ad907c490b9e3ee833a",
-    "ccss-textbook-practice-v1-flat-shapes-q02": "f77d9fc34cb1b6d0cb4ca1babaf11f6db531de66c50540baf6729e9e570acbfa",
+    "ccss-textbook-practice-v1-flat-shapes-q02": "fa0177ca4387abc8131ac53c07078653cac7df64c08cc994b97341b953112091",
     "ccss-textbook-practice-v1-flat-shapes-q03": "af1951e704548b287649884948708d74b47800b44d3bbef7a7399eee37558f4a",
-    "ccss-textbook-practice-v1-compose-shapes-q01": "1cffd9e5811e74282757bdc7d461e1f64c82fdca434b5a95414cd46d688cf83a",
+    "ccss-textbook-practice-v1-compose-shapes-q01": "e6d85d3d4f72e1a2c1b25282cb77e7a410763b4f6bb428e2c5228e0a417ccc9f",
     "ccss-textbook-practice-v1-compose-shapes-q02": "3adfac22b823a7a5ffb360f644bb1636a40cbed83202c66458337b81abca3e7d",
     "ccss-textbook-practice-v1-compose-shapes-q03": "a44abeeb882b02940f708ca048efd6d159485a7abe80959ba8c167ce6b568342",
     "ccss-textbook-practice-v1-position-words-q01": "ff34a65e67710689c419f283e837e99b1e0656fe002696b649149b52281a81b2",
@@ -84,7 +84,7 @@
     "ccss-textbook-practice-v1-shape-attributes-q02": "c8fdfd5e2a7a3c434fd3bf930f7beb81f9dcccc3007b07af45b63dd9dffa426c",
     "ccss-textbook-practice-v1-shape-attributes-q03": "9b350ad7b6c322e8f70ea9e50df8208c8a3af3825bdf77304d3b1517329601d2",
     "ccss-textbook-practice-v1-compose-2d-q01": "713c980e1252984060d0111edf50bf473ecc6723ea68a291c3605bbad005a274",
-    "ccss-textbook-practice-v1-compose-2d-q02": "93728273e7ee08b22f568ba512bbbaf8a3449dc852f617be6add39d9dc389642",
+    "ccss-textbook-practice-v1-compose-2d-q02": "43a76499f4419b7df376f1e7d528e1f9c4c3607b74d37c74ea71a04cd70c742c",
     "ccss-textbook-practice-v1-compose-2d-q03": "c642952659aacf352e84c42d6e2a97742402914ecbdcccce56d676a4a33f1775",
     "ccss-textbook-practice-v1-partition-shapes-q01": "bdb7b36081db9cad85e4cddd0a16b0ecda65007a990dcb62bc1348b58b20968e",
     "ccss-textbook-practice-v1-partition-shapes-q02": "1d581b210414d59efa2715e96c14c05e2229f1ea23b7a4da19a00d4aae4b6531",
@@ -188,7 +188,7 @@
     "ccss-textbook-practice-v1-volume-mass-q01": "5ed0949800cf11f7a3113b185c230fb006cb90c8aaa7f8299ae94d8879e7cd77",
     "ccss-textbook-practice-v1-volume-mass-q02": "67cff571ebdce6b41159f2af656b7024fab3b5c29ec5e2afc08a85c23bb9853b",
     "ccss-textbook-practice-v1-volume-mass-q03": "868310dfabc2871f8fdc8513c8eeec5023c86cc8668c771680478c5b27b1e06e",
-    "ccss-textbook-practice-v1-scaled-graphs-q01": "bf80e9a766aa813ac8bd3b15270e9090d780ed5a9441351a19fe16040e448238",
+    "ccss-textbook-practice-v1-scaled-graphs-q01": "9d7cf155ca42b0c7967d938cbe043f9f214bf7033cd57d15636467ebd3b42bba",
     "ccss-textbook-practice-v1-scaled-graphs-q02": "1ee6fc59331fc381ef63ed7821f76e7a183f68f4da892eab76c70864a7ab7917",
     "ccss-textbook-practice-v1-scaled-graphs-q03": "eee785a5d38c569fdf8a30761584456b9c26ac02cf277133a9830755355d992f",
     "ccss-textbook-practice-v1-measure-line-plot-q01": "227e4df4ac0ddaa51baf684fd66e80817a8204b3caf914408243cf0e646cd191",
@@ -224,7 +224,7 @@
     "ccss-textbook-practice-v1-growing-patterns-q01": "fc911247c4ceb0921bf1dbb62b9de58cd64d870e889fa82aa1f9f5b94aa50881",
     "ccss-textbook-practice-v1-growing-patterns-q02": "532971db0253419945bdf2e97b86f7fb4d34c57f5f0f6d9c267b50a16cfa821e",
     "ccss-textbook-practice-v1-growing-patterns-q03": "14d576abeecd66ee3944d0b2b4df219084c6bdc9277a034da71da5d49e33489c",
-    "ccss-textbook-practice-v1-place-value-relationship-q01": "0ec274c414963b15c853c1851d7e2d2f672dde57e362bf8dbc627ede8dab556f",
+    "ccss-textbook-practice-v1-place-value-relationship-q01": "e5575761e40f338d9b82891c200bf128ab23d015f6d9f190ced204afe5d75783",
     "ccss-textbook-practice-v1-place-value-relationship-q02": "a1083b176bbc9b52633662096cfac7369d63ca5a38dd5bf48917c8caf3c8d371",
     "ccss-textbook-practice-v1-place-value-relationship-q03": "09249c5cef7473002c15ed9e2a9a05db07f0f4d896b1d81d75353d4424e9bb82",
     "ccss-textbook-practice-v1-read-compare-multidigit-q01": "33340e7e371b01c6d6dada09ee27604b8941fbba00783721676b658d2adac266",
@@ -259,7 +259,7 @@
     "ccss-textbook-practice-v1-decimals-fractions-q03": "229cbc6ae77077af19b9054ea6ce75d84f8f2e5683495b94600f9682a44435b2",
     "ccss-textbook-practice-v1-compare-decimals-q01": "5ddf48cd32ccd5eb1d8a66b823a59e6e355676d54bc79fe601c4b5fa03c32b97",
     "ccss-textbook-practice-v1-compare-decimals-q02": "9d76d66ea7fbe7b2c99aa96e2ba8be2a6306ad9c7774011f9da9edb5620c3658",
-    "ccss-textbook-practice-v1-compare-decimals-q03": "cdfdb47d74afd9deb0c177ff84b0a8399ec9fe4c0c25e5b3fd2122ba35ac88de",
+    "ccss-textbook-practice-v1-compare-decimals-q03": "33ee0304a7c9d81c3d8db25638514ccd2cf782f5dd8f78afd853d47769b61475",
     "ccss-textbook-practice-v1-measurement-conversion-q01": "77cc84f1af52603f1366c80058669c7264ea72c2ce91d43c2bc9c235a200527f",
     "ccss-textbook-practice-v1-measurement-conversion-q02": "30e8df4099b3a88112de8576c8df7620924d52eee14bc8ee54ed00f7ff5fbf3f",
     "ccss-textbook-practice-v1-measurement-conversion-q03": "ffd005cd5ce1c2a3c07768c90e42647596f4c05218f21b80ed39315da364752b",
@@ -340,7 +340,7 @@
     "ccss-textbook-practice-v1-line-plot-operations-q03": "119cdd15063f3c4adcd4083d3d84a347e3565a1092fd77f1dffc607950aa8f0b",
     "ccss-textbook-practice-v1-shape-hierarchy-q01": "19176f1f384e5f81820d021d38829207748668374117a92913ded11ffc081f2f",
     "ccss-textbook-practice-v1-shape-hierarchy-q02": "5e28244ab9129c4e52ab2fe1833ef4542ff33a9e80bcc7d7072718f017d3d1d5",
-    "ccss-textbook-practice-v1-shape-hierarchy-q03": "cf6f36c2ababd54ef508d68642fa8803f7916bb700f50c3b4b1536e04aa65d84",
+    "ccss-textbook-practice-v1-shape-hierarchy-q03": "c61b109c2e1c7087f8a2bdeb9fde2a5c2c0760bd864bd48c28b3c1b91becdeb4",
     "ccss-textbook-practice-v1-volume-unit-cubes-q01": "28450a7ddf5522fe8f7e98d6b115d4897bf44df5e2288a21909d5b7763439fce",
     "ccss-textbook-practice-v1-volume-unit-cubes-q02": "83d83a5ed46c60eea0f49954f1ee2fd2f6ab45478dd93b0fd5c63f72e9ccf060",
     "ccss-textbook-practice-v1-volume-unit-cubes-q03": "a6b8a649d488cb297843a7bffe21a122df534dcb10edae8243fa5ff1fc84ff97",
@@ -457,7 +457,7 @@
       },
       {
         "expected": "square",
-        "reason": "Rotation does not change a square's defining attributes."
+        "reason": "Turning a shape does not change its sides or angles, so the turned square is still a square."
       },
       {
         "expected": "flat (2-D)",
@@ -467,7 +467,7 @@
     "compose-shapes": [
       {
         "expected": "square",
-        "reason": "Two right triangles joined along their hypotenuses compose a square; no other option can be formed from two triangles."
+        "reason": "Two equal right triangles with two equal sides, joined along their longest sides, form a square. Triangles have area and straight sides, so they cannot form a circle, oval or straight line."
       },
       {
         "expected": "rectangle",
@@ -681,7 +681,7 @@
       },
       {
         "expected": "hexagon",
-        "reason": "Two congruent trapezoids joined along their long bases form a hexagon, the only achievable option."
+        "reason": "Two matching trapezoids joined along their equal longer bases form a six-sided figure. One straight join cannot split a triangle into two trapezoids, and trapezoids have no curved sides, so the other options fail."
       },
       {
         "expected": "composite",
@@ -1167,7 +1167,7 @@
     "scaled-graphs": [
       {
         "expected": "20",
-        "reason": "Four symbols times five books is twenty."
+        "reason": "Each picture stands for 5 books and there are 4 pictures, so 4 x 5 = 20 books."
       },
       {
         "expected": "60",
@@ -1335,7 +1335,7 @@
     "place-value-relationship": [
       {
         "expected": "10",
-        "reason": "A hundreds-place digit is ten times its tens-place value."
+        "reason": "The hundreds 3 is worth 300 and the tens 3 is worth 30; 300 / 30 = 10."
       },
       {
         "expected": "300",
@@ -1497,7 +1497,7 @@
       },
       {
         "expected": "tenths",
-        "reason": "Decimal comparison begins at the greatest fractional place."
+        "reason": "With equal whole-number parts, the greatest remaining place value is tenths, so it is compared first. Hundredths and thousandths come later, and number of digits does not determine size."
       }
     ],
     "measurement-conversion": [
@@ -1875,7 +1875,7 @@
       },
       {
         "expected": "parallelogram",
-        "reason": "A rhombus has two pairs of parallel opposite sides."
+        "reason": "A rhombus has four equal sides, so both pairs of opposite sides are parallel and it is always a parallelogram. It need not have right angles, so it is not always a rectangle or square, and it has four sides, not five."
       }
     ],
     "volume-unit-cubes": [

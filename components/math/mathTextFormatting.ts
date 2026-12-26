@@ -1,4 +1,6 @@
-const mathDelimiterPattern = /\\\[([\s\S]+?)\\\]|\\\(([\s\S]+?)\\\)|\$\$([\s\S]+?)\$\$|(?<![A-Za-z0-9])\$([^$\n]+?)\$/g;
+// A closing "$" is never followed by a digit, so two prices in one sentence
+// ("costs $8 each plus a one-time $10 fee") stay text instead of becoming math.
+export const mathDelimiterPattern = /\\\[([\s\S]+?)\\\]|\\\(([\s\S]+?)\\\)|\$\$([\s\S]+?)\$\$|(?<![A-Za-z0-9])\$([^$\n]+?)\$(?!\d)/g;
 const bareLogExpressionPattern = /(^|[^A-Za-z\\])\\?log_\{?([A-Za-z0-9]+)\}?\s*((?:\\?[A-Za-z]+\{[^{}]+\}|\([^)]*\)|[A-Za-z0-9]+(?:\^[A-Za-z0-9]+)?)(?:\s*(?:=|≈|<|>|≤|≥|\+|-|−|–|\*|\/|\^)\s*(?:\\?[A-Za-z]+\{[^{}]+\}|\([^)]*\)|[A-Za-z0-9]+(?:\^[A-Za-z0-9]+)?))*)/g;
 const bareLogFractionProductPattern = /(^|[^A-Za-z\\])((?:\\?log_\{?[A-Za-z0-9]+\}?\s+\\frac\{[^{}]+\}\{[^{}]+\})(?:\s*(?:\\cdot|·|×|\*)\s*\\?log_\{?[A-Za-z0-9]+\}?\s+\\frac\{[^{}]+\}\{[^{}]+\})*)/g;
 const compactLogExpressionPattern = /(^|[^A-Za-z])log([A-Za-z0-9]+)_([A-Za-z0-9]+)/g;

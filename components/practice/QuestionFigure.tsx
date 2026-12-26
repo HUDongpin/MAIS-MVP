@@ -22,6 +22,8 @@ import type {
   NumberLineQuestionDiagram,
   PlaneFigureQuestionDiagram,
   QuestionDiagram,
+  SceneQuestionDiagram,
+  SceneTone,
   SolidFigureQuestionDiagram,
   TenFrameCounterTone,
   TenFrameQuestionDiagram
@@ -563,6 +565,106 @@ function DataDisplayView({
   );
 }
 
+/** Literal class names so Tailwind keeps them; the `day` shell stays white in dark mode. */
+const sceneToneClasses: Record<SceneTone, { day: string; night: string }> = {
+  main: { day: "text-slate-600", night: "text-slate-600 dark:text-slate-200" },
+  muted: { day: "text-slate-500", night: "text-slate-500 dark:text-slate-400" },
+  grid: { day: "text-slate-300", night: "text-slate-300 dark:text-slate-700" },
+  accent: { day: "text-cyan-700", night: "text-cyan-700 dark:text-cyan-300" },
+  red: { day: "text-red-600", night: "text-red-600 dark:text-red-400" },
+  blue: { day: "text-blue-600", night: "text-blue-600 dark:text-blue-400" },
+  green: { day: "text-emerald-600", night: "text-emerald-600 dark:text-emerald-400" },
+  orange: { day: "text-orange-600", night: "text-orange-600 dark:text-orange-400" },
+  purple: { day: "text-purple-600", night: "text-purple-600 dark:text-purple-400" }
+};
+
+function sceneArrowHead(from: [number, number], tip: [number, number]) {
+  const angle = Math.atan2(tip[1] - from[1], tip[0] - from[0]);
+  const wing = (turn: number) => `${tip[0] - 8 * Math.cos(angle + turn)} ${tip[1] - 8 * Math.sin(angle + turn)}`;
+  return `M ${wing(0.45)} L ${tip[0]} ${tip[1]} L ${wing(-0.45)}`;
+}
+
+function SceneView({ diagram, theme, textFor }: { diagram: SceneQuestionDiagram; theme: FigureTheme; textFor: FigureTextResolver }) {
+  const toneClass = (tone: SceneTone) => (theme.isDay ? sceneToneClasses[tone].day : sceneToneClasses[tone].night);
+  const haloClass = theme.isDay ? "stroke-white" : "stroke-white dark:stroke-slate-900";
+
+  return (
+    <svg viewBox={`0 0 ${diagram.width} ${diagram.height}`} className="h-auto w-full">
+      <rect x={0} y={0} width={diagram.width} height={diagram.height} rx={theme.isDay ? 0 : 8} className={theme.plotFillClassName} />
+      {diagram.elements.map((element, index) => {
+        if (element.type === "text") {
+          return (
+            <g key={index} className={toneClass(element.tone ?? "main")}>
+              <text
+                x={element.x}
+                y={element.y}
+                fontSize={element.size ?? 11}
+                fontWeight={700}
+                textAnchor={element.anchor ?? "middle"}
+                dominantBaseline="central"
+                fill="currentColor"
+                strokeWidth={3}
+                strokeLinejoin="round"
+                paintOrder="stroke"
+                className={haloClass}
+              >
+                {textFor(element.text)}
+              </text>
+            </g>
+          );
+        }
+
+        const stroke = element.stroke ?? "main";
+        const outline = {
+          stroke: stroke === "none" ? "none" : "currentColor",
+          strokeWidth: element.width ?? 1.8,
+          className: stroke === "none" ? undefined : toneClass(stroke)
+        };
+
+        if (element.type === "circle") {
+          const shape = { cx: element.cx, cy: element.cy, r: element.r };
+          return (
+            <g key={index} data-diagram-plot-mark>
+              {element.fill === "open" ? <circle {...shape} className={theme.plotFillClassName} /> : null}
+              {element.fill && element.fill !== "open" ? (
+                <circle
+                  {...shape}
+                  fill="currentColor"
+                  fillOpacity={element.fill.style === "soft" ? 0.2 : 1}
+                  className={toneClass(element.fill.tone)}
+                />
+              ) : null}
+              <circle {...shape} fill="none" {...outline} />
+            </g>
+          );
+        }
+
+        const { points } = element;
+        const d = `M ${points.map(([x, y]) => `${x} ${y}`).join(" L ")}${element.closed ? " Z" : ""}`;
+        return (
+          <g key={index} data-diagram-plot-mark>
+            {element.fill ? <path d={d} fill="currentColor" fillOpacity={0.22} className={toneClass(element.fill)} /> : null}
+            <path
+              d={d}
+              fill="none"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeDasharray={element.dashed ? "5 4" : undefined}
+              {...outline}
+            />
+            {element.arrow ? (
+              <path d={sceneArrowHead(points[points.length - 2], points[points.length - 1])} fill="none" strokeLinecap="round" {...outline} />
+            ) : null}
+            {element.arrow === "both" ? (
+              <path d={sceneArrowHead(points[1], points[0])} fill="none" strokeLinecap="round" {...outline} />
+            ) : null}
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
 type QuestionFigureProps = {
   diagram: QuestionDiagram;
   variant?: QuestionFigureVariant;
@@ -584,6 +686,7 @@ export function QuestionFigure({ diagram, variant = "default", compact = false, 
       data-question-figure
       data-diagram-kind={diagram.kind}
     >
+      {diagram.kind === "scene" ? <SceneView diagram={diagram} theme={theme} textFor={textFor} /> : null}
       {diagram.kind === "coordinate-grid" ? <CoordinateGridFigure diagram={diagram} theme={theme} plotClipId={plotClipId} /> : null}
       {diagram.kind === "plane-figure" ? <PlaneFigureView diagram={diagram} theme={theme} textFor={textFor} /> : null}
       {diagram.kind === "number-line" ? <NumberLineView diagram={diagram} theme={theme} textFor={textFor} /> : null}

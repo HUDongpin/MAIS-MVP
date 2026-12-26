@@ -3077,7 +3077,7 @@
           "straight line"
         ],
         "answer": 0,
-        "explanation": "Two matching triangles fit together into a square."
+        "explanation": "Cut a square from corner to corner and you get two matching triangles."
       },
       {
         "kind": "mc",
@@ -4402,7 +4402,7 @@
     "scaled-graphs": [
       {
         "kind": "numeric",
-        "prompt": "Each 📕 stands for 5 books. A row shows 4 books. How many books is that?",
+        "prompt": "Each 📕 stands for 5 books. A row shows 4 📕. How many books is that?",
         "answer": 20,
         "explanation": "4 × 5 = 20."
       },
@@ -4726,7 +4726,7 @@
     "place-value-relationship": [
       {
         "kind": "mc",
-        "prompt": "The 3 in the hundreds place is worth how many times the 3 in the tens place?",
+        "prompt": "In 330, the 3 in the hundreds place is worth how many times the 3 in the tens place?",
         "choices": [
           "10",
           "100",
@@ -5023,14 +5023,14 @@
       },
       {
         "kind": "mc",
-        "prompt": "To compare decimals, look at the ___ place first.",
+        "prompt": "To compare decimals with equal whole-number parts, look at the ___ place first.",
         "choices": [
           "tenths",
           "hundredths",
           "thousandths"
         ],
         "answer": 0,
-        "explanation": "Biggest place first."
+        "explanation": "Tenths are the largest decimal place, so compare them first."
       }
     ],
     "measurement-conversion": [
@@ -5978,7 +5978,7 @@
         "kind": "numeric",
         "prompt": "The greatest common factor of 12 and 18 is?",
         "answer": 6,
-        "explanation": "6 divides both."
+        "explanation": "6 is the largest number that divides both."
       },
       {
         "kind": "numeric",
@@ -6244,7 +6244,7 @@
           "base + height"
         ],
         "answer": 0,
-        "explanation": "Half of the bounding rectangle."
+        "explanation": "Half of a rectangle with the same base and height."
       },
       {
         "kind": "numeric",
@@ -6294,7 +6294,7 @@
       },
       {
         "kind": "numeric",
-        "prompt": "That rectangle's height (y from 1 to 4) = ?",
+        "prompt": "A rectangle has corners (1, 1) and (5, 4). Its height = ?",
         "answer": 3,
         "explanation": "|4 − 1| = 3."
       }
@@ -6775,7 +6775,7 @@
           "line"
         ],
         "answer": 0,
-        "explanation": "Three edges form a triangle."
+        "explanation": "The cut crosses three faces, so the slice has three sides."
       }
     ],
     "angle-relationships": [
@@ -7882,7 +7882,7 @@
       },
       {
         "kind": "mc",
-        "prompt": "If b² − 4ac < 0, the quadratic's roots are…",
+        "prompt": "If a, b, c are real and b² − 4ac < 0, the quadratic's roots are…",
         "choices": [
           "complex conjugates",
           "two real",
@@ -7893,7 +7893,7 @@
       },
       {
         "kind": "mc",
-        "prompt": "The Fundamental Theorem of Algebra says a degree-n polynomial has…",
+        "prompt": "Counting multiplicity, the Fundamental Theorem of Algebra says a polynomial of degree n ≥ 1 has…",
         "choices": [
           "exactly n complex roots",
           "at most 1 root",
@@ -8065,7 +8065,7 @@
           "is impossible"
         ],
         "answer": 0,
-        "explanation": "The plane is reflected."
+        "explanation": "The transformation includes a reflection."
       }
     ],
     "interpret-expressions": [
@@ -8149,7 +8149,7 @@
           "arⁿ"
         ],
         "answer": 0,
-        "explanation": "Derived from S − rS."
+        "explanation": "Derived from S − rS, for r ≠ 1."
       },
       {
         "kind": "numeric",
@@ -8268,7 +8268,7 @@
           "x + 6"
         ],
         "answer": 0,
-        "explanation": "Factor the top: (x+2)(x+3), cancel (x+2)."
+        "explanation": "Factor the top: (x+2)(x+3), then cancel (x+2). This holds for x ≠ −2."
       },
       {
         "kind": "mc",
@@ -8571,7 +8571,7 @@
     "graph-inequalities": [
       {
         "kind": "mc",
-        "prompt": "The solution of a linear inequality is a…",
+        "prompt": "The graph of all solutions of a linear inequality in two variables is a…",
         "choices": [
           "half-plane",
           "single line",
@@ -8896,7 +8896,7 @@
     "periodic-models": [
       {
         "kind": "mc",
-        "prompt": "In y = A·sin(...) + D, the amplitude is…",
+        "prompt": "In y = A·sin(...) + D with A > 0, the amplitude is…",
         "choices": [
           "A",
           "D",
@@ -8967,7 +8967,7 @@
       },
       {
         "kind": "mc",
-        "prompt": "This identity comes from applying the Pythagorean theorem on the…",
+        "prompt": "The Pythagorean identity comes from applying the Pythagorean theorem on the…",
         "choices": [
           "unit circle",
           "number line",
@@ -9327,7 +9327,7 @@
       },
       {
         "kind": "mc",
-        "prompt": "The small triangle cut off by such a line is ___ the whole.",
+        "prompt": "A line parallel to one side of a triangle cuts off a small triangle that is ___ the whole.",
         "choices": [
           "similar to",
           "congruent to",
@@ -9433,7 +9433,7 @@
       },
       {
         "kind": "mc",
-        "prompt": "This formula needs two sides and the ___ angle.",
+        "prompt": "To find a triangle's area using sine, you need two sides and the ___ angle.",
         "choices": [
           "included",
           "opposite",
@@ -9646,7 +9646,7 @@
     "coordinate-proofs": [
       {
         "kind": "mc",
-        "prompt": "Parallel lines have slopes that are…",
+        "prompt": "Parallel lines that are not vertical have slopes that are…",
         "choices": [
           "equal",
           "negative reciprocals",
@@ -9657,7 +9657,7 @@
       },
       {
         "kind": "mc",
-        "prompt": "Perpendicular lines have slopes whose product is…",
+        "prompt": "Two perpendicular lines, neither of them vertical, have slopes whose product is…",
         "choices": [
           "−1",
           "1",
@@ -9952,7 +9952,7 @@
       },
       {
         "kind": "numeric",
-        "prompt": "About what % is within 2 SDs?",
+        "prompt": "In a normal distribution, about what % of the data is within 2 SDs of the mean?",
         "answer": 95,
         "explanation": "95% within ±2 SD."
       },

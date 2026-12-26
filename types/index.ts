@@ -1857,7 +1857,58 @@ export type DataDisplayQuestionDiagram = {
   tickInterval?: number;
 };
 
+export type SceneTone = "main" | "muted" | "grid" | "accent" | "red" | "blue" | "green" | "orange" | "purple";
+
+export type SceneElement =
+  | {
+      type: "path";
+      points: [number, number][];
+      closed?: boolean;
+      /** Outline tone; "none" draws the fill only. Defaults to "main". */
+      stroke?: SceneTone | "none";
+      width?: number;
+      dashed?: boolean;
+      arrow?: "end" | "both";
+      /** Translucent area fill for a closed path. */
+      fill?: SceneTone;
+    }
+  | {
+      type: "circle";
+      cx: number;
+      cy: number;
+      r: number;
+      stroke?: SceneTone | "none";
+      width?: number;
+      /** "solid" fills with the full tone, "soft" with a translucent one, "open" with the background. */
+      fill?: { tone: SceneTone; style: "solid" | "soft" } | "open";
+    }
+  | {
+      type: "text";
+      x: number;
+      y: number;
+      text: LocalizedText;
+      size?: number;
+      tone?: SceneTone;
+      anchor?: "start" | "middle" | "end";
+    };
+
+/**
+ * A figure drawn from already-computed primitives in viewBox units: scaled
+ * graphs, scatter plots, clocks, arrays, fraction bars, box plots, Venn
+ * diagrams. Build one with `lib/figureScenes.ts` rather than by hand, so the
+ * coordinates come from the question's own numbers. `alt` must describe what
+ * is drawn without stating the answer.
+ */
+export type SceneQuestionDiagram = {
+  kind: "scene";
+  width: number;
+  height: number;
+  alt: LocalizedText;
+  elements: SceneElement[];
+};
+
 export type QuestionDiagram =
+  | SceneQuestionDiagram
   | CoordinateGridQuestionDiagram
   | PlaneFigureQuestionDiagram
   | NumberLineQuestionDiagram
