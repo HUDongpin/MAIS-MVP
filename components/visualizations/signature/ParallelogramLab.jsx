@@ -1241,7 +1241,7 @@ export default function ParallelogramLab() {
               (!geo.valid
                 ? 'The three free corners are nearly in a line. '
                 : `A ${geo.className}. Angles ${pa[0]} and ${pa[1]} degrees repeat on opposite corners, ` +
-                  `summing to 360 degrees. Base ${trim(geo.base)}, height ${trim(geo.height)}, area ${trim(geo.area)}. `) +
+                  `summing to 360 degrees. Base ${rel(geo.base) === '=' ? '' : 'about '}${trim(geo.base)}, height ${rel(geo.height) === '=' ? '' : 'about '}${trim(geo.height)}, area ${trim(geo.area)}. `) +
               `Drag a corner, or select A, B or C and use the arrow keys.`
             }
             onPointerDown={onPointerDown}

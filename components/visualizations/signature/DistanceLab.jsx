@@ -287,11 +287,10 @@ function DistanceEquation() {
 }
 // the numeric substitution, with the current values put in — the second line
 function substitutedForm(g) {
-  const tail = Number.isInteger(g.dist) ? `= ${g.dist}` : `≈ ${g.dist.toFixed(2)}`;
   return (
     `d = √((${trim(g.dx)})²&nbsp;+&nbsp;(${trim(g.dy)})²) ` +
     `= √(${trim(g.dx2)}&nbsp;+&nbsp;${trim(g.dy2)}) ` +
-    `= √${trim(g.sum)} ${tail}`
+    `= √${trim(g.sum)} ${distStr(g.dist)}`
   );
 }
 

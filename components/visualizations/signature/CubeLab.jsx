@@ -605,9 +605,9 @@ export default function CubeLab() {
   /* spoken equation for screen readers, tuned to the step in focus */
   const spoken = (() => {
     if (focus === 'edge') return `Edge length s equals ${trim(s)}.`;
-    if (focus === 'volume') return `Volume equals s cubed, ${trim(F.volume)}.`;
-    if (focus === 'surface') return `Surface area equals 6 s squared, ${trim(F.surface)}.`;
-    if (focus === 'diagonal') return `Space diagonal equals s times root 3, ${trim(F.spaceDiag)}.`;
+    if (focus === 'volume') return `Volume equals s cubed, ${rel(F.volume) === '=' ? '' : 'about '}${trim(F.volume)}.`;
+    if (focus === 'surface') return `Surface area equals 6 s squared, ${rel(F.surface) === '=' ? '' : 'about '}${trim(F.surface)}.`;
+    if (focus === 'diagonal') return `Space diagonal equals s times root 3, about ${trim(F.spaceDiag)}.`;
     if (focus === 'calib' && target)
       return `Target ${target.kind === 'volume' ? 'volume' : 'surface area'} ${target.goal}. Your cube is ${trim(cur)}.`;
     return 'A cube: 6 faces, 12 edges, 8 vertices.';

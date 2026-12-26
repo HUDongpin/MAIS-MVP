@@ -50,6 +50,22 @@ test("hyperbola slopes are fractions and quadratic roots mark rounding", () => {
   assert.match(bench("QuadraticFunction"), /x \$\{rel\(h - r\)\}/);
 });
 
+test("a rounded operand never sits inside an = chain, and one readout never contradicts another", () => {
+  // "½ · 7.62 · h = 28" hid a rounded √58; "√6.25 ≈ 2.50" sat beside "√6.25 = 2.5".
+  assert.match(bench("Triangle"), /base \{rel\(baseLength\)\} \{trim\(baseLength\)\} · A = ½ · base · h/);
+  assert.match(bench("Distance"), /= √\$\{trim\(g\.sum\)\} \$\{distStr\(g\.dist\)\}/);
+  // r = h = 1.5 gives 3.375π, which was printed "= 3.38π".
+  const source = bench("Cylinder").match(/function piExact\(coef\) \{[\s\S]*?\n\}/)![0];
+  const piExact = new Function(`${source}; return piExact;`)() as (coef: number) => string;
+  for (let r = 1; r <= 5; r += 0.5) {
+    for (let h = 1; h <= 8; h += 0.5) assert.equal(Number(piExact(r * r * h).replace("π", "")), r * r * h);
+  }
+  // Screen-reader text must not say "equals" before a rounded value either.
+  assert.match(bench("QuadraticEquation"), /I\.exact \? 'equals' : 'is about'/);
+  assert.match(bench("Cube"), /s times root 3, about/);
+  assert.match(bench("Sphere"), /'equal to' : 'about'/);
+});
+
 test("fraction and root bars drawn by helper components are styled globally", () => {
   // styled-jsx scopes plain selectors to the component that owns the <style>.
   // A helper such as Frac never received them, so x²/25 rendered as "x²25".

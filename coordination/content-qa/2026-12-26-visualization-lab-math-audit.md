@@ -48,7 +48,9 @@ Many scenes invented parameters that disagreed with the panel beside them. They 
 
 ## Independent review
 
-An AI content reviewer rejected the first version. It found side-panel readouts still using `=` for rounded values on benches listed here as fixed, a missing minus sign on the optimization coefficient, `≈` on exact values, and the Exponential dial. A search for the same patterns also found the Quadratic Function roots and constant term and the Tangent asymptotes. All are fixed above.
+An AI content reviewer rejected the first version. It found side-panel readouts still using `=` for rounded values on benches listed here as fixed, a missing minus sign on the optimization coefficient, `≈` on exact values, and the Exponential dial. A search for the same patterns also found the Quadratic Function roots and constant term and the Tangent asymptotes. Those are fixed above.
+
+A second review passed the regression side but rejected two more readouts: the Triangle area step printed `½ · 7.62 · h = 28` with a rounded side, and the Distance headline marked exact values `≈`. A search for the same patterns also found Cylinder multiples of π cut to two decimals (`3.38π` for 3.375π), unmarked rounded values in the Cone panel, and screen-reader text saying "equals" before rounded values on Sphere, Cube, Quadratic Equation, Cone, Parallelogram and Secant. These are fixed as well.
 
 ## Regression tests
 

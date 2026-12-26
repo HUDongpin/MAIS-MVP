@@ -977,6 +977,8 @@ export default function TriangleLab() {
     ? 'degenerate'
     : `${geo.classAngles} · ${geo.classSides}`;
 
+  const baseLength = base === 'c' ? geo.sides.c : base === 'a' ? geo.sides.a : geo.sides.b;
+
   return (
     <div className="tlab">
       <header className="head">
@@ -1141,8 +1143,7 @@ export default function TriangleLab() {
                 </button>
               ))}
               <span className="subctl-note mono">
-                A = ½ · {trim(base === 'c' ? geo.sides.c : base === 'a' ? geo.sides.a : geo.sides.b)} · h {rel(geo.area)}{' '}
-                {trim(geo.area)}
+                base {rel(baseLength)} {trim(baseLength)} · A = ½ · base · h {rel(geo.area)} {trim(geo.area)}
               </span>
             </div>
           )}

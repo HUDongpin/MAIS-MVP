@@ -1243,7 +1243,7 @@ export default function SphereLab() {
   const spoken = (() => {
     if (focus === 'radius') return `Radius r equals ${trim(r)}. The great circle measures 2 pi r, about ${trim(F.circ)} around.`;
     if (focus === 'slice')
-      return `The plane at height y equals ${trim(y)} cuts a circle of radius rho equals ${trim(F.rho)}, because rho squared plus y squared equals r squared.`;
+      return `The plane at height y equals ${trim(y)} cuts a circle of radius rho ${rel(F.rho) === '=' ? 'equal to' : 'about'} ${trim(F.rho)}, because rho squared plus y squared equals r squared.`;
     if (focus === 'cavalieri')
       return `At height ${trim(y)} the sphere's slice and the cylinder-minus-cone slice both have area ${piStr(F.sliceC)}.`;
     if (focus === 'surface') return `Surface area equals 4 pi r squared, ${piStr(F.saC)}, about ${trim(F.sa)}.`;

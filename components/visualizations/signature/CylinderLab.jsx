@@ -243,7 +243,8 @@ function trim(v) {
 }
 // "20π" style coefficient; coef is the number multiplying π
 function piExact(coef) {
-  return `${trim(coef)}π`;
+  // r and h move in halves, so r²h needs three decimals to stay exact
+  return `${Math.round(coef * 1000) / 1000}π`;
 }
 function dec(v) {
   return (Math.round(v * 10) / 10).toFixed(1);

@@ -245,7 +245,7 @@ function spokenForm(a, b, c, d) {
   const B = Math.abs(b - 1) < 1e-9 ? '' : `${trim(b)} times `;
   const arg = c === 0 ? 'x' : `open bracket x ${c > 0 ? 'minus' : 'plus'} ${trim(Math.abs(c))} close bracket`;
   const D = Math.abs(d) < 1e-9 ? '' : `, ${d > 0 ? 'plus' : 'minus'} ${trim(Math.abs(d))}`;
-  return `y equals ${A}secant of ${B}${arg}${D}. Period ${(2 * PI / b).toFixed(2)}. ` +
+  return `y equals ${A}secant of ${B}${arg}${D}. Period about ${(2 * PI / b).toFixed(2)}. ` +
     `Vertical asymptotes where the cosine is zero.`;
 }
 /* Period / asymptote-spacing strings, with b = 1 shown cleanly as "2π" / "π". */

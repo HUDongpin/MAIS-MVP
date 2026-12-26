@@ -1198,7 +1198,7 @@ export default function QuadraticEquationLab() {
       ? 'That area is negative, so no square exists and there are no real solutions.'
       : I.rootCount === 1
       ? `That area is zero, so there is one solution, x equals ${I.rootsStr[0]}.`
-      : `Taking both square roots gives x equals ${I.rootsStr[0]} or ${I.rootsStr[1]}.`);
+      : `Taking both square roots gives x ${I.exact ? 'equals' : 'is about'} ${I.rootsStr[0]} or ${I.rootsStr[1]}.`);
 
   return (
     <div className="qelab">

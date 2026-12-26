@@ -819,8 +819,8 @@ export default function ConeLab() {
 
   const spoken =
     `Right circular cone. Radius ${trim(r)}, height ${trim(h)}. ` +
-    `Slant height ${trim(m.l)}. Base area ${trim(m.base)}. Lateral area ${trim(m.lateral)}. ` +
-    `Total surface area ${trim(m.total)}. Volume ${trim(m.volume)}.`;
+    `Slant height ${rel(m.l) === '=' ? '' : 'about '}${trim(m.l)}. Base area about ${trim(m.base)}. Lateral area about ${trim(m.lateral)}. ` +
+    `Total surface area about ${trim(m.total)}. Volume about ${trim(m.volume)}.`;
 
   return (
     <div className="clab">
@@ -885,23 +885,23 @@ export default function ConeLab() {
             </div>
             <div className="fact">
               <span className="fact-k">Slant height l = √(r²+h²)</span>
-              <span className="fact-v mono">{trim(m.l)}</span>
+              <span className="fact-v mono">{rel(m.l)} {trim(m.l)}</span>
             </div>
             <div className="fact">
               <span className="fact-k">Base area πr²</span>
-              <span className="fact-v mono">{trim(m.base)}</span>
+              <span className="fact-v mono">{rel(m.base)} {trim(m.base)}</span>
             </div>
             <div className="fact">
               <span className="fact-k">Lateral area πrl</span>
-              <span className="fact-v mono">{trim(m.lateral)}</span>
+              <span className="fact-v mono">{rel(m.lateral)} {trim(m.lateral)}</span>
             </div>
             <div className="fact">
               <span className="fact-k">Surface area πr(r+l)</span>
-              <span className="fact-v mono">{trim(m.total)}</span>
+              <span className="fact-v mono">{rel(m.total)} {trim(m.total)}</span>
             </div>
             <div className="fact">
               <span className="fact-k">Volume ⅓πr²h</span>
-              <span className="fact-v mono">{trim(m.volume)}</span>
+              <span className="fact-v mono">{rel(m.volume)} {trim(m.volume)}</span>
             </div>
           </div>
 
