@@ -594,9 +594,9 @@ export default function NormalDistributionLab() {
       if (S.band === 'all') {
         // label each shell's cumulative area near the top of its right edge
         const rows = [
-          { k: 1, txt: '±1σ · 68.3%' },
-          { k: 2, txt: '±2σ · 95.4%' },
-          { k: 3, txt: '±3σ · 99.7%' },
+          { k: 1, txt: '±1σ · ≈ 68.3%' },
+          { k: 2, txt: '±2σ · ≈ 95.4%' },
+          { k: 3, txt: '±3σ · ≈ 99.7%' },
         ];
         let ly = 16;
         for (const r of rows) {
@@ -609,7 +609,7 @@ export default function NormalDistributionLab() {
         const cx = sx(p.mu);
         const cy = sy(peakHeight(p.sig) * 0.42);
         paperLabel(
-          `area = ${pct1(area)}`,
+          `area ≈ ${pct1(area)}`,
           cx,
           cy,
           'center',
@@ -805,7 +805,7 @@ export default function NormalDistributionLab() {
   const infl = [mu - sig, mu + sig];
   const spoken =
     `Normal distribution bell curve. Mean mu = ${fmt(mu)}, the center and peak. ` +
-    `Standard deviation sigma = ${fmt(sig)}, the spread. Peak height ${fmt(peakHeight(sig), 3)}. ` +
+    `Standard deviation sigma = ${fmt(sig)}, the spread. Peak height about ${fmt(peakHeight(sig), 3)}. ` +
     `Inflection points at ${fmt(infl[0])} and ${fmt(infl[1])}, one sigma from the mean. ` +
     `About 68 percent of the area lies within one sigma of the mean, 95 percent within two, ` +
     `99.7 percent within three.`;
@@ -814,7 +814,7 @@ export default function NormalDistributionLab() {
     { key: 'off', label: 'Off' },
     { key: '1', label: '±1σ · 68%' },
     { key: '2', label: '±2σ · 95%' },
-    { key: '3', label: '±3σ · 99.7%' },
+    { key: '3', label: '±3σ · ≈ 99.7%' },
     { key: 'all', label: 'All' },
   ];
 
@@ -879,7 +879,7 @@ export default function NormalDistributionLab() {
             </div>
             <div className="fact wide">
               <span className="fact-k">Empirical rule · area within 1, 2, 3 SD</span>
-              <span className="fact-v mono">±1σ 68.3% &nbsp;·&nbsp; ±2σ 95.4% &nbsp;·&nbsp; ±3σ 99.7%</span>
+              <span className="fact-v mono">±1σ ≈ 68.3% &nbsp;·&nbsp; ±2σ ≈ 95.4% &nbsp;·&nbsp; ±3σ ≈ 99.7%</span>
             </div>
           </div>
 

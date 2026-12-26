@@ -389,7 +389,8 @@ const spherePt = (r, th, ph) => [r * Math.cos(th) * Math.cos(ph), r * Math.sin(t
    ========================================================================== */
 export default function SphereLab() {
   const [r, setR] = useState(START.r);
-  const [y, setY] = useState(START.y);
+  const [yDial, setY] = useState(START.y);
+  const y = Math.max(-r, Math.min(r, yDial)); // the plane never leaves the sphere, not even for one frame
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState({}); // { [stepIndex]: chosenIndex }
   const [target, setTarget] = useState(null);
@@ -777,8 +778,8 @@ export default function SphereLab() {
         label(`ρ ${rel(rho)} ${trim(rho)}`, qc[0], qc[1] - 4, CARM);
         label(
           narrowStage
-            ? `cut = ${piStr(LF.sliceC)} ≈ ${trim(LF.sliceArea)}`
-            : `cut area = π(r² − y²) = ${piStr(LF.sliceC)} ≈ ${trim(LF.sliceArea)}`,
+            ? `cut = ${piStr(LF.sliceC)}${LF.sliceC.n === 0 ? '' : ` ≈ ${trim(LF.sliceArea)}`}`
+            : `cut area = π(r² − y²) = ${piStr(LF.sliceC)}${LF.sliceC.n === 0 ? '' : ` ≈ ${trim(LF.sliceArea)}`}`,
           W / 2, H - 16, CARM,
         );
       }
@@ -903,7 +904,7 @@ export default function SphereLab() {
       const L3 = narrow ? `ρ ${rel(LF.rho)} ${trim(LF.rho)}` : `ρ = √(r² − y²) ${rel(LF.rho)} ${trim(LF.rho)}`;
       const L4 = narrow
         ? `cut = ${piStr(LF.sliceC)}`
-        : `cut area = ${piStr(LF.sliceC)} ≈ ${trim(LF.sliceArea)}`;
+        : `cut area = ${piStr(LF.sliceC)}${LF.sliceC.n === 0 ? '' : ` ≈ ${trim(LF.sliceArea)}`}`;
       ctx.font = mono(fs, '600');
       let textW = ctx.measureText(L1).width;
       ctx.font = mono(fs);

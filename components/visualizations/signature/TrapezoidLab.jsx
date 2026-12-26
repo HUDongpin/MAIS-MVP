@@ -638,8 +638,8 @@ export default function TrapezoidLab() {
           ox /= ol; oy /= ol;
           tag(txt, sx(mid.x) + ox * 15, sy(mid.y) - oy * 15, 'center', '#5B6B7B');
         };
-        legLabel(V.D, V.A, `leg ${trim(g.legL)}`);
-        legLabel(V.B, V.C, `leg ${trim(g.legR)}`);
+        legLabel(V.D, V.A, `leg ${rel(g.legL)} ${trim(g.legL)}`);
+        legLabel(V.B, V.C, `leg ${rel(g.legR)} ${trim(g.legR)}`);
       }
     }
 
@@ -1167,7 +1167,7 @@ export default function TrapezoidLab() {
             <div className="fact">
               <span className="fact-k">Legs</span>
               <span className="fact-v mono">
-                {trim(geo.legL)} · {trim(geo.legR)}
+                {rel(geo.legL)} {trim(geo.legL)} · {rel(geo.legR)} {trim(geo.legR)}
                 {geo.legsEqual && !geo.degenerate ? ' (equal)' : ''}
               </span>
             </div>

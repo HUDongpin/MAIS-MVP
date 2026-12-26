@@ -743,8 +743,8 @@ export default function AngleLab() {
               <span className={'chip chip-' + g.type}>{typeName}</span>
             </p>
             <p className="equation-sub mono">
-              = {radianLabel(theta)} rad ≈ {g.rad.toFixed(3)} &nbsp;·&nbsp; arc s = rθ ≈{' '}
-              {g.arc.toFixed(2)}
+              = {radianLabel(theta)} rad {theta === 0 ? '= 0' : `≈ ${g.rad.toFixed(3)}`} &nbsp;·&nbsp; arc s = rθ{' '}
+              {theta === 0 ? '= 0' : `≈ ${g.arc.toFixed(2)}`}
             </p>
           </div>
 
@@ -765,7 +765,7 @@ export default function AngleLab() {
             </div>
             <div className="fact">
               <span className="fact-k">In radians</span>
-              <span className="fact-v mono">{`${radianLabel(theta)} ≈ ${g.rad.toFixed(2)}`}</span>
+              <span className="fact-v mono">{theta === 0 ? '0' : `${radianLabel(theta)} ≈ ${g.rad.toFixed(2)}`}</span>
             </div>
             <div className="fact">
               <span className="fact-k">Type</span>
@@ -785,7 +785,7 @@ export default function AngleLab() {
             </div>
             <div className="fact">
               <span className="fact-k">Arc length (s = rθ)</span>
-              <span className="fact-v mono">{`${g.arc.toFixed(2)}`}</span>
+              <span className="fact-v mono">{theta === 0 ? '0' : `≈ ${g.arc.toFixed(2)}`}</span>
             </div>
           </div>
 

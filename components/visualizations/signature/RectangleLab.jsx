@@ -719,7 +719,8 @@ export default function RectangleLab() {
       const P = 2 * (cl + cw);
       const A = cl * cw;
       const atSquare = Math.abs(cl - cw) < 0.06;
-      tag(`fence stays ${trim(P)}   ·   room ≈ ${trim1(cl)} × ${trim1(cw)} ≈ ${trim1(A)}`,
+      const near = (v) => Math.abs(v * 10 - Math.round(v * 10)) < 1e-9; // exact to a tenth
+      tag(`fence stays ${trim(P)}   ·   room ${near(cl) && near(cw) ? '=' : '≈'} ${trim1(cl)} × ${trim1(cw)} ${near(cl) && near(cw) && near(A) ? '=' : '≈'} ${trim1(A)}`,
         sx((C.P0.x + C.P2.x) / 2), sy(ANCHOR.y + cw) - 16, 'center', atSquare ? CARMINE : INK, 600);
       if (atSquare) {
         tag('◆ square — most room!', sx((C.P0.x + C.P2.x) / 2), sy((C.P0.y + C.P2.y) / 2), 'center', CARMINE, 700);

@@ -66,6 +66,25 @@ test("a rounded operand never sits inside an = chain, and one readout never cont
   assert.match(bench("Sphere"), /'equal to' : 'about'/);
 });
 
+test("readouts found by driving every bench stay marked", () => {
+  // A runtime sweep logged each rounded string and looked for it after "=".
+  const marked: Array<[string, RegExp]> = [
+    ["NormalDistribution", /`area ≈ \$\{pct1\(area\)\}`/],
+    ["Parallelogram", /b × h \{\[geo\.base, geo\.height\]\.every/],
+    ["UnitCircle", /`cos t \$\{c\.exact \? '=' : '≈'\}/],
+    ["StandardDeviation", /\{S\.varApprox \? '≈' : '='\} √/],
+    ["CosineFunction", /d <= 48/],
+    ["Rectangle", /room \$\{near\(cl\) && near\(cw\) \? '=' : '≈'\}/],
+    ["Sphere", /const y = Math\.max\(-r, Math\.min\(r, yDial\)\)/]
+  ];
+  for (const [name, pattern] of marked) assert.match(bench(name), pattern, name);
+
+  const helper = (name: string, fn: string) =>
+    new Function(`${bench(name).match(new RegExp(`function ${fn}\\([\\s\\S]*?\\n\\}`))![0]}; return ${fn};`)() as (...args: number[]) => string;
+  const probeDecimal = helper("RationalFunction", "probeDecimal");
+  assert.deepEqual([probeDecimal(-10, 1, 2), probeDecimal(19, 10, 2), probeDecimal(1, 3, 2)], ["", " = 1.9", " ≈ 0.33"]);
+});
+
 test("fraction and root bars drawn by helper components are styled globally", () => {
   // styled-jsx scopes plain selectors to the component that owns the <style>.
   // A helper such as Frac never received them, so x²/25 rendered as "x²25".

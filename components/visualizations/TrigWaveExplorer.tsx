@@ -6,6 +6,7 @@ import { MathText } from "@/components/math/MathText";
 import { useSettings } from "@/components/providers/AppProviders";
 import { VisualizationResetButton } from "@/components/visualizations/VisualizationResetButton";
 import { useVisualizationTheme } from "@/components/visualizations/visualizationTheme";
+import { relationAndNumber } from "@/components/visualizations/configuredVisualizationLabModel";
 import { formatNumber } from "@/lib/math";
 
 const width = 640;
@@ -146,7 +147,7 @@ export function TrigWaveExplorer({ topicId = "trigonometry-s5" }: { topicId?: st
             strokeWidth="2"
           />
           <text x={mapX(sampleX) + 12} y={mapY(sampleY) - 10} fill={vizTheme.text} className="text-xs font-bold">
-            y = {formatNumber(sampleY, 2)}
+            y {relationAndNumber(sampleY)}
           </text>
         </svg>
       </div>

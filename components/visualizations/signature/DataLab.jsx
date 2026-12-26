@@ -1106,8 +1106,8 @@ export default function DataLab() {
                   {showBalance ? (
                     <>
                       {' '}
-                      &nbsp;·&nbsp; balance: <b className="carm">{pullFmt.text}</b> left ={' '}
-                      <b className="carm">{pullFmt.text}</b> right
+                      &nbsp;·&nbsp; balance: left pull = right pull {pullFmt.approx ? '≈' : '='}{' '}
+                      <b className="carm">{pullFmt.text}</b>
                     </>
                   ) : null}
                 </>

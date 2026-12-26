@@ -641,9 +641,9 @@ export default function UnitCircleLab() {
     const parts = [
       [`t = ${piFrac(S.k)}`, CARMINE],
       ['   ·   ', INK_SOFT],
-      [`cos t = ${c.cos}`, BLUE],
+      [`cos t ${c.exact ? '=' : '≈'} ${c.cos}`, BLUE],
       ['   ', INK_SOFT],
-      [`sin t = ${c.sin}`, GOLD],
+      [`sin t ${c.exact ? '=' : '≈'} ${c.sin}`, GOLD],
       [c.exact ? '   (exact)' : '   (≈)', INK_SOFT],
     ];
     const totalW = parts.reduce((a, [s]) => a + ctx.measureText(s).width, 0);
@@ -733,7 +733,7 @@ export default function UnitCircleLab() {
   const spoken = calib
     ? `The wrapper's order: land on (${tg ? tg.cos.s : '…'}, ${tg ? tg.sin.s : '…'}). Currently t = ${piFrac(
         k
-      )}, landing at (${coords.cos}, ${coords.sin}). ${calibrated ? 'Calibrated.' : ''}`
+      )}, landing ${coords.exact ? 'at' : 'at about'} (${coords.cos}, ${coords.sin}). ${calibrated ? 'Calibrated.' : ''}`
     : `t = ${piFrac(k)}: the string covers an arc of length ${piFrac(k)}; the landing point is (${coords.cos}, ${
         coords.sin
       })${coords.exact ? ', exactly' : ', approximately'}.`;

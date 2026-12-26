@@ -52,6 +52,10 @@ An AI content reviewer rejected the first version. It found side-panel readouts 
 
 A second review passed the regression side but rejected two more readouts: the Triangle area step printed `½ · 7.62 · h = 28` with a rounded side, and the Distance headline marked exact values `≈`. A search for the same patterns also found Cylinder multiples of π cut to two decimals (`3.38π` for 3.375π), unmarked rounded values in the Cone panel, and screen-reader text saying "equals" before rounded values on Sphere, Cube, Quadratic Equation, Cone, Parallelogram and Secant. These are fixed as well.
 
+A third review found two more (`area = 68.3%` on the normal curve and a rounded height in the Parallelogram area line). Reading had now missed cases three times, so all 192 benches were driven in a headless browser through every lesson step with random slider and keyboard input, while every formatter logged which strings it had rounded. Any logged string shown after `=`, inside an equation without `≈`, or exact but marked `≈`, was checked by hand. The sweep also found Unit Circle (`cos t = 0.966`), Standard Deviation (`√3.51` for a rounded variance), the Cosine expanded form (`1.37` for 7π/16), Data, Angle, Closure, Complex Arithmetic, Rational Function and Rectangle, plus rounded coordinates and lengths with no sign. All are fixed.
+
+Limits of the sweep: it samples states, it does not cover integers produced by plain rounding, and rounded coordinates of a dragged or preset point (Triangle vertices, the Derivative point) stay unmarked by convention.
+
 ## Regression tests
 
 `mathScenePanelAgreement.test.ts`, `signatureLabMathClaims.test.ts`, and additions to `configuredVisualizationLabModel.test.ts` and `mathSceneCurriculumMath.test.ts`.

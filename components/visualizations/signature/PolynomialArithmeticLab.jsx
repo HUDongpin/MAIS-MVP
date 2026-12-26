@@ -225,7 +225,7 @@ const STEPS = [
       'product is x² + 5x + 6. The collision is the entire story of the middle ' +
       'coefficient — and the exponent bench’s law x^m · x^n = x^(m+n) is the ' +
       'postal code system deciding where every slip goes. Four slips were ' +
-      'mailed; two addresses were shared; three totals remain.',
+      'mailed; one address was shared; three totals remain.',
     note:
       'Mnemonics like FOUR-LETTER letter-lists memorize the four slips of a ' +
       'two-by-two product and collapse at anything bigger. The ledger does not ' +

@@ -591,7 +591,8 @@ export default function ExponentialFunctionLab() {
         const g = gap(n, p);
         if (Math.abs(g) > 0.12) {
           const above = g >= 0 ? Yt - 8 : Yt + 8;
-          paperLabel(trim(g), X, above, 'center', g >= 0 ? 'bottom' : 'top', TEAL);
+          const exact = Math.abs(Number(trim(g).replace(MINUS, '-')) - g) < 1e-9;
+          paperLabel(`${exact ? '' : '≈ '}${trim(g)}`, X, above, 'center', g >= 0 ? 'bottom' : 'top', TEAL);
         }
       }
     }

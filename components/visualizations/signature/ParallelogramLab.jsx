@@ -1184,7 +1184,7 @@ export default function ParallelogramLab() {
       case 5:
         return (
           <span className="eq">
-            Area = b × h {rel(geo.base)} {trim(geo.base)} × {trim(geo.height)} {[geo.base, geo.height, geo.area].every((v) => rel(v) === '=') ? '=' : '≈'} <b>{trim(geo.area)}</b>
+            Area = b × h {[geo.base, geo.height].every((v) => rel(v) === '=') ? '=' : '≈'} {trim(geo.base)} × {trim(geo.height)} {[geo.base, geo.height, geo.area].every((v) => rel(v) === '=') ? '=' : '≈'} <b>{trim(geo.area)}</b>
           </span>
         );
       case 6:
@@ -1305,7 +1305,7 @@ export default function ParallelogramLab() {
             <div className="fact">
               <span className="fact-k">Base × height</span>
               <span className="fact-v mono">
-                {geo.valid ? `${trim(geo.base)} × ${trim(geo.height)}` : '—'}
+                {geo.valid ? `b ${rel(geo.base)} ${trim(geo.base)} · h ${rel(geo.height)} ${trim(geo.height)}` : '—'}
               </span>
             </div>
             <div className="fact">
@@ -1314,7 +1314,7 @@ export default function ParallelogramLab() {
             </div>
             <div className="fact">
               <span className="fact-k">Perimeter</span>
-              <span className="fact-v mono">{geo.valid ? `${trim(geo.perimeter)}` : '—'}</span>
+              <span className="fact-v mono">{geo.valid ? `${rel(geo.perimeter)} ${trim(geo.perimeter)}` : '—'}</span>
             </div>
             <div className="fact">
               <span className="fact-k">Centre M</span>

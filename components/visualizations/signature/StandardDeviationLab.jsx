@@ -1117,7 +1117,7 @@ export default function StandardDeviationLab() {
             <p className="equation-sub mono">
               {exists ? (
                 <>
-                  σ = √( Σ(x−mean)² ÷ n ) = √<span className="carm">{S.variance}</span>
+                  σ = √( Σ(x−mean)² ÷ n ) {S.varApprox ? '≈' : '='} √<span className="carm">{S.variance}</span>
                   {eff.sd && sigmaVal > 0 ? (
                     <>
                       {' '}

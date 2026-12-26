@@ -749,7 +749,7 @@ export default function EllipseLab() {
               <span className="fact-v mono">
                 {g.c < 1e-9
                   ? 'at the center — it’s a circle'
-                  : `(${trim(g.f1[0])}, ${trim(g.f1[1])}) · (${trim(g.f2[0])}, ${trim(g.f2[1])})`}
+                  : `${rel(g.c) === '≈' ? '≈ ' : ''}(${trim(g.f1[0])}, ${trim(g.f1[1])}) · (${trim(g.f2[0])}, ${trim(g.f2[1])})`}
               </span>
             </div>
             <div className="fact">

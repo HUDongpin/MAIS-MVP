@@ -868,7 +868,7 @@ export default function HyperbolaLab() {
             <div className="fact">
               <span className="fact-k">Foci &nbsp;(c = √(a²+b²))</span>
               <span className="fact-v mono">
-                {pt(g.foci[0])}, {pt(g.foci[1])}
+                {rel(g.c) === '≈' ? '≈ ' : ''}{pt(g.foci[0])}, {pt(g.foci[1])}
               </span>
             </div>
             <div className="fact">

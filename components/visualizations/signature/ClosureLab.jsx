@@ -309,6 +309,14 @@ const STEPS = [
 
 /* ==== MODEL:END ========================================================== */
 
+/* A terminating decimal is exact; only a cut-off one is “rounded”. */
+function decimalNote(v, dp, tail = '') {
+  const x = decimal(v);
+  const shown = Number(x.toFixed(dp));
+  if (isRational(v) && Math.abs(shown - x) < 1e-9) return `= ${String(shown).replace('-', '−')}`;
+  return `≈ ${x.toFixed(dp).replace('-', '−')} (rounded${tail})`;
+}
+
 /* ============================================================================
    COMPONENT
    ========================================================================== */
@@ -413,7 +421,7 @@ export default function ClosureLab() {
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText(numString(res), resBinX + binW / 2, landY - 6);
     ctx.font = '11px system-ui, sans-serif'; ctx.fillStyle = SOFT;
-    ctx.fillText(`≈ ${decimal(res).toFixed(4)}  (rounded — the fact is the form above)`,
+    ctx.fillText(decimalNote(res, 4, ' — the fact is the form above'),
       resBinX + binW / 2, landY + 14);
 
     // the arrow from the operation down into the landing bin
@@ -524,7 +532,7 @@ export default function ClosureLab() {
               <span className="k">x {activeOp === 'times' ? '×' : '+'} y — exact</span>
               <span className={'v ' + (cls.resultRational ? 'rat' : 'irr')}>
                 {numString(cls.result)} · {cls.resultRational ? 'rational' : 'irrational'}
-                <em className="soft"> · ≈ {decimal(cls.result).toFixed(6)} (rounded)</em>
+                <em className="soft"> · {decimalNote(cls.result, 6)}</em>
               </span>
             </div>
             {witness && (

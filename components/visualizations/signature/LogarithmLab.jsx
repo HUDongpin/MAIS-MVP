@@ -868,7 +868,7 @@ export default function LogarithmLab() {
             <div className="fact">
               <span className="fact-k">Anchors</span>
               <span className="fact-v mono">
-                {ptStr(anchors(g)[0])} · {ptStr(anchors(g)[1])}
+                {ptStr(anchors(g)[0])} · {anchors(g)[1].every((v) => rel(v) === '=') ? '' : '≈ '}{ptStr(anchors(g)[1])}
               </span>
             </div>
             <div className="fact">

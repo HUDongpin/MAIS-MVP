@@ -1186,7 +1186,7 @@ export default function EquationLab() {
                     style={d.star ? { accentColor: CURVE } : undefined}
                     onChange={(e) => onParam(d.key, e.target.value)}
                   />
-                  <output className="dv">{unlocked ? trim(val) : '🔒'}</output>
+                  <output className="dv">{unlocked ? `${Math.abs(val * 1000 - Math.round(val * 1000)) < 1e-6 ? '' : '≈ '}${trim(val)}` : '🔒'}</output>
                 </label>
               );
             })}

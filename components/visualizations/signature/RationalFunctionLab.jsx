@@ -1,5 +1,13 @@
 'use client';
 
+/* “ = 1.9” for 19/10, “ ≈ 0.33” for 1/3, nothing after a whole number. */
+function probeDecimal(n, d, dp) {
+  if (n % d === 0) return '';
+  const shown = Number((n / d).toFixed(dp));
+  const exact = Math.abs(shown * d - n) < 1e-9 * Math.abs(d);
+  return ` ${exact ? '=' : '≈'} ${exact ? shown : (n / d).toFixed(dp)}`;
+}
+
 /* ============================================================================
    RationalFunctionLab — an interactive "bench" for the RATIONAL FUNCTION's
    two kinds of forbidden point: the HOLE (a cancelled factor — one missing
@@ -603,7 +611,7 @@ export default function RationalFunctionLab() {
         ctx.fillStyle = INK_HEX;
         ctx.fillText(
           val
-            ? `f = ${fracText(val)} ≈ ${(val.n / val.d).toFixed(Math.min(4, k + 1))}`
+            ? `f = ${fracText(val)}${probeDecimal(val.n, val.d, Math.min(4, k + 1))}`
             : 'f = undefined',
           tx,
           rowY + 14

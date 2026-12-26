@@ -310,7 +310,9 @@ function xInterceptText(m, b) {
   if (Math.abs(m) < 1e-9) {
     return Math.abs(b) < 1e-9 ? 'every x (this is the x-axis)' : 'none — horizontal line';
   }
-  return `(${trim(-b / m)}, 0)`;
+  const x = -b / m;
+  const exact = Math.abs(x * 1000 - Math.round(x * 1000)) < 1e-6; // trim keeps three decimals
+  return `${exact ? '' : '≈ '}(${trim(x)}, 0)`;
 }
 
 /* ============================================================================
