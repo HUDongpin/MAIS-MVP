@@ -330,7 +330,7 @@ const STEPS = [
     answer: 0,
     feedback:
       'Three 2’s multiplied is 2³ (base 2, exponent 3), so the answer is 2³ × 5. 2³ = 8, not 6 — ' +
-      'multiplying is not the same as adding the exponent onto the base. And 3² = 9 means TWO 3’s, ' +
+      '2 × 2 × 2 is not the same as 2 × 3, base times exponent. And 3² = 9 means TWO 3’s, ' +
       'a completely different number. The exponent just counts identical prime factors.',
   },
   {

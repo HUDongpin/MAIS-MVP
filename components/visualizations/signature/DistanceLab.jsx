@@ -249,9 +249,14 @@ function trim(v) {
   const n = Math.round(v * 100) / 100;
   return (Object.is(n, -0) ? 0 : n).toString().replace('-', MINUS);
 }
-// distance readout: exact integer when it lands on one, else ≈ to 2 dp
+
+/* “=” only when the shown decimal IS the value; “≈” when it was rounded. */
+function rel(v) {
+  return Math.abs(Number(trim(v).replace(MINUS, '-')) - v) < 1e-9 ? '=' : '≈';
+}
+// distance readout, relation sign included: “= 5” when exact, else “≈ 3.61”
 function distStr(dist) {
-  return Number.isInteger(dist) ? String(dist) : '≈ ' + dist.toFixed(2);
+  return rel(dist) + ' ' + trim(dist);
 }
 
 /* ---------------------------------------------------------------------------
@@ -558,8 +563,8 @@ export default function DistanceLab() {
     if (S.showTri) {
       ctx.save();
       ctx.font = '12px ui-monospace, "SF Mono", Menlo, monospace';
-      const l1 = `(x₂−x₁)² + (y₂−y₁)² = ${gg.dx2.toFixed(1)} + ${gg.dy2.toFixed(1)} = ${gg.sum.toFixed(1)}`;
-      const l2 = `d = √${gg.sum.toFixed(1)} = ${distStr(gg.dist)}`;
+      const l1 = `(x₂−x₁)² + (y₂−y₁)² ${rel(gg.dx2) === '=' && rel(gg.dy2) === '=' ? '=' : '≈'} ${trim(gg.dx2)} + ${trim(gg.dy2)} ${rel(gg.sum)} ${trim(gg.sum)}`;
+      const l2 = `d ${rel(gg.sum)} √${trim(gg.sum)} ${distStr(gg.dist)}`;
       const tw = Math.max(ctx.measureText(l1).width, ctx.measureText(l2).width);
       ctx.fillStyle = 'rgba(251,251,248,0.92)';
       ctx.fillRect(8, 8, tw + 12, 38);
@@ -993,7 +998,7 @@ export default function DistanceLab() {
           margin: 0;
         }
         /* equation readout (kept generic across the lab family) */
-        .eq {
+        :global(.dlab .eq) {
           display: inline-flex;
           align-items: center;
           gap: 8px;
@@ -1002,27 +1007,27 @@ export default function DistanceLab() {
           font-size: 17px;
           font-weight: 600;
         }
-        .eq-op {
+        :global(.dlab .eq-op) {
           font-weight: 600;
           margin: 0 2px;
         }
-        .eq sup {
+        :global(.dlab .eq sup) {
           font-size: 0.68em;
         }
-        .eq sub {
+        :global(.dlab .eq sub) {
           font-size: 0.68em;
         }
         /* a proper radical: √ glyph plus an overbar across the radicand */
-        .root {
+        :global(.dlab .root) {
           display: inline-flex;
           align-items: stretch;
         }
-        .root-sign {
+        :global(.dlab .root-sign) {
           font-size: 1.15em;
           line-height: 1;
           transform: translateY(-1px);
         }
-        .root-body {
+        :global(.dlab .root-body) {
           border-top: 2px solid currentColor;
           padding: 3px 4px 0 3px;
           margin-left: 1px;

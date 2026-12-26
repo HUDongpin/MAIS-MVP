@@ -250,7 +250,7 @@ const STEPS = [
       'deg(A·B) = deg A + deg B, and the top coefficients simply multiply. ' +
       'That lonely slip is why a degree can never be lost in a product.',
     note:
-      'Check the dial’s claim at a = 3: the ledger reads 3 in slot 4, 6 in slot ' +
+      'Check the dial’s claim at a = 3: the ledger reads 3 in slot 4, 9 in slot ' +
       '3, 1 in slot 2, 3 in slot 1 — every total an integer, every slip ' +
       'accounted for.',
   },

@@ -3,7 +3,39 @@ import { assignFormulaBindingAnchors } from "./mathFormulaBindingAnchors";
 import { deriveMathSceneRandomSeed } from "./mathSceneRandom";
 import type { MathSceneAlwaysRedrawScalarExpressionSpec, MathSceneParameterSpec, MathSceneSpec, Vec3 } from "./mathSceneTypes";
 import { threeDFamilyIds, type ThreeDFamilyId, type ThreeDStateSummary } from "../threeDSceneTypes";
-import { calculusAreaLowerLimit, calculusProbeX } from "../../configuredVisualizationLabModel";
+import {
+  angleGeometryState,
+  arrayAreaCounts,
+  baseTenState,
+  calculusAreaLowerLimit,
+  calculusProbeX,
+  clockMoneyHourlyRate,
+  clockMoneyValue,
+  configuredFunctionDomain,
+  configuredFunctionModel,
+  coordinateTransformState,
+  ellipseAxes,
+  equationBalanceSides,
+  fractionState,
+  measurementUnits,
+  numberLineRange,
+  probabilityState,
+  relationAndNumber,
+  relativeNormalDensity,
+  rightTriangleSides,
+  signedFormulaTerm,
+  statisticsState,
+  vectorComponents
+} from "../../configuredVisualizationLabModel";
+import { threeDGraphScalesFromControls } from "../../ThreeDGraphSvgGeometry";
+import {
+  conicPlane,
+  crosswalkParameters,
+  examStrategyParameters,
+  optimizationParameters,
+  projectionSolidSize,
+  solidNetParameters
+} from "../../threeDSceneControls";
 
 export const maisManimFamilyIds = threeDFamilyIds;
 
@@ -15,6 +47,50 @@ export function isMaisManimFamily(familyId: ThreeDFamilyId): familyId is MaisMan
 
 function formatCoefficient(value: number) {
   return Number.isInteger(value) ? value.toFixed(0) : value.toFixed(2);
+}
+
+/** "=2.5" for an exact decimal, "\\approx 2.57" for a rounded one. */
+function latexRelation(value: number, decimals = 2) {
+  return relationAndNumber(value, decimals).replace("\u2248", "\\approx").replace("= ", "=");
+}
+
+function latexSquareRoot(squared: number) {
+  const root = Math.sqrt(squared);
+  return Number.isInteger(root) ? `${root}` : `\\sqrt{${squared}}\\approx ${root.toFixed(2)}`;
+}
+
+/**
+ * Math windows whose x (and optionally z) units are drawn exactly as long as
+ * the y unit. Without this, circles render as ellipses, and right angles,
+ * rotations and normals stop looking like what they are.
+ */
+function isotropicCoordinateSpace(
+  yRange: [number, number],
+  worldRange: MathSceneSpec["coordinateSpace"]["worldRange"],
+  zRange?: [number, number]
+): MathSceneSpec["coordinateSpace"] {
+  const unitsPerWorld = (yRange[1] - yRange[0]) / (worldRange.y[1] - worldRange.y[0]);
+  const scaled = (range: [number, number]): [number, number] => [range[0] * unitsPerWorld, range[1] * unitsPerWorld];
+
+  return {
+    mathRange: { x: scaled(worldRange.x), y: yRange, z: zRange ?? scaled(worldRange.z) },
+    worldRange
+  };
+}
+
+/** Points along a polyline, visiting each vertex at equal parameter steps. */
+function polylinePointAt(points: Vec3[], t: number): Vec3 {
+  const progress = Math.min(1, Math.max(0, t)) * (points.length - 1);
+  const index = Math.min(points.length - 2, Math.floor(progress));
+  const local = progress - index;
+  const from = points[index];
+  const to = points[index + 1];
+
+  return [
+    from[0] + (to[0] - from[0]) * local,
+    from[1] + (to[1] - from[1]) * local,
+    from[2] + (to[2] - from[2]) * local
+  ];
 }
 
 function normalizeFunctionMode(mode: number) {
@@ -39,22 +115,13 @@ function functionValue(state: ThreeDStateSummary, x: number) {
 }
 
 function functionFamilyValue(state: ThreeDStateSummary, mode: number, x: number) {
-  const amplitude = Math.max(0.25, state.value / 6);
-  const verticalShift = (state.comparison - 6) / 3;
-  const activeMode = normalizeFunctionFamilyMode(mode);
-
-  if (activeMode === 1) return Math.sin(x * 1.35) * amplitude + verticalShift;
-  if (activeMode === 2) return Math.log(Math.max(0.05, x + 3.25)) * amplitude - 1 + verticalShift;
-  if (activeMode === 3) return amplitude * Math.pow(2, x - 2) + verticalShift;
-  return (amplitude * x * x) / 2.5 + verticalShift;
+  return configuredFunctionModel(state.value, state.comparison, normalizeFunctionFamilyMode(mode)).evaluate(x);
 }
 
 function formulaForFunctionGraph(state: ThreeDStateSummary) {
-  const amplitude = Math.max(0.25, state.value / 6);
-  const verticalShift = (state.comparison - 6) / 3;
-  const sign = verticalShift >= 0 ? "+" : "-";
+  const { formula } = configuredFunctionModel(state.value, state.comparison, 0);
 
-  return `$f(x)=${formatCoefficient(amplitude / 2.5)}x^2 ${sign} ${formatCoefficient(Math.abs(verticalShift))}$`;
+  return `$${formula.replace("y = ", "f(x)=")}$`;
 }
 
 function constantExpression(value: number): MathSceneAlwaysRedrawScalarExpressionSpec {
@@ -81,16 +148,8 @@ function multiplyExpression(...factors: MathSceneAlwaysRedrawScalarExpressionSpe
   return { type: "multiply", factors };
 }
 
-function maxExpression(...terms: MathSceneAlwaysRedrawScalarExpressionSpec[]): MathSceneAlwaysRedrawScalarExpressionSpec {
-  return { type: "max", terms };
-}
-
 function sinExpression(value: MathSceneAlwaysRedrawScalarExpressionSpec): MathSceneAlwaysRedrawScalarExpressionSpec {
   return { type: "sin", value };
-}
-
-function logExpression(value: MathSceneAlwaysRedrawScalarExpressionSpec): MathSceneAlwaysRedrawScalarExpressionSpec {
-  return { type: "log", value };
 }
 
 function mapMathExpressionToWorld(
@@ -112,19 +171,14 @@ function functionGraphYExpression(
   _state: ThreeDStateSummary,
   xMath: MathSceneAlwaysRedrawScalarExpressionSpec
 ): MathSceneAlwaysRedrawScalarExpressionSpec {
-  const amplitude = maxExpression(
-    constantExpression(0.25),
-    multiplyExpression(trackerExpression("parameter:value"), constantExpression(1 / 6))
-  );
-  const verticalShift = multiplyExpression(
-    addExpression(trackerExpression("parameter:comparison"), constantExpression(-6)),
-    constantExpression(1 / 3)
-  );
+  // Tracker form of configuredFunctionModel(value, comparison, 0).
+  const coefficient = trackerExpression("parameter:value", 1 / 5);
+  const verticalShift = trackerExpression("parameter:comparison", 1, -5);
 
   // Always the quadratic family: the function-graph modes (vertex/roots)
   // highlight features of the same curve rather than swapping families.
   return addExpression(
-    multiplyExpression(amplitude, xMath, xMath, constantExpression(1 / 2.5)),
+    multiplyExpression(coefficient, xMath, xMath),
     verticalShift
   );
 }
@@ -137,8 +191,9 @@ export function buildFunctionGraphMathSceneSpec({
 }): MathSceneSpec {
   const coordinateSpace = {
     mathRange: {
-      x: [-3, 3] as [number, number],
-      y: [-3, 4] as [number, number],
+      x: [configuredFunctionDomain.xMin, configuredFunctionDomain.xMax] as [number, number],
+      // Holds every reachable curve: a = 1.8 with shift +4 peaks at 15.25.
+      y: [-5, 16] as [number, number],
       z: [-1, 1] as [number, number]
     },
     worldRange: {
@@ -148,7 +203,10 @@ export function buildFunctionGraphMathSceneSpec({
     }
   };
   const coordinateSystem = createCoordinateSystem3D(coordinateSpace);
-  const xMathExpression = addExpression(constantExpression(-3), multiplyExpression(tExpression(), constantExpression(6)));
+  const xMathExpression = addExpression(
+    constantExpression(configuredFunctionDomain.xMin),
+    multiplyExpression(tExpression(), constantExpression(configuredFunctionDomain.xMax - configuredFunctionDomain.xMin))
+  );
   const yMathExpression = functionGraphYExpression(state, xMathExpression);
   const zMathExpression = multiplyExpression(
     sinExpression(multiplyExpression(tExpression(), constantExpression(Math.PI * 2))),
@@ -162,7 +220,7 @@ export function buildFunctionGraphMathSceneSpec({
     id: "function-curve",
     sampleCount: 96,
     valueAt: (x, progress): Vec3 => [x, functionValue(state, x), Math.sin(progress * Math.PI * 2) * 0.12],
-    xRange: [-3, 3]
+    xRange: [configuredFunctionDomain.xMin, configuredFunctionDomain.xMax]
   });
   const curveSamples = functionGraph.curve.samples;
 
@@ -191,7 +249,8 @@ export function buildFunctionGraphMathSceneSpec({
         lagRatio: 0.18,
         objectId: "function-curve",
         operations: [
-          { type: "shift", vector: [0, 0.18, 0.08] },
+          // Depth only: a lift in x or y would leave the curve off its own axes.
+          { type: "shift", vector: [0, 0, 0.12] },
           { type: "setColorRole", colorRole: "attention" }
         ],
         targetObjectId: "function-curve:attention-target"
@@ -201,7 +260,7 @@ export function buildFunctionGraphMathSceneSpec({
         id: "function-probe-attention-pulse",
         objectId: "moving-probe",
         operations: [
-          { type: "shift", vector: [0.18, 0.1, 0.05] },
+          { type: "shift", vector: [0, 0, 0.12] },
           { type: "setColorRole", colorRole: "attention" }
         ],
         targetObjectId: "moving-probe:attention-target"
@@ -263,8 +322,9 @@ export function buildFunctionGraphMathSceneSpec({
       {
         type: "sweepParameter",
         trackerId: "parameter:value",
-        fromValue: state.value,
-        targetValue: state.comparison,
+        // Ends on the learner's own value so the curve agrees with the formula.
+        fromValue: state.comparison,
+        targetValue: state.value,
         duration: 1.2,
         easing: "smooth",
         conceptId: "function-rule",
@@ -282,7 +342,11 @@ function formulaForFunctionFamily(state: ThreeDStateSummary) {
   const nextMode = (activeMode + 1) % 4;
   const modeLabels = ["x^2", "\\sin x", "\\ln x", "2^x"];
 
-  return `$f(x)\\in\\{${modeLabels.join(", ")}\\};\\ active=${modeLabels[activeMode]}\\ vs\\ ${modeLabels[nextMode]}$`;
+  const latexFormula = (formula: string) => formula.replace(" ln(", "\\ln(").replace(" sin(", "\\sin(").replace("\u00b7", "\\cdot ").replace("y = ", "");
+  const active = latexFormula(configuredFunctionModel(state.value, state.comparison, activeMode).formula);
+  const comparison = latexFormula(configuredFunctionModel(state.comparison, state.value, nextMode).formula);
+
+  return `$f(x)=${active};\\ g(x)=${comparison};\\ active=${modeLabels[activeMode]}\\ vs\\ ${modeLabels[nextMode]}$`;
 }
 
 export function buildFunctionFamilyMathSceneSpec({
@@ -293,8 +357,9 @@ export function buildFunctionFamilyMathSceneSpec({
 }): MathSceneSpec {
   const coordinateSpace = {
     mathRange: {
-      x: [-3, 3] as [number, number],
-      y: [-3, 4] as [number, number],
+      x: [configuredFunctionDomain.xMin, configuredFunctionDomain.xMax] as [number, number],
+      // Holds every reachable member of all four families.
+      y: [-12, 16] as [number, number],
       z: [-1, 1] as [number, number]
     },
     worldRange: {
@@ -314,7 +379,7 @@ export function buildFunctionFamilyMathSceneSpec({
     id: "primary-family-curve",
     sampleCount: 96,
     valueAt: (x): Vec3 => [x, functionFamilyValue(state, activeMode, x), -0.16],
-    xRange: [-3, 3]
+    xRange: [configuredFunctionDomain.xMin, configuredFunctionDomain.xMax]
   });
   const comparisonFamilyGraph = buildGraphCurveObject({
     colorRole: "trace",
@@ -323,8 +388,9 @@ export function buildFunctionFamilyMathSceneSpec({
     displaySampleCount: 72,
     id: "comparison-family-curve",
     sampleCount: 96,
-    valueAt: (x): Vec3 => [x, functionFamilyValue(state, comparisonMode, x), 0.24],
-    xRange: [-3, 3]
+    // Same argument swap as the dashed curve in the 2D panel.
+    valueAt: (x): Vec3 => [x, configuredFunctionModel(state.comparison, state.value, comparisonMode).evaluate(x), 0.24],
+    xRange: [configuredFunctionDomain.xMin, configuredFunctionDomain.xMax]
   });
   const primarySamples = primaryFamilyGraph.curve.samples;
   const comparisonSamples = comparisonFamilyGraph.curve.samples;
@@ -376,16 +442,34 @@ export function buildFunctionFamilyMathSceneSpec({
   };
 }
 
-function complexRadius(state: ThreeDStateSummary) {
-  return clampValue(0.7 + state.value / 12, 0.85, 1.7);
+function complexPlaneNumbers(state: ThreeDStateSummary) {
+  const re = clampValue(Math.round(state.value), -9, 9);
+  const im = clampValue(Math.round(state.comparison), -9, 9);
+  // Panel modes: z, conjugate, i times z. Mode 0 previews the quarter turn.
+  const showsConjugate = normalizeFunctionMode(state.mode) === 1;
+
+  return {
+    im,
+    image: showsConjugate ? { im: -im, re } : { im: re, re: -im },
+    modulus: Math.hypot(re, im),
+    re,
+    showsConjugate,
+    // The conjugate is reached by turning through -2 arg z; iz by a quarter turn.
+    turn: showsConjugate ? -2 * Math.atan2(im, re) : Math.PI / 2
+  };
 }
 
-function complexTheta(state: ThreeDStateSummary) {
-  return (state.comparison / 12) * Math.PI * 2 + normalizeFunctionMode(state.mode) * Math.PI / 5;
+function formatComplexNumber(re: number, im: number) {
+  if (im === 0) return `${re}`;
+  const imaginary = `${Math.abs(im) === 1 ? "" : Math.abs(im)}i`;
+  if (re === 0) return `${im < 0 ? "-" : ""}${imaginary}`;
+  return `${re}${im < 0 ? "-" : "+"}${imaginary}`;
 }
 
 function formulaForComplexPlane(state: ThreeDStateSummary) {
-  return `$z=${formatCoefficient(complexRadius(state))}(\\cos\\theta+i\\sin\\theta);\\ \\theta=${formatCoefficient(complexTheta(state))}$`;
+  const { im, image, re, showsConjugate } = complexPlaneNumbers(state);
+
+  return `$z=${formatComplexNumber(re, im)};\\ |z|=${latexSquareRoot(re * re + im * im)};\\ ${showsConjugate ? "\\bar z" : "iz"}=${formatComplexNumber(image.re, image.im)}$`;
 }
 
 export function buildComplexPlaneMathSceneSpec({
@@ -394,32 +478,25 @@ export function buildComplexPlaneMathSceneSpec({
   accent: string;
   state: ThreeDStateSummary;
 }): MathSceneSpec {
-  const coordinateSpace = {
-    mathRange: {
-      x: [-2.4, 2.4] as [number, number],
-      y: [-2.4, 2.4] as [number, number],
-      z: [-1, 1] as [number, number]
+  const { im, image, modulus, re, showsConjugate, turn } = complexPlaneNumbers(state);
+  const extent = Math.max(4, Math.ceil(modulus * 1.25));
+  const coordinateSpace = isotropicCoordinateSpace(
+    [-extent, extent],
+    {
+      x: [-2.25, 2.25],
+      y: [0.12, 2.2],
+      z: [-0.55, 0.55]
     },
-    worldRange: {
-      x: [-2.25, 2.25] as [number, number],
-      y: [0.12, 2.2] as [number, number],
-      z: [-0.55, 0.55] as [number, number]
-    }
-  };
-  const radius = complexRadius(state);
-  const theta = complexTheta(state);
-  const productTheta = theta + Math.PI / 5 + state.value / 18;
+    [-1, 1]
+  );
+  const theta = Math.atan2(im, re);
   const coordinateSystem = createCoordinateSystem3D(coordinateSpace);
   const origin: Vec3 = [0, 0, -0.2];
-  const baseTip: Vec3 = [radius * Math.cos(theta), radius * Math.sin(theta), -0.2];
+  const baseTip: Vec3 = [re, im, -0.2];
   const rotationFlowId = "complex-rotation-flow";
   const rotationFlowPathId = `${rotationFlowId}:trajectory-path`;
   const rotationFlowPointId = `${rotationFlowId}:current-state`;
-  const productTip: Vec3 = [
-    radius * 0.82 * Math.cos(productTheta),
-    radius * 0.82 * Math.sin(productTheta),
-    0.28
-  ];
+  const productTip: Vec3 = [image.re, image.im, 0.28];
   const modulusCurve = buildParametricCurveObject({
     colorRole: "trace",
     conceptId: "modulus-circle",
@@ -430,7 +507,7 @@ export function buildComplexPlaneMathSceneSpec({
     tRange: [0, 1],
     valueAt: (t): Vec3 => {
       const angle = t * Math.PI * 2;
-      return [radius * Math.cos(angle), radius * Math.sin(angle), -0.22];
+      return [modulus * Math.cos(angle), modulus * Math.sin(angle), -0.22];
     }
   });
   const orbitCurve = buildParametricCurveObject({
@@ -442,8 +519,8 @@ export function buildComplexPlaneMathSceneSpec({
     sampleCount: 96,
     tRange: [0, 1],
     valueAt: (t): Vec3 => {
-      const angle = theta + t * (productTheta - theta);
-      return [radius * 0.9 * Math.cos(angle), radius * 0.9 * Math.sin(angle), 0.2];
+      const angle = theta + t * turn;
+      return [modulus * Math.cos(angle), modulus * Math.sin(angle), 0.2];
     }
   });
   const modulusSamples = modulusCurve.curve.samples;
@@ -475,8 +552,8 @@ export function buildComplexPlaneMathSceneSpec({
         tokens: [
           { conceptId: "modulus-circle", id: "modulus-token", text: "|z|" },
           { conceptId: "complex-vector", id: "complex-token", text: "z" },
-          { conceptId: "rotation-product", id: "product-token", text: "zw" },
-          { conceptId: "rotation-orbit", id: "orbit-token", text: "arg z" }
+          { conceptId: "rotation-product", id: "product-token", text: showsConjugate ? "conj z" : "iz" },
+          { conceptId: "rotation-orbit", id: "orbit-token", text: "turn" }
         ]
       }
     ],
@@ -542,9 +619,9 @@ export function buildComplexPlaneMathSceneSpec({
           type: "linear2d"
         },
         visibleProgress: 0.22,
-        xRange: [-1.35, 1.35],
+        xRange: [-extent * 0.55, extent * 0.55],
         xSteps: 2,
-        yRange: [-1.35, 1.35],
+        yRange: [-extent * 0.55, extent * 0.55],
         ySteps: 2,
         z: 0.2
       }
@@ -574,9 +651,9 @@ export function buildComplexPlaneMathSceneSpec({
           ],
           type: "linear2d"
         },
-        xRange: [-1.7, 1.7],
+        xRange: [-extent * 0.7, extent * 0.7],
         xSteps: 3,
-        yRange: [-1.7, 1.7],
+        yRange: [-extent * 0.7, extent * 0.7],
         ySteps: 3,
         z: 0.2
       }
@@ -870,19 +947,59 @@ export function buildCalculusRateAreaMathSceneSpec({
   };
 }
 
-function vectorConicScale(state: ThreeDStateSummary) {
-  return clampValue(0.9 + state.value / 16, 1.05, 1.65);
-}
+/**
+ * The same three objects the 2D panel draws: the component vector, the ellipse
+ * with the panel's semi-axes, and the y = 0 profile of the dome surface.
+ */
+function vectorConicModel(state: ThreeDStateSummary) {
+  const mode = normalizeFunctionMode(state.mode);
 
-function vectorConicSlope(state: ThreeDStateSummary) {
-  return clampValue((state.comparison - 5) / 8, -0.45, 0.65);
+  if (mode === 1) {
+    const { focalDistance, semiMajor, semiMinor } = ellipseAxes(state.value, state.comparison);
+    const tip = { x: semiMajor * 0.5, y: semiMinor * Math.sqrt(0.75) };
+
+    return {
+      componentTo: [0, semiMinor] as const,
+      formula: `\\frac{x^2}{${semiMajor}^2}+\\frac{y^2}{${semiMinor}^2}=1;\\ c${latexRelation(focalDistance, 1)};\\ PF_1+PF_2=${2 * semiMajor}`,
+      halfHeight: 60,
+      locus: (t: number) => [semiMajor * Math.cos(t * Math.PI * 2), semiMinor * Math.sin(t * Math.PI * 2)] as const,
+      // F1 -> P -> F2: the constant focal sum.
+      strategy: [[-focalDistance, 0], [tip.x, tip.y], [focalDistance, 0]] as const,
+      vectorTo: [focalDistance, 0] as const
+    };
+  }
+  if (mode === 2) {
+    const { surfaceScale: height } = threeDGraphScalesFromControls(state.value, state.comparison);
+
+    return {
+      componentTo: [1, 0] as const,
+      formula: `z=\\max(0,h(1-x^2-y^2));\\ h=${formatCoefficient(height)};\\ y=0\\ profile`,
+      halfHeight: 1.7,
+      locus: (t: number) => {
+        const x = -1 + t * 2;
+        return [x, height * (1 - x * x)] as const;
+      },
+      strategy: [[-1, 0], [0, 0], [0, height]] as const,
+      vectorTo: [0, height] as const
+    };
+  }
+
+  const vector = vectorComponents(state.value, state.comparison);
+
+  return {
+    componentTo: [vector.x, 0] as const,
+    formula: `\\vec v=\\langle ${vector.x},${vector.y}\\rangle;\\ |\\vec v|=${latexSquareRoot(vector.x ** 2 + vector.y ** 2)};\\ locus:\\ x^2+y^2=${vector.x ** 2 + vector.y ** 2}`,
+    halfHeight: 7.5,
+    // Every vector with the same length as v ends on this circle.
+    locus: (t: number) => [vector.magnitude * Math.cos(t * Math.PI * 2), vector.magnitude * Math.sin(t * Math.PI * 2)] as const,
+    // Head to tail along the components.
+    strategy: [[0, 0], [vector.x, 0], [vector.x, vector.y]] as const,
+    vectorTo: [vector.x, vector.y] as const
+  };
 }
 
 function formulaForVectorConicStrategy(state: ThreeDStateSummary) {
-  const modeLabels = ["ellipse", "parabola", "hyperbola"];
-  const activeMode = normalizeFunctionMode(state.mode);
-
-  return `$\\vec v=\\langle a,b\\rangle;\\ ${modeLabels[activeMode]}\\ locus;\\ strategy=vector\\to conic\\to proof$`;
+  return `$${vectorConicModel(state).formula}$`;
 }
 
 export function buildVectorConicStrategyMathSceneSpec({
@@ -891,25 +1008,20 @@ export function buildVectorConicStrategyMathSceneSpec({
   accent: string;
   state: ThreeDStateSummary;
 }): MathSceneSpec {
-  const coordinateSpace = {
-    mathRange: {
-      x: [-3, 3] as [number, number],
-      y: [-2.2, 3.2] as [number, number],
-      z: [-1.6, 1.6] as [number, number]
+  const model = vectorConicModel(state);
+  const coordinateSpace = isotropicCoordinateSpace(
+    [-model.halfHeight, model.halfHeight],
+    {
+      x: [-2.35, 2.35],
+      y: [0.12, 2.25],
+      z: [-0.55, 0.55]
     },
-    worldRange: {
-      x: [-2.35, 2.35] as [number, number],
-      y: [0.12, 2.25] as [number, number],
-      z: [-0.55, 0.55] as [number, number]
-    }
-  };
+    [-1.6, 1.6]
+  );
   const coordinateSystem = createCoordinateSystem3D(coordinateSpace);
-  const scale = vectorConicScale(state);
-  const slope = vectorConicSlope(state);
-  const activeMode = normalizeFunctionMode(state.mode);
-  const vectorOrigin: Vec3 = [-0.25, 0.22, -0.45];
-  const vectorTip: Vec3 = [1.15 + slope, 0.72 + scale * 0.38, -0.45];
-  const componentTip: Vec3 = [vectorTip[0], 0.22, -0.45];
+  const vectorOrigin: Vec3 = [0, 0, 0.18];
+  const vectorTip: Vec3 = [model.vectorTo[0], model.vectorTo[1], 0.18];
+  const componentTip: Vec3 = [model.componentTo[0], model.componentTo[1], 0.18];
   const conicCurve = buildParametricCurveObject({
     colorRole: "function",
     conceptId: "conic-locus",
@@ -919,11 +1031,8 @@ export function buildVectorConicStrategyMathSceneSpec({
     sampleCount: 112,
     tRange: [0, 1],
     valueAt: (t): Vec3 => {
-      const u = -1 + t * 2;
-      if (activeMode === 1) return [u * 1.65, 0.38 + scale * u * u, 0.18];
-      if (activeMode === 2) return [Math.sinh(u) * 0.92, 0.62 + Math.cosh(u) * 0.42, 0.18 + u * 0.22];
-      const angle = t * Math.PI * 2;
-      return [Math.cos(angle) * scale, 0.74 + Math.sin(angle) * scale * 0.48, 0.18];
+      const [x, y] = model.locus(t);
+      return [x, y, 0.18];
     }
   });
   const strategyCurve = buildParametricCurveObject({
@@ -934,11 +1043,7 @@ export function buildVectorConicStrategyMathSceneSpec({
     id: "strategy-path",
     sampleCount: 80,
     tRange: [0, 1],
-    valueAt: (t): Vec3 => [
-      -2.2 + t * 4.4,
-      0.24 + Math.sin(t * Math.PI) * (0.9 + scale * 0.24),
-      -0.52 + t * 0.96
-    ]
+    valueAt: (t): Vec3 => polylinePointAt(model.strategy.map(([x, y]): Vec3 => [x, y, 0.4]), t)
   });
 
   return {
@@ -1009,18 +1114,18 @@ export function buildVectorConicStrategyMathSceneSpec({
   };
 }
 
-function spacePlaneTilt(state: ThreeDStateSummary) {
-  return clampValue((state.comparison - 6) / 10, -0.32, 0.36);
-}
-
-function spaceVectorScale(state: ThreeDStateSummary) {
-  return clampValue(0.85 + state.value / 14, 1.05, 1.7);
+/** Direction of the line: the panel's x and y components, with a fixed z of 2. */
+function spaceLineDirection(state: ThreeDStateSummary): Vec3 {
+  const { x, y } = vectorComponents(state.value, state.comparison);
+  return [x, y, 2];
 }
 
 function formulaForSpaceVectorsLinesPlanes(state: ThreeDStateSummary) {
-  const tilt = spacePlaneTilt(state);
+  const [x, y, z] = spaceLineDirection(state);
+  // n = (0, 1, 0), so n . d is just the y component of d.
+  const verdict = y === 0 ? "0\\Rightarrow L\\subset\\Pi" : `${y}\\ne 0\\Rightarrow L\\cap\\Pi=O`;
 
-  return `$\\Pi:\\vec n\\cdot(\\vec r-\\vec r_0)=0;\\ L:\\vec r=\\vec a+t\\vec d;\\ tilt=${formatCoefficient(tilt)}$`;
+  return `$\\Pi:y=0,\\ \\vec n=(0,1,0);\\ L:\\vec r=t(${x},${y},${z});\\ \\vec n\\cdot\\vec d=${verdict}$`;
 }
 
 export function buildSpaceVectorsLinesPlanesMathSceneSpec({
@@ -1029,51 +1134,25 @@ export function buildSpaceVectorsLinesPlanesMathSceneSpec({
   accent: string;
   state: ThreeDStateSummary;
 }): MathSceneSpec {
-  const coordinateSpace = {
-    mathRange: {
-      x: [-3, 3] as [number, number],
-      y: [-1, 3.2] as [number, number],
-      z: [-2, 2] as [number, number]
-    },
-    worldRange: {
-      x: [-2.35, 2.35] as [number, number],
-      y: [0.12, 2.25] as [number, number],
-      z: [-0.65, 0.65] as [number, number]
-    }
-  };
+  const coordinateSpace = isotropicCoordinateSpace([-5.5, 5.5], {
+    x: [-2.35, 2.35],
+    y: [0.12, 2.25],
+    z: [-0.65, 0.65]
+  });
   const coordinateSystem = createCoordinateSystem3D(coordinateSpace);
-  const tilt = spacePlaneTilt(state);
-  const scale = spaceVectorScale(state);
-  const planeY = (x: number, z: number) => 0.72 + tilt * x - 0.18 * z;
-  const planeBoundaryPoint = (t: number): Vec3 => {
-    const side = Math.floor(t * 4);
-    const local = t * 4 - side;
-    const extentX = 1.9;
-    const extentZ = 1.2;
-    if (side === 0) {
-      const x = -extentX + local * extentX * 2;
-      return [x, planeY(x, -extentZ), -extentZ];
-    }
-    if (side === 1) {
-      const z = -extentZ + local * extentZ * 2;
-      return [extentX, planeY(extentX, z), z];
-    }
-    if (side === 2) {
-      const x = extentX - local * extentX * 2;
-      return [x, planeY(x, extentZ), extentZ];
-    }
-    const z = extentZ - local * extentZ * 2;
-    return [-extentX, planeY(-extentX, z), z];
-  };
-  const lineStart: Vec3 = [-2.18, planeY(-2.18, -0.88) + 0.42, -0.88];
-  const lineEnd: Vec3 = [2.08, planeY(2.08, 0.92) + 0.18, 0.92];
-  const normalBase: Vec3 = [0, planeY(0, 0), 0];
-  const normalTip: Vec3 = [-tilt * scale, planeY(0, 0) + 0.92 * scale, 0.18 * scale];
-  const directionTip: Vec3 = [
-    lineStart[0] + (lineEnd[0] - lineStart[0]) * 0.28,
-    lineStart[1] + (lineEnd[1] - lineStart[1]) * 0.28,
-    lineStart[2] + (lineEnd[2] - lineStart[2]) * 0.28
+  const extentX = 6;
+  const extentZ = 3;
+  const planeCorners: Vec3[] = [
+    [-extentX, 0, -extentZ],
+    [extentX, 0, -extentZ],
+    [extentX, 0, extentZ],
+    [-extentX, 0, extentZ],
+    [-extentX, 0, -extentZ]
   ];
+  const origin: Vec3 = [0, 0, 0];
+  const direction = spaceLineDirection(state);
+  const lineStart: Vec3 = [-direction[0], -direction[1], -direction[2]];
+  const normalTip: Vec3 = [0, 4, 0];
   const planeBoundary = buildParametricCurveObject({
     colorRole: "trace",
     conceptId: "plane-equation",
@@ -1082,7 +1161,7 @@ export function buildSpaceVectorsLinesPlanesMathSceneSpec({
     id: "plane-boundary",
     sampleCount: 96,
     tRange: [0, 1],
-    valueAt: (t): Vec3 => planeBoundaryPoint(t)
+    valueAt: (t): Vec3 => polylinePointAt(planeCorners, t)
   });
   const spaceLine = buildParametricCurveObject({
     colorRole: "function",
@@ -1092,21 +1171,18 @@ export function buildSpaceVectorsLinesPlanesMathSceneSpec({
     id: "space-line",
     sampleCount: 80,
     tRange: [0, 1],
-    valueAt: (t): Vec3 => [
-      lineStart[0] + (lineEnd[0] - lineStart[0]) * t,
-      lineStart[1] + (lineEnd[1] - lineStart[1]) * t,
-      lineStart[2] + (lineEnd[2] - lineStart[2]) * t
-    ]
+    // Passes through the plane at the origin when t = 1/2.
+    valueAt: (t): Vec3 => polylinePointAt([lineStart, direction], t)
   });
   const planeSurface = buildParametricSurfaceObject({
     colorRole: "surface",
     conceptId: "plane-equation",
     coordinateSystem,
     id: "plane-surface",
-    uRange: [-1.9, 1.9],
+    uRange: [-extentX, extentX],
     uSegments: 4,
-    valueAt: (x, z): Vec3 => [x, planeY(x, z), z],
-    vRange: [-1.2, 1.2],
+    valueAt: (x, z): Vec3 => [x, 0, z],
+    vRange: [-extentZ, extentZ],
     vSegments: 4
   });
 
@@ -1147,8 +1223,8 @@ export function buildSpaceVectorsLinesPlanesMathSceneSpec({
         type: "parametricSurface",
         id: "plane-surface",
         samples: planeSurface.worldSamples,
-        uRange: [-1.9, 1.9],
-        vRange: [-1.2, 1.2],
+        uRange: [-extentX, extentX],
+        vRange: [-extentZ, extentZ],
         colorRole: "surface",
         conceptId: "plane-equation"
       },
@@ -1157,7 +1233,7 @@ export function buildSpaceVectorsLinesPlanesMathSceneSpec({
       {
         type: "vector",
         id: "normal-vector",
-        from: coordinateSystem.c2p(normalBase[0], normalBase[1], normalBase[2]),
+        from: coordinateSystem.c2p(origin[0], origin[1], origin[2]),
         to: coordinateSystem.c2p(normalTip[0], normalTip[1], normalTip[2]),
         colorRole: "probe",
         conceptId: "normal-vector"
@@ -1165,8 +1241,8 @@ export function buildSpaceVectorsLinesPlanesMathSceneSpec({
       {
         type: "vector",
         id: "direction-vector",
-        from: coordinateSystem.c2p(lineStart[0], lineStart[1], lineStart[2]),
-        to: coordinateSystem.c2p(directionTip[0], directionTip[1], directionTip[2]),
+        from: coordinateSystem.c2p(origin[0], origin[1], origin[2]),
+        to: coordinateSystem.c2p(direction[0], direction[1], direction[2]),
         colorRole: "trace",
         conceptId: "space-line"
       },
@@ -1187,19 +1263,85 @@ export function buildSpaceVectorsLinesPlanesMathSceneSpec({
   };
 }
 
-function conicSectionScale(state: ThreeDStateSummary) {
-  return clampValue(0.9 + state.value / 15, 1.05, 1.65);
-}
+const conicConeHalfHeight = 1.9;
 
-function conicSliceTilt(state: ThreeDStateSummary) {
-  return clampValue(0.16 + state.comparison / 18, 0.22, 0.72);
+/**
+ * The section of the cone x^2 + z^2 = y^2 by the plane y = mx + k, written
+ * directly from the two equations, with its true focus. The section is an
+ * ellipse, parabola or hyperbola exactly when m < 1, m = 1 or m > 1, and its
+ * eccentricity is m * sqrt(2 / (1 + m^2)).
+ */
+function conicSectionModel(state: ThreeDStateSummary) {
+  const mode = normalizeFunctionMode(state.mode);
+  const { k, m } = conicPlane(state.value, state.comparison, mode);
+  const top = conicConeHalfHeight;
+
+  if (mode === 1) {
+    const zMax = Math.sqrt(2 * k * top - k * k);
+    const xAt = (z: number) => (z * z - k * k) / (2 * k);
+
+    return {
+      axisStartX: -k / 2,
+      focusX: -k / 4,
+      k,
+      label: "parabola",
+      locus: (t: number): Vec3 => {
+        const z = -zMax + t * 2 * zMax;
+        return [xAt(z), xAt(z) + k, z];
+      },
+      m
+    };
+  }
+
+  if (mode === 0) {
+    const q = 1 - m * m;
+    const centerX = (m * k) / q;
+    const semiX = k / q;
+    const semiZ = k / Math.sqrt(q);
+    // In the plane, distances along x stretch by sqrt(1 + m^2).
+    const focusOffsetX = Math.sqrt(semiX ** 2 * (1 + m * m) - semiZ ** 2) / Math.sqrt(1 + m * m);
+
+    return {
+      axisStartX: centerX,
+      focusX: centerX + focusOffsetX,
+      k,
+      label: "ellipse",
+      locus: (t: number): Vec3 => {
+        const x = centerX + semiX * Math.cos(t * Math.PI * 2);
+        return [x, m * x + k, semiZ * Math.sin(t * Math.PI * 2)];
+      },
+      m
+    };
+  }
+
+  const q = m * m - 1;
+  const centerX = (-m * k) / q;
+  const semiX = k / q;
+  const semiZ = k / Math.sqrt(q);
+  const reach = Math.acosh(((top - k) / m - centerX) / semiX);
+  const focusOffsetX = Math.sqrt(semiX ** 2 * (1 + m * m) + semiZ ** 2) / Math.sqrt(1 + m * m);
+
+  return {
+    axisStartX: centerX,
+    focusX: centerX + focusOffsetX,
+    k,
+    label: "hyperbola",
+    // The branch on the upper nappe.
+    locus: (t: number): Vec3 => {
+      const u = -reach + t * 2 * reach;
+      const x = centerX + semiX * Math.cosh(u);
+      return [x, m * x + k, semiZ * Math.sinh(u)];
+    },
+    m
+  };
 }
 
 function formulaForConicSectionsDeep(state: ThreeDStateSummary) {
-  const labels = ["ellipse", "parabola", "hyperbola"];
-  const activeMode = normalizeFunctionMode(state.mode);
+  const { k, label, m } = conicSectionModel(state);
+  const eccentricity = m * Math.sqrt(2 / (1 + m * m));
+  const exact = [m, k].every((value) => Math.abs(value * 100 - Math.round(value * 100)) < 1e-9);
 
-  return `$Ax^2+Bxy+Cy^2+Dx+Ey+F=0;\\ ${labels[activeMode]}=cone\\cap plane$`;
+  return `$x^2+z^2=y^2;\\ y${exact ? "=" : "\\approx "}${m === 1 ? "" : m.toFixed(2)}x+${k.toFixed(2)};\\ ${label}=cone\\cap plane;\\ e${m === 1 ? "=1" : latexRelation(eccentricity)}$`;
 }
 
 export function buildConicSectionsDeepMathSceneSpec({
@@ -1208,26 +1350,26 @@ export function buildConicSectionsDeepMathSceneSpec({
   accent: string;
   state: ThreeDStateSummary;
 }): MathSceneSpec {
-  const coordinateSpace = {
-    mathRange: {
-      x: [-3, 3] as [number, number],
-      y: [-2, 3.2] as [number, number],
-      z: [-2, 2] as [number, number]
-    },
-    worldRange: {
-      x: [-2.35, 2.35] as [number, number],
-      y: [0.12, 2.25] as [number, number],
-      z: [-0.65, 0.65] as [number, number]
-    }
-  };
+  const coordinateSpace = isotropicCoordinateSpace([-3.3, 3.3], {
+    x: [-2.35, 2.35],
+    y: [0.12, 2.25],
+    z: [-0.65, 0.65]
+  });
   const coordinateSystem = createCoordinateSystem3D(coordinateSpace);
-  const scale = conicSectionScale(state);
-  const tilt = conicSliceTilt(state);
-  const activeMode = normalizeFunctionMode(state.mode);
-  const rimRadius = 1.1 + scale * 0.18;
-  const focusX = activeMode === 2 ? 0.72 : 0.48;
-  const focusBase: Vec3 = [-focusX, 0.58, -0.38];
-  const focusTip: Vec3 = [focusX, 0.58 + tilt * 0.34, -0.38];
+  const section = conicSectionModel(state);
+  const planeY = (x: number) => section.m * x + section.k;
+  const planeLeft = Math.max(-2, (-2 - section.k) / section.m);
+  const planeRight = Math.min(2, (2 - section.k) / section.m);
+  const planeCorners: Vec3[] = [
+    [planeLeft, planeY(planeLeft), -1.9],
+    [planeRight, planeY(planeRight), -1.9],
+    [planeRight, planeY(planeRight), 1.9],
+    [planeLeft, planeY(planeLeft), 1.9],
+    [planeLeft, planeY(planeLeft), -1.9]
+  ];
+  // From the centre (or the parabola's vertex) to the focus, inside the plane.
+  const focusBase: Vec3 = [section.axisStartX, planeY(section.axisStartX), 0];
+  const focusTip: Vec3 = [section.focusX, planeY(section.focusX), 0];
   const upperRim = buildParametricCurveObject({
     colorRole: "trace",
     conceptId: "cone-surface",
@@ -1238,7 +1380,7 @@ export function buildConicSectionsDeepMathSceneSpec({
     tRange: [0, 1],
     valueAt: (t): Vec3 => {
       const angle = t * Math.PI * 2;
-      return [Math.cos(angle) * rimRadius, 1.82, Math.sin(angle) * rimRadius * 0.64];
+      return [Math.cos(angle) * conicConeHalfHeight, conicConeHalfHeight, Math.sin(angle) * conicConeHalfHeight];
     }
   });
   const lowerRim = buildParametricCurveObject({
@@ -1251,7 +1393,7 @@ export function buildConicSectionsDeepMathSceneSpec({
     tRange: [0, 1],
     valueAt: (t): Vec3 => {
       const angle = t * Math.PI * 2;
-      return [Math.cos(angle) * rimRadius * 0.82, 0.2, Math.sin(angle) * rimRadius * 0.5];
+      return [Math.cos(angle) * conicConeHalfHeight, -conicConeHalfHeight, Math.sin(angle) * conicConeHalfHeight];
     }
   });
   const slicingPlane = buildParametricCurveObject({
@@ -1262,10 +1404,7 @@ export function buildConicSectionsDeepMathSceneSpec({
     id: "slicing-plane",
     sampleCount: 88,
     tRange: [0, 1],
-    valueAt: (t): Vec3 => {
-      const x = -1.58 + t * 3.16;
-      return [x, 0.72 + tilt * x, -0.46 + t * 0.92];
-    }
+    valueAt: (t): Vec3 => polylinePointAt(planeCorners, t)
   });
   const conicLocus = buildParametricCurveObject({
     colorRole: "function",
@@ -1275,13 +1414,7 @@ export function buildConicSectionsDeepMathSceneSpec({
     id: "conic-section-locus",
     sampleCount: 112,
     tRange: [0, 1],
-    valueAt: (t): Vec3 => {
-      const u = -1 + t * 2;
-      if (activeMode === 1) return [u * 1.55, 0.48 + scale * u * u * 0.48, 0.18];
-      if (activeMode === 2) return [Math.sinh(u) * 0.78, 0.66 + Math.cosh(u) * 0.34, 0.2 + u * 0.28];
-      const angle = t * Math.PI * 2;
-      return [Math.cos(angle) * scale, 0.72 + Math.sin(angle) * scale * 0.42, 0.2];
-    }
+    valueAt: (t): Vec3 => section.locus(t)
   });
 
   return {
@@ -1346,25 +1479,48 @@ export function buildConicSectionsDeepMathSceneSpec({
   };
 }
 
+const optimizationPeak = { height: 2.9, x: 0.72, y: 0.46 };
+const optimizationConstraintIntercept = -0.35;
+const optimizationCurvatureY = 0.34;
+
 function optimizationCurvature(state: ThreeDStateSummary) {
-  return clampValue(0.18 + state.value / 28, 0.28, 0.58);
+  return optimizationParameters(state.value, state.comparison).curvature;
 }
 
 function optimizationConstraintSlope(state: ThreeDStateSummary) {
-  return clampValue((state.comparison - 6) / 8, -0.35, 0.45);
+  return optimizationParameters(state.value, state.comparison).slope;
 }
 
 function optimizationObjectiveValue(state: ThreeDStateSummary, x: number, y: number) {
-  const curvature = optimizationCurvature(state);
-  const ridge = Math.sin((x + state.mode * 0.25) * 1.15) * 0.22;
+  return (
+    optimizationPeak.height -
+    optimizationCurvature(state) * (x - optimizationPeak.x) ** 2 -
+    optimizationCurvatureY * (y - optimizationPeak.y) ** 2
+  );
+}
 
-  return 1.45 - curvature * (x - 0.72) * (x - 0.72) - 0.34 * (y - 0.46) * (y - 0.46) + ridge;
+/** Solves df/dx + m df/dy = 0 on the line y = mx + b: the constrained maximum. */
+function optimizationOptimum(state: ThreeDStateSummary) {
+  const c = optimizationCurvature(state);
+  const d = optimizationCurvatureY;
+  const m = optimizationConstraintSlope(state);
+  const b = optimizationConstraintIntercept;
+  const x = (c * optimizationPeak.x - d * m * (b - optimizationPeak.y)) / (c + d * m * m);
+  const y = m * x + b;
+
+  return {
+    gradient: { x: -2 * c * (x - optimizationPeak.x), y: -2 * d * (y - optimizationPeak.y) },
+    value: optimizationObjectiveValue(state, x, y),
+    x,
+    y
+  };
 }
 
 function formulaForOptimizationModeling(state: ThreeDStateSummary) {
   const slope = optimizationConstraintSlope(state);
+  const optimum = optimizationOptimum(state);
 
-  return `$\\nabla f=\\lambda\\nabla g;\\ g(x,y)=0;\\ slope=${formatCoefficient(slope)}$`;
+  return `$\\nabla f=\\lambda\\nabla g;\\ g:y-(${formatCoefficient(slope)}x-0.35)=0;\\ max\\ at\\ x\\approx ${optimum.x.toFixed(2)}$`;
 }
 
 export function buildOptimizationModelingMathSceneSpec({
@@ -1387,14 +1543,16 @@ export function buildOptimizationModelingMathSceneSpec({
   };
   const coordinateSystem = createCoordinateSystem3D(coordinateSpace);
   const slope = optimizationConstraintSlope(state);
-  const optimumX = clampValue((state.value - 6) / 2.8, -1.2, 1.35);
-  const optimumY = 0.54 + slope * optimumX;
-  const optimumZ = optimizationObjectiveValue(state, optimumX, optimumY);
-  const gradientTip: Vec3 = [
-    optimumX + 0.58,
-    optimumY + 0.42,
-    optimumZ + 0.18
-  ];
+  const optimum = optimizationOptimum(state);
+  const constraintY = (x: number) => slope * x + optimizationConstraintIntercept;
+  const xRange: [number, number] = [-1.6, 2.6];
+  const yRange: [number, number] = [-1.6, 1.68];
+  const surfacePoint = (x: number, y: number): Vec3 => [x, optimizationObjectiveValue(state, x, y), y];
+  // The gradient is horizontal here: it is normal to both the level set and g = 0.
+  const gradientTip: Vec3 = [optimum.x + optimum.gradient.x, optimum.value, optimum.y + optimum.gradient.y];
+  const levelDrop = optimizationPeak.height - optimum.value;
+  const levelSemiX = Math.sqrt(levelDrop / optimizationCurvature(state));
+  const levelSemiY = Math.sqrt(levelDrop / optimizationCurvatureY);
   const objectiveRidge = buildParametricCurveObject({
     colorRole: "function",
     conceptId: "objective-function",
@@ -1403,11 +1561,8 @@ export function buildOptimizationModelingMathSceneSpec({
     id: "objective-ridge",
     sampleCount: 112,
     tRange: [0, 1],
-    valueAt: (t): Vec3 => {
-      const x = -2.4 + t * 4.8;
-      const y = 0.38 + 0.32 * Math.sin(t * Math.PI * 2 + state.mode * 0.3);
-      return [x, optimizationObjectiveValue(state, x, y), y * 0.55];
-    }
+    // The unconstrained cross-section through the peak.
+    valueAt: (t): Vec3 => surfacePoint(xRange[0] + t * (xRange[1] - xRange[0]), optimizationPeak.y)
   });
   const constraintCurve = buildParametricCurveObject({
     colorRole: "trace",
@@ -1417,9 +1572,10 @@ export function buildOptimizationModelingMathSceneSpec({
     id: "constraint-curve",
     sampleCount: 72,
     tRange: [0, 1],
+    // The constraint line lifted onto the surface; its top is the optimum.
     valueAt: (t): Vec3 => {
-      const x = -2.45 + t * 4.9;
-      return [x, 0.54 + slope * x, -0.38];
+      const x = xRange[0] + t * (xRange[1] - xRange[0]);
+      return surfacePoint(x, constraintY(x));
     }
   });
   const levelSetContour = buildParametricCurveObject({
@@ -1433,9 +1589,9 @@ export function buildOptimizationModelingMathSceneSpec({
     valueAt: (t): Vec3 => {
       const angle = t * Math.PI * 2;
       return [
-        optimumX + Math.cos(angle) * 0.96,
-        optimumZ - 0.08 + Math.sin(angle) * 0.16,
-        optimumY * 0.55 + Math.sin(angle) * 0.42
+        optimizationPeak.x + Math.cos(angle) * levelSemiX,
+        optimum.value,
+        optimizationPeak.y + Math.sin(angle) * levelSemiY
       ];
     }
   });
@@ -1448,9 +1604,8 @@ export function buildOptimizationModelingMathSceneSpec({
     sampleCount: 88,
     tRange: [0, 1],
     valueAt: (t): Vec3 => {
-      const x = -2.2 + (optimumX + 2.2) * t;
-      const y = 0.2 + (optimumY - 0.2) * t + Math.sin(t * Math.PI) * 0.42;
-      return [x, optimizationObjectiveValue(state, x, y) - (1 - t) * 0.35, y * 0.55];
+      const x = xRange[0] + (optimum.x - xRange[0]) * t;
+      return surfacePoint(x, constraintY(x));
     }
   });
   const objectiveSurface = buildParametricSurfaceObject({
@@ -1458,10 +1613,10 @@ export function buildOptimizationModelingMathSceneSpec({
     conceptId: "objective-function",
     coordinateSystem,
     id: "objective-surface",
-    uRange: [-2.4, 2.4],
+    uRange: xRange,
     uSegments: 6,
-    valueAt: (x, y): Vec3 => [x, optimizationObjectiveValue(state, x, y), y * 0.55],
-    vRange: [-0.72, 1.68],
+    valueAt: surfacePoint,
+    vRange: yRange,
     vSegments: 6
   });
 
@@ -1502,8 +1657,8 @@ export function buildOptimizationModelingMathSceneSpec({
         type: "parametricSurface",
         id: "objective-surface",
         samples: objectiveSurface.worldSamples,
-        uRange: [-2.4, 2.4],
-        vRange: [-0.72, 1.68],
+        uRange: xRange,
+        vRange: yRange,
         colorRole: "surface",
         conceptId: "objective-function"
       },
@@ -1514,7 +1669,7 @@ export function buildOptimizationModelingMathSceneSpec({
       {
         type: "vector",
         id: "gradient-vector",
-        from: coordinateSystem.c2p(optimumX, optimumZ, optimumY * 0.55),
+        from: coordinateSystem.c2p(optimum.x, optimum.value, optimum.y),
         to: coordinateSystem.c2p(gradientTip[0], gradientTip[1], gradientTip[2]),
         colorRole: "probe",
         conceptId: "gradient-condition"
@@ -1536,42 +1691,43 @@ export function buildOptimizationModelingMathSceneSpec({
   };
 }
 
-function probabilitySuccessRate(state: ThreeDStateSummary) {
-  return clampValue(0.18 + state.value / 12, 0.24, 0.86);
-}
-
-function probabilitySampleScale(state: ThreeDStateSummary) {
-  return clampValue(0.78 + state.comparison / 16, 0.95, 1.45);
-}
-
-function probabilityMeanX(state: ThreeDStateSummary) {
-  return (probabilitySuccessRate(state) - 0.5) * 3.2;
-}
-
-/** Sample size the formula strip quotes and the sampling error is derived from. */
-function probabilitySampleSize(state: ThreeDStateSummary) {
-  return Math.round(18 + probabilitySampleScale(state) * 28);
-}
-
 /**
- * Standard error of a sample proportion, sqrt(p(1 - p) / n).
- *
- * The deviation of the experimental curve from the theoretical one used to be
- * `sin(...) * 0.08 * sampleScale`, whose amplitude GREW with n — the exact
- * inverse of the law this topic exists to teach. Tying it to the standard error
- * makes a bigger sample visibly settle onto the model, which is the point.
+ * n = success + failure trials with P(A) = success / n, exactly as in the panel.
+ * The theoretical curve is the frequency polygon of the binomial count X.
  */
-function probabilityStandardError(state: ThreeDStateSummary) {
-  const p = probabilitySuccessRate(state);
+function probabilityModel(state: ThreeDStateSummary) {
+  const { probability: p, probabilityDefined, success, trials: n } = probabilityState(state.value, state.comparison);
+  const standardError = probabilityDefined ? Math.sqrt((p * (1 - p)) / n) : 0;
+  const theoretical = Array.from({ length: n + 1 }, (_, k) => {
+    let choose = 1;
+    for (let step = 1; step <= k; step += 1) choose = (choose * (n - k + step)) / step;
+    return choose * p ** k * (1 - p) ** (n - k);
+  });
+  // An alternating wobble proportional to SE; dividing by its total keeps the
+  // illustrative frequencies a genuine distribution that sums to 1.
+  const wobble = (k: number) => 1 + standardError * (k % 2 === 0 ? 1 : -1);
+  const wobbleTotal = theoretical.reduce((total, density, k) => total + density * wobble(k), 0);
+  const experimental = theoretical.map((density, k) => (density * wobble(k)) / wobbleTotal);
 
-  return Math.sqrt((p * (1 - p)) / probabilitySampleSize(state));
+  return {
+    defined: probabilityDefined,
+    experimental,
+    mean: success,
+    n,
+    p,
+    peak: Math.max(...theoretical, ...experimental),
+    standardDeviation: Math.sqrt(n * p * (1 - p)),
+    standardError,
+    success,
+    theoretical
+  };
 }
 
 function formulaForProbabilityMachine(state: ThreeDStateSummary) {
-  const p = probabilitySuccessRate(state);
-  const sampleSize = probabilitySampleSize(state);
+  const { defined, mean, n, p, standardError, success } = probabilityModel(state);
+  if (!defined) return "$n=0:\\ P(A)\\ undefined;\\ illustrative\\ model\\ needs\\ a\\ trial$";
 
-  return `$P(A)=${formatCoefficient(p)};\\ \\mathrm{illustrative\\ gap}\\propto SE;\\ n\\approx ${sampleSize};\\ SE=${probabilityStandardError(state).toFixed(3)}$`;
+  return `$P(A)=\\frac{${success}}{${n}}${latexRelation(p)};\\ E[X]=np=${mean};\\ \\mathrm{illustrative\\ gap}\\propto SE${latexRelation(standardError, 3)}$`;
 }
 
 export function buildProbabilityMachineMathSceneSpec({
@@ -1580,10 +1736,13 @@ export function buildProbabilityMachineMathSceneSpec({
   accent: string;
   state: ThreeDStateSummary;
 }): MathSceneSpec {
+  const model = probabilityModel(state);
+  const yMax = model.peak * 1.4;
   const coordinateSpace = {
     mathRange: {
-      x: [-3, 3] as [number, number],
-      y: [-0.5, 3.4] as [number, number],
+      // Number of successes X against P(X).
+      x: [-1, 19] as [number, number],
+      y: [0, yMax] as [number, number],
       z: [-1.8, 1.8] as [number, number]
     },
     worldRange: {
@@ -1593,9 +1752,11 @@ export function buildProbabilityMachineMathSceneSpec({
     }
   };
   const coordinateSystem = createCoordinateSystem3D(coordinateSpace);
-  const meanX = probabilityMeanX(state);
-  const p = probabilitySuccessRate(state);
-  const spread = clampValue(1.25 - Math.abs(p - 0.5) * 1.1, 0.72, 1.18);
+  // With no trials there is no distribution, so the polygons collapse to zero.
+  const polygonPoints = (heights: number[], z: number): Vec3[] => {
+    const points = heights.map((height, k): Vec3 => [k, model.defined ? height : 0, z]);
+    return points.length > 1 ? points : [points[0], points[0]];
+  };
   const theoreticalDistribution = buildParametricCurveObject({
     colorRole: "function",
     conceptId: "probability-model",
@@ -1604,11 +1765,7 @@ export function buildProbabilityMachineMathSceneSpec({
     id: "theoretical-distribution",
     sampleCount: 108,
     tRange: [0, 1],
-    valueAt: (t): Vec3 => {
-      const x = -2.55 + t * 5.1;
-      const density = Math.exp(-((x - meanX) * (x - meanX)) / (2 * spread * spread));
-      return [x, 0.36 + density * 1.62, -0.32];
-    }
+    valueAt: (t): Vec3 => polylinePointAt(polygonPoints(model.theoretical, -0.32), t)
   });
   const experimentalDistribution = buildParametricCurveObject({
     colorRole: "trace",
@@ -1618,14 +1775,8 @@ export function buildProbabilityMachineMathSceneSpec({
     id: "experimental-distribution",
     sampleCount: 84,
     tRange: [0, 1],
-    valueAt: (t): Vec3 => {
-      const x = -2.55 + t * 5.1;
-      const density = Math.exp(-((x - meanX) * (x - meanX)) / (2 * spread * spread));
-      // Amplitude follows sqrt(p(1 - p)/n), so raising n settles the
-      // experimental curve onto the model instead of shaking it harder.
-      const samplingNoise = Math.sin(t * Math.PI * 8 + state.mode * 0.5) * probabilityStandardError(state) * 1.6;
-      return [x, 0.36 + density * 1.62 + samplingNoise, 0.28];
-    }
+    // The gap scales with SE, so more trials settle it onto the model.
+    valueAt: (t): Vec3 => polylinePointAt(polygonPoints(model.experimental, 0.28), t)
   });
   const trialStream = buildParametricCurveObject({
     colorRole: "probe",
@@ -1636,8 +1787,8 @@ export function buildProbabilityMachineMathSceneSpec({
     sampleCount: 80,
     tRange: [0, 1],
     valueAt: (t): Vec3 => [
-      -2.45 + (meanX + 2.45) * t,
-      2.72 - t * 1.58 + Math.sin(t * Math.PI * 2) * 0.16,
+      model.mean * t,
+      yMax * (0.96 - 0.4 * t + Math.sin(t * Math.PI * 2) * 0.03),
       -0.78 + t * 1.05
     ]
   });
@@ -1681,16 +1832,16 @@ export function buildProbabilityMachineMathSceneSpec({
       {
         type: "vector",
         id: "expectation-vector",
-        from: coordinateSystem.c2p(meanX, 0.24, -0.32),
-        to: coordinateSystem.c2p(meanX, 2.18, -0.32),
+        from: coordinateSystem.c2p(model.mean, 0, -0.32),
+        to: coordinateSystem.c2p(model.mean, yMax * 0.9, -0.32),
         colorRole: "probe",
         conceptId: "expected-value"
       },
       {
         type: "vector",
         id: "variability-vector",
-        from: coordinateSystem.c2p(meanX - spread, 0.56, 0.28),
-        to: coordinateSystem.c2p(meanX + spread, 0.56, 0.28),
+        from: coordinateSystem.c2p(model.mean - model.standardDeviation, yMax * 0.12, 0.28),
+        to: coordinateSystem.c2p(model.mean + model.standardDeviation, yMax * 0.12, 0.28),
         colorRole: "trace",
         conceptId: "experimental-frequency"
       },
@@ -1711,23 +1862,10 @@ export function buildProbabilityMachineMathSceneSpec({
   };
 }
 
-function statisticsCenter(state: ThreeDStateSummary) {
-  return clampValue((state.value - 6) / 2.4, -1.35, 1.35);
-}
-
-function statisticsSpread(state: ThreeDStateSummary) {
-  return clampValue(0.62 + state.comparison / 10, 0.85, 1.55);
-}
-
-function statisticsDensity(center: number, spread: number, x: number) {
-  return Math.exp(-((x - center) * (x - center)) / (2 * spread * spread));
-}
-
 function formulaForStatisticsDistribution(state: ThreeDStateSummary) {
-  const center = statisticsCenter(state);
-  const spread = statisticsSpread(state);
+  const { mean, spread } = statisticsState(state.value, state.comparison);
 
-  return `$\\bar{x}=${formatCoefficient(center)};\\ s=${formatCoefficient(spread)};\\ z=\\frac{x-\\bar{x}}{s}$`;
+  return `$\\bar{x}=${formatCoefficient(mean)};\\ s=${formatCoefficient(spread)};\\ z=\\frac{x-${formatCoefficient(mean)}}{${formatCoefficient(spread)}}$`;
 }
 
 export function buildStatisticsDistributionMathSceneSpec({
@@ -1738,8 +1876,10 @@ export function buildStatisticsDistributionMathSceneSpec({
 }): MathSceneSpec {
   const coordinateSpace = {
     mathRange: {
-      x: [-3, 3] as [number, number],
-      y: [-0.5, 3.4] as [number, number],
+      // Data values run 0..10; the margins keep mean +/- s in view at both ends.
+      x: [-5, 15] as [number, number],
+      // Density relative to its peak, so 1 is the height above the mean.
+      y: [0, 1.3] as [number, number],
       z: [-1.8, 1.8] as [number, number]
     },
     worldRange: {
@@ -1749,8 +1889,8 @@ export function buildStatisticsDistributionMathSceneSpec({
     }
   };
   const coordinateSystem = createCoordinateSystem3D(coordinateSpace);
-  const center = statisticsCenter(state);
-  const spread = statisticsSpread(state);
+  const { mean: center, spread } = statisticsState(state.value, state.comparison);
+  const density = (x: number) => relativeNormalDensity(x, center, spread);
   const dotDistribution = buildParametricCurveObject({
     colorRole: "probe",
     conceptId: "sample-distribution",
@@ -1759,12 +1899,10 @@ export function buildStatisticsDistributionMathSceneSpec({
     id: "dot-distribution",
     sampleCount: 92,
     tRange: [0, 1],
+    // Sample values fill the region under the model curve.
     valueAt: (t): Vec3 => {
-      const wave = Math.sin(t * Math.PI * 12 + state.mode * 0.3) * 0.12;
-      const x = center + (t * 2 - 1) * spread * 1.52 + wave;
-      const y = 0.48 + Math.abs(Math.sin(t * Math.PI * 9)) * 0.42;
-      const z = -0.54 + Math.cos(t * Math.PI * 7) * 0.22;
-      return [x, y, z];
+      const x = center + (t * 2 - 1) * spread * 2;
+      return [x, density(x) * Math.abs(Math.sin(t * Math.PI * 9)), -0.54 + Math.cos(t * Math.PI * 7) * 0.22];
     }
   });
   const histogramRidge = buildParametricCurveObject({
@@ -1775,10 +1913,10 @@ export function buildStatisticsDistributionMathSceneSpec({
     id: "histogram-ridge",
     sampleCount: 92,
     tRange: [0, 1],
+    // Unit-wide bins, each as tall as the model at the centre of the bin.
     valueAt: (t): Vec3 => {
-      const x = -2.6 + t * 5.2;
-      const binPulse = Math.max(0, Math.sin(t * Math.PI * 10)) * 0.13;
-      return [x, 0.32 + statisticsDensity(center, spread * 1.08, x) * 1.22 + binPulse, 0.08];
+      const x = -5 + t * 20;
+      return [x, density(Math.min(14, Math.floor(x)) + 0.5), 0.08];
     }
   });
   const normalModelCurve = buildParametricCurveObject({
@@ -1790,8 +1928,8 @@ export function buildStatisticsDistributionMathSceneSpec({
     sampleCount: 108,
     tRange: [0, 1],
     valueAt: (t): Vec3 => {
-      const x = -2.6 + t * 5.2;
-      return [x, 0.28 + statisticsDensity(center, spread, x) * 1.68, 0.46];
+      const x = -5 + t * 20;
+      return [x, density(x), 0.46];
     }
   });
 
@@ -1834,16 +1972,16 @@ export function buildStatisticsDistributionMathSceneSpec({
       {
         type: "vector",
         id: "mean-vector",
-        from: coordinateSystem.c2p(center, 0.22, -0.48),
-        to: coordinateSystem.c2p(center, 2.22, -0.48),
+        from: coordinateSystem.c2p(center, 0, -0.48),
+        to: coordinateSystem.c2p(center, 1, -0.48),
         colorRole: "probe",
         conceptId: "center-mean"
       },
       {
         type: "vector",
         id: "spread-vector",
-        from: coordinateSystem.c2p(center - spread, 0.58, 0.08),
-        to: coordinateSystem.c2p(center + spread, 0.58, 0.08),
+        from: coordinateSystem.c2p(center - spread, density(center - spread), 0.08),
+        to: coordinateSystem.c2p(center + spread, density(center + spread), 0.08),
         colorRole: "trace",
         conceptId: "spread-rule"
       },
@@ -1864,17 +2002,25 @@ export function buildStatisticsDistributionMathSceneSpec({
   };
 }
 
+function inferenceEstimate(state: ThreeDStateSummary) {
+  return clampValue((state.value - 6) / 2.4, -1.35, 1.35);
+}
+
+function inferenceSampleSpread(state: ThreeDStateSummary) {
+  return clampValue(0.62 + state.comparison / 10, 0.85, 1.55);
+}
+
 function inferenceNullMean(state: ThreeDStateSummary) {
-  return statisticsCenter(state) - clampValue((state.comparison - 6) / 4, -0.48, 0.48);
+  return inferenceEstimate(state) - clampValue((state.comparison - 6) / 4, -0.48, 0.48);
 }
 
 function inferenceStandardError(state: ThreeDStateSummary) {
   const sampleSize = 12 + Math.round(state.depthValue * 8);
-  return clampValue(statisticsSpread(state) / Math.sqrt(sampleSize), 0.18, 0.42);
+  return clampValue(inferenceSampleSpread(state) / Math.sqrt(sampleSize), 0.18, 0.42);
 }
 
 function formulaForStatisticalInference(state: ThreeDStateSummary) {
-  const estimate = statisticsCenter(state);
+  const estimate = inferenceEstimate(state);
   const margin = inferenceStandardError(state) * 1.96;
   const nullMean = inferenceNullMean(state);
 
@@ -1900,12 +2046,11 @@ export function buildStatisticalInferenceLabMathSceneSpec({
     }
   };
   const coordinateSystem = createCoordinateSystem3D(coordinateSpace);
-  const estimate = statisticsCenter(state);
+  const estimate = inferenceEstimate(state);
   const nullMean = inferenceNullMean(state);
   const standardError = inferenceStandardError(state);
   const margin = standardError * 1.96;
-  const testStatistic = clampValue((estimate - nullMean) / Math.max(standardError, 0.01), -2.6, 2.6);
-  const samplingDistribution = buildParametricCurveObject({
+    const samplingDistribution = buildParametricCurveObject({
     colorRole: "function",
     conceptId: "sample-estimate",
     coordinateSystem,
@@ -1915,7 +2060,7 @@ export function buildStatisticalInferenceLabMathSceneSpec({
     tRange: [0, 1],
     valueAt: (t): Vec3 => {
       const x = -2.65 + t * 5.3;
-      const density = statisticsDensity(estimate, standardError * 4.2, x);
+      const density = relativeNormalDensity(x, estimate, standardError);
       return [x, 0.28 + density * 1.72, -0.34];
     }
   });
@@ -1929,7 +2074,7 @@ export function buildStatisticalInferenceLabMathSceneSpec({
     tRange: [0, 1],
     valueAt: (t): Vec3 => {
       const x = -2.65 + t * 5.3;
-      const density = statisticsDensity(nullMean, standardError * 4.2, x);
+      const density = relativeNormalDensity(x, nullMean, standardError);
       return [x, 0.28 + density * 1.48, 0.4];
     }
   });
@@ -1995,7 +2140,7 @@ export function buildStatisticalInferenceLabMathSceneSpec({
         type: "vector",
         id: "test-statistic-vector",
         from: coordinateSystem.c2p(nullMean, 0.34, 0.4),
-        to: coordinateSystem.c2p(nullMean + testStatistic * standardError * 2.2, 1.14, -0.34),
+        to: coordinateSystem.c2p(estimate, 0.34, 0.4),
         colorRole: "trace",
         conceptId: "test-statistic"
       },
@@ -2016,25 +2161,28 @@ export function buildStatisticalInferenceLabMathSceneSpec({
   };
 }
 
+function solidNet(state: ThreeDStateSummary) {
+  return solidNetParameters(state.value, state.comparison, normalizeFunctionMode(state.mode));
+}
+
 function solidFoldAngleRadians(state: ThreeDStateSummary) {
-  return clampValue(0.42 + state.value / 14 + normalizeFunctionMode(state.mode) * 0.08, 0.86, 1.34);
+  return solidNet(state).foldAngleDegrees * (Math.PI / 180);
 }
 
 function solidScale(state: ThreeDStateSummary) {
-  return clampValue(0.86 + state.depthValue / 4.5, 1.05, 1.45);
+  return solidNet(state).scale;
 }
 
 function formulaForSolidNetsFolding(state: ThreeDStateSummary) {
-  const angleDegrees = solidFoldAngleRadians(state) * (180 / Math.PI);
-  const scale = solidScale(state);
+  const { foldAngleDegrees, scale } = solidNet(state);
 
-  return `$SA=2(lw+lh+wh);\\ V=lwh;\\ net\\to solid;\\ \\theta=${formatCoefficient(angleDegrees)}^\\circ;\\ scale=${formatCoefficient(scale)}$`;
+  return `$SA=2(lw+lh+wh);\\ V=lwh;\\ net\\to solid;\\ \\theta=${foldAngleDegrees}^\\circ;\\ scale=${formatCoefficient(scale)}$`;
 }
 
 function formulaForProjectionViews(state: ThreeDStateSummary) {
-  const scale = clampValue(0.82 + state.depthValue / 5, 1.05, 1.48);
+  const { depth, height, width } = projectionSolidSize(state.value, state.comparison);
 
-  return `$3D\\ solid\\rightarrow front+top+side;\\ views\\to model;\\ scale=${formatCoefficient(scale)}$`;
+  return `$3D\\ solid\\rightarrow front+top+side;\\ w=${formatCoefficient(width)},\\ h=${formatCoefficient(height)},\\ d=${formatCoefficient(depth)}$`;
 }
 
 function buildProjectionViewsMathSceneSpec({
@@ -2056,10 +2204,7 @@ function buildProjectionViewsMathSceneSpec({
     }
   };
   const coordinateSystem = createCoordinateSystem3D(coordinateSpace);
-  const scale = clampValue(0.82 + state.depthValue / 5, 1.05, 1.48);
-  const width = 1.08 * scale;
-  const height = 1.02 * scale;
-  const depth = 0.86 * scale;
+  const { depth, height, width } = projectionSolidSize(state.value, state.comparison);
   const baseX = -1.72;
   const baseY = 0.42;
   const baseZ = -0.34;
@@ -2072,7 +2217,7 @@ function buildProjectionViewsMathSceneSpec({
     uSegments: 4,
     vRange: [baseZ, baseZ + depth],
     vSegments: 4,
-    valueAt: (u, v): Vec3 => [u, baseY + height + (u - baseX) * 0.08 - (v - baseZ) * 0.05, v]
+    valueAt: (u, v): Vec3 => [u, baseY + height, v]
   });
   const frontCorners: [Vec3, Vec3, Vec3, Vec3] = [
     [0.18, 0.34, -1.16],
@@ -2212,18 +2357,12 @@ export function buildSolidNetsFoldingMathSceneSpec({
   accent: string;
   state: ThreeDStateSummary;
 }): MathSceneSpec {
-  const coordinateSpace = {
-    mathRange: {
-      x: [-3, 3] as [number, number],
-      y: [-0.6, 3.4] as [number, number],
-      z: [-2, 2] as [number, number]
-    },
-    worldRange: {
-      x: [-2.35, 2.35] as [number, number],
-      y: [0.12, 2.25] as [number, number],
-      z: [-0.65, 0.65] as [number, number]
-    }
-  };
+  // Equal units, so the labelled fold angle is the angle on screen.
+  const coordinateSpace = isotropicCoordinateSpace([-1.4, 4.6], {
+    x: [-2.35, 2.35],
+    y: [0.12, 2.25],
+    z: [-0.65, 0.65]
+  });
   const coordinateSystem = createCoordinateSystem3D(coordinateSpace);
   const scale = solidScale(state);
   const foldAngle = solidFoldAngleRadians(state);
@@ -2366,15 +2505,25 @@ function crossSectionHeight(state: ThreeDStateSummary) {
   return clampValue(1.55 + state.depthValue / 3.8, 1.88, 2.42);
 }
 
-function crossSectionTilt(state: ThreeDStateSummary) {
-  return clampValue((state.comparison - 6) / 7, -0.22, 0.34);
+/** A horizontal slice, so the section is a true circle of area pi r^2. */
+function crossSectionSlice(state: ThreeDStateSummary) {
+  const radius = crossSectionRadius(state);
+  const height = crossSectionHeight(state);
+  const activeMode = normalizeFunctionMode(state.mode);
+  const radiusAtHeight = (y: number) => {
+    if (activeMode === 1) return radius * (1 - (y / height) * 0.28);
+    if (activeMode === 2) return radius * (0.68 + (y / height) * 0.3);
+    return radius;
+  };
+  const sliceHeight = height * clampValue(0.2 + state.comparison * 0.06, 0.2, 0.8);
+
+  return { height, radius, radiusAtHeight, sliceHeight, sliceRadius: radiusAtHeight(sliceHeight) };
 }
 
 function formulaForCrossSectionSlicer(state: ThreeDStateSummary) {
-  const radius = crossSectionRadius(state);
-  const sliceHeight = crossSectionHeight(state) * 0.52;
+  const { sliceHeight, sliceRadius } = crossSectionSlice(state);
 
-  return `$A_{slice}=\\pi r^2;\\ h=${formatCoefficient(sliceHeight)};\\ r=${formatCoefficient(radius)}$`;
+  return `$A_{slice}=\\pi r^2;\\ h\\approx ${sliceHeight.toFixed(2)};\\ r\\approx ${sliceRadius.toFixed(2)}$`;
 }
 
 export function buildCrossSectionSlicerMathSceneSpec({
@@ -2396,17 +2545,7 @@ export function buildCrossSectionSlicerMathSceneSpec({
     }
   };
   const coordinateSystem = createCoordinateSystem3D(coordinateSpace);
-  const radius = crossSectionRadius(state);
-  const height = crossSectionHeight(state);
-  const tilt = crossSectionTilt(state);
-  const activeMode = normalizeFunctionMode(state.mode);
-  const sliceHeight = height * (0.42 + activeMode * 0.08);
-  const radiusAtHeight = (y: number) => {
-    if (activeMode === 1) return radius * (1 - y / height * 0.28);
-    if (activeMode === 2) return radius * (0.68 + y / height * 0.3);
-    return radius;
-  };
-  const sliceRadius = radiusAtHeight(sliceHeight);
+  const { height, radius, radiusAtHeight, sliceHeight, sliceRadius } = crossSectionSlice(state);
   const solidSurface = buildParametricSurfaceObject({
     colorRole: "surface",
     conceptId: "solid-model",
@@ -2430,7 +2569,7 @@ export function buildCrossSectionSlicerMathSceneSpec({
     uSegments: 3,
     vRange: [-radius * 0.92, radius * 0.92],
     vSegments: 3,
-    valueAt: (x, z): Vec3 => [x, sliceHeight + tilt * x, z]
+    valueAt: (x, z): Vec3 => [x, sliceHeight, z]
   });
   const crossSectionCurve = buildParametricCurveObject({
     colorRole: "function",
@@ -2443,8 +2582,8 @@ export function buildCrossSectionSlicerMathSceneSpec({
     valueAt: (t): Vec3 => {
       const angle = t * Math.PI * 2;
       const x = Math.cos(angle) * sliceRadius;
-      const z = Math.sin(angle) * sliceRadius * (1 - Math.abs(tilt) * 0.22);
-      return [x, sliceHeight + tilt * x, z];
+      const z = Math.sin(angle) * sliceRadius;
+      return [x, sliceHeight, z];
     }
   });
   const scanPathCurve = buildParametricCurveObject({
@@ -2519,7 +2658,7 @@ export function buildCrossSectionSlicerMathSceneSpec({
         type: "vector",
         id: "slice-area-vector",
         from: coordinateSystem.c2p(0, sliceHeight, 0),
-        to: coordinateSystem.c2p(sliceRadius, sliceHeight + tilt * sliceRadius, 0),
+        to: coordinateSystem.c2p(sliceRadius, sliceHeight, 0),
         colorRole: "probe",
         conceptId: "scan-height"
       },
@@ -2540,19 +2679,16 @@ export function buildCrossSectionSlicerMathSceneSpec({
   };
 }
 
-function crosswalkAlignment(state: ThreeDStateSummary) {
-  return clampValue(0.55 + state.value / 18, 0.72, 1.08);
-}
-
-function crosswalkGap(state: ThreeDStateSummary) {
-  return clampValue((state.comparison - 6) / 6, -0.18, 0.32);
+/** Readiness climbs in a straight line from the Hong Kong start to the Mainland target. */
+function crosswalkReadiness(state: ThreeDStateSummary, progress: number) {
+  const { gap, start } = crosswalkParameters(state.value, state.comparison);
+  return start + gap * progress;
 }
 
 function formulaForCurriculumCrosswalk(state: ThreeDStateSummary) {
-  const alignment = crosswalkAlignment(state);
-  const gap = crosswalkGap(state);
+  const { gap, start } = crosswalkParameters(state.value, state.comparison);
 
-  return `$M:(HK,ML,CA)\\to topic;\\ bridge=t+\\Delta;\\ align=${formatCoefficient(alignment)};\\ gap=${formatCoefficient(gap)}$`;
+  return `$bridge(t)=${formatCoefficient(start)}+${formatCoefficient(gap)}t,\\ 0\\le t\\le 1;\\ target=${formatCoefficient(start + gap)}$`;
 }
 
 export function buildCurriculumCrosswalkMapMathSceneSpec({
@@ -2564,7 +2700,7 @@ export function buildCurriculumCrosswalkMapMathSceneSpec({
   const coordinateSpace = {
     mathRange: {
       x: [-3, 3] as [number, number],
-      y: [-0.6, 3.4] as [number, number],
+      y: [0, 1.6] as [number, number],
       z: [-2, 2] as [number, number]
     },
     worldRange: {
@@ -2573,8 +2709,8 @@ export function buildCurriculumCrosswalkMapMathSceneSpec({
       z: [-0.65, 0.65] as [number, number]
     }
   };
-  const alignment = crosswalkAlignment(state);
-  const gap = crosswalkGap(state);
+  // z runs from the Hong Kong sequence (-1) to the Mainland sequence (+1).
+  const readinessAt = (z: number) => crosswalkReadiness(state, (z + 1) / 2);
   const coordinateSystem = createCoordinateSystem3D(coordinateSpace);
   const curriculumMapSurface = buildParametricSurfaceObject({
     colorRole: "surface",
@@ -2583,13 +2719,9 @@ export function buildCurriculumCrosswalkMapMathSceneSpec({
     id: "curriculum-map-surface",
     uRange: [-2.2, 2.2],
     uSegments: 4,
-    vRange: [-1.25, 1.25],
+    vRange: [-1, 1],
     vSegments: 5,
-    valueAt: (x, z): Vec3 => [
-      x,
-      0.36 + Math.cos((x + 0.3) * 1.1) * 0.08 + Math.sin((z + state.mode * 0.2) * 2) * 0.06 + alignment * 0.28,
-      z
-    ]
+    valueAt: (x, z): Vec3 => [x, readinessAt(z), z]
   });
   const hongKongTopicPath = buildParametricCurveObject({
     colorRole: "trace",
@@ -2599,7 +2731,7 @@ export function buildCurriculumCrosswalkMapMathSceneSpec({
     id: "hong-kong-topic-path",
     sampleCount: 72,
     tRange: [0, 1],
-    valueAt: (t): Vec3 => [-2.3 + t * 4.6, 0.72 + Math.sin(t * Math.PI * 2) * 0.12, -0.72]
+    valueAt: (t): Vec3 => [-2.2 + t * 4.4, readinessAt(-1), -1]
   });
   const mainlandTopicPath = buildParametricCurveObject({
     colorRole: "function",
@@ -2609,7 +2741,7 @@ export function buildCurriculumCrosswalkMapMathSceneSpec({
     id: "mainland-topic-path",
     sampleCount: 72,
     tRange: [0, 1],
-    valueAt: (t): Vec3 => [-2.15 + t * 4.3, 1.04 + Math.cos(t * Math.PI * 2 + 0.4) * 0.1 + gap, 0]
+    valueAt: (t): Vec3 => [-2.2 + t * 4.4, readinessAt(1), 1]
   });
   const topicBridgePath = buildParametricCurveObject({
     colorRole: "probe",
@@ -2619,10 +2751,7 @@ export function buildCurriculumCrosswalkMapMathSceneSpec({
     id: "topic-bridge-path",
     sampleCount: 84,
     tRange: [0, 1],
-    valueAt: (t): Vec3 => {
-      const x = -1.7 + t * 3.4;
-      return [x, 1.2 + Math.sin(t * Math.PI) * alignment * 0.68, -0.72 + t * 1.34];
-    }
+    valueAt: (t): Vec3 => [-1.7 + t * 3.4, crosswalkReadiness(state, t), -1 + t * 2]
   });
 
   return {
@@ -2663,7 +2792,7 @@ export function buildCurriculumCrosswalkMapMathSceneSpec({
         id: "curriculum-map-surface",
         samples: curriculumMapSurface.worldSamples,
         uRange: [-2.2, 2.2],
-        vRange: [-1.25, 1.25],
+        vRange: [-1, 1],
         colorRole: "surface",
         conceptId: "curriculum-map"
       },
@@ -2673,8 +2802,8 @@ export function buildCurriculumCrosswalkMapMathSceneSpec({
       {
         type: "vector",
         id: "gap-vector",
-        from: coordinateSystem.c2p(0.62, 0.82, -0.64),
-        to: coordinateSystem.c2p(0.62 + gap * 1.8, 1.52 + alignment * 0.28, 0.54),
+        from: coordinateSystem.c2p(1.7, readinessAt(-1), 1),
+        to: coordinateSystem.c2p(1.7, readinessAt(1), 1),
         colorRole: "probe",
         conceptId: "readiness-gap"
       },
@@ -2695,19 +2824,16 @@ export function buildCurriculumCrosswalkMapMathSceneSpec({
   };
 }
 
-function examStrategyScoreLift(state: ThreeDStateSummary) {
-  return clampValue(0.48 + state.value / 18, 0.68, 1.12);
-}
-
-function examStrategyRisk(state: ThreeDStateSummary) {
-  return clampValue((8 - state.comparison) / 8, -0.12, 0.48);
+/** Fraction of the marks earned: mastery x accuracy x share of the time used. */
+function examStrategyScore(state: ThreeDStateSummary, mastery: number, time: number) {
+  return mastery * examStrategyParameters(state.value, state.comparison).accuracy * time;
 }
 
 function formulaForExamStrategyCapstone(state: ThreeDStateSummary) {
-  const scoreLift = examStrategyScoreLift(state);
-  const risk = examStrategyRisk(state);
+  const { accuracy, mastery } = examStrategyParameters(state.value, state.comparison);
+  const score = mastery * accuracy;
 
-  return `$Score=concept\\times accuracy\\times time;\\ T_i\\propto marks_i;\\ risk=${formatCoefficient(risk)};\\ lift=${formatCoefficient(scoreLift)}$`;
+  return `$S=c\\cdot a\\cdot t;\\ c=${formatCoefficient(mastery)},\\ a=${formatCoefficient(accuracy)},\\ t=1:\\ S${latexRelation(score)};\\ risk=1-a=${formatCoefficient(Math.round((1 - accuracy) * 10) / 10)}$`;
 }
 
 export function buildExamStrategyCapstoneMathSceneSpec({
@@ -2718,9 +2844,10 @@ export function buildExamStrategyCapstoneMathSceneSpec({
 }): MathSceneSpec {
   const coordinateSpace = {
     mathRange: {
-      x: [-3, 3] as [number, number],
-      y: [-0.6, 3.6] as [number, number],
-      z: [-2, 2] as [number, number]
+      // Mastery, score and time are all fractions of a whole.
+      x: [0, 1] as [number, number],
+      y: [0, 1.1] as [number, number],
+      z: [0, 1] as [number, number]
     },
     worldRange: {
       x: [-2.35, 2.35] as [number, number],
@@ -2728,23 +2855,18 @@ export function buildExamStrategyCapstoneMathSceneSpec({
       z: [-0.65, 0.65] as [number, number]
     }
   };
-  const scoreLift = examStrategyScoreLift(state);
-  const risk = examStrategyRisk(state);
+  const { accuracy, mastery } = examStrategyParameters(state.value, state.comparison);
   const coordinateSystem = createCoordinateSystem3D(coordinateSpace);
   const strategySurface = buildParametricSurfaceObject({
     colorRole: "surface",
     conceptId: "score-model",
     coordinateSystem,
     id: "strategy-landscape-surface",
-    uRange: [-2.2, 2.2],
+    uRange: [0, 1],
     uSegments: 5,
-    vRange: [-1.25, 1.25],
+    vRange: [0, 1],
     vSegments: 5,
-    valueAt: (concept, time): Vec3 => [
-      concept,
-      0.48 + scoreLift * Math.exp(-((concept - 0.4) * (concept - 0.4) + (time - 0.15) * (time - 0.15)) / 2.6) - risk * 0.24,
-      time
-    ]
+    valueAt: (concept, time): Vec3 => [concept, examStrategyScore(state, concept, time), time]
   });
   const timeAllocationPath = buildParametricCurveObject({
     colorRole: "probe",
@@ -2754,11 +2876,8 @@ export function buildExamStrategyCapstoneMathSceneSpec({
     id: "time-allocation-path",
     sampleCount: 84,
     tRange: [0, 1],
-    valueAt: (t): Vec3 => {
-      const x = -2.2 + t * 4.4;
-      const z = -0.95 + Math.sin(t * Math.PI) * 1.58;
-      return [x, 0.82 + Math.sin(t * Math.PI * 2) * 0.1 + t * scoreLift * 0.36, z];
-    }
+    // Spending time at the learner's own mastery level.
+    valueAt: (t): Vec3 => [mastery, examStrategyScore(state, mastery, t), t]
   });
   const strategyFrontierPath = buildParametricCurveObject({
     colorRole: "function",
@@ -2768,10 +2887,8 @@ export function buildExamStrategyCapstoneMathSceneSpec({
     id: "strategy-frontier-path",
     sampleCount: 92,
     tRange: [0, 1],
-    valueAt: (t): Vec3 => {
-      const x = -2.15 + t * 4.3;
-      return [x, 1.42 + Math.sin(t * Math.PI) * scoreLift * 0.72, 0.62 - t * 0.78];
-    }
+    // The best score at each mastery level: all of the time used.
+    valueAt: (t): Vec3 => [t, examStrategyScore(state, t, 1), 1]
   });
 
   return {
@@ -2811,8 +2928,8 @@ export function buildExamStrategyCapstoneMathSceneSpec({
         type: "parametricSurface",
         id: "strategy-landscape-surface",
         samples: strategySurface.worldSamples,
-        uRange: [-2.2, 2.2],
-        vRange: [-1.25, 1.25],
+        uRange: [0, 1],
+        vRange: [0, 1],
         colorRole: "surface",
         conceptId: "score-model"
       },
@@ -2821,16 +2938,16 @@ export function buildExamStrategyCapstoneMathSceneSpec({
       {
         type: "vector",
         id: "score-vector",
-        from: coordinateSystem.c2p(-0.55, 0.58, -0.45),
-        to: coordinateSystem.c2p(0.72, 1.58 + scoreLift * 0.42, 0.22),
+        from: coordinateSystem.c2p(mastery, 0, 1),
+        to: coordinateSystem.c2p(mastery, mastery * accuracy, 1),
         colorRole: "probe",
         conceptId: "score-model"
       },
       {
         type: "vector",
         id: "risk-vector",
-        from: coordinateSystem.c2p(0.82, 0.72, 0.62),
-        to: coordinateSystem.c2p(0.82 - risk * 1.4, 1.12, -0.58),
+        from: coordinateSystem.c2p(mastery, mastery * accuracy, 1),
+        to: coordinateSystem.c2p(mastery, mastery, 1),
         colorRole: "trace",
         conceptId: "risk-control"
       },
@@ -2851,20 +2968,16 @@ export function buildExamStrategyCapstoneMathSceneSpec({
   };
 }
 
-function numberLinePoint(state: ThreeDStateSummary) {
-  return clampValue(state.value, 0.4, 8.8);
-}
-
-function numberLineComparisonPoint(state: ThreeDStateSummary) {
-  return clampValue(state.comparison, 0.2, 8.6);
-}
-
 function formulaForNumberLine(state: ThreeDStateSummary) {
-  const point = numberLinePoint(state);
-  const comparison = numberLineComparisonPoint(state);
-  const distance = Math.abs(point - comparison);
+  const mode = normalizeFunctionMode(state.mode);
+  const { end, start } = numberLineRange(state.value, state.comparison, mode);
+  const statement = mode === 1
+    ? `${start}+${end - start}=${end}`
+    : mode === 2
+      ? `|${formatCoefficient(state.value)}-${formatCoefficient(state.comparison)}|=${end - start}`
+      : `0\\to ${end}`;
 
-  return `$x=${formatCoefficient(point)};\\ y=${formatCoefficient(comparison)};\\ |x-y|=${formatCoefficient(distance)};\\ unit=1$`;
+  return `$${statement};\\ step=${end - start};\\ unit=1$`;
 }
 
 export function buildNumberLineMathSceneSpec({
@@ -2875,7 +2988,7 @@ export function buildNumberLineMathSceneSpec({
 }): MathSceneSpec {
   const coordinateSpace = {
     mathRange: {
-      x: [-0.5, 9.5] as [number, number],
+      x: [-0.5, 18.5] as [number, number],
       y: [-0.6, 2.1] as [number, number],
       z: [-1, 1] as [number, number]
     },
@@ -2885,9 +2998,7 @@ export function buildNumberLineMathSceneSpec({
       z: [-0.45, 0.45] as [number, number]
     }
   };
-  const point = numberLinePoint(state);
-  const comparison = numberLineComparisonPoint(state);
-  const direction = point >= comparison ? 1 : -1;
+  const { end, start } = numberLineRange(state.value, state.comparison, normalizeFunctionMode(state.mode));
   const coordinateSystem = createCoordinateSystem3D(coordinateSpace);
   const numberRail = buildParametricCurveObject({
     colorRole: "function",
@@ -2897,7 +3008,7 @@ export function buildNumberLineMathSceneSpec({
     id: "number-rail",
     sampleCount: 96,
     tRange: [0, 1],
-    valueAt: (t): Vec3 => [t * 9, 0, 0]
+    valueAt: (t): Vec3 => [t * 18, 0, 0]
   });
   const unitHopPath = buildParametricCurveObject({
     colorRole: "trace",
@@ -2905,11 +3016,11 @@ export function buildNumberLineMathSceneSpec({
     coordinateSystem,
     displaySampleCount: 54,
     id: "unit-hop-path",
-    sampleCount: 72,
+    sampleCount: 181,
     tRange: [0, 1],
     valueAt: (t): Vec3 => {
-      const unit = Math.floor(t * 9);
-      const local = t * 9 - unit;
+      const unit = Math.floor(t * 18);
+      const local = t * 18 - unit;
       return [unit + local, 0.12 + Math.sin(local * Math.PI) * 0.08, -0.18];
     }
   });
@@ -2922,7 +3033,7 @@ export function buildNumberLineMathSceneSpec({
     sampleCount: 72,
     tRange: [0, 1],
     valueAt: (t): Vec3 => {
-      const x = comparison + (point - comparison) * t;
+      const x = start + (end - start) * t;
       return [x, 0.28 + Math.sin(t * Math.PI) * 0.34, 0.18];
     }
   });
@@ -2951,9 +3062,9 @@ export function buildNumberLineMathSceneSpec({
         latex: formulaForNumberLine(state),
         tokens: [
           { conceptId: "unit-interval", id: "unit-token", text: "unit" },
-          { conceptId: "value-point", id: "point-token", text: "x" },
-          { conceptId: "step-size", id: "step-token", text: "step" },
-          { conceptId: "comparison-distance", id: "distance-token", text: "|x-y|" }
+          { conceptId: "value-point", id: "point-token", text: "end" },
+          { conceptId: "step-size", id: "step-token", text: "one step" },
+          { conceptId: "comparison-distance", id: "distance-token", text: "step size" }
         ]
       }
     ],
@@ -2965,8 +3076,8 @@ export function buildNumberLineMathSceneSpec({
       {
         type: "vector",
         id: "step-vector",
-        from: coordinateSystem.c2p(comparison, 0.18, -0.1),
-        to: coordinateSystem.c2p(comparison + direction, 0.18, -0.1),
+        from: coordinateSystem.c2p(start, 0.18, -0.1),
+        to: coordinateSystem.c2p(end === start ? start : start + 1, 0.18, -0.1),
         colorRole: "trace",
         conceptId: "step-size"
       },
@@ -2986,20 +3097,10 @@ export function buildNumberLineMathSceneSpec({
   };
 }
 
-function measurementUnits(state: ThreeDStateSummary) {
-  return clampValue(state.value, 1, 8.8);
-}
-
-function measurementUnitScale(state: ThreeDStateSummary) {
-  return clampValue(0.75 + state.comparison / 12, 0.88, 1.48);
-}
-
 function formulaForMeasurementScale(state: ThreeDStateSummary) {
-  const units = measurementUnits(state);
-  const unitScale = measurementUnitScale(state);
-  const measured = units * unitScale;
+  const { difference, objectAUnits, objectBUnits } = measurementUnits(state.value, state.comparison);
 
-  return `$L=n\\cdot u;\\ n=${formatCoefficient(units)};\\ u=${formatCoefficient(unitScale)};\\ L=${formatCoefficient(measured)}$`;
+  return `$L=n\\cdot 1\\,cm;\\ A=${objectAUnits}\\,cm;\\ B=${objectBUnits}\\,cm;\\ |A-B|=${difference}\\,cm$`;
 }
 
 export function buildMeasurementScaleMathSceneSpec({
@@ -3020,8 +3121,7 @@ export function buildMeasurementScaleMathSceneSpec({
       z: [-0.45, 0.45] as [number, number]
     }
   };
-  const units = measurementUnits(state);
-  const unitScale = measurementUnitScale(state);
+  const { objectAUnits, objectBUnits } = measurementUnits(state.value, state.comparison);
   const coordinateSystem = createCoordinateSystem3D(coordinateSpace);
   const scaleRail = buildParametricCurveObject({
     colorRole: "function",
@@ -3055,11 +3155,8 @@ export function buildMeasurementScaleMathSceneSpec({
     id: "measurement-sweep-path",
     sampleCount: 72,
     tRange: [0, 1],
-    valueAt: (t): Vec3 => [
-      units * t,
-      0.48 + Math.sin(t * Math.PI) * 0.18,
-      0.2 + Math.sin(t * Math.PI * 2) * 0.04
-    ]
+    // Object B, laid along the same zero mark as object A.
+    valueAt: (t): Vec3 => [objectBUnits * t, 0.6, 0.2]
   });
 
   return {
@@ -3086,9 +3183,9 @@ export function buildMeasurementScaleMathSceneSpec({
         latex: formulaForMeasurementScale(state),
         tokens: [
           { conceptId: "unit-model", id: "unit-token", text: "unit" },
-          { conceptId: "measured-length", id: "measure-token", text: "L" },
+          { conceptId: "measured-length", id: "measure-token", text: "A" },
           { conceptId: "unit-count", id: "count-token", text: "n" },
-          { conceptId: "measurement-probe", id: "probe-token", text: "measure" }
+          { conceptId: "measurement-probe", id: "probe-token", text: "B" }
         ]
       }
     ],
@@ -3101,7 +3198,7 @@ export function buildMeasurementScaleMathSceneSpec({
         type: "vector",
         id: "measurement-vector",
         from: coordinateSystem.c2p(0, 0.3, 0.1),
-        to: coordinateSystem.c2p(units, 0.3 + (unitScale - 1) * 0.16, 0.1),
+        to: coordinateSystem.c2p(objectAUnits, 0.3, 0.1),
         colorRole: "probe",
         conceptId: "measured-length"
       },
@@ -3137,8 +3234,8 @@ function standardCoordinateSpace(): MathSceneSpec["coordinateSpace"] {
 }
 
 function formulaForBaseTenBlocks(state: ThreeDStateSummary) {
-  const value = Math.round(state.value * 10);
-  return `$${value}=100h+10t+o;\\ place\\ value\\ by\\ regrouping$`;
+  const { hundreds, ones, tens, total } = baseTenState(state.value, state.comparison);
+  return `$${total}=100\\cdot ${hundreds}+10\\cdot ${tens}+${ones}$`;
 }
 
 function buildBaseTenBlocksMathSceneSpec({
@@ -3148,7 +3245,7 @@ function buildBaseTenBlocksMathSceneSpec({
   state: ThreeDStateSummary;
 }): MathSceneSpec {
   const coordinateSpace = standardCoordinateSpace();
-  const height = clampValue(state.value / 4, 1.1, 2.4);
+  const { hundreds, ones, tens } = baseTenState(state.value, state.comparison);
   const coordinateSystem = createCoordinateSystem3D(coordinateSpace);
   const hundredsStack = buildParametricCurveObject({
     colorRole: "function",
@@ -3158,7 +3255,7 @@ function buildBaseTenBlocksMathSceneSpec({
     id: "hundreds-stack",
     sampleCount: 72,
     tRange: [0, 1],
-    valueAt: (t): Vec3 => [-1.6 + Math.sin(t * Math.PI * 6) * 0.12, 0.22 + t * height, -0.36]
+    valueAt: (t): Vec3 => [-1.6 + Math.sin(t * Math.PI * 6) * 0.12, 0.22 + t * hundreds * 0.28, -0.36]
   });
   const tensRail = buildParametricCurveObject({
     colorRole: "trace",
@@ -3168,7 +3265,7 @@ function buildBaseTenBlocksMathSceneSpec({
     id: "tens-rail",
     sampleCount: 72,
     tRange: [0, 1],
-    valueAt: (t): Vec3 => [-0.9 + t * 3.2, 0.38 + Math.sin(t * Math.PI) * 0.18, 0.1]
+    valueAt: (t): Vec3 => [-0.9 + t * tens * 0.35, 0.38, 0.1]
   });
   const onesPath = buildParametricCurveObject({
     colorRole: "probe",
@@ -3178,7 +3275,7 @@ function buildBaseTenBlocksMathSceneSpec({
     id: "ones-path",
     sampleCount: 72,
     tRange: [0, 1],
-    valueAt: (t): Vec3 => [1.15 + Math.cos(t * Math.PI * 2) * 0.42, 0.58 + Math.sin(t * Math.PI * 2) * 0.28, 0.34]
+    valueAt: (t): Vec3 => [-0.9 + t * ones * 0.35, 0.9, 0.34]
   });
 
   return {
@@ -3237,9 +3334,8 @@ function buildBaseTenBlocksMathSceneSpec({
 }
 
 function formulaForArrayAreaBlocks(state: ThreeDStateSummary) {
-  const rows = Math.max(2, Math.round(state.value));
-  const columns = Math.max(2, Math.round(state.comparison));
-  return `$A=${rows}\\times${columns};\\ rows\\cdot columns=area$`;
+  const { area, columns, rows } = arrayAreaCounts(state.value, state.comparison);
+  return `$A=${rows}\\times${columns}=${area};\\ rows\\cdot columns=area$`;
 }
 
 function buildArrayAreaBlocksMathSceneSpec({
@@ -3249,19 +3345,21 @@ function buildArrayAreaBlocksMathSceneSpec({
   state: ThreeDStateSummary;
 }): MathSceneSpec {
   const coordinateSpace = standardCoordinateSpace();
-  const rows = clampValue(Math.round(state.value), 2, 8);
-  const columns = clampValue(Math.round(state.comparison), 2, 8);
+  const { columns, rows } = arrayAreaCounts(state.value, state.comparison);
+  // Unit squares: both cell edges are 0.144 world units long.
+  const width = columns * 0.184;
+  const depth = rows * 0.443;
   const coordinateSystem = createCoordinateSystem3D(coordinateSpace);
   const arraySurface = buildParametricSurfaceObject({
     colorRole: "surface",
     conceptId: "area-model",
     coordinateSystem,
     id: "array-surface",
-    uRange: [-1.6, 1.6],
-    vRange: [-0.9, 0.9],
-    uSegments: 4,
-    vSegments: 3,
-    valueAt: (x, z): Vec3 => [x, 0.38 + Math.sin((x + z) * 1.2) * 0.04, z]
+    uRange: [-width / 2, width / 2],
+    vRange: [-depth / 2, depth / 2],
+    uSegments: Math.max(1, columns),
+    vSegments: Math.max(1, rows),
+    valueAt: (x, z): Vec3 => [x, 0.38, z]
   });
   const rowPath = buildParametricCurveObject({
     colorRole: "function",
@@ -3271,7 +3369,7 @@ function buildArrayAreaBlocksMathSceneSpec({
     id: "row-path",
     sampleCount: 72,
     tRange: [0, 1],
-    valueAt: (t): Vec3 => [-1.65 + t * 3.3, 0.55, -0.72]
+    valueAt: (t): Vec3 => [-width / 2 + t * width, 0.5, -depth / 2]
   });
   const columnPath = buildParametricCurveObject({
     colorRole: "trace",
@@ -3281,7 +3379,7 @@ function buildArrayAreaBlocksMathSceneSpec({
     id: "column-path",
     sampleCount: 72,
     tRange: [0, 1],
-    valueAt: (t): Vec3 => [-1.35, 0.58 + Math.sin(t * Math.PI) * 0.1, -0.82 + t * 1.64]
+    valueAt: (t): Vec3 => [-width / 2, 0.5, -depth / 2 + t * depth]
   });
 
   return {
@@ -3312,14 +3410,14 @@ function buildArrayAreaBlocksMathSceneSpec({
     ],
     objects: [
       { type: "axis3d", id: "axes", range: coordinateSpace.mathRange, conceptId: "coordinate-frame" },
-      { type: "parametricSurface", id: "array-surface", samples: arraySurface.worldSamples, uRange: [-1.6, 1.6], vRange: [-0.9, 0.9], colorRole: "surface", conceptId: "area-model" },
+      { type: "parametricSurface", id: "array-surface", samples: arraySurface.worldSamples, uRange: [-width / 2, width / 2], vRange: [-depth / 2, depth / 2], colorRole: "surface", conceptId: "area-model" },
       { type: "parametricCurve", id: "row-path", samples: rowPath.worldSamples, colorRole: "function", conceptId: "row-count" },
       { type: "parametricCurve", id: "column-path", samples: columnPath.worldSamples, colorRole: "trace", conceptId: "column-count" },
       {
         type: "vector",
         id: "factor-vector",
-        from: coordinateSystem.c2p(-1.6, 0.72, -0.95),
-        to: coordinateSystem.c2p(1.6, 1.02, 0.95),
+        from: coordinateSystem.c2p(-width / 2, 0.42, -depth / 2),
+        to: coordinateSystem.c2p(width / 2, 0.42, depth / 2),
         colorRole: "probe",
         conceptId: "factor-pair"
       },
@@ -3340,8 +3438,7 @@ function buildArrayAreaBlocksMathSceneSpec({
 }
 
 function formulaForFractionSlices(state: ThreeDStateSummary) {
-  const denominator = Math.max(2, Math.round(state.comparison));
-  const numerator = clampValue(Math.round(state.value), 1, denominator);
+  const { denominator, numerator } = fractionState(state.value, state.comparison);
   return `$\\frac{${numerator}}{${denominator}}=part\\div whole$`;
 }
 
@@ -3352,9 +3449,7 @@ function buildFractionSlicesMathSceneSpec({
   state: ThreeDStateSummary;
 }): MathSceneSpec {
   const coordinateSpace = standardCoordinateSpace();
-  const denominator = Math.max(2, Math.round(state.comparison));
-  const numerator = clampValue(Math.round(state.value), 1, denominator);
-  const angle = (numerator / denominator) * Math.PI * 2;
+  const angle = fractionState(state.value, state.comparison).value * Math.PI * 2;
   const coordinateSystem = createCoordinateSystem3D(coordinateSpace);
   const fractionCircle = buildParametricCurveObject({
     colorRole: "function",
@@ -3436,7 +3531,8 @@ function buildFractionSlicesMathSceneSpec({
 }
 
 function formulaForClockMoneyData(state: ThreeDStateSummary) {
-  return `$data\\to value;\\ rate=${formatCoefficient(state.value)};\\ compare=${formatCoefficient(state.comparison)}$`;
+  const { hour, minute, total } = clockMoneyValue(state.value, state.comparison);
+  return `$${hour}:${String(minute).padStart(2, "0")};\\ value=${clockMoneyHourlyRate}\\cdot(${hour}+\\frac{${minute}}{60})=${total}$`;
 }
 
 function buildClockMoneyDataMathSceneSpec({
@@ -3446,7 +3542,9 @@ function buildClockMoneyDataMathSceneSpec({
   state: ThreeDStateSummary;
 }): MathSceneSpec {
   const coordinateSpace = standardCoordinateSpace();
-  const valueAngle = (state.value / 9) * Math.PI * 1.6 + Math.PI * 0.15;
+  const { hour, minute } = clockMoneyValue(state.value, state.comparison);
+  // The hour hand, measured clockwise from 12.
+  const valueAngle = (((hour % 12) + minute / 60) / 12) * Math.PI * 2;
   const coordinateSystem = createCoordinateSystem3D(coordinateSpace);
   const dataArc = buildParametricCurveObject({
     colorRole: "function",
@@ -3456,7 +3554,7 @@ function buildClockMoneyDataMathSceneSpec({
     id: "data-arc",
     sampleCount: 96,
     tRange: [0, 1],
-    valueAt: (t): Vec3 => [Math.cos(t * valueAngle) * 1.25, 0.82 + Math.sin(t * valueAngle) * 0.52, -0.18]
+    valueAt: (t): Vec3 => [Math.sin(t * valueAngle) * 0.75, 0.82 + Math.cos(t * valueAngle) * 1.1, -0.18]
   });
   const moneyRail = buildParametricCurveObject({
     colorRole: "trace",
@@ -3499,8 +3597,8 @@ function buildClockMoneyDataMathSceneSpec({
       { type: "axis3d", id: "axes", range: coordinateSpace.mathRange, conceptId: "coordinate-frame" },
       { type: "parametricCurve", id: "data-arc", samples: dataArc.worldSamples, colorRole: "function", conceptId: "data-cycle" },
       { type: "parametricCurve", id: "money-rail", samples: moneyRail.worldSamples, colorRole: "trace", conceptId: "unit-exchange" },
-      { type: "vector", id: "value-vector", from: coordinateSystem.c2p(0, 0.82, -0.18), to: coordinateSystem.c2p(Math.cos(valueAngle) * 1.25, 0.82 + Math.sin(valueAngle) * 0.52, -0.18), colorRole: "probe", conceptId: "measured-value" },
-      { type: "vector", id: "comparison-vector", from: coordinateSystem.c2p(-0.6, 0.32, 0.28), to: coordinateSystem.c2p(0.65, 0.72, 0.28), colorRole: "trace", conceptId: "comparison-value" },
+      { type: "vector", id: "value-vector", from: coordinateSystem.c2p(0, 0.82, -0.18), to: coordinateSystem.c2p(Math.sin(valueAngle) * 0.75, 0.82 + Math.cos(valueAngle) * 1.1, -0.18), colorRole: "probe", conceptId: "measured-value" },
+      { type: "vector", id: "comparison-vector", from: coordinateSystem.c2p(0, 0.82, -0.12), to: coordinateSystem.c2p(Math.sin((minute / 60) * Math.PI * 2) * 0.95, 0.82 + Math.cos((minute / 60) * Math.PI * 2) * 1.4, -0.12), colorRole: "trace", conceptId: "comparison-value" },
       { type: "movingPoint", id: "data-probe", pathObjectId: "data-arc", colorRole: "probe", conceptId: "data-cycle" },
       { type: "trace", id: "data-trace", sourceObjectId: "data-probe", durationSeconds: 1.2, colorRole: "trace" }
     ],
@@ -3517,10 +3615,19 @@ function buildClockMoneyDataMathSceneSpec({
   };
 }
 
+/** Mode 1 inspects angle B; the other modes draw angle A, as in the 2D panel. */
+function angleGeometryDegrees(state: ThreeDStateSummary) {
+  const { angleA, angleB } = angleGeometryState(state.value, state.comparison);
+  return normalizeFunctionMode(state.mode) === 1 ? angleB : angleA;
+}
+
 function formulaForAngleGeometry(state: ThreeDStateSummary) {
-  // Matches the 2D panel: Angle A = round(value) * 18, from 0 to 180 degrees.
-  const degrees = clampValue(Math.round(state.value) * 18, 0, 180);
-  return `$\\theta=${formatCoefficient(degrees)}^\\circ;\\ rotating\\ ray\\ defines\\ angle$`;
+  const { angleA, angleB, difference } = angleGeometryState(state.value, state.comparison);
+  const comparison = normalizeFunctionMode(state.mode) === 2
+    ? `A=${angleA}^\\circ,\\ B=${angleB}^\\circ,\\ |A-B|=${difference}^\\circ`
+    : "rotating\\ ray\\ defines\\ angle";
+
+  return `$\\theta=${angleGeometryDegrees(state)}^\\circ;\\ ${comparison}$`;
 }
 
 function buildAngleGeometryMathSceneSpec({
@@ -3530,7 +3637,7 @@ function buildAngleGeometryMathSceneSpec({
   state: ThreeDStateSummary;
 }): MathSceneSpec {
   const coordinateSpace = standardCoordinateSpace();
-  const theta = clampValue(Math.round(state.value) * 18, 0, 180) * (Math.PI / 180);
+  const theta = angleGeometryDegrees(state) * (Math.PI / 180);
   const coordinateSystem = createCoordinateSystem3D(coordinateSpace);
   // The math->world mapping is anisotropic (x spans 6 units over 4.7 world,
   // y spans 4 units over 2.13 world). Scale the y components by that ratio so
@@ -3620,9 +3727,8 @@ function buildAngleGeometryMathSceneSpec({
 }
 
 function formulaForRightTrianglePythagorean(state: ThreeDStateSummary) {
-  const a = clampValue(state.value / 2, 2, 4.5);
-  const b = clampValue(state.comparison / 2, 1.8, 4.2);
-  return `$a^2+b^2=c^2;\\ c=${formatCoefficient(Math.sqrt(a * a + b * b))}$`;
+  const { hypotenuseSquared, legA, legB } = rightTriangleSides(state.value, state.comparison);
+  return `$${legA}^2+${legB}^2=${hypotenuseSquared}=c^2;\\ c=${latexSquareRoot(hypotenuseSquared)}$`;
 }
 
 function buildRightTrianglePythagoreanMathSceneSpec({
@@ -3632,8 +3738,10 @@ function buildRightTrianglePythagoreanMathSceneSpec({
   state: ThreeDStateSummary;
 }): MathSceneSpec {
   const coordinateSpace = standardCoordinateSpace();
-  const a = clampValue(state.value / 3, 1.2, 2.2);
-  const b = clampValue(state.comparison / 3, 1.1, 2);
+  // One leg unit is 0.157 world units long on both axes.
+  const { legA, legB } = rightTriangleSides(state.value, state.comparison);
+  const a = legA * 0.2;
+  const b = legB * 0.294;
   const coordinateSystem = createCoordinateSystem3D(coordinateSpace);
   const trianglePath = buildParametricCurveObject({
     colorRole: "function",
@@ -3730,8 +3838,11 @@ function buildRightTrianglePythagoreanMathSceneSpec({
 }
 
 function formulaForCoordinateTransform(state: ThreeDStateSummary) {
-  const scale = clampValue(0.72 + state.value / 10, 0.9, 1.6);
-  return `$T(x,y)=A\\vec p;\\ scale=${formatCoefficient(scale)};\\ grid\\to image$`;
+  const mode = normalizeFunctionMode(state.mode);
+  const { dilationScale, dx, dy, reflectionLineX } = coordinateTransformState(state.value, state.comparison, mode);
+  if (mode === 1) return `$T(x,y)=(${2 * reflectionLineX}-x,\\ y);\\ mirror:\\ x=${reflectionLineX}$`;
+  if (mode === 2) return `$T(x,y)=(${dilationScale}x,\\ ${dilationScale}y);\\ centre\\ O$`;
+  return `$T(x,y)=(x${signedFormulaTerm(dx)},\\ y${signedFormulaTerm(dy)})$`;
 }
 
 function buildCoordinateTransformMathSceneSpec({
@@ -3740,9 +3851,13 @@ function buildCoordinateTransformMathSceneSpec({
   accent: string;
   state: ThreeDStateSummary;
 }): MathSceneSpec {
-  const coordinateSpace = standardCoordinateSpace();
-  const scale = clampValue(0.72 + state.value / 10, 0.9, 1.6);
-  const shear = clampValue((state.comparison - 5) / 8, -0.35, 0.45);
+  const coordinateSpace = isotropicCoordinateSpace([-6.2, 6.2], standardCoordinateSpace().worldRange, [-2, 2]);
+  const transform = coordinateTransformState(state.value, state.comparison, normalizeFunctionMode(state.mode));
+  const closedPath = (points: Array<{ x: number; y: number }>, z: number): Vec3[] =>
+    [...points, points[0]].map((point) => [point.x, point.y, z]);
+  const basisOrigin = transform.transformPoint({ x: 0, y: 0 });
+  const basisI = transform.transformPoint({ x: 1, y: 0 });
+  const basisJ = transform.transformPoint({ x: 0, y: 1 });
   const coordinateSystem = createCoordinateSystem3D(coordinateSpace);
   const sourceGrid = buildParametricCurveObject({
     colorRole: "trace",
@@ -3752,14 +3867,8 @@ function buildCoordinateTransformMathSceneSpec({
     id: "source-grid",
     sampleCount: 96,
     tRange: [0, 1],
-    valueAt: (t): Vec3 => {
-      const segment = Math.floor(t * 4);
-      const local = t * 4 - segment;
-      if (segment === 0) return [-1.5 + local * 3, 0.34, -0.8];
-      if (segment === 1) return [1.5, 0.34, -0.8 + local * 1.6];
-      if (segment === 2) return [1.5 - local * 3, 0.34, 0.8];
-      return [-1.5, 0.34, 0.8 - local * 1.6];
-    }
+    // The panel's triangle ABC.
+    valueAt: (t): Vec3 => polylinePointAt(closedPath(transform.source, -0.2), t)
   });
   const targetGrid = buildParametricCurveObject({
     colorRole: "function",
@@ -3769,10 +3878,8 @@ function buildCoordinateTransformMathSceneSpec({
     id: "target-grid",
     sampleCount: 72,
     tRange: [0, 1],
-    valueAt: (t): Vec3 => {
-      const x = -1.4 + t * 2.8;
-      return [x * scale + shear * Math.sin(t * Math.PI), 0.72 + Math.sin(t * Math.PI) * 0.28, -0.62 + t * 1.24];
-    }
+    // Its image A'B'C'.
+    valueAt: (t): Vec3 => polylinePointAt(closedPath(transform.transformed, 0.2), t)
   });
   const transformPath = buildParametricCurveObject({
     colorRole: "probe",
@@ -3782,7 +3889,11 @@ function buildCoordinateTransformMathSceneSpec({
     id: "transform-path",
     sampleCount: 64,
     tRange: [0, 1],
-    valueAt: (t): Vec3 => [-1.25 + t * 2.5, 0.42 + Math.sin(t * Math.PI) * 0.78, -0.4 + t * 0.9]
+    // From A to A': along the shift, across the mirror, or along the ray from O.
+    valueAt: (t): Vec3 => polylinePointAt([
+      [transform.source[0].x, transform.source[0].y, -0.2],
+      [transform.transformed[0].x, transform.transformed[0].y, 0.2]
+    ], t)
   });
 
   return {
@@ -3804,7 +3915,7 @@ function buildCoordinateTransformMathSceneSpec({
         id: "transform-formula",
         latex: formulaForCoordinateTransform(state),
         tokens: [
-          { conceptId: "source-grid", id: "grid-token", text: "grid" },
+          { conceptId: "source-grid", id: "grid-token", text: "original" },
           { conceptId: "mapped-point", id: "point-token", text: "T(p)" },
           { conceptId: "basis-transform", id: "basis-token", text: "basis" },
           { conceptId: "target-grid", id: "image-token", text: "image" }
@@ -3819,16 +3930,16 @@ function buildCoordinateTransformMathSceneSpec({
       {
         type: "vector",
         id: "basis-i-vector",
-        from: coordinateSystem.c2p(0, 0.34, -0.2),
-        to: coordinateSystem.c2p(scale, 0.34 + shear * 0.2, -0.2),
+        from: coordinateSystem.c2p(basisOrigin.x, basisOrigin.y, 0.2),
+        to: coordinateSystem.c2p(basisI.x, basisI.y, 0.2),
         colorRole: "probe",
         conceptId: "basis-transform"
       },
       {
         type: "vector",
         id: "basis-j-vector",
-        from: coordinateSystem.c2p(0, 0.34, -0.2),
-        to: coordinateSystem.c2p(shear, 1.24, 0.48),
+        from: coordinateSystem.c2p(basisOrigin.x, basisOrigin.y, 0.2),
+        to: coordinateSystem.c2p(basisJ.x, basisJ.y, 0.2),
         colorRole: "trace",
         conceptId: "basis-transform"
       },
@@ -3850,9 +3961,9 @@ function buildCoordinateTransformMathSceneSpec({
 }
 
 function formulaForEquationBalance(state: ThreeDStateSummary) {
-  const left = Math.round(state.value);
-  const right = Math.round(state.comparison);
-  return `$${left}+x=${right};\\ same\\ operation\\ preserves\\ balance$`;
+  const { difference, leftValue, rightValue } = equationBalanceSides(state.value, state.comparison);
+  const relation = difference === 0 ? "=" : difference > 0 ? ">" : "<";
+  return `$${leftValue}${relation}${rightValue};\\ difference=${Math.abs(difference)}$`;
 }
 
 function buildEquationBalanceMathSceneSpec({

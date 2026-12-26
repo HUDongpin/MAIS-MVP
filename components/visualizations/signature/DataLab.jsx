@@ -310,7 +310,7 @@ const STEPS = [
     title: 'Median — the middle value',
     body:
       'Line the data up smallest to largest; the MEDIAN is the value in the middle — as many dots ' +
-      'below it as above. With an ODD count there is a single middle dot. With an EVEN count there ' +
+      'come before it in the line-up as after it. With an ODD count there is a single middle dot. With an EVEN count there ' +
       'are two middle dots, and the median is halfway between them (their average). The blue line ' +
       'splits the plot into two equal halves.',
     q: 'What is the median of  3, 6, 7, 10  (an even count)?',

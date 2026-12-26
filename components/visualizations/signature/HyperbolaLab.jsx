@@ -99,7 +99,7 @@ const STEPS = [
     choices: ['±b/a', '±a/b', '±ab'],
     answer: 0,
     feedback:
-      'The asymptotes are y = ±(b/a)x through the center — exactly the diagonals of the a-by-b ' +
+      'The asymptotes are y = ±(b/a)x through the center — exactly the diagonals of the 2a-by-2b ' +
       'rectangle. The branches hug these lines out toward infinity. (Turn the box on its side ' +
       'and an up–down hyperbola gets slopes ±a/b instead.)',
   },
@@ -271,6 +271,11 @@ const MINUS = '−';
 function trim(v) {
   const n = Math.round(v * 100) / 100;
   return (Object.is(n, -0) ? 0 : n).toString().replace('-', MINUS);
+}
+
+/* “=” only when the shown decimal IS the value; “≈” when it was rounded. */
+function rel(v) {
+  return Math.abs(Number(trim(v).replace(MINUS, '-')) - v) < 1e-9 ? '=' : '≈';
 }
 const pt = ([x, y]) => `(${trim(x)}, ${trim(y)})`;
 
@@ -617,9 +622,9 @@ export default function HyperbolaLab() {
         const d1 = Math.hypot(px - gg.foci[0][0], py - gg.foci[0][1]);
         const d2 = Math.hypot(px - gg.foci[1][0], py - gg.foci[1][1]);
         const lines = [
-          `d₁ = ${d1.toFixed(2)}`,
-          `d₂ = ${d2.toFixed(2)}`,
-          `|d₁ − d₂| = ${Math.abs(d1 - d2).toFixed(2)}`,
+          `d₁ ≈ ${d1.toFixed(2)}`,
+          `d₂ ≈ ${d2.toFixed(2)}`,
+          `|d₁ − d₂| ${rel(Math.abs(d1 - d2))} ${trim(Math.abs(d1 - d2))}`,
           `2a = ${trim(2 * p.a)}`,
         ];
         ctx.save();
@@ -1112,7 +1117,7 @@ export default function HyperbolaLab() {
           min-height: 46px;
           margin-bottom: 10px;
         }
-        .equation {
+        :global(.hlab .equation) {
           display: flex;
           align-items: center;
           gap: 7px;
@@ -1123,24 +1128,24 @@ export default function HyperbolaLab() {
           font-size: 18px;
           font-weight: 600;
         }
-        .equation .op {
+        :global(.hlab .equation .op) {
           font-weight: 600;
         }
-        .frac {
+        :global(.hlab .frac) {
           display: inline-flex;
           flex-direction: column;
           align-items: center;
           vertical-align: middle;
           line-height: 1.15;
         }
-        .frac .num {
+        :global(.hlab .frac .num) {
           padding: 0 6px 1px;
           border-bottom: 1.6px solid currentColor;
         }
-        .frac .den {
+        :global(.hlab .frac .den) {
           padding: 1px 6px 0;
         }
-        .equation sup {
+        :global(.hlab .equation sup) {
           font-size: 0.68em;
         }
         .equation-sub {

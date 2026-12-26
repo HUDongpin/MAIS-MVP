@@ -10,6 +10,7 @@ import type {
   ThreeDLabCanvasProps,
   ThreeDPresentation
 } from "@/components/visualizations/three/threeDSceneTypes";
+import { sceneControlsForFamily } from "@/components/visualizations/threeDSceneControls";
 import { ThreeDGraphSvg } from "@/components/visualizations/ThreeDGraphSvg";
 import { formatThreeDGraphSummary, threeDGraphScalesFromControls } from "@/components/visualizations/ThreeDGraphSvgGeometry";
 import { useVisualizationTheme, type VisualizationTheme } from "@/components/visualizations/visualizationTheme";
@@ -17,16 +18,30 @@ import type { FeaturedLabDefinition, VisualizationTemplateId } from "@/data/visu
 import { clamp, formatNumber, roundedRelation } from "@/lib/math";
 import {
   angleGeometryState,
+  arrayAreaCounts,
   baseTenState,
   calculusAreaLowerLimit,
-  calculusProbeX,
+  calculusModel,
+  clockMoneyHourlyRate,
+  clockMoneyValue,
+  configuredFunctionDomain,
+  configuredFunctionModel,
   coordinateTransformGeometry,
   coordinateTransformState,
+  ellipseAxes,
+  equationBalanceSides,
   fractionState,
+  measurementUnits,
+  numberLineRange,
   probabilityState,
+  relationAndNumber,
+  relativeNormalDensity,
+  rightTriangleSides,
+  signedFormulaTerm,
   statisticsState,
   statisticsValueRange,
-  trigState
+  trigState,
+  vectorComponents
 } from "@/components/visualizations/configuredVisualizationLabModel";
 import {
   buildMathAngleContract,
@@ -110,8 +125,7 @@ const configuredFunctionFrame = {
   bottom: 286,
   origin: { x: 320, y: 216 },
   top: 72,
-  xMax: 2.5,
-  xMin: -2.5,
+  ...configuredFunctionDomain,
   xScale: 496 / 5,
   yScale: 12
 };
@@ -125,12 +139,15 @@ const coordinateTransformFrame = {
 };
 
 const clockMoneyDataLayout = {
-  coinRadius: 10,
-  coinRowGap: 26,
-  coinStartY: 98,
+  coinColumnGap: 26,
+  coinColumns: 9,
+  coinRadius: 9,
+  coinRowGap: 21,
+  coinStartX: 304,
+  coinStartY: 90,
   dataBaselineY: 260,
-  dataMaxHeight: 76,
-  moneyLabelY: 154,
+  dataUnitHeight: 5,
+  moneyLabelY: 158,
   moneyTray: { x: 286, y: 76, width: 248, height: 90 }
 };
 
@@ -166,8 +183,9 @@ const statisticsFrame = {
   left: 78,
   right: 562,
   summaryY: panel.y + panel.height + 18,
-  top: 70,
-  yMax: 4,
+  // Below the title badge, so a curve that peaks at density 1 stays readable.
+  top: 100,
+  yMax: 1,
   ...statisticsValueRange
 };
 const modeButtonActiveClassNames = [
@@ -185,8 +203,13 @@ const calculusFrame = {
   xMin: -4,
   xScale: 58,
   yMax: 8,
-  yScale: 24
+  // One scale for the axis ticks and for every plotted mark.
+  yScale: (286 - 74) / 8
 };
+const measurementOriginX = 96;
+// Low enough that the title badge never covers the 12 o'clock mark.
+const clockCenterY = 168;
+const solidUnitScale = 12;
 const trigWaveFrame = {
   bottom: 272,
   centerY: 184,
@@ -223,78 +246,24 @@ function polylinePath(points: Array<{ x: number; y: number }>) {
   return points.map((point, index) => `${index === 0 ? "M" : "L"} ${point.x.toFixed(1)} ${point.y.toFixed(1)}`).join(" ");
 }
 
-function signedFormulaTerm(value: number, decimals = 0) {
-  return `${value >= 0 ? "+" : "-"} ${formatNumber(Math.abs(value), decimals)}`;
-}
-
 function signedDisplayTerm(value: number, decimals = 0) {
   if (value === 0) return "0";
   return `${value > 0 ? "+" : "-"}${formatNumber(Math.abs(value), decimals)}`;
 }
 
 function configuredFunctionParameters(value: number, comparison: number, mode: number) {
-  const verticalShift = comparison - 5;
+  const model = configuredFunctionModel(value, comparison, mode);
 
-  if (mode === 0) {
-    const scaleParameter = value / 6;
-    return {
-      formula: `y = ${formatNumber(scaleParameter, 2)}x^2 ${signedFormulaTerm(verticalShift)}`,
-      modeKey: "quadratic",
-      scaleDisplay: `a=${formatNumber(scaleParameter, 2)}`,
-      scaleParameter,
-      shiftDisplay: signedDisplayTerm(verticalShift),
-      verticalShift
-    };
-  }
-
-  if (mode === 1) {
-    const scaleParameter = value * 0.8;
-    return {
-      formula: `y = ${formatNumber(scaleParameter, 1)} sin(1.4x) ${signedFormulaTerm(verticalShift)}`,
-      modeKey: "wave",
-      scaleDisplay: `A=${formatNumber(scaleParameter, 1)}`,
-      scaleParameter,
-      shiftDisplay: signedDisplayTerm(verticalShift),
-      verticalShift
-    };
-  }
-
-  if (mode === 3) {
-    const scaleParameter = value / 5;
-    return {
-      formula: `y = ${formatNumber(scaleParameter, 2)} x 2^x ${signedFormulaTerm(verticalShift)}`,
-      modeKey: "exponential",
-      scaleDisplay: `k=${formatNumber(scaleParameter, 2)}`,
-      scaleParameter,
-      shiftDisplay: signedDisplayTerm(verticalShift),
-      verticalShift
-    };
-  }
-
-  const scaleParameter = value / 5;
   return {
-    formula: `y = 5 ln(${formatNumber(scaleParameter, 2)}(x + 2.5) + 1) ${signedFormulaTerm(verticalShift)}`,
-    modeKey: "log-growth",
-    scaleDisplay: `k=${formatNumber(scaleParameter, 2)}`,
-    scaleParameter,
-    shiftDisplay: signedDisplayTerm(verticalShift),
-    verticalShift
+    ...model,
+    scaleDisplay: `${model.scaleSymbol}=${formatNumber(model.scaleParameter, 1)}`,
+    shiftDisplay: signedDisplayTerm(model.verticalShift)
   };
-}
-
-function configuredFunctionValue(value: number, comparison: number, mode: number, t: number) {
-  const parameters = configuredFunctionParameters(value, comparison, mode);
-  const centered = configuredFunctionFrame.xMin + t * (configuredFunctionFrame.xMax - configuredFunctionFrame.xMin);
-
-  if (mode === 0) return parameters.scaleParameter * centered * centered + parameters.verticalShift;
-  if (mode === 1) return Math.sin(centered * 1.4) * parameters.scaleParameter + parameters.verticalShift;
-  if (mode === 3) return parameters.scaleParameter * Math.pow(2, centered) + parameters.verticalShift;
-  return Math.log(Math.max(0.05, parameters.scaleParameter * (centered - configuredFunctionFrame.xMin) + 1)) * 5 + parameters.verticalShift;
 }
 
 function configuredFunctionPoint(value: number, comparison: number, mode: number, t: number) {
   const xValue = configuredFunctionFrame.xMin + t * (configuredFunctionFrame.xMax - configuredFunctionFrame.xMin);
-  const yValue = configuredFunctionValue(value, comparison, mode, t);
+  const yValue = configuredFunctionModel(value, comparison, mode).evaluate(xValue);
   const rawY = configuredFunctionFrame.origin.y - yValue * configuredFunctionFrame.yScale;
 
   return {
@@ -316,28 +285,11 @@ function graphPath(value: number, comparison: number, mode: number) {
 }
 
 
-function normalizeDegrees(degrees: number) {
-  return ((degrees % 360) + 360) % 360;
-}
-
-function calculusState(value: number, comparison: number) {
-  const a = value / 10;
-  const x0 = calculusProbeX(comparison);
-  const f = (x: number) => (a * x * x) / 2 + 0.35;
-  const slope = (x: number) => a * x;
-
-  return {
-    a,
-    f,
-    slope,
-    x0
-  };
-}
-
 function advancedGeometryState(value: number, comparison: number) {
+  const components = vectorComponents(value, comparison);
   const vector = {
-    componentX: value - 5,
-    componentY: comparison - 5,
+    componentX: components.x,
+    componentY: components.y,
     origin: { x: 320, y: 198 },
     scale: 27
   };
@@ -345,11 +297,7 @@ function advancedGeometryState(value: number, comparison: number) {
     x: vector.origin.x + vector.componentX * vector.scale,
     y: vector.origin.y - vector.componentY * vector.scale
   };
-  const rawMajor = 52 + value * 8;
-  const rawMinor = 24 + comparison * 5;
-  const semiMajor = Math.max(rawMajor, rawMinor);
-  const semiMinor = Math.min(rawMajor, rawMinor);
-  const focalDistance = Math.sqrt(Math.max(0, semiMajor ** 2 - semiMinor ** 2));
+  const { focalDistance, semiMajor, semiMinor } = ellipseAxes(value, comparison);
   const widthUnits = value + 3;
   const heightUnits = comparison + 2;
   const depthUnits = Math.round((value + comparison) / 2) + 2;
@@ -371,9 +319,10 @@ function advancedGeometryState(value: number, comparison: number) {
     },
     vector: {
       ...vector,
-      angleDegrees: normalizeDegrees(Math.atan2(vector.componentY, vector.componentX) * (180 / Math.PI)),
+      angleDegrees: components.angleDegrees,
       end: vectorEnd,
-      magnitude: Math.hypot(vector.componentX, vector.componentY)
+      magnitude: components.magnitude,
+      magnitudeLabel: components.magnitudeLabel
     }
   };
 }
@@ -381,10 +330,7 @@ function advancedGeometryState(value: number, comparison: number) {
 function numberLineState(value: number, comparison: number, mode: number) {
   const axis = { left: 86, right: 554, y: 190 };
   const scale = (axis.right - axis.left) / 18;
-  const rawStart = mode === 0 ? 0 : mode === 1 ? value : Math.min(value, comparison);
-  const rawEnd = mode === 0 ? value : mode === 1 ? value + comparison : Math.max(value, comparison);
-  const startValue = clamp(rawStart, 0, 18);
-  const endValue = clamp(rawEnd, 0, 18);
+  const { end: endValue, start: startValue } = numberLineRange(value, comparison, mode);
   const stepValue = Math.abs(endValue - startValue);
 
   return {
@@ -402,8 +348,7 @@ function numberLineState(value: number, comparison: number, mode: number) {
 
 
 export function arrayAreaState(value: number, comparison: number) {
-  const columns = clamp(Math.round(value), 0, 9);
-  const rows = clamp(Math.round(comparison), 0, 9);
+  const { area, columns, rows } = arrayAreaCounts(value, comparison);
   const outlineWidth = columns > 0
     ? columns * arrayAreaLayout.columnGap - (arrayAreaLayout.columnGap - arrayAreaLayout.cellWidth) + arrayAreaLayout.outlinePadding * 2
     : 0;
@@ -412,7 +357,7 @@ export function arrayAreaState(value: number, comparison: number) {
     : 0;
 
   return {
-    area: columns * rows,
+    area,
     columns,
     outlineHeight,
     outlineWidth,
@@ -425,17 +370,14 @@ export function arrayAreaState(value: number, comparison: number) {
 
 
 export function clockMoneyState(value: number, comparison: number) {
-  const hour = clamp(Math.round(value), 1, 12);
-  const minuteStep = clamp(Math.round(comparison), 0, 11);
-  const minute = minuteStep * 5;
-  const moneyTotal = Math.round((hour * 10 + (minute / 60) * 10) * 100) / 100;
+  const { hour, minute, minuteStep, onesCoins, tensCoins, total: moneyTotal } = clockMoneyValue(value, comparison);
   const hourAngle = ((hour % 12) + minute / 60) * 30 - 90;
   const minuteAngle = minute * 6 - 90;
   const handEnd = (angleDegrees: number, radius: number) => {
     const angle = angleDegrees * (Math.PI / 180);
     return {
       x: 154 + Math.cos(angle) * radius,
-      y: 142 + Math.sin(angle) * radius
+      y: clockCenterY + Math.sin(angle) * radius
     };
   };
 
@@ -447,19 +389,20 @@ export function clockMoneyState(value: number, comparison: number) {
     minuteAngle,
     minuteEnd: handEnd(minuteAngle, 52),
     minuteStep,
-    moneyTotal
+    moneyTotal,
+    onesCoins,
+    tensCoins
   };
 }
 
 function measurementState(value: number, comparison: number) {
   const unitScale = 38;
-  const objectAUnits = clamp(Math.round(value), 0, 9);
-  const objectBUnits = clamp(Math.round(comparison), 0, 9);
+  const { difference, objectAUnits, objectBUnits } = measurementUnits(value, comparison);
   const objectAWidth = objectAUnits * unitScale;
   const objectBWidth = objectBUnits * unitScale;
 
   return {
-    difference: Math.abs(objectAUnits - objectBUnits),
+    difference,
     objectAUnits,
     objectAWidth,
     objectBUnits,
@@ -521,9 +464,7 @@ function angleGeometryLabelPositions(rayA: { x: number; y: number }, rayB: { x: 
 }
 
 function rightTriangleState(value: number, comparison: number) {
-  const legA = clamp(Math.round(value), 1, 9);
-  const legB = clamp(Math.round(comparison), 1, 9);
-  const hypotenuse = Math.hypot(legA, legB);
+  const { hypotenuse, hypotenuseLabel, hypotenuseSquared, legA, legB } = rightTriangleSides(value, comparison);
   const origin = rightTriangleLayout.origin;
   const scale = rightTriangleLayout.scale;
   const pointA = origin;
@@ -541,7 +482,8 @@ function rightTriangleState(value: number, comparison: number) {
 
   return {
     hypotenuse,
-    hypotenuseSquared: legA * legA + legB * legB,
+    hypotenuseLabel,
+    hypotenuseSquared,
     legA,
     legASquared: legA * legA,
     legB,
@@ -664,9 +606,7 @@ function coordinateTransformLabelPositions(
 }
 
 export function equationBalanceState(value: number, comparison: number) {
-  const leftValue = clamp(Math.round(value), 0, 9);
-  const rightValue = clamp(Math.round(comparison), 0, 9);
-  const difference = leftValue - rightValue;
+  const { difference, leftValue, rightValue } = equationBalanceSides(value, comparison);
 
   return {
     difference,
@@ -678,13 +618,6 @@ export function equationBalanceState(value: number, comparison: number) {
     zeroLeft: leftValue === 0,
     zeroRight: rightValue === 0
   };
-}
-
-function bars(value: number, comparison: number) {
-  return Array.from({ length: 6 }, (_, index) => {
-    const base = index % 2 === 0 ? value : comparison;
-    return clamp(18 + base * 4 + index * 2, 22, clockMoneyDataLayout.dataMaxHeight);
-  });
 }
 
 function safeAccent(lab: FeaturedLabDefinition | null) {
@@ -989,9 +922,10 @@ function CoordinateGridFrame({
   if (templateId === "statistics-distribution") {
     const frame = statisticsFrame;
     const xTicks = [0, 2, 4, 6, 8, 10];
-    const yTicks = [0, 1, 2, 3, 4];
+    // Relative density: 1 is the height of the curve above its mean.
+    const yTicks = [0, 0.25, 0.5, 0.75, 1];
     const mapFrameX = (tick: number) => frame.left + (tick / 10) * (frame.right - frame.left);
-    const mapFrameY = (tick: number) => frame.bottom - (tick / 4) * (frame.bottom - frame.top);
+    const mapFrameY = (tick: number) => frame.bottom - (tick / frame.yMax) * (frame.bottom - frame.top);
 
     return (
       <g aria-hidden="true" pointerEvents="none">
@@ -1019,7 +953,7 @@ function CoordinateGridFrame({
     const xTicks = [-4, -2, 0, 2, 4];
     const yTicks = [0, 2, 4, 6, 8];
     const mapFrameX = (tick: number) => frame.originX + tick * frame.xScale;
-    const mapFrameY = (tick: number) => frame.bottom - (tick / frame.yMax) * (frame.bottom - frame.top);
+    const mapFrameY = (tick: number) => frame.bottom - tick * frame.yScale;
 
     return (
       <g aria-hidden="true" pointerEvents="none">
@@ -1286,7 +1220,7 @@ function TemplateMarks({
           />
         ) : null}
         <text x={arraySummaryX} y={arrayAreaLayout.summaryY} textAnchor="middle" fill={vizTheme.labelText} className="text-xs font-black">
-          {state.columns} x {state.rows} = {state.area}
+          {state.rows} x {state.columns} = {state.area}
         </text>
       </g>
     );
@@ -1365,15 +1299,19 @@ function TemplateMarks({
     const clockOpacity = mode === 0 ? 1 : 0.34;
     const moneyOpacity = mode === 1 ? 1 : 0.28;
     const dataOpacity = mode === 2 ? 1 : 0.34;
-    const coinCount = clamp(Math.round(state.moneyTotal / 10), 1, 12);
+    // Coins are drawn so that their values add up to the printed total.
+    const coins = [
+      ...Array.from({ length: state.tensCoins }, () => 10),
+      ...Array.from({ length: state.onesCoins }, () => 1)
+    ];
     return (
       <g data-viz-active-mode={mode}>
         <g data-viz-model="clock" opacity={clockOpacity}>
-          <circle data-viz-mark data-viz-name="clock" data-viz-active-mode={mode} data-viz-hour={state.hour} data-viz-minute={state.minute} data-viz-minute-step={state.minuteStep} cx="154" cy="142" r="62" fill={soft} stroke={mode === 0 ? accent : vizTheme.neutralStroke} strokeWidth={mode === 0 ? 7 : 5} />
+          <circle data-viz-mark data-viz-name="clock" data-viz-active-mode={mode} data-viz-hour={state.hour} data-viz-minute={state.minute} data-viz-minute-step={state.minuteStep} cx="154" cy={clockCenterY} r="62" fill={soft} stroke={mode === 0 ? accent : vizTheme.neutralStroke} strokeWidth={mode === 0 ? 7 : 5} />
           {Array.from({ length: 12 }, (_, index) => {
             const angle = (index / 12) * Math.PI * 2 - Math.PI / 2;
-            const outer = { x: 154 + Math.cos(angle) * 54, y: 142 + Math.sin(angle) * 54 };
-            const inner = { x: 154 + Math.cos(angle) * 48, y: 142 + Math.sin(angle) * 48 };
+            const outer = { x: 154 + Math.cos(angle) * 54, y: clockCenterY + Math.sin(angle) * 54 };
+            const inner = { x: 154 + Math.cos(angle) * 48, y: clockCenterY + Math.sin(angle) * 48 };
             return <line key={index} data-viz-mark data-viz-name="clock tick" x1={inner.x} x2={outer.x} y1={inner.y} y2={outer.y} stroke={vizTheme.neutralStroke} strokeWidth="2" />;
           })}
           <line
@@ -1386,7 +1324,7 @@ function TemplateMarks({
             data-viz-hand-length="38"
             x1="154"
             x2={state.hourEnd.x}
-            y1="142"
+            y1={clockCenterY}
             y2={state.hourEnd.y}
             stroke={accent}
             strokeWidth="8"
@@ -1401,13 +1339,13 @@ function TemplateMarks({
             data-viz-hand-length="52"
             x1="154"
             x2={state.minuteEnd.x}
-            y1="142"
+            y1={clockCenterY}
             y2={state.minuteEnd.y}
             stroke={gold}
             strokeWidth="7"
             strokeLinecap="round"
           />
-          <circle data-viz-mark data-viz-name="clock center" cx="154" cy="142" r="7" fill={vizTheme.pointStroke} />
+          <circle data-viz-mark data-viz-name="clock center" cx="154" cy={clockCenterY} r="7" fill={vizTheme.pointStroke} />
         </g>
         <g data-viz-model="money" opacity={moneyOpacity}>
           <rect
@@ -1423,22 +1361,29 @@ function TemplateMarks({
             stroke={mode === 1 ? gold : vizTheme.neutralStroke}
             strokeWidth={mode === 1 ? 5 : 3}
           />
-          {Array.from({ length: coinCount }, (_, index) => (
-            <circle
-              key={`coin-${index}`}
-              data-viz-mark
-              data-viz-name="money coin"
-              data-viz-active-mode={mode}
-              data-viz-coin-index={index + 1}
-              data-viz-money-total={state.moneyTotal}
-              cx={310 + (index % 6) * 36}
-              cy={clockMoneyDataLayout.coinStartY + Math.floor(index / 6) * clockMoneyDataLayout.coinRowGap}
-              r={clockMoneyDataLayout.coinRadius}
-              fill={gold}
-              stroke={vizTheme.pointStroke}
-              strokeWidth="3"
-            />
-          ))}
+          {coins.map((coinValue, index) => {
+            const cx = clockMoneyDataLayout.coinStartX + (index % clockMoneyDataLayout.coinColumns) * clockMoneyDataLayout.coinColumnGap;
+            const cy = clockMoneyDataLayout.coinStartY + Math.floor(index / clockMoneyDataLayout.coinColumns) * clockMoneyDataLayout.coinRowGap;
+            return (
+              <g key={`coin-${index}`} data-viz-overlap-ok>
+                <circle
+                  data-viz-mark
+                  data-viz-name="money coin"
+                  data-viz-active-mode={mode}
+                  data-viz-coin-index={index + 1}
+                  data-viz-coin-value={coinValue}
+                  data-viz-money-total={state.moneyTotal}
+                  cx={cx}
+                  cy={cy}
+                  r={clockMoneyDataLayout.coinRadius}
+                  fill={coinValue === 10 ? gold : "#fef3c7"}
+                  stroke={gold}
+                  strokeWidth="2"
+                />
+                <text x={cx} y={cy + 3} textAnchor="middle" fill="#0f172a" className="text-[9px] font-black">{coinValue}</text>
+              </g>
+            );
+          })}
           <text
             data-viz-mark
             data-viz-name="money value label"
@@ -1448,29 +1393,38 @@ function TemplateMarks({
             fill={vizTheme.labelText}
             className="text-xs font-black"
           >
-            value = {state.moneyTotal}
+            {clockMoneyHourlyRate} per hour: value = {state.moneyTotal}
           </text>
         </g>
         <g data-viz-model="data" opacity={dataOpacity}>
-          {bars(value, comparison).map((bar, index) => (
-            <rect
-              key={index}
-              data-viz-mark
-              data-viz-name="data bar"
-              data-viz-active-mode={mode}
-              data-viz-index={index + 1}
-              data-viz-value={index % 2 === 0 ? value : comparison}
-              data-viz-height={bar}
-              x={302 + index * 42}
-              y={clockMoneyDataLayout.dataBaselineY - bar}
-              width="28"
-              height={bar}
-              rx="9"
-              fill={index % 2 ? secondary : accent}
-              stroke={mode === 2 ? vizTheme.pointStroke : undefined}
-              strokeWidth={mode === 2 ? 2 : undefined}
-            />
-          ))}
+          {[
+            { label: "hours", value: state.hour },
+            { label: "5-min steps", value: state.minuteStep }
+          ].map((datum, index) => {
+            const barHeight = datum.value * clockMoneyDataLayout.dataUnitHeight;
+            const barX = 326 + index * 116;
+            return (
+              <g key={datum.label}>
+                <rect
+                  data-viz-mark
+                  data-viz-name="data bar"
+                  data-viz-active-mode={mode}
+                  data-viz-index={index + 1}
+                  data-viz-value={datum.value}
+                  data-viz-height={barHeight}
+                  x={barX}
+                  y={clockMoneyDataLayout.dataBaselineY - barHeight}
+                  width="52"
+                  height={barHeight}
+                  fill={index % 2 ? secondary : accent}
+                  stroke={mode === 2 ? vizTheme.pointStroke : undefined}
+                  strokeWidth={mode === 2 ? 2 : undefined}
+                />
+                <text x={barX + 26} y={clockMoneyDataLayout.dataBaselineY - barHeight - 6} textAnchor="middle" fill={vizTheme.labelText} className="text-xs font-black">{datum.value}</text>
+                <text x={barX + 26} y={clockMoneyDataLayout.dataBaselineY + 16} textAnchor="middle" fill={vizTheme.tickText} className="text-[10px] font-bold">{datum.label}</text>
+              </g>
+            );
+          })}
         </g>
         <text x="82" y="286" fill={vizTheme.labelText} className="text-xs font-black">
           {state.hour}:{String(state.minute).padStart(2, "0")} | value = {state.moneyTotal}
@@ -1483,42 +1437,42 @@ function TemplateMarks({
     const state = measurementState(value, comparison);
     const modeGuide = mode === 1
       ? {
-          end: 92 + state.objectBWidth,
+          end: measurementOriginX + state.objectBWidth,
           label: `B = ${state.objectBUnits} cm`,
-          start: 92,
-          y: 122
+          start: measurementOriginX,
+          y: 126
         }
       : mode === 2
         ? {
-            end: 92 + Math.max(state.objectAWidth, state.objectBWidth),
+            end: measurementOriginX + Math.max(state.objectAWidth, state.objectBWidth),
             label: `diff = ${state.difference} cm`,
-            start: 92 + Math.min(state.objectAWidth, state.objectBWidth),
+            start: measurementOriginX + Math.min(state.objectAWidth, state.objectBWidth),
             y: 196
           }
         : {
-            end: 92 + state.objectAWidth,
+            end: measurementOriginX + state.objectAWidth,
             label: `A = ${state.objectAUnits} cm`,
-            start: 92,
+            start: measurementOriginX,
             y: 184
           };
     return (
       <g data-viz-active-mode={mode}>
-        <rect data-viz-mark data-viz-name="ruler" data-viz-unit-scale={state.unitScale} data-viz-origin-x="96" data-viz-min-cm="0" data-viz-max-cm="11" x="74" y="220" width="492" height="44" rx="14" fill={soft} stroke={vizTheme.neutralStroke} strokeWidth="4" />
+        <rect data-viz-mark data-viz-name="ruler" data-viz-unit-scale={state.unitScale} data-viz-origin-x={measurementOriginX} data-viz-min-cm="0" data-viz-max-cm="11" x="74" y="220" width="492" height="44" rx="14" fill={soft} stroke={vizTheme.neutralStroke} strokeWidth="4" />
         <g data-viz-overlap-ok>
         {Array.from({ length: 12 }, (_, index) => (
           <g key={index}>
-            <line data-viz-mark data-viz-name="ruler tick" data-viz-tick-index={index + 1} data-viz-cm-value={index} data-viz-origin-x="96" data-viz-unit-scale={state.unitScale} x1={96 + index * 38} x2={96 + index * 38} y1="220" y2={index % 2 ? 240 : 249} stroke={vizTheme.neutralStroke} strokeWidth="2.5" opacity="0.75" />
-            <text data-viz-mark data-viz-name="ruler unit label" data-viz-cm-value={index} x={96 + index * 38} y="259" textAnchor="middle" fill={vizTheme.tickText} className="text-[9px] font-black">{index} cm</text>
+            <line data-viz-mark data-viz-name="ruler tick" data-viz-tick-index={index + 1} data-viz-cm-value={index} data-viz-origin-x={measurementOriginX} data-viz-unit-scale={state.unitScale} x1={measurementOriginX + index * state.unitScale} x2={measurementOriginX + index * state.unitScale} y1="220" y2={index % 2 ? 240 : 249} stroke={vizTheme.neutralStroke} strokeWidth="2.5" opacity="0.75" />
+            <text data-viz-mark data-viz-name="ruler unit label" data-viz-cm-value={index} x={measurementOriginX + index * state.unitScale} y="259" textAnchor="middle" fill={vizTheme.tickText} className="text-[9px] font-black">{index} cm</text>
           </g>
         ))}
         </g>
-        <rect data-viz-mark data-viz-name="measure object a" data-viz-active-mode={mode} data-viz-units={state.objectAUnits} data-viz-unit-scale={state.unitScale} data-viz-width={state.objectAWidth} data-viz-zero-object-a={String(state.zeroObjectA)} data-viz-zero-object-b={String(state.zeroObjectB)} x="92" y="132" width={state.objectAWidth} height="42" rx={state.zeroObjectA ? 0 : 13} fill={accent} opacity={mode === 1 ? "0.42" : "0.86"} stroke={mode === 0 ? gold : undefined} strokeWidth={mode === 0 ? 4 : undefined} />
+        <rect data-viz-mark data-viz-name="measure object a" data-viz-active-mode={mode} data-viz-units={state.objectAUnits} data-viz-unit-scale={state.unitScale} data-viz-width={state.objectAWidth} data-viz-zero-object-a={String(state.zeroObjectA)} data-viz-zero-object-b={String(state.zeroObjectB)} x={measurementOriginX} y="132" width={state.objectAWidth} height="42" rx={state.zeroObjectA ? 0 : 13} fill={accent} opacity={mode === 1 ? "0.42" : "0.86"} stroke={mode === 0 ? gold : undefined} strokeWidth={mode === 0 ? 4 : undefined} />
         {state.zeroObjectA ? (
-          <line data-viz-mark data-viz-name="measure object a zero marker" data-viz-units="0" data-viz-zero-object-a="true" x1="92" x2="92" y1="126" y2="180" stroke={accent} strokeWidth="5" strokeLinecap="round" />
+          <line data-viz-mark data-viz-name="measure object a zero marker" data-viz-units="0" data-viz-zero-object-a="true" x1={measurementOriginX} x2={measurementOriginX} y1="126" y2="180" stroke={accent} strokeWidth="5" strokeLinecap="round" />
         ) : null}
-        <rect data-viz-mark data-viz-name="measure object b" data-viz-active-mode={mode} data-viz-units={state.objectBUnits} data-viz-unit-scale={state.unitScale} data-viz-width={state.objectBWidth} data-viz-zero-object-a={String(state.zeroObjectA)} data-viz-zero-object-b={String(state.zeroObjectB)} x="92" y="76" width={state.objectBWidth} height="34" rx={state.zeroObjectB ? 0 : 11} fill={secondary} opacity={mode === 0 ? "0.42" : "0.78"} stroke={mode === 1 ? gold : undefined} strokeWidth={mode === 1 ? 4 : undefined} />
+        <rect data-viz-mark data-viz-name="measure object b" data-viz-active-mode={mode} data-viz-units={state.objectBUnits} data-viz-unit-scale={state.unitScale} data-viz-width={state.objectBWidth} data-viz-zero-object-a={String(state.zeroObjectA)} data-viz-zero-object-b={String(state.zeroObjectB)} x={measurementOriginX} y="95" width={state.objectBWidth} height="26" rx={state.zeroObjectB ? 0 : 11} fill={secondary} opacity={mode === 0 ? "0.42" : "0.78"} stroke={mode === 1 ? gold : undefined} strokeWidth={mode === 1 ? 4 : undefined} />
         {state.zeroObjectB ? (
-          <line data-viz-mark data-viz-name="measure object b zero marker" data-viz-units="0" data-viz-zero-object-b="true" x1="92" x2="92" y1="70" y2="116" stroke={secondary} strokeWidth="5" strokeLinecap="round" />
+          <line data-viz-mark data-viz-name="measure object b zero marker" data-viz-units="0" data-viz-zero-object-b="true" x1={measurementOriginX} x2={measurementOriginX} y1="94" y2="124" stroke={secondary} strokeWidth="5" strokeLinecap="round" />
         ) : null}
         <line
           data-viz-mark
@@ -1749,9 +1703,9 @@ function TemplateMarks({
         ) : null}
         <text data-viz-mark data-viz-name="leg a square area label" x="326" y="132" fill={vizTheme.labelText} className="text-[10px] font-black" opacity={mode === 0 ? 1 : 0.78}>a={state.legA}; a²={state.legASquared}</text>
         <text data-viz-mark data-viz-name="leg b square area label" x="326" y="164" fill={vizTheme.labelText} className="text-[10px] font-black" opacity={mode === 0 ? 1 : 0.78}>b={state.legB}; b²={state.legBSquared}</text>
-        <text data-viz-mark data-viz-name="hypotenuse square area label" x="326" y="196" fill={vizTheme.labelText} className="text-[10px] font-black" opacity={mode === 0 ? 1 : 0.78}>c={formatNumber(state.hypotenuse, 2)}; c²={state.hypotenuseSquared}</text>
+        <text data-viz-mark data-viz-name="hypotenuse square area label" x="326" y="196" fill={vizTheme.labelText} className="text-[10px] font-black" opacity={mode === 0 ? 1 : 0.78}>c={state.hypotenuseLabel}; c²={state.hypotenuseSquared}</text>
         <text x="82" y={rightTriangleLayout.summaryY} fill={vizTheme.labelText} className="text-xs font-black">
-          {state.legASquared} + {state.legBSquared} = {state.hypotenuseSquared}; c = {formatNumber(state.hypotenuse, 2)}
+          {state.legASquared} + {state.legBSquared} = {state.hypotenuseSquared}; {mode === 1 ? "so the angle between a and b is 90°" : `c = ${state.hypotenuseLabel}`}
         </text>
       </>
     );
@@ -2231,7 +2185,7 @@ function TemplateMarks({
         <text x="526" y={origin.y - 10} textAnchor="middle" fill={vizTheme.textMuted} className="text-xs font-bold">Re</text>
         <text x={origin.x + 14} y="82" fill={vizTheme.textMuted} className="text-xs font-bold">Im</text>
         <text x={activePoint.x + 16} y={activePoint.y - 12} fill={vizTheme.text} className="text-xs font-black">{activeLabel}</text>
-        <text x="88" y="286" fill={vizTheme.mode === "day" ? "#a16207" : "#fef9c3"} className="text-xs font-bold">|z| = {formatNumber(Math.hypot(real, imaginary), 2)}</text>
+        <text x="88" y="286" fill={vizTheme.mode === "day" ? "#a16207" : "#fef9c3"} className="text-xs font-bold">|z| {relationAndNumber(Math.hypot(real, imaginary))}</text>
       </>
     );
   }
@@ -2349,11 +2303,11 @@ function TemplateMarks({
         <line data-viz-mark data-viz-name="trial baseline" x1="84" x2="304" y1="270" y2="270" stroke={vizTheme.axisStrong} strokeWidth="4" strokeLinecap="round" />
         <circle data-viz-mark data-viz-name="sample space" data-viz-success={state.success} data-viz-failure={state.failure} data-viz-trials={state.trials} data-viz-center-x={center.x} data-viz-center-y={center.y} data-viz-radius={radius} cx={center.x} cy={center.y} r={radius} fill={soft} stroke={mode === 2 ? gold : accent} strokeWidth={mode === 2 ? 8 : 6} />
         {probabilitySliceIsFull ? (
-          <circle data-viz-mark data-viz-name="probability slice" data-viz-probability={formatNumber(state.probability, 3)} data-viz-probability-defined={String(state.probabilityDefined)} data-viz-full-circle="true" data-viz-large-arc="1" data-viz-start-angle-degrees={formatNumber(startAngleDegrees, 6)} data-viz-end-angle-degrees={formatNumber(endAngleDegrees, 6)} data-viz-center-x={center.x} data-viz-center-y={center.y} data-viz-radius={radius} cx={center.x} cy={center.y} r={radius} fill={secondary} opacity="0.72" />
+          <circle data-viz-mark data-viz-name="probability slice" data-viz-probability={formatNumber(state.probability, 3)} data-viz-probability-defined={String(state.probabilityDefined)} data-viz-full-circle="true" data-viz-large-arc="1" data-viz-start-angle-degrees={formatNumber(startAngleDegrees, 6)} data-viz-end-angle-degrees={formatNumber(endAngleDegrees, 6)} data-viz-center-x={center.x} data-viz-center-y={center.y} data-viz-radius={radius} cx={center.x} cy={center.y} r={radius} fill={accent} opacity="0.72" />
         ) : state.probability <= 0 ? (
-          <circle data-viz-mark data-viz-name="probability slice" data-viz-probability={formatNumber(state.probability, 3)} data-viz-probability-defined={String(state.probabilityDefined)} data-viz-full-circle="false" data-viz-large-arc="0" data-viz-zero-marker="true" data-viz-start-angle-degrees={formatNumber(startAngleDegrees, 6)} data-viz-end-angle-degrees={formatNumber(endAngleDegrees, 6)} data-viz-start-x={formatNumber(start.x, 6)} data-viz-start-y={formatNumber(start.y, 6)} data-viz-end-x={formatNumber(end.x, 6)} data-viz-end-y={formatNumber(end.y, 6)} data-viz-center-x={center.x} data-viz-center-y={center.y} data-viz-radius={radius} cx={start.x} cy={start.y} r="4" fill={secondary} opacity={state.probabilityDefined ? "0.52" : "0.3"} />
+          <circle data-viz-mark data-viz-name="probability slice" data-viz-probability={formatNumber(state.probability, 3)} data-viz-probability-defined={String(state.probabilityDefined)} data-viz-full-circle="false" data-viz-large-arc="0" data-viz-zero-marker="true" data-viz-start-angle-degrees={formatNumber(startAngleDegrees, 6)} data-viz-end-angle-degrees={formatNumber(endAngleDegrees, 6)} data-viz-start-x={formatNumber(start.x, 6)} data-viz-start-y={formatNumber(start.y, 6)} data-viz-end-x={formatNumber(end.x, 6)} data-viz-end-y={formatNumber(end.y, 6)} data-viz-center-x={center.x} data-viz-center-y={center.y} data-viz-radius={radius} cx={start.x} cy={start.y} r="4" fill={accent} opacity={state.probabilityDefined ? "0.52" : "0.3"} />
         ) : (
-          <path data-viz-mark data-viz-name="probability slice" data-viz-probability={formatNumber(state.probability, 3)} data-viz-probability-defined={String(state.probabilityDefined)} data-viz-full-circle="false" data-viz-large-arc={largeArc} data-viz-start-angle-degrees={formatNumber(startAngleDegrees, 6)} data-viz-end-angle-degrees={formatNumber(endAngleDegrees, 6)} data-viz-start-x={formatNumber(start.x, 6)} data-viz-start-y={formatNumber(start.y, 6)} data-viz-end-x={formatNumber(end.x, 6)} data-viz-end-y={formatNumber(end.y, 6)} data-viz-center-x={center.x} data-viz-center-y={center.y} data-viz-radius={radius} d={`M ${center.x} ${center.y} L ${start.x} ${start.y} A ${radius} ${radius} 0 ${largeArc} 1 ${end.x} ${end.y} Z`} fill={secondary} opacity="0.72" />
+          <path data-viz-mark data-viz-name="probability slice" data-viz-probability={formatNumber(state.probability, 3)} data-viz-probability-defined={String(state.probabilityDefined)} data-viz-full-circle="false" data-viz-large-arc={largeArc} data-viz-start-angle-degrees={formatNumber(startAngleDegrees, 6)} data-viz-end-angle-degrees={formatNumber(endAngleDegrees, 6)} data-viz-start-x={formatNumber(start.x, 6)} data-viz-start-y={formatNumber(start.y, 6)} data-viz-end-x={formatNumber(end.x, 6)} data-viz-end-y={formatNumber(end.y, 6)} data-viz-center-x={center.x} data-viz-center-y={center.y} data-viz-radius={radius} d={`M ${center.x} ${center.y} L ${start.x} ${start.y} A ${radius} ${radius} 0 ${largeArc} 1 ${end.x} ${end.y} Z`} fill={accent} opacity="0.72" />
         )}
         <text x="82" y="292" fill={vizTheme.labelText} className="text-xs font-black">
           {probabilityLabel}
@@ -2458,19 +2412,16 @@ function TemplateMarks({
     const xForValue = (xValue: number) => frame.left + (xValue / 10) * (frame.right - frame.left);
     const spreadLeft = xForValue(clamp(state.mean - state.spread, frame.xMin, frame.xMax));
     const spreadRight = xForValue(clamp(state.mean + state.spread, frame.xMin, frame.xMax));
-    const relativeDensity = (xValue: number) => {
-      const z = (xValue - state.mean) / state.spread;
-      return Math.exp(-(z ** 2) / 2);
-    };
-    const rawMeanX = xForValue(state.mean);
-    const meanX = clamp(rawMeanX, frame.left + 14, frame.right - 14);
+    const relativeDensity = (xValue: number) => relativeNormalDensity(xValue, state.mean, state.spread);
+    const heightForDensity = (density: number) => (density / frame.yMax) * (frame.bottom - frame.top);
+    const meanX = xForValue(state.mean);
     const summarySamples = Array.from({ length: 6 }, (_, index) => {
       const xValue = ((index + 1) / 7) * 10;
       const density = relativeDensity(xValue);
       return {
         centerX: xForValue(xValue),
         density,
-        height: clamp(8 + density * 142, 8, 150),
+        height: heightForDensity(density),
         x: xForValue(xValue) - 18,
         xValue
       };
@@ -2484,20 +2435,19 @@ function TemplateMarks({
           data-viz-mean={formatNumber(state.mean, 1)}
           data-viz-spread={formatNumber(state.spread, 2)}
           x={spreadLeft}
-          y="92"
-          width={Math.max(4, spreadRight - spreadLeft)}
-          height={frame.bottom - 92}
-          rx="14"
+          y={frame.top}
+          width={spreadRight - spreadLeft}
+          height={frame.bottom - frame.top}
           fill={secondary}
           opacity={mode === 1 ? "0.26" : "0.08"}
         />
         <path data-viz-mark data-viz-name="distribution curve" data-viz-active-mode={mode} data-viz-mean={formatNumber(state.mean, 1)} data-viz-spread={formatNumber(state.spread, 2)} data-viz-density-model="relative-normal" d={polylinePath(Array.from({ length: 80 }, (_, index) => {
           const xValue = (index / 79) * 10;
           const x = xForValue(xValue);
-          const y = 264 - relativeDensity(xValue) * 154;
+          const y = frame.bottom - heightForDensity(relativeDensity(xValue));
           return { x, y };
         }))} fill="none" stroke={accent} strokeWidth={mode === 2 ? "9" : "7"} strokeLinecap="round" opacity={mode === 1 ? "0.52" : "1"} />
-        <line data-viz-mark data-viz-name="mean marker" data-viz-active-mode={mode} data-viz-mean={formatNumber(state.mean, 1)} data-viz-x={formatNumber(meanX, 1)} data-viz-raw-x={formatNumber(rawMeanX, 1)} data-viz-spread={formatNumber(state.spread, 2)} x1={meanX} x2={meanX} y1="90" y2={frame.bottom} stroke={gold} strokeWidth={mode === 0 ? "8" : "5"} strokeLinecap="round" />
+        <line data-viz-mark data-viz-name="mean marker" data-viz-active-mode={mode} data-viz-mean={formatNumber(state.mean, 1)} data-viz-x={formatNumber(meanX, 1)} data-viz-spread={formatNumber(state.spread, 2)} x1={meanX} x2={meanX} y1={frame.top} y2={frame.bottom} stroke={gold} strokeWidth={mode === 0 ? "8" : "5"} strokeLinecap="round" />
         {summarySamples.map((sample, index) => (
           <rect
             key={index}
@@ -2511,10 +2461,9 @@ function TemplateMarks({
             data-viz-density={formatNumber(sample.density, 6)}
             data-viz-height={formatNumber(sample.height, 6)}
             x={sample.x}
-            y={292 - sample.height}
+            y={frame.bottom - sample.height}
             width="36"
             height={sample.height}
-            rx="10"
             fill={index % 2 ? secondary : gold}
             opacity={mode === 2 ? "0.86" : "0.46"}
           />
@@ -2528,10 +2477,11 @@ function TemplateMarks({
 
   if (templateId === "calculus-rate-area") {
     const frame = calculusFrame;
-    const state = calculusState(value, comparison);
+    const state = calculusModel(value, comparison);
     const formula = `f(x) = ${formatNumber(state.a / 2, 2)}x^2 + 0.35`;
     const mapX = (x: number) => frame.originX + x * frame.xScale;
-    const mapY = (y: number) => clamp(frame.bottom - y * frame.yScale, 74, frame.bottom);
+    const mapY = (y: number) => frame.bottom - y * frame.yScale;
+    const calculusPlotClipId = `${surfaceId}-configured-calculus-plot-clip`;
     const curvePoints = Array.from({ length: 88 }, (_, index) => {
       const x = -4 + (index / 87) * 8;
       return { x: mapX(x), y: mapY(state.f(x)) };
@@ -2553,10 +2503,15 @@ function TemplateMarks({
 
     return (
       <>
+        <defs>
+          <clipPath id={calculusPlotClipId}>
+            <rect x={frame.left} y={frame.top} width={frame.right - frame.left} height={frame.bottom - frame.top} />
+          </clipPath>
+        </defs>
         {Array.from({ length: stripCount }, (_, index) => {
           const stripX = areaLeft + index * stripWidth;
           const midX = stripX + stripWidth / 2;
-          const stripHeight = Math.max(4, frame.bottom - mapY(state.f(midX)));
+          const stripHeight = state.f(midX) * frame.yScale;
           return (
             <rect
               key={index}
@@ -2572,7 +2527,6 @@ function TemplateMarks({
               y={frame.bottom - stripHeight}
               width={Math.max(2, stripWidth * frame.xScale - 1)}
               height={stripHeight}
-              rx="6"
               fill={secondary}
               opacity={mode === 2 ? 0.5 : 0.22}
             />
@@ -2587,6 +2541,7 @@ function TemplateMarks({
           data-viz-x-max={frame.xMax}
           data-viz-x-scale={formatNumber(frame.xScale, 6)}
           data-viz-y-scale={formatNumber(frame.yScale, 6)}
+          clipPath={`url(#${calculusPlotClipId})`}
           d={polylinePath(curvePoints)}
           fill="none"
           stroke={accent}
@@ -2601,6 +2556,7 @@ function TemplateMarks({
           data-viz-x0={formatNumber(x0, 6)}
           data-viz-y0={formatNumber(y0, 6)}
           data-viz-slope={formatNumber(activeSlope, 2)}
+          clipPath={`url(#${calculusPlotClipId})`}
           x1={mapX(activeStart.x)}
           x2={mapX(activeEnd.x)}
           y1={mapY(activeStart.y)}
@@ -2619,9 +2575,10 @@ function TemplateMarks({
     // draw the two solids and the 1/3 volume relationship, not vectors/conics.
     const radiusUnits = clamp(Math.round(value), 1, 9);
     const heightUnits = clamp(Math.round(comparison), 1, 9);
-    const radiusX = 18 + radiusUnits * 7;
-    const radiusY = Math.max(7, radiusX * 0.3);
-    const bodyHeight = 26 + heightUnits * 13;
+    // Radius and height share one scale, so equal lengths are drawn equal.
+    const radiusX = radiusUnits * solidUnitScale;
+    const radiusY = radiusX * 0.3;
+    const bodyHeight = heightUnits * solidUnitScale;
     const baseY = 252;
     const cylinderCenterX = 208;
     const coneCenterX = 452;
@@ -2687,7 +2644,7 @@ function TemplateMarks({
           cone r = {radiusUnits}, h = {heightUnits}
         </text>
         <text x="82" y={panel.y + panel.height + 18} fill={vizTheme.labelText} className="text-xs font-black">
-          V_cylinder = {formatNumber(cylinderVolume, 1)}; V_cone = V_cylinder / 3 = {formatNumber(coneVolume, 1)}
+          V_cylinder = {radiusUnits * radiusUnits * heightUnits}π {relationAndNumber(cylinderVolume, 1)}; V_cone = V_cylinder / 3 {relationAndNumber(coneVolume, 1)}
         </text>
       </g>
     );
@@ -2711,7 +2668,7 @@ function TemplateMarks({
             data-viz-x-component={formatNumber(vector.componentX, 0)}
             data-viz-y-component={formatNumber(vector.componentY, 0)}
             data-viz-magnitude={formatNumber(vector.magnitude, 2)}
-            data-viz-angle-degrees={formatNumber(vector.angleDegrees, 6)}
+            data-viz-angle-degrees={vector.angleDegrees === null ? "undefined" : formatNumber(vector.angleDegrees, 6)}
             data-viz-scale={formatNumber(vector.scale, 6)}
             x1={vector.origin.x}
             x2={vector.end.x}
@@ -2722,9 +2679,9 @@ function TemplateMarks({
             strokeLinecap="round"
           />
           <circle data-viz-mark data-viz-name="vector origin" data-viz-x-component="0" data-viz-y-component="0" data-viz-scale={formatNumber(vector.scale, 6)} cx={vector.origin.x} cy={vector.origin.y} r="10" fill={gold} stroke={vizTheme.pointStroke} strokeWidth="3" />
-          <circle data-viz-mark data-viz-name="vector endpoint" data-viz-end-x-component={formatNumber(vector.componentX, 0)} data-viz-end-y-component={formatNumber(vector.componentY, 0)} data-viz-magnitude={formatNumber(vector.magnitude, 6)} data-viz-angle-degrees={formatNumber(vector.angleDegrees, 6)} data-viz-scale={formatNumber(vector.scale, 6)} cx={vector.end.x} cy={vector.end.y} r="13" fill={accent} stroke={vizTheme.pointStroke} strokeWidth="4" />
+          <circle data-viz-mark data-viz-name="vector endpoint" data-viz-end-x-component={formatNumber(vector.componentX, 0)} data-viz-end-y-component={formatNumber(vector.componentY, 0)} data-viz-magnitude={formatNumber(vector.magnitude, 6)} data-viz-angle-degrees={vector.angleDegrees === null ? "undefined" : formatNumber(vector.angleDegrees, 6)} data-viz-scale={formatNumber(vector.scale, 6)} cx={vector.end.x} cy={vector.end.y} r="13" fill={accent} stroke={vizTheme.pointStroke} strokeWidth="4" />
           <text x="84" y="292" fill={vizTheme.labelText} className="text-xs font-black">
-            v = ({formatNumber(vector.componentX, 0)}, {formatNumber(vector.componentY, 0)}), |v| = {formatNumber(vector.magnitude, 2)}
+            v = ({formatNumber(vector.componentX, 0)}, {formatNumber(vector.componentY, 0)}), |v| = {vector.magnitudeLabel}
           </text>
         </>
       );
@@ -2764,7 +2721,7 @@ function TemplateMarks({
           ))}
           <circle data-viz-mark data-viz-name="ellipse center" data-viz-center-x={conic.center.x} data-viz-center-y={conic.center.y} cx={conic.center.x} cy={conic.center.y} r="8" fill={secondary} stroke={vizTheme.pointStroke} strokeWidth="3" />
           <text x="82" y="292" fill={vizTheme.labelText} className="text-xs font-black">
-            {ellipseFormula}, c = {formatNumber(conic.focalDistance, 1)}
+            {ellipseFormula}, c {relationAndNumber(conic.focalDistance, 1)}
           </text>
         </>
       );
@@ -2875,7 +2832,7 @@ function ConfiguredVisualizationLabSurface({
         ? text(lab.category)
         : t({ en: "Interactive model", zh: "互動模型", zhHans: "互动模型" });
   const titleBadgeWidth = estimateBadgeWidth(titleBadgeLabel);
-  const controlCopy = useMemo(() => {
+  const templateControlCopy = useMemo(() => {
     if (templateId === "equation-balance") {
       const state = equationBalanceState(value, comparison);
       return {
@@ -2929,9 +2886,9 @@ function ConfiguredVisualizationLabSurface({
         valueLabel: t({ en: "Columns", zh: "列數", zhHans: "列数" }),
         comparisonLabel: t({ en: "Rows", zh: "行數", zhHans: "行数" }),
         comparisonNote: t({
-          en: `Array area: ${state.columns} columns x ${state.rows} rows = ${state.area} square units.`,
-          zh: `陣列面積：${state.columns} 列 x ${state.rows} 行 = ${state.area} 平方單位。`,
-          zhHans: `阵列面积：${state.columns} 列 x ${state.rows} 行 = ${state.area} 平方单位。`
+          en: `Array area: ${state.rows} rows x ${state.columns} columns = ${state.area} square units.`,
+          zh: `陣列面積：${state.rows} 行 x ${state.columns} 列 = ${state.area} 平方單位。`,
+          zhHans: `阵列面积：${state.rows} 行 x ${state.columns} 列 = ${state.area} 平方单位。`
         })
       };
     }
@@ -2984,9 +2941,9 @@ function ConfiguredVisualizationLabSurface({
         valueLabel: t({ en: "Hour", zh: "小時", zhHans: "小时" }),
         comparisonLabel: t({ en: "Minute step", zh: "分鐘刻度", zhHans: "分钟刻度" }),
         comparisonNote: t({
-          en: `Clock reads ${state.hour}:${String(state.minute).padStart(2, "0")}; money/data value = ${state.moneyTotal}.`,
-          zh: `時鐘讀數 ${state.hour}:${String(state.minute).padStart(2, "0")}；金錢/數據值 = ${state.moneyTotal}。`,
-          zhHans: `时钟读数 ${state.hour}:${String(state.minute).padStart(2, "0")}；金钱/数据值 = ${state.moneyTotal}。`
+          en: `Clock reads ${state.hour}:${String(state.minute).padStart(2, "0")}; at ${clockMoneyHourlyRate} per hour, value = ${state.moneyTotal}.`,
+          zh: `時鐘讀數 ${state.hour}:${String(state.minute).padStart(2, "0")}；每小時 ${clockMoneyHourlyRate}，金額 = ${state.moneyTotal}。`,
+          zhHans: `时钟读数 ${state.hour}:${String(state.minute).padStart(2, "0")}；每小时 ${clockMoneyHourlyRate}，金额 = ${state.moneyTotal}。`
         })
       };
     }
@@ -3032,17 +2989,17 @@ function ConfiguredVisualizationLabSurface({
           : t({ en: "Vertical shift", zh: "垂直平移", zhHans: "垂直平移" }),
         comparisonNote: t({
           en: cappedMode === 0
-            ? `Translation: (x, y) -> (x + ${state.dx}, y + ${state.dy}).`
+            ? `Translation: (x, y) -> (x ${signedFormulaTerm(state.dx)}, y ${signedFormulaTerm(state.dy)}).`
             : cappedMode === 1
               ? `Reflection in x = ${formatNumber(state.reflectionLineX, 1)}: (x, y) -> (${formatNumber(2 * state.reflectionLineX, 1)} - x, y). Points on the mirror line stay put.`
               : `Dilation about the origin, factor ${formatNumber(state.dilationScale, 2)}: (x, y) -> (${formatNumber(state.dilationScale, 2)}x, ${formatNumber(state.dilationScale, 2)}y). The origin stays put.`,
           zh: cappedMode === 0
-            ? `平移：(x, y) -> (x + ${state.dx}, y + ${state.dy})。`
+            ? `平移：(x, y) -> (x ${signedFormulaTerm(state.dx)}, y ${signedFormulaTerm(state.dy)})。`
             : cappedMode === 1
               ? `以 x = ${formatNumber(state.reflectionLineX, 1)} 為軸反射：(x, y) -> (${formatNumber(2 * state.reflectionLineX, 1)} - x, y)。鏡像線上的點不動。`
               : `以原點為中心、比例 ${formatNumber(state.dilationScale, 2)} 的放縮：(x, y) -> (${formatNumber(state.dilationScale, 2)}x, ${formatNumber(state.dilationScale, 2)}y)。原點不動。`,
           zhHans: cappedMode === 0
-            ? `平移：(x, y) -> (x + ${state.dx}, y + ${state.dy})。`
+            ? `平移：(x, y) -> (x ${signedFormulaTerm(state.dx)}, y ${signedFormulaTerm(state.dy)})。`
             : cappedMode === 1
               ? `以 x = ${formatNumber(state.reflectionLineX, 1)} 为轴反射：(x, y) -> (${formatNumber(2 * state.reflectionLineX, 1)} - x, y)。镜像线上的点不动。`
               : `以原点为中心、比例 ${formatNumber(state.dilationScale, 2)} 的缩放：(x, y) -> (${formatNumber(state.dilationScale, 2)}x, ${formatNumber(state.dilationScale, 2)}y)。原点不动。`
@@ -3062,14 +3019,20 @@ function ConfiguredVisualizationLabSurface({
         comparisonLabel: t({ en: "Leg b", zh: "直角邊 b", zhHans: "直角边 b" }),
         comparisonNote: t({
           en: mode === 2
-            ? `Similar right triangles keep the ratio a:b = ${state.legA}:${state.legB}; scale factor = ${formatNumber(state.similarScale, 2)}.`
-            : `Right triangle: a^2 + b^2 = c^2 -> ${state.legASquared} + ${state.legBSquared} = ${state.hypotenuseSquared}, so c = ${formatNumber(state.hypotenuse, 2)}.`,
+            ? `Similar right triangles keep the ratio a:b = ${state.legA}:${state.legB}; scale factor ${relationAndNumber(state.similarScale)}.`
+            : mode === 1
+              ? `Converse: because ${state.legASquared} + ${state.legBSquared} = ${state.hypotenuseSquared}, sides a, b and c = ${state.hypotenuseLabel} must form a right triangle.`
+              : `Right triangle: a^2 + b^2 = c^2 -> ${state.legASquared} + ${state.legBSquared} = ${state.hypotenuseSquared}, so c = ${state.hypotenuseLabel}.`,
           zh: mode === 2
-            ? `相似直角三角形保持比例 a:b = ${state.legA}:${state.legB}；比例因子 = ${formatNumber(state.similarScale, 2)}。`
-            : `直角三角形：a^2 + b^2 = c^2 -> ${state.legASquared} + ${state.legBSquared} = ${state.hypotenuseSquared}，所以 c = ${formatNumber(state.hypotenuse, 2)}。`,
+            ? `相似直角三角形保持比例 a:b = ${state.legA}:${state.legB}；比例因子 ${relationAndNumber(state.similarScale)}。`
+            : mode === 1
+              ? `逆定理：因為 ${state.legASquared} + ${state.legBSquared} = ${state.hypotenuseSquared}，邊長 a、b 和 c = ${state.hypotenuseLabel} 必構成直角三角形。`
+              : `直角三角形：a^2 + b^2 = c^2 -> ${state.legASquared} + ${state.legBSquared} = ${state.hypotenuseSquared}，所以 c = ${state.hypotenuseLabel}。`,
           zhHans: mode === 2
-            ? `相似直角三角形保持比例 a:b = ${state.legA}:${state.legB}；比例因子 = ${formatNumber(state.similarScale, 2)}。`
-            : `直角三角形：a^2 + b^2 = c^2 -> ${state.legASquared} + ${state.legBSquared} = ${state.hypotenuseSquared}，所以 c = ${formatNumber(state.hypotenuse, 2)}。`
+            ? `相似直角三角形保持比例 a:b = ${state.legA}:${state.legB}；比例因子 ${relationAndNumber(state.similarScale)}。`
+            : mode === 1
+              ? `逆定理：因为 ${state.legASquared} + ${state.legBSquared} = ${state.hypotenuseSquared}，边长 a、b 和 c = ${state.hypotenuseLabel} 必构成直角三角形。`
+              : `直角三角形：a^2 + b^2 = c^2 -> ${state.legASquared} + ${state.legBSquared} = ${state.hypotenuseSquared}，所以 c = ${state.hypotenuseLabel}。`
         })
       };
     }
@@ -3138,7 +3101,7 @@ function ConfiguredVisualizationLabSurface({
     }
 
     if (templateId === "calculus-rate-area") {
-      const state = calculusState(value, comparison);
+      const state = calculusModel(value, comparison);
       const slope = state.slope(state.x0);
 
       return {
@@ -3147,7 +3110,7 @@ function ConfiguredVisualizationLabSurface({
           t({ en: "Secant", zh: "割線", zhHans: "割线" }),
           t({ en: "Area", zh: "面積", zhHans: "面积" })
         ],
-        valueLabel: t({ en: "Curvature a", zh: "曲率 a", zhHans: "曲率 a" }),
+        valueLabel: t({ en: "Second derivative a", zh: "二階導數 a", zhHans: "二阶导数 a" }),
         comparisonLabel: t({ en: "Probe x", zh: "探針 x", zhHans: "探针 x" }),
         comparisonNote: t({
           en: `f(x) = ${formatNumber(state.a / 2, 2)}x^2 + 0.35; at x = ${formatNumber(state.x0, 2)}, f'(x) = ${formatNumber(slope, 2)}.`,
@@ -3170,9 +3133,9 @@ function ConfiguredVisualizationLabSurface({
         valueLabel: t({ en: "Radius r", zh: "半徑 r", zhHans: "半径 r" }),
         comparisonLabel: t({ en: "Height h", zh: "高 h", zhHans: "高 h" }),
         comparisonNote: t({
-          en: `V_cylinder = pi x r^2 x h = ${formatNumber(cylinderVolume, 1)}; V_cone = V_cylinder / 3 = ${formatNumber(cylinderVolume / 3, 1)}.`,
-          zh: `圓柱體積 = pi x r^2 x h = ${formatNumber(cylinderVolume, 1)}；圓錐體積 = 圓柱體積 / 3 = ${formatNumber(cylinderVolume / 3, 1)}。`,
-          zhHans: `圆柱体积 = pi x r^2 x h = ${formatNumber(cylinderVolume, 1)}；圆锥体积 = 圆柱体积 / 3 = ${formatNumber(cylinderVolume / 3, 1)}。`
+          en: `V_cylinder = pi x r^2 x h ${relationAndNumber(cylinderVolume, 1)}; V_cone = V_cylinder / 3 ${relationAndNumber(cylinderVolume / 3, 1)}.`,
+          zh: `圓柱體積 = pi x r^2 x h ${relationAndNumber(cylinderVolume, 1)}；圓錐體積 = 圓柱體積 / 3 ${relationAndNumber(cylinderVolume / 3, 1)}。`,
+          zhHans: `圆柱体积 = pi x r^2 x h ${relationAndNumber(cylinderVolume, 1)}；圆锥体积 = 圆柱体积 / 3 ${relationAndNumber(cylinderVolume / 3, 1)}。`
         })
       };
     }
@@ -3184,15 +3147,15 @@ function ConfiguredVisualizationLabSurface({
         return {
           modeLabels: [
             t({ en: "Vector", zh: "向量", zhHans: "向量" }),
-            t({ en: "Conic", zh: "圓錐", zhHans: "圆锥" }),
+            t({ en: "Conic", zh: "圓錐曲線", zhHans: "圆锥曲线" }),
             t({ en: "3D", zh: "立體", zhHans: "立体" })
           ],
           valueLabel: t({ en: "x component", zh: "x 分量", zhHans: "x 分量" }),
           comparisonLabel: t({ en: "y component", zh: "y 分量", zhHans: "y 分量" }),
           comparisonNote: t({
-            en: `v = (${formatNumber(state.vector.componentX, 0)}, ${formatNumber(state.vector.componentY, 0)}), |v| = ${formatNumber(state.vector.magnitude, 2)}, angle = ${formatNumber(state.vector.angleDegrees, 0)} deg.`,
-            zh: `v = (${formatNumber(state.vector.componentX, 0)}, ${formatNumber(state.vector.componentY, 0)})，|v| = ${formatNumber(state.vector.magnitude, 2)}，角度 = ${formatNumber(state.vector.angleDegrees, 0)} 度。`,
-            zhHans: `v = (${formatNumber(state.vector.componentX, 0)}, ${formatNumber(state.vector.componentY, 0)})，|v| = ${formatNumber(state.vector.magnitude, 2)}，角度 = ${formatNumber(state.vector.angleDegrees, 0)} 度。`
+            en: `v = (${formatNumber(state.vector.componentX, 0)}, ${formatNumber(state.vector.componentY, 0)}), |v| = ${state.vector.magnitudeLabel}, ${state.vector.angleDegrees === null ? "direction undefined (zero vector)" : `angle ${relationAndNumber(state.vector.angleDegrees, 0)} deg`}.`,
+            zh: `v = (${formatNumber(state.vector.componentX, 0)}, ${formatNumber(state.vector.componentY, 0)})，|v| = ${state.vector.magnitudeLabel}，${state.vector.angleDegrees === null ? "零向量沒有方向" : `角度 ${relationAndNumber(state.vector.angleDegrees, 0)} 度`}。`,
+            zhHans: `v = (${formatNumber(state.vector.componentX, 0)}, ${formatNumber(state.vector.componentY, 0)})，|v| = ${state.vector.magnitudeLabel}，${state.vector.angleDegrees === null ? "零向量没有方向" : `角度 ${relationAndNumber(state.vector.angleDegrees, 0)} 度`}。`
           })
         };
       }
@@ -3201,15 +3164,15 @@ function ConfiguredVisualizationLabSurface({
         return {
           modeLabels: [
             t({ en: "Vector", zh: "向量", zhHans: "向量" }),
-            t({ en: "Conic", zh: "圓錐", zhHans: "圆锥" }),
+            t({ en: "Conic", zh: "圓錐曲線", zhHans: "圆锥曲线" }),
             t({ en: "3D", zh: "立體", zhHans: "立体" })
           ],
           valueLabel: t({ en: "Semi-major a", zh: "半長軸 a", zhHans: "半长轴 a" }),
           comparisonLabel: t({ en: "Semi-minor b", zh: "半短軸 b", zhHans: "半短轴 b" }),
           comparisonNote: t({
-            en: `Ellipse model: x^2/${formatNumber(state.conic.semiMajor, 0)}^2 + y^2/${formatNumber(state.conic.semiMinor, 0)}^2 = 1; c = ${formatNumber(state.conic.focalDistance, 1)}.`,
-            zh: `橢圓模型：x^2/${formatNumber(state.conic.semiMajor, 0)}^2 + y^2/${formatNumber(state.conic.semiMinor, 0)}^2 = 1；c = ${formatNumber(state.conic.focalDistance, 1)}。`,
-            zhHans: `椭圆模型：x^2/${formatNumber(state.conic.semiMajor, 0)}^2 + y^2/${formatNumber(state.conic.semiMinor, 0)}^2 = 1；c = ${formatNumber(state.conic.focalDistance, 1)}。`
+            en: `Ellipse model: x^2/${formatNumber(state.conic.semiMajor, 0)}^2 + y^2/${formatNumber(state.conic.semiMinor, 0)}^2 = 1; c ${relationAndNumber(state.conic.focalDistance, 1)}.`,
+            zh: `橢圓模型：x^2/${formatNumber(state.conic.semiMajor, 0)}^2 + y^2/${formatNumber(state.conic.semiMinor, 0)}^2 = 1；c ${relationAndNumber(state.conic.focalDistance, 1)}。`,
+            zhHans: `椭圆模型：x^2/${formatNumber(state.conic.semiMajor, 0)}^2 + y^2/${formatNumber(state.conic.semiMinor, 0)}^2 = 1；c ${relationAndNumber(state.conic.focalDistance, 1)}。`
           })
         };
       }
@@ -3221,15 +3184,15 @@ function ConfiguredVisualizationLabSurface({
       return {
         modeLabels: [
           t({ en: "Vector", zh: "向量", zhHans: "向量" }),
-          t({ en: "Conic", zh: "圓錐", zhHans: "圆锥" }),
+          t({ en: "Conic", zh: "圓錐曲線", zhHans: "圆锥曲线" }),
           t({ en: "3D", zh: "立體", zhHans: "立体" })
         ],
         valueLabel: t({ en: "Surface height h", zh: "曲面高度 h", zhHans: "曲面高度 h" }),
         comparisonLabel: t({ en: "Panel height scale", zh: "柱面高度比例", zhHans: "柱面高度比例" }),
         comparisonNote: t({
           en: formatThreeDGraphSummary({ meshResolution: 25, panelScale: graphScales.panelScale, surfaceScale: graphScales.surfaceScale }),
-          zh: `三維曲面模型：z = h(1 - x^2 - y^2)；曲面高度 = ${surfaceHeight}，柱面比例 = ${panelScale}，25 x 25 網格。`,
-          zhHans: `三维曲面模型：z = h(1 - x^2 - y^2)；曲面高度 = ${surfaceHeight}，柱面比例 = ${panelScale}，25 x 25 网格。`
+          zh: `三維曲面模型：z = max(0, h(1 - x^2 - y^2))；曲面高度 = ${surfaceHeight}，柱面比例 = ${panelScale}，25 x 25 網格。`,
+          zhHans: `三维曲面模型：z = max(0, h(1 - x^2 - y^2))；曲面高度 = ${surfaceHeight}，柱面比例 = ${panelScale}，25 x 25 网格。`
         })
       };
     }
@@ -3372,7 +3335,7 @@ function ConfiguredVisualizationLabSurface({
       })
     };
   }, [cappedMode, comparison, coordinateModeCount, gradeBand, hasHundreds, mode, modelMode, t, templateId, usesGradeOneSetControls, value]);
-  const sliderDisplay: { comparison?: string; value?: string } = useMemo(() => {
+  const templateSliderDisplay: { comparison?: string; value?: string } = useMemo(() => {
     if (templateId === "fraction-bar") {
       const state = fractionState(value, comparison);
       return {
@@ -3437,7 +3400,7 @@ function ConfiguredVisualizationLabSurface({
     }
 
     if (templateId === "calculus-rate-area") {
-      const state = calculusState(value, comparison);
+      const state = calculusModel(value, comparison);
       return {
         comparison: `x=${formatNumber(state.x0, 2)}`,
         value: `a=${formatNumber(state.a, 2)}`
@@ -3549,6 +3512,20 @@ function ConfiguredVisualizationLabSurface({
   const usesTwoDimensionalModelMode = templateId === "function-graph" && mode === 3;
   const showThreeDCanvas = threeDRenderPlan.showThreeDCanvas && !usesTwoDimensionalModelMode;
   const threeDUsableSurfaceReady = showThreeDCanvas;
+  // An explicitly assigned scene has its own parameters, so it names them itself.
+  const sceneControls = showThreeDCanvas
+    ? sceneControlsForFamily(threeDRenderPlan.familyId, value, comparison, modelMode)
+    : null;
+  const controlCopy = sceneControls
+    ? {
+        comparisonLabel: t(sceneControls.comparisonLabel),
+        modeLabels: sceneControls.modeLabels.map((label) => t(label)),
+        valueLabel: t(sceneControls.valueLabel)
+      }
+    : templateControlCopy;
+  const sliderDisplay = sceneControls
+    ? { comparison: sceneControls.comparisonDisplay, value: sceneControls.valueDisplay }
+    : templateSliderDisplay;
   const threeDCanvasRuntimeKey = `${threeDRenderPlan.state.familyId}:${threeDRenderPlan.state.templateId}:${threeDRenderPlan.runtime}`;
   const [threeDCanvasReady, setThreeDCanvasReady] = useState(false);
   useEffect(() => {

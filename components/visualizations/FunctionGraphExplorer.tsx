@@ -420,7 +420,7 @@ export function FunctionGraphExplorer({
           />
         </div>
         <Slider compact={compact} label={t({ en: "a: stretch / flip", zh: "a：伸縮或反向" })} value={a} min={-3} max={3} step={0.1} onChange={(next) => setA((current) => normalizeQuadraticCoefficient(next, current))} onCommit={() => recordGraphEvent("visualization-slider")} />
-        <Slider compact={compact} label={t({ en: "b: horizontal shift", zh: "b：水平平移" })} value={b} min={-6} max={6} step={0.1} onChange={setB} onCommit={() => recordGraphEvent("visualization-slider")} />
+        <Slider compact={compact} label={t({ en: "b: linear coefficient", zh: "b：一次項係數", zhHans: "b：一次项系数" })} value={b} min={-6} max={6} step={0.1} onChange={setB} onCommit={() => recordGraphEvent("visualization-slider")} />
         <Slider compact={compact} label={t({ en: "c: y-intercept", zh: "c：y 截距" })} value={c} min={-8} max={8} step={0.1} onChange={setC} onCommit={() => recordGraphEvent("visualization-slider")} />
         <div className={`grid gap-3 border border-slate-200/70 bg-white/70 dark:border-white/10 dark:bg-white/[0.055] ${compact ? "rounded-2xl p-3 text-xs" : "rounded-3xl p-5 text-sm"}`}>
           <div className="flex justify-between gap-3"><span className="text-slate-500 dark:text-slate-400">{t({ en: "Cursor coordinate", zh: "游標坐標" })}</span><strong>{cursorPoint ? <MathText text={inlineMathSource(cursorLabel)} ariaLabel={cursorLabel} normalizeMath={false} /> : "—"}</strong></div>

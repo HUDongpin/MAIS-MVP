@@ -356,7 +356,7 @@ const STEPS = [
     body:
       'Theory says P = k/N. Now TEST it. Each spin is real: press Spin (or ×10, ×100) and count hits. ' +
       'The experimental probability is hits ÷ spins. Watch the chart: it lurches around at first, then ' +
-      'settles onto the carmine theoretical line. More spins ⇒ closer. That convergence is the law of ' +
+      'settles onto the carmine theoretical line. More spins ⇒ usually closer. That convergence is the law of ' +
       'large numbers.',
     q: 'After 5 spins you have 4 hits (0.8) but P = 1/2. What should you expect as you keep spinning?',
     choices: [

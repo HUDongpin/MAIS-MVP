@@ -197,7 +197,7 @@ const STEPS = [
     choices: ['2 — x and y', '1 — x and y are the same letter', '0 — they are just letters'],
     answer: 0,
     feedback:
-      'There are two: x and y. Different letters stand for different numbers, and each can change on ' +
+      'There are two: x and y. Each letter stands for its own number (they may even be equal), and each can change on ' +
       'its own. A letter always stands for a number — here two separate ones.',
   },
   {
@@ -272,7 +272,7 @@ const STEPS = [
     feedback:
       'No. Only LIKE terms (same variable) can be combined. x and y are different variables, so ' +
       '2x + 3y is already in simplest form — it is not 5xy, not 5x, and not 5. On the line, the ' +
-      'carmine and teal jumps are different lengths; they never merge.',
+      'carmine jumps are x long and the teal jumps are y long, so they do not merge into one kind.',
   },
   {
     title: 'Guess my rule',

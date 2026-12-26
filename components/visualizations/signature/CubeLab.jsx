@@ -235,6 +235,11 @@ function trim(v) {
   const n = Math.round(v * 1000) / 1000;
   return (Object.is(n, -0) ? 0 : n).toString().replace('-', MINUS);
 }
+
+/* “=” only when the shown decimal IS the value; “≈” when it was rounded. */
+function rel(v) {
+  return Math.abs(Number(trim(v).replace(MINUS, '-')) - v) < 1e-9 ? '=' : '≈';
+}
 const isInt = (v) => Math.abs(v - Math.round(v)) < 1e-9;
 
 /* Flat-shading colour: interpolate dark→light by brightness; carmine when the
@@ -435,7 +440,7 @@ export default function CubeLab() {
       ctx.lineTo(B[0], B[1]);
       ctx.stroke();
       ctx.restore();
-      label(`s = ${trim(S.s)}`, (A[0] + B[0]) / 2, (A[1] + B[1]) / 2 + 14, CARM);
+      label(`s ${rel(S.s)} ${trim(S.s)}`, (A[0] + B[0]) / 2, (A[1] + B[1]) / 2 + 14, CARM);
     }
 
     // STEP 2 / volume-goal — unit-cube grid on the three front faces
@@ -471,7 +476,7 @@ export default function CubeLab() {
         ctx.fill();
       }
       ctx.restore();
-      const vtxt = isInt(S.s) ? `V = ${Math.round(S.s)}³ = ${trim(LF.volume)} unit cubes` : `V = s³ = ${trim(LF.volume)}`;
+      const vtxt = isInt(S.s) ? `V = ${Math.round(S.s)}³ ${rel(LF.volume)} ${trim(LF.volume)} unit cubes` : `V = s³ ${rel(LF.volume)} ${trim(LF.volume)}`;
       label(vtxt, W / 2, H - 16, CARM);
     }
 
@@ -486,7 +491,7 @@ export default function CubeLab() {
         ctx.textBaseline = 'middle';
         ctx.fillText('s²', cxs, cys);
       }
-      label(`SA = 6 · s² = ${trim(LF.surface)}`, W / 2, H - 16, CARM);
+      label(`SA = 6 · s² ${rel(LF.surface)} ${trim(LF.surface)}`, W / 2, H - 16, CARM);
     }
 
     // STEP 4 — the two diagonals + the right triangle that relates them
@@ -512,8 +517,8 @@ export default function CubeLab() {
       ctx.fillStyle = CARM;
       for (const q of [As, Cs, Gs]) { ctx.beginPath(); ctx.arc(q[0], q[1], 3.5, 0, Math.PI * 2); ctx.fill(); }
       ctx.restore();
-      label(`face √: s√2 = ${trim(LF.faceDiag)}`, (As[0] + Cs[0]) / 2, (As[1] + Cs[1]) / 2 + 12, CARM);
-      label(`space √: s√3 = ${trim(LF.spaceDiag)}`, (As[0] + Gs[0]) / 2, (As[1] + Gs[1]) / 2 - 12, CARM);
+      label(`face √: s√2 ${rel(LF.faceDiag)} ${trim(LF.faceDiag)}`, (As[0] + Cs[0]) / 2, (As[1] + Cs[1]) / 2 + 12, CARM);
+      label(`space √: s√3 ${rel(LF.spaceDiag)} ${trim(LF.spaceDiag)}`, (As[0] + Gs[0]) / 2, (As[1] + Gs[1]) / 2 - 12, CARM);
     }
   }, []);
 
@@ -611,10 +616,10 @@ export default function CubeLab() {
   /* the carmine headline equation, per step */
   const headline = (() => {
     if (focus === 'faces') return '6 faces · 12 edges · 8 vertices';
-    if (focus === 'edge') return `s = ${trim(s)}`;
-    if (focus === 'volume') return `V = s³ = ${trim(F.volume)}`;
-    if (focus === 'surface') return `SA = 6s² = ${trim(F.surface)}`;
-    if (focus === 'diagonal') return `space diagonal = s√3 = ${trim(F.spaceDiag)}`;
+    if (focus === 'edge') return `s ${rel(s)} ${trim(s)}`;
+    if (focus === 'volume') return `V = s³ ${rel(F.volume)} ${trim(F.volume)}`;
+    if (focus === 'surface') return `SA = 6s² ${rel(F.surface)} ${trim(F.surface)}`;
+    if (focus === 'diagonal') return `space diagonal = s√3 ${rel(F.spaceDiag)} ${trim(F.spaceDiag)}`;
     if (focus === 'calib' && target)
       return `goal: ${target.kind === 'volume' ? 'V' : 'SA'} = ${target.goal}`;
     return 'the cube';
@@ -639,7 +644,7 @@ export default function CubeLab() {
           <div className="stage-head">
             <p className="equation">{headline}</p>
             <p className="equation-sub mono">
-              s = {trim(s)} · V = {trim(F.volume)} · SA = {trim(F.surface)}
+              s {rel(s)} {trim(s)} · V {rel(F.volume)} {trim(F.volume)} · SA {rel(F.surface)} {trim(F.surface)}
             </p>
           </div>
 
@@ -659,23 +664,23 @@ export default function CubeLab() {
           <div className="facts">
             <div className="fact">
               <span className="fact-k">Side length</span>
-              <span className="fact-v mono">s = {trim(s)}</span>
+              <span className="fact-v mono">s {rel(s)} {trim(s)}</span>
             </div>
             <div className="fact">
               <span className="fact-k">Volume</span>
-              <span className="fact-v mono">s³ = {trim(F.volume)}</span>
+              <span className="fact-v mono">s³ {rel(F.volume)} {trim(F.volume)}</span>
             </div>
             <div className="fact">
               <span className="fact-k">Surface area</span>
-              <span className="fact-v mono">6s² = {trim(F.surface)}</span>
+              <span className="fact-v mono">6s² {rel(F.surface)} {trim(F.surface)}</span>
             </div>
             <div className="fact">
               <span className="fact-k">Face diagonal</span>
-              <span className="fact-v mono">s√2 = {trim(F.faceDiag)}</span>
+              <span className="fact-v mono">s√2 {rel(F.faceDiag)} {trim(F.faceDiag)}</span>
             </div>
             <div className="fact">
               <span className="fact-k">Space diagonal</span>
-              <span className="fact-v mono">s√3 = {trim(F.spaceDiag)}</span>
+              <span className="fact-v mono">s√3 {rel(F.spaceDiag)} {trim(F.spaceDiag)}</span>
             </div>
             <div className="fact">
               <span className="fact-k">Faces · Edges · Vertices</span>
@@ -794,7 +799,7 @@ export default function CubeLab() {
               </div>
               <div className="meter-row">
                 <span className="mono">
-                  {target.kind === 'volume' ? 'V' : 'SA'} = {trim(cur)} · match {pct.toFixed(0)}%
+                  {target.kind === 'volume' ? 'V' : 'SA'} {rel(cur)} {trim(cur)} · match {pct.toFixed(0)}%
                 </span>
                 {calibrated ? (
                   <span className="stamp">CALIBRATED</span>

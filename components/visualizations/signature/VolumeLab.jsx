@@ -164,7 +164,7 @@ const STEPS = [
     answer: 0,
     feedback:
       'Each layer holds 12 cubes and there are h = 2 of them: 12 + 12 = 24, i.e. 12 × 2. Height is ' +
-      '“how many layers,” so we multiply the layer count by h.',
+      '“how many layers,” so we multiply the cubes in one layer by h.',
   },
   {
     title: 'V = l × w × h',

@@ -114,7 +114,7 @@ check(STEPS[0].scene === 'cyl' && STEPS[1].scene === 'cone' && STEPS[2].scene ==
 /* answer keys */
 check(/^The rim of the solid is swept/.test(STEPS[0].choices[STEPS[0].answer]), 'step 1 key: reach becomes radius');
 check(/^18π — exactly one third/.test(STEPS[1].choices[STEPS[1].answer]), 'step 2 key: the third');
-check(/^One half-turn of sweep already reaches everywhere/.test(STEPS[2].choices[STEPS[2].answer]), 'step 3 key: the half-disc');
+check(/^One full turn of the half-disc already covers the sphere once/.test(STEPS[2].choices[STEPS[2].answer]), 'step 3 key: the half-disc');
 check(/^2\/3 exactly/.test(STEPS[3].choices[STEPS[3].answer]), 'step 4 key: the tombstone');
 check(/^The rim sweeps a disc of area π·w²/.test(STEPS[4].choices[STEPS[4].answer]), 'step 5 key: reach counts twice');
 check(/spinning fills the whole cylinder/.test(STEPS[1].choices.join('|')), 'the fills-anyway belief is offered');

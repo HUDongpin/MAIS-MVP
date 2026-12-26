@@ -626,7 +626,7 @@ export default function ExponentialFunctionLab() {
         ctx.lineWidth = 1.6;
         ctx.stroke();
         ctx.restore();
-        paperLabel(`y = ${trim(wy)}`, X + 9, Y - 9, 'left', 'bottom', CARMINE);
+        paperLabel(`y ${Math.abs(Number(trim(wy).replace(MINUS, '-')) - wy) < 1e-9 ? '=' : '≈'} ${trim(wy)}`, X + 9, Y - 9, 'left', 'bottom', CARMINE);
       }
     }
 

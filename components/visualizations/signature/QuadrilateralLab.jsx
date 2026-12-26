@@ -468,6 +468,11 @@ function trim(v) {
   const n = Math.round(v * 100) / 100;
   return (Object.is(n, -0) ? 0 : n).toString().replace('-', MINUS);
 }
+
+/* “=” only when the shown decimal IS the value; “≈” when it was rounded. */
+function rel(v) {
+  return Math.abs(Number(trim(v).replace(MINUS, '-')) - v) < 1e-9 ? '=' : '≈';
+}
 const pt = (p) => `(${trim(p.x)}, ${trim(p.y)})`;
 
 /* Sum-preserving display of the four angles: round each to one decimal but nudge
@@ -690,8 +695,8 @@ export default function QuadrilateralLab() {
       const cen = (t) => ({ x: (t[0].x + t[1].x + t[2].x) / 3, y: (t[0].y + t[1].y + t[2].y) / 3 });
       const c1 = cen(tri1), c2 = cen(tri2);
       if (S.areaStep) {
-        tag(`△ = ${areaTri(tri1).toFixed(2)}`, sx(c1.x), sy(c1.y), 'center', '#C81E4F');
-        tag(`△ = ${areaTri(tri2).toFixed(2)}`, sx(c2.x), sy(c2.y), 'center', '#2D5F8C');
+        tag(`△ ${rel(areaTri(tri1))} ${trim(areaTri(tri1))}`, sx(c1.x), sy(c1.y), 'center', '#C81E4F');
+        tag(`△ ${rel(areaTri(tri2))} ${trim(areaTri(tri2))}`, sx(c2.x), sy(c2.y), 'center', '#2D5F8C');
       } else {
         tag('180°', sx(c1.x), sy(c1.y), 'center', '#C81E4F');
         tag('180°', sx(c2.x), sy(c2.y), 'center', '#2D5F8C');
@@ -746,8 +751,8 @@ export default function QuadrilateralLab() {
       // diagonal length labels near their midpoints
       const midAC = { x: (V.A.x + V.C.x) / 2, y: (V.A.y + V.C.y) / 2 };
       const midBD = { x: (V.B.x + V.D.x) / 2, y: (V.B.y + V.D.y) / 2 };
-      tag(`AC = ${trim(d.AC)}`, sx(midAC.x), sy(midAC.y) - 12, 'center', '#1C2B3A');
-      tag(`BD = ${trim(d.BD)}`, sx(midBD.x), sy(midBD.y) + 12, 'center', '#1C2B3A');
+      tag(`AC ${rel(d.AC)} ${trim(d.AC)}`, sx(midAC.x), sy(midAC.y) - 12, 'center', '#1C2B3A');
+      tag(`BD ${rel(d.BD)} ${trim(d.BD)}`, sx(midBD.x), sy(midBD.y) + 12, 'center', '#1C2B3A');
     }
 
     /* ---- faint body wash (only when no split/diagonal overlay owns it) ----- */
@@ -807,7 +812,7 @@ export default function QuadrilateralLab() {
         let ox = mid.x - centroid.x, oy = mid.y - centroid.y;
         const ol = Math.hypot(ox, oy) || 1;
         ox /= ol; oy /= ol;
-        tag(`${letter} = ${trim(len)}`, sx(mid.x) + ox * 15, sy(mid.y) - oy * 15, 'center', '#5B6B7B');
+        tag(`${letter} ${rel(len)} ${trim(len)}`, sx(mid.x) + ox * 15, sy(mid.y) - oy * 15, 'center', '#5B6B7B');
       };
       sideLabel(V.A, V.B, 'AB', g.sides.AB);
       sideLabel(V.B, V.C, 'BC', g.sides.BC);

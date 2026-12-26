@@ -196,7 +196,7 @@ const STEPS = [
     answer: 0,
     feedback:
       'As h → 0 the secant pivots into the TANGENT line — the straight line that touches the curve at P ' +
-      'without crossing it there. The average rate closes in on a single limiting value: the slope of ' +
+      'and heads in exactly the curve’s direction there. The average rate closes in on a single limiting value: the slope of ' +
       'that tangent. That limit is the derivative.',
   },
   {
@@ -302,6 +302,11 @@ function trim(v, dp = 2) {
   const f = Math.pow(10, dp);
   const n = Math.round(v * f) / f;
   return (Object.is(n, -0) ? 0 : n).toString().replace('-', MINUS);
+}
+
+/* “=” only when the shown decimal IS the value; “≈” when it was rounded. */
+function rel(v, dp = 2) {
+  return Math.abs(Number(trim(v, dp).replace(MINUS, '-')) - v) < 1e-9 ? '=' : '≈';
 }
 
 function behaviorText(slope) {
@@ -512,7 +517,7 @@ export default function DerivativeLab() {
         ctx.lineWidth = 1.5;
         ctx.stroke();
         ctx.restore();
-        paperLabel(`f′(a) = ${trim(dfa)}`, sx(S.a) + 8, sy(dfa), 'left', 'middle', TEAL);
+        paperLabel(`f′(a) ${rel(dfa)} ${trim(dfa)}`, sx(S.a) + 8, sy(dfa), 'left', 'middle', TEAL);
       }
     }
 
@@ -569,9 +574,9 @@ export default function DerivativeLab() {
       // top-left readout carries the numbers, so we simply drop the leg labels)
       const vyDir = Q[1] < CN[1] ? -1 : 1;
       if (runPx > 46 && risePx > 20) {
-        paperLabel(`run = ${trim(h)}`, (P[0] + CN[0]) / 2, CN[1] + (vyDir < 0 ? 6 : -22), 'center', 'top', SOFT);
+        paperLabel(`run ${rel(h)} ${trim(h)}`, (P[0] + CN[0]) / 2, CN[1] + (vyDir < 0 ? 6 : -22), 'center', 'top', SOFT);
         paperLabel(
-          `rise = ${trim(yq - ya)}`,
+          `rise ${rel(yq - ya)} ${trim(yq - ya)}`,
           CN[0] + 7,
           (CN[1] + Q[1]) / 2,
           'left',
@@ -633,10 +638,10 @@ export default function DerivativeLab() {
       const lines = [];
       if (S.showSecant) {
         const msec = (CF.f(a + h) - CF.f(a)) / h;
-        lines.push({ t: `avg rate  Δy / h = ${trim(msec)}`, c: SOFT });
+        lines.push({ t: `avg rate  Δy / h ${rel(msec)} ${trim(msec)}`, c: SOFT });
       }
       if (S.showTangent) {
-        lines.push({ t: `f′(a) = ${trim(CF.df(a))}   (tangent slope)`, c: CARMINE });
+        lines.push({ t: `f′(a) ${rel(CF.df(a))} ${trim(CF.df(a))}   (tangent slope)`, c: CARMINE });
       }
       ctx.save();
       ctx.font = '600 12.5px ui-monospace, "SF Mono", Menlo, monospace';
@@ -822,7 +827,7 @@ export default function DerivativeLab() {
 
   const spoken =
     `${F.name}: ${F.fStr}. Derivative ${F.dfStr}. ` +
-    `Point P at x = ${trim(a)}, where the tangent slope f′(a) = ${trim(slopeInstant)}. ` +
+    `Point P at x ${rel(a)} ${trim(a)}, where the tangent slope f′(a) ${rel(slopeInstant)} ${trim(slopeInstant)}. ` +
     `The curve is ${behaviorText(slopeInstant)} at P.`;
 
   return (

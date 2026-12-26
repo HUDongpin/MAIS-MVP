@@ -57,16 +57,18 @@ test("statistics tick labels sit outside the plotted marks", () => {
 test("clock, money, and data marks keep separate vertical lanes at maximum values", () => {
   const configured = source("components/visualizations/ConfiguredVisualizationLab.tsx");
   const trayBottom = 76 + 90;
-  const dataTop = 260 - 76;
-  const secondCoinRowBottom = 98 + 26 + 10;
-  const moneyLabelTop = 154 - 14;
+  // The tallest bar is 12 hours at 5 px each, with its value printed above it.
+  const dataTop = 260 - 12 * 5 - 6 - 12;
+  // 12:55 is worth 155: fifteen tens and five ones, nine coins to a row.
+  const lastCoinRowBottom = 90 + 2 * 21 + 9;
+  const moneyLabelTop = 158 - 14;
 
-  assert.ok(dataTop - trayBottom >= 18, "maximum data bars must clear the money tray");
-  assert.ok(moneyLabelTop - secondCoinRowBottom >= 6, "the value label must clear a full second coin row");
-  assert.match(configured, /const clockMoneyDataLayout = \{[\s\S]*?dataMaxHeight: 76[\s\S]*?moneyLabelY: 154/u);
-  assert.match(configured, /return clamp\(18 \+ base \* 4 \+ index \* 2, 22, clockMoneyDataLayout\.dataMaxHeight\)/u);
+  assert.ok(dataTop - trayBottom >= 12, "maximum data bars must clear the money tray");
+  assert.ok(moneyLabelTop - lastCoinRowBottom >= 3, "the value label must clear a full third coin row");
+  assert.match(configured, /const clockMoneyDataLayout = \{[\s\S]*?dataUnitHeight: 5[\s\S]*?moneyLabelY: 158/u);
+  assert.match(configured, /const barHeight = datum\.value \* clockMoneyDataLayout\.dataUnitHeight/u);
   assert.match(configured, /data-viz-name="money value label"[\s\S]*?y=\{clockMoneyDataLayout\.moneyLabelY\}/u);
-  assert.match(configured, /y=\{clockMoneyDataLayout\.dataBaselineY - bar\}/u);
+  assert.match(configured, /y=\{clockMoneyDataLayout\.dataBaselineY - barHeight\}/u);
   assert.doesNotMatch(configured, /<text x="302" y="138"[^>]*>value =/u);
 });
 

@@ -269,7 +269,7 @@ const STEPS = [
       'this dial.',
     note:
       'Watch the ends too: at c = 10 the deficit reads −39 and the corner is ' +
-      'deeply blunt; push past c = 11 and the triangle inequality forbids the ' +
+      'deeply blunt; at c = 11 or beyond, the triangle inequality forbids the ' +
       'triple entirely. The construction bench owns that boundary story.',
   },
   {

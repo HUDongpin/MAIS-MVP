@@ -276,6 +276,11 @@ function trim(v) {
   const n = Math.round(v * 100) / 100;
   return (Object.is(n, -0) ? 0 : n).toString().replace('-', MINUS);
 }
+
+/* “=” only when the shown decimal IS the value; “≈” when it was rounded. */
+function rel(v) {
+  return Math.abs(Number(trim(v).replace(MINUS, '-')) - v) < 1e-9 ? '=' : '≈';
+}
 function trim1(v) {
   const n = Math.round(v * 10) / 10;
   return (Object.is(n, -0) ? 0 : n).toString().replace('-', MINUS);
@@ -483,7 +488,7 @@ export default function RectangleLab() {
       poly(sq);
       ctx.stroke();
       ctx.restore();
-      tag(`square holds the most: ${trim1(side)} × ${trim1(side)} = ${trim1(side * side)}`,
+      tag(`square holds the most: ${trim(side)} × ${trim(side)} ${rel(side * side)} ${trim(side * side)}`,
         sx(ax + side / 2), sy(ay + side) + 14, 'center', FENCE, 600);
     }
 
@@ -534,7 +539,7 @@ export default function RectangleLab() {
     // on narrow rectangles.
     if (S.showTiles && !S.reshaping) {
       const cx = (C.P0.x + C.P1.x) / 2;
-      tag(`area = ${trim(cl)} × ${trim(cw)} = ${trim(cl * cw)}`,
+      tag(`area ${rel(cl)} ${trim(cl)} × ${trim(cw)} ${rel(cl * cw)} ${trim(cl * cw)}`,
         sx(cx), sy(ANCHOR.y + cw) + 13, 'center', CARMINE, 600);
     }
 
@@ -575,7 +580,7 @@ export default function RectangleLab() {
       ctx.arc(sx(ctr.x), sy(ctr.y), 3, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
-      tag(`diagonal = √(${trim(cl)}² + ${trim(cw)}²) = ${geometry(cl, cw).diagonal.toFixed(2)}`,
+      tag(`diagonal = √(${trim(cl)}² + ${trim(cw)}²) ${rel(geometry(cl, cw).diagonal)} ${trim(geometry(cl, cw).diagonal)}`,
         sx(ctr.x), sy(ctr.y) - 16, 'center', INK, 600);
     }
 
@@ -667,15 +672,15 @@ export default function RectangleLab() {
 
     /* ---- dimension labels: length below, width to the left ----------------- */
     if (!S.reshaping) {
-      tag(`length = ${trim(cl)}`, sx((C.P0.x + C.P1.x) / 2), sy(ANCHOR.y) + 18, 'center', INK, 600);
-      tag(`width = ${trim(cw)}`, sx(ANCHOR.x) - 12, sy(ANCHOR.y + cw / 2), 'right', INK, 600);
+      tag(`length ${rel(cl)} ${trim(cl)}`, sx((C.P0.x + C.P1.x) / 2), sy(ANCHOR.y) + 18, 'center', INK, 600);
+      tag(`width ${rel(cw)} ${trim(cw)}`, sx(ANCHOR.x) - 12, sy(ANCHOR.y + cw / 2), 'right', INK, 600);
     }
 
     /* ---- perimeter running caption + walking dot (perimeter focus) --------- */
     if (S.showFence && !S.reshaping) {
       const P = 2 * (cl + cw);
       // caption above the shape
-      tag(`perimeter = 2 × (${trim(cl)} + ${trim(cw)}) = ${trim(P)}`,
+      tag(`perimeter = 2 × (${trim(cl)} + ${trim(cw)}) ${rel(P)} ${trim(P)}`,
         sx((C.P0.x + C.P2.x) / 2), sy(ANCHOR.y + cw) - 16, 'center', FENCE, 600);
       // the walking dot: a point travelling around the boundary by arc length
       if (S.walking && walkRef.current >= 0) {
@@ -714,7 +719,7 @@ export default function RectangleLab() {
       const P = 2 * (cl + cw);
       const A = cl * cw;
       const atSquare = Math.abs(cl - cw) < 0.06;
-      tag(`fence stays ${trim(P)}   ·   room = ${trim1(cl)} × ${trim1(cw)} = ${trim1(A)}`,
+      tag(`fence stays ${trim(P)}   ·   room ≈ ${trim1(cl)} × ${trim1(cw)} ≈ ${trim1(A)}`,
         sx((C.P0.x + C.P2.x) / 2), sy(ANCHOR.y + cw) - 16, 'center', atSquare ? CARMINE : INK, 600);
       if (atSquare) {
         tag('◆ square — most room!', sx((C.P0.x + C.P2.x) / 2), sy((C.P0.y + C.P2.y) / 2), 'center', CARMINE, 700);
@@ -928,14 +933,14 @@ export default function RectangleLab() {
           <div className="stage-head">
             <p className="equation" aria-hidden="true">
               <span className="eq fence-ink">
-                P = 2·(l + w) = 2·({trim(l)} + {trim(w)}) = <b>{trim(geo.perimeter)}</b>
+                P = 2·(l + w) = 2·({trim(l)} + {trim(w)}) {rel(geo.perimeter)} <b>{trim(geo.perimeter)}</b>
               </span>
               <span className="eq accent-ink">
-                A = l × w = {trim(l)} × {trim(w)} = <b>{trim(geo.area)}</b>
+                A = l × w {rel(l)} {trim(l)} × {trim(w)} {rel(geo.area)} <b>{trim(geo.area)}</b>
               </span>
             </p>
             <p className="equation-sub mono">
-              {geo.kind} · diagonal √({trim(l)}²+{trim(w)}²) = {geo.diagonal.toFixed(2)}
+              {geo.kind} · diagonal √({trim(l)}²+{trim(w)}²) {rel(geo.diagonal)} {trim(geo.diagonal)}
             </p>
           </div>
 

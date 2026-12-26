@@ -218,6 +218,11 @@ function trim(v, dp = 2) {
   return (Object.is(n, -0) ? 0 : n).toString().replace('-', MINUS);
 }
 
+/* “=” only when the shown decimal IS the value; “≈” when it was rounded. */
+function rel(v, dp = 2) {
+  return Math.abs(Number(trim(v, dp).replace(MINUS, '-')) - v) < 1e-9 ? '=' : '≈';
+}
+
 /* ---------------------------------------------------------------------------
    3-D vector helpers.
    ------------------------------------------------------------------------- */
@@ -835,10 +840,10 @@ export default function ConeLab() {
         <section className="panel stage-panel">
           <div className="stage-head">
             <span className="equation">
-              l = √(r² + h²) = <b>{trim(m.l)}</b>
+              l = √(r² + h²) {rel(m.l)} <b>{trim(m.l)}</b>
             </span>
             <span className="equation soft">
-              V = ⅓πr²h = <b>{trim(m.volume)}</b> &nbsp;·&nbsp; S = πr(r + l) = <b>{trim(m.total)}</b>
+              V = ⅓πr²h {rel(m.volume)} <b>{trim(m.volume)}</b> &nbsp;·&nbsp; S = πr(r + l) {rel(m.total)} <b>{trim(m.total)}</b>
             </span>
           </div>
 
@@ -861,9 +866,9 @@ export default function ConeLab() {
           {showNet && (
             <div className="net">
               <p className="net-cap mono">
-                Unrolled net — the curved side becomes a sector (radius <b>l = {trim(m.l)}</b>, arc{' '}
-                <b>2πr = {trim(m.circumference)}</b>, angle <b>{trim(m.sectorDeg, 0)}°</b>). Sector area
-                = ½·l·2πr = <b>πrl = {trim(m.lateral)}</b>.
+                Unrolled net — the curved side becomes a sector (radius <b>l {rel(m.l)} {trim(m.l)}</b>, arc{' '}
+                <b>2πr {rel(m.circumference)} {trim(m.circumference)}</b>, angle <b>{trim(m.sectorDeg, 0)}°</b>). Sector area
+                = ½·l·2πr = <b>πrl {rel(m.lateral)} {trim(m.lateral)}</b>.
               </p>
               <div className="net-stage">
                 <canvas ref={netRef} />

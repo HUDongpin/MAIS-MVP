@@ -583,8 +583,8 @@ const STEPS = [
     answer: 0,
     feedback:
       'Subtract 32 first, then divide by 9/5: C = (F − 32) ÷ 9/5, which is usually written C = 5/9 (F − 32). ' +
-      'Order is not a style choice here. Try boiling water, F = 212, the wrong way: 5/9 · 212 = 117.78, then ' +
-      '− 32 gives 85.78 °C — not boiling. The right way: 212 − 32 = 180, then 5/9 · 180 = 100 °C. ✓ Undo the ' +
+      'Order is not a style choice here. Try boiling water, F = 212, the wrong way: 5/9 · 212 ≈ 117.78, then ' +
+      '− 32 gives about 85.78 °C — not boiling. The right way: 212 − 32 = 180, then 5/9 · 180 = 100 °C. ✓ Undo the ' +
       'chain backwards, and each box becomes its inverse.',
   },
   {

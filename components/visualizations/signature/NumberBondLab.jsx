@@ -1208,19 +1208,19 @@ export default function NumberBondLab() {
         }
         /* whole-first: the whole is neutral ink (it is the constant), the cut
            side is the carmine accent, the remainder is blue */
-        .equation .t-whole {
+        :global(.nblab .equation .t-whole) {
           color: var(--ink);
           font-weight: 700;
         }
-        .equation .t-p {
+        :global(.nblab .equation .t-p) {
           color: var(--curve);
           font-weight: 700;
         }
-        .equation .t-q {
+        :global(.nblab .equation .t-q) {
           color: var(--addend);
           font-weight: 700;
         }
-        .equation .t-op {
+        :global(.nblab .equation .t-op) {
           color: var(--ink-soft);
         }
         .stage {

@@ -470,7 +470,7 @@ function ladder(I) {
     return rows;
   }
   push(
-    `${bare} = ${I.delta === 0 ? '0' : `${PM}${I.sqrtQStr}`}`,
+    `${bare} ${I.exact ? '=' : '≈'} ${I.delta === 0 ? '0' : `${PM}${I.sqrtQStr}`}`,
     I.delta === 0
       ? 'the square has area 0 — only one root'
       : 'take the square root — a square has TWO',
@@ -480,7 +480,7 @@ function ladder(I) {
   /* 7 — undo the shift */
   if (b !== 0) {
     push(
-      `x = ${fmtFrac(-b, 2 * a)}${I.delta === 0 ? '' : ` ${PM} ${I.sqrtQStr}`}`,
+      `x ${I.exact ? '=' : '≈'} ${fmtFrac(-b, 2 * a)}${I.delta === 0 ? '' : ` ${PM} ${I.sqrtQStr}`}`,
       `subtract p = ${I.pStr} from both sides`,
       'unshift'
     );
@@ -489,7 +489,7 @@ function ladder(I) {
   /* 8 — the answer */
   push(
     I.rootCount === 2
-      ? `x = ${I.rootsStr[0]}   or   x = ${I.rootsStr[1]}${I.exact ? '' : '   (≈)'}`
+      ? `x ${I.exact ? '=' : '≈'} ${I.rootsStr[0]}   or   x ${I.exact ? '=' : '≈'} ${I.rootsStr[1]}`
       : `x = ${I.rootsStr[0]}   (a double root)`,
     'the solutions',
     'answer'
@@ -855,7 +855,7 @@ export default function QuadraticEquationLab() {
       ctx.strokeRect(gx(0), gy(0), s * U, s * U);
       ctx.restore();
       label(`area = q = ${J.qStr}`, gx(s / 2), gy(s / 2), 'center', 'middle', INK, 13);
-      label(`side = √q = ${J.sqrtQStr}`, gx(0), gy(0) - 8, 'left', 'bottom', CURVE, 12);
+      label(`side = √q ${J.exact ? '=' : '≈'} ${J.sqrtQStr}`, gx(0), gy(0) - 8, 'left', 'bottom', CURVE, 12);
       /* The stage's hint pill already reports WHY the tiles are absent, so
          this says only what the pill cannot: that the method still works. */
       label('a side length cannot be negative,', gx(0), gy(s) + 16, 'left', 'top', INK_SOFT, 12);
@@ -1033,7 +1033,7 @@ export default function QuadraticEquationLab() {
         ctx.lineTo(gx(s), gy(s) + 10);
         ctx.stroke();
         ctx.restore();
-        label(`side = √q = ${J.sqrtQStr}`, gx(s / 2), gy(s) + 14, 'center', 'top', CURVE, 12);
+        label(`side = √q ${J.exact ? '=' : '≈'} ${J.sqrtQStr}`, gx(s / 2), gy(s) + 14, 'center', 'top', CURVE, 12);
       }
     }
 
@@ -1064,7 +1064,7 @@ export default function QuadraticEquationLab() {
       } else {
         /* this tick spans exactly the completed square's side, so once the
            square exists, name it — it is where the square root comes from */
-        mark(0, x - P, S.filled ? `√q = ${J.sqrtQStr}` : `x ${MINUS} ${pMag}`);
+        mark(0, x - P, S.filled ? `√q ${J.exact ? '=' : '≈'} ${J.sqrtQStr}` : `x ${MINUS} ${pMag}`);
         mark(x - P, x, pMag);
       }
     }
@@ -1266,7 +1266,7 @@ export default function QuadraticEquationLab() {
             <div className="fact">
               <span className="fact-k">Side of the square, √q</span>
               <span className="fact-v mono">
-                {I.rootCount === 0 ? 'not a real number' : `${I.sqrtQStr}${I.exact ? '' : ' (≈)'}`}
+                {I.rootCount === 0 ? 'not a real number' : `${I.exact ? '' : '≈ '}${I.sqrtQStr}`}
               </span>
             </div>
             <div className="fact wide">
@@ -1276,7 +1276,7 @@ export default function QuadraticEquationLab() {
                   ? 'none — the square would need a negative area'
                   : I.rootCount === 1
                   ? `x = ${I.rootsStr[0]} (double)`
-                  : `x = ${I.rootsStr[0]}  or  x = ${I.rootsStr[1]}${I.exact ? '' : '  (≈)'}`}
+                  : `x ${I.exact ? '=' : '≈'} ${I.rootsStr[0]}  or  x ${I.exact ? '=' : '≈'} ${I.rootsStr[1]}`}
               </span>
             </div>
             {I.rootCount > 0 && I.exact && (
@@ -1407,7 +1407,7 @@ export default function QuadraticEquationLab() {
               <p className="yours mono">
                 yours:{' '}
                 {I.rootCount === 2
-                  ? `x = ${I.rootsStr[0]}, ${I.rootsStr[1]}`
+                  ? `x ${I.exact ? '=' : '≈'} ${I.rootsStr[0]}, ${I.rootsStr[1]}`
                   : I.rootCount === 1
                   ? `x = ${I.rootsStr[0]} (double)`
                   : 'no real solutions'}

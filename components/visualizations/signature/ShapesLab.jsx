@@ -522,7 +522,7 @@ const STEPS = [
     q: 'Where does the name come from?',
     choices: ['Its sides', 'Where it sits', 'Its colour'],
     answer: 0,
-    feedback: 'Sides make the name: 3 a triangle, 4 a square, 6 a hexagon.',
+    feedback: 'Sides make the name: 3 a triangle, 5 a pentagon, 6 a hexagon. A square has 4 equal sides and square corners.',
   },
   {
     title: 'Sides and corners',
@@ -1431,7 +1431,7 @@ export default function ShapesLab() {
           max-width: 1120px;
           margin: 0 auto;
         }
-        .mono {
+        :global(.shlab .mono) {
           font-family: var(--mono);
         }
         .eyebrow {
@@ -1487,29 +1487,29 @@ export default function ShapesLab() {
         }
 
         /* ---- the name plate: this lab's "equation" ---- */
-        .nameplate {
+        :global(.shlab .nameplate) {
           margin: 0;
           display: flex;
           align-items: baseline;
           gap: 10px;
           flex-wrap: wrap;
         }
-        .nameplate .attrs {
+        :global(.shlab .nameplate .attrs) {
           font-size: 12.5px;
           color: var(--ink-soft);
         }
-        .nameplate .arrow {
+        :global(.shlab .nameplate .arrow) {
           color: var(--ink-soft);
           font-size: 15px;
         }
-        .nameplate .name {
+        :global(.shlab .nameplate .name) {
           font-family: var(--serif);
           font-size: 26px;
           font-weight: 600;
           color: var(--curve);
           letter-spacing: 0.01em;
         }
-        .nameplate .name.flash {
+        :global(.shlab .nameplate .name.flash) {
           animation: nameflip 0.6s ease-out;
         }
         @keyframes nameflip {
@@ -1522,7 +1522,7 @@ export default function ShapesLab() {
             opacity: 1;
           }
         }
-        .nameplate .specific {
+        :global(.shlab .nameplate .specific) {
           font-size: 12.5px;
           color: var(--ink-soft);
           font-style: italic;
@@ -1927,7 +1927,7 @@ export default function ShapesLab() {
           .clues li {
             transition: none;
           }
-          .nameplate .name.flash {
+          :global(.shlab .nameplate .name.flash) {
             animation: none;
           }
         }

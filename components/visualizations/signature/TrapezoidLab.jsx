@@ -361,6 +361,11 @@ function trim(v) {
   const n = Math.round(v * 100) / 100;
   return (Object.is(n, -0) ? 0 : n).toString().replace('-', MINUS);
 }
+
+/* “=” only when the shown decimal IS the value; “≈” when it was rounded. */
+function rel(v) {
+  return Math.abs(Number(trim(v).replace(MINUS, '-')) - v) < 1e-9 ? '=' : '≈';
+}
 const pt = (p) => `(${trim(p.x)}, ${trim(p.y)})`;
 
 /* Supplementary-preserving angle display. Because ∠A + ∠D = 180° exactly (and
@@ -592,7 +597,7 @@ export default function TrapezoidLab() {
       // collides with the midsegment label that sits at mid-height
       const hLabelY = footY + g.h * 0.3;
       const hSide = xMid <= 0 ? 1 : -1;
-      tag(`h = ${trim(g.h)}`, sx(xMid) + hSide * 10, sy(hLabelY), hSide > 0 ? 'left' : 'right', '#1C2B3A');
+      tag(`h ${rel(g.h)} ${trim(g.h)}`, sx(xMid) + hSide * 10, sy(hLabelY), hSide > 0 ? 'left' : 'right', '#1C2B3A');
     }
 
     /* ---- midsegment overlay: joins the leg midpoints; length = ½(b₁+b₂) ----- */
@@ -615,15 +620,15 @@ export default function TrapezoidLab() {
         ctx.fillStyle = '#1C2B3A';
         ctx.fill();
       }
-      tag(`m = ${trim(g.mid)}`, (sx(mL.x) + sx(mR.x)) / 2, sy(mL.y) - 12, 'center', '#C81E4F');
+      tag(`m ${rel(g.mid)} ${trim(g.mid)}`, (sx(mL.x) + sx(mR.x)) / 2, sy(mL.y) - 12, 'center', '#C81E4F');
     }
 
     /* ---- base labels b₁, b₂ and leg labels --------------------------------- */
     if (S.showParts && !S.showAngles && !g.degenerate) {
       // bottom base b₁
-      tag(`b₁ = ${trim(g.b1)}`, (sx(t.A.x) + sx(t.B.x)) / 2, sy(g.bottomY) + 14, 'center', '#C81E4F');
+      tag(`b₁ ${rel(g.b1)} ${trim(g.b1)}`, (sx(t.A.x) + sx(t.B.x)) / 2, sy(g.bottomY) + 14, 'center', '#C81E4F');
       // top base b₂
-      tag(`b₂ = ${trim(g.b2)}`, (sx(t.D.x) + sx(t.C.x)) / 2, sy(g.topY) - 14, 'center', '#C81E4F');
+      tag(`b₂ ${rel(g.b2)} ${trim(g.b2)}`, (sx(t.D.x) + sx(t.C.x)) / 2, sy(g.topY) - 14, 'center', '#C81E4F');
       // legs (skip labels on the area step to keep it focused on bases + height)
       if (!S.areaShade) {
         const legLabel = (P, Q, txt) => {
@@ -896,7 +901,7 @@ export default function TrapezoidLab() {
     if (done) {
       ctx.fillStyle = '#C81E4F';
       ctx.fillText(
-        `½·(${trim(g.b1)}+${trim(g.b2)})·${trim(g.h)} = ${trim(g.areaFormula)}   (½ of base ${trim(g.b1 + g.b2)})`,
+        `½·(${trim(g.b1)}+${trim(g.b2)})·${trim(g.h)} ${rel(g.areaFormula)} ${trim(g.areaFormula)}   (½ of base ${trim(g.b1 + g.b2)})`,
         cardX + cardW / 2, cardY + cardH - 8
       );
     }
@@ -1121,9 +1126,9 @@ export default function TrapezoidLab() {
             tabIndex={0}
             role="application"
             aria-label={
-              `Interactive trapezoid on a coordinate grid. Bottom base b1 = ${trim(geo.b1)}, ` +
-              `top base b2 = ${trim(geo.b2)}, height = ${trim(geo.h)}, midsegment = ${trim(geo.mid)}, ` +
-              `area = ${trim(geo.areaFormula)}. ` +
+              `Interactive trapezoid on a coordinate grid. Bottom base b1 ${rel(geo.b1)} ${trim(geo.b1)}, ` +
+              `top base b2 ${rel(geo.b2)} ${trim(geo.b2)}, height ${rel(geo.h)} ${trim(geo.h)}, midsegment ${rel(geo.mid)} ${trim(geo.mid)}, ` +
+              `area ${rel(geo.areaFormula)} ${trim(geo.areaFormula)}. ` +
               `Drag a corner, or select A, B, C or D and use the arrow keys.`
             }
             onPointerDown={onPointerDown}
@@ -1168,11 +1173,11 @@ export default function TrapezoidLab() {
             </div>
             <div className="fact">
               <span className="fact-k">Height</span>
-              <span className="fact-v mono">h = {trim(geo.h)}</span>
+              <span className="fact-v mono">h {rel(geo.h)} {trim(geo.h)}</span>
             </div>
             <div className="fact">
               <span className="fact-k">Midsegment</span>
-              <span className="fact-v mono">½(b₁+b₂) = {trim(geo.mid)}</span>
+              <span className="fact-v mono">½(b₁+b₂) {rel(geo.mid)} {trim(geo.mid)}</span>
             </div>
             <div className="fact">
               <span className="fact-k">Type</span>
@@ -1278,7 +1283,7 @@ export default function TrapezoidLab() {
             <div className="subctl">
               <span className="subctl-lbl">Average:</span>
               <span className="subctl-note mono" style={{ marginLeft: 0 }}>
-                m = ½·(b₁ + b₂) = ½·({trim(geo.b1)} + {trim(geo.b2)}) = <b>{trim(geo.mid)}</b>
+                m = ½·(b₁ + b₂) = ½·({trim(geo.b1)} + {trim(geo.b2)}) {rel(geo.mid)} <b>{trim(geo.mid)}</b>
               </span>
             </div>
           )}

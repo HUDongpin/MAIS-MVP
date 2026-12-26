@@ -131,7 +131,7 @@ test("V2 runtime redraws function curve samples from swept tracker values for ev
     const endSignature = functionCurveYSignature(scene, sweepStart + 1.2);
 
     assert.notEqual(midSignature, startSignature, `mode ${mode} should redraw curve during sweep`);
-    assert.notEqual(endSignature, startSignature, `mode ${mode} should redraw curve at sweep target`);
+    assert.equal(endSignature, startSignature, `mode ${mode} must finish on the learner's own curve`);
   }
 });
 

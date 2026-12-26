@@ -727,7 +727,7 @@ export default function NormalDistributionLab() {
       ctx.beginPath();
       ctx.arc(X, Y, 3.2, 0, Math.PI * 2);
       ctx.fill();
-      const txt = `x = ${fmt(hx, 1)} · z = ${fmt(z, 2)}`;
+      const txt = `x ≈ ${fmt(hx, 1)} · z ≈ ${fmt(z, 2)}`;
       ctx.font = '12px ui-monospace, "SF Mono", Menlo, monospace';
       const tw = ctx.measureText(txt).width;
       const bx = Math.min(Math.max(X + 8, 4), W - tw - 12);
@@ -869,7 +869,7 @@ export default function NormalDistributionLab() {
             </div>
             <div className="fact">
               <span className="fact-k">Peak height</span>
-              <span className="fact-v mono">1/(σ√2π) = {fmt(peakHeight(sig), 3)}</span>
+              <span className="fact-v mono">1/(σ√2π) ≈ {fmt(peakHeight(sig), 3)}</span>
             </div>
             <div className="fact">
               <span className="fact-k">Inflection points</span>
@@ -1139,7 +1139,7 @@ export default function NormalDistributionLab() {
           font-size: 12.5px;
           margin: 0;
         }
-        .eq-main {
+        :global(.nlab .eq-main) {
           font-family: var(--mono);
           font-variant-numeric: tabular-nums;
           color: var(--curve);
@@ -1148,11 +1148,11 @@ export default function NormalDistributionLab() {
           display: inline-flex;
           align-items: center;
         }
-        .eq-main sup.exp {
+        :global(.nlab .eq-main sup.exp) {
           font-size: 0.72em;
           font-weight: 500;
         }
-        .frac {
+        :global(.nlab .frac) {
           display: inline-flex;
           flex-direction: column;
           align-items: center;
@@ -1160,14 +1160,14 @@ export default function NormalDistributionLab() {
           margin: 0 2px;
           line-height: 1.05;
         }
-        .fr-n {
+        :global(.nlab .fr-n) {
           padding: 0 4px;
         }
-        .fr-d {
+        :global(.nlab .fr-d) {
           padding: 1px 4px 0;
           border-top: 1.4px solid var(--curve);
         }
-        .rad {
+        :global(.nlab .rad) {
           border-top: 1.4px solid var(--curve);
           margin-left: 1px;
           padding: 0 1px;

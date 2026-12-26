@@ -1,0 +1,48 @@
+# Visualization Lab math audit, 2026-12-26
+
+Covered: all 446 catalog labs, that is the 192 California benches, the shared template lab used by Hong Kong, Mainland China and the other US tracks, the dedicated explorers, and the 3D scenes. Every item below is fixed on `claude/viz-lab-math-fixes-20261226`.
+
+## Shared template lab
+
+| Lab type | Error | Fix |
+| --- | --- | --- |
+| Calculus | Curve drawn at 24 px per unit against ticks at 26.5; tangent ends bent by clamping; `a` called "curvature" | One scale, geometric clipping, "second derivative" |
+| Statistics | Curve, bars and axis used three different scales; mean of 0 or 10 drawn off its tick | One relative-density axis from 0 to 1 |
+| Measurement | Objects started 4 px left of the ruler's zero | Shared origin; object B no longer hidden by the badge |
+| Clock and money | Coins did not add up to the value; bars not proportional; badge hid 12 o'clock | 12 per hour, exact tens and ones coins, proportional bars |
+| Probability | Success slice drawn in the failure colour | Matching colour |
+| Right triangle | `c = 6.4` for an irrational root; "Converse" stated the theorem | `c = √41 ≈ 6.4`; the converse |
+| Cylinder and cone | Radius and height on different scales; rounded volumes after `=` | Common scale; exact multiple of π, then `≈` |
+| Vector and conic | Zero vector given an angle; minor axis could exceed major; conic translated as "cone" | Undefined direction; one dial per axis; 圓錐曲線 |
+| Functions | Printed `0.83x^2` for 5/6; `k x 2^x` read as a product with x | Exact fifths; `k·2^x` |
+| Others | `x + -3`; rows and columns reversed against the badge; dome formula false below zero; rounded modulus after `=` | Corrected |
+
+## Explorers and catalog
+
+- Function graph: `b` was labelled "horizontal shift"; it is the linear coefficient.
+- Trig wave: `x - -30` for a negative phase.
+- Dice: 0% shown with no rolls; an 8% minimum bar height distorted frequencies.
+- Grade 3 badge "rows x groups = total" is now "groups x size = total".
+
+## 3D scenes
+
+Many scenes invented parameters that disagreed with the panel beside them. They now read the panel's own model: function graph and family, complex plane, angle (18 against 15 degrees a step), fraction, array, number line, measurement, probability, statistics, coordinate transform, vector and conic, right triangle, balance, clock, base ten.
+
+- The plane's normal was not perpendicular, and the line never met the plane.
+- The conic did not lie on its cone or plane, and its focus was arbitrary.
+- The marked optimum was not the constrained maximum.
+- The function-graph animation ended with the wrong coefficient and the curve lifted off its axes.
+- Complex, vector, conic and transform scenes now use equal units on both axes.
+- The exam-strategy and curriculum-crosswalk scenes plotted decorative curves under formulas they did not follow. They now plot `S = c·a·t` (mastery, accuracy, time) and a straight readiness bridge from start to target, exactly as printed.
+- Scenes assigned over a template (nets, projections, conics, optimization, strategy, crosswalk) kept unrelated slider names such as "x component"; they now name their own parameters.
+
+## California benches
+
+- Display: 18 benches lost styles on helper components. Fraction and root bars vanished, so the ellipse read `x²25 + y²9 = 1`. Ellipse, hyperbola, normal curve and distance were affected mathematically.
+- Rounded values after `=`: Circle, Cone, Cube, Derivative, Distance, Ellipse, Exponential, Hyperbola, Logarithm, Normal, Parabola, Parallelogram, Quadratic Equation, Quadratic Polynomial, Quadrilateral, Rectangle, Sphere, Trapezoid, Triangle.
+- `TriangleLab` called any angle within 0.5 degrees of 90 "right".
+- Wrong or misleading statements: Arcsin, Best Fit, Circle Theorems, Composition, Cross Section, Data, Derivative, Dilations, Division, Equal Areas, Expression, Factor, Formula, Fraction Line Plot, Grams and Liters, Hyperbola, LCM, Line Function, Line Plot, Median, Multiples, Percent Change, Perpendicular Slope, Polynomial Arithmetic, Prime Factorization, Probability, Rational Numbers, Revolution, Sampling Distribution, Series, Shapes, Story Problem, Tangent, Translate, Triangle, Triangle Build, Triangle Solve, Unit Conversion, Volume.
+
+## Regression tests
+
+`mathScenePanelAgreement.test.ts`, `signatureLabMathClaims.test.ts`, and additions to `configuredVisualizationLabModel.test.ts` and `mathSceneCurriculumMath.test.ts`.

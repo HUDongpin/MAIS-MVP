@@ -301,6 +301,11 @@ function trim(v) {
   const n = Math.round(v * 1000) / 1000;
   return (Object.is(n, -0) ? 0 : n).toString().replace('-', MINUS);
 }
+
+/* “=” only when the shown decimal IS the value; “≈” when it was rounded. */
+function rel(v) {
+  return Math.abs(Number(trim(v).replace(MINUS, '-')) - v) < 1e-9 ? '=' : '≈';
+}
 const isE = (b) => Math.abs(b - Math.E) < 1e-9;
 function baseLabel(b) {
   if (isE(b)) return 'e';
@@ -594,7 +599,7 @@ export default function LogarithmLab() {
        the bottom-left "hover" hint chip. */
     if (!S.calib) {
       line(S.h, WORLD.ymin, S.h, WORLD.ymax, 'rgba(91,107,123,0.8)', 1.7, [6, 5]);
-      labelChip(`x = ${trim(S.h)}  (asymptote)`, sx(S.h) + 6, sy(7), '#5B6B7B');
+      labelChip(`x ${rel(S.h)} ${trim(S.h)}  (asymptote)`, sx(S.h) + 6, sy(7), '#5B6B7B');
     }
 
     /* target curve (calibration only) — dashed grey, drawn under the accent */
@@ -656,9 +661,9 @@ export default function LogarithmLab() {
         const bl = baseLabel(S.b);
         const yr = py;
         const lines = [
-          `x = ${px.toFixed(2)}`,
-          `log${bl}(x) = ${yr.toFixed(2)}   ← the exponent`,
-          `${bl}^(${yr.toFixed(2)}) = ${px.toFixed(2)}   ✓`,
+          `x ≈ ${px.toFixed(2)}`,
+          `log${bl}(x) ≈ ${yr.toFixed(2)}   ← the exponent`,
+          `${bl}^(${yr.toFixed(2)}) ≈ ${px.toFixed(2)}   ✓`,
           `a log undoes an exponent`,
         ];
         ctx.save();
@@ -828,7 +833,7 @@ export default function LogarithmLab() {
             <LogEquation q={params} />
             {!calib && (
               <p className="equation-sub mono">
-                domain x &gt; {trim(h)} &nbsp;·&nbsp; asymptote x = {trim(h)} &nbsp;·&nbsp; base {baseLabel(b)}
+                domain x &gt; {trim(h)} &nbsp;·&nbsp; asymptote x {rel(h)} {trim(h)} &nbsp;·&nbsp; base {baseLabel(b)}
               </p>
             )}
           </div>
@@ -868,7 +873,7 @@ export default function LogarithmLab() {
             </div>
             <div className="fact">
               <span className="fact-k">x-intercept</span>
-              <span className="fact-v mono">{xi == null ? '—' : `x = ${trim(xi)}`}</span>
+              <span className="fact-v mono">{xi == null ? '—' : `x ${rel(xi)} ${trim(xi)}`}</span>
             </div>
             <div className="fact wide">
               <span className="fact-k">Inverse (mirror across y = x)</span>

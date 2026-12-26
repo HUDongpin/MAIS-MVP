@@ -267,7 +267,7 @@ const STEPS = [
     answer: 0,
     feedback:
       'Undo means multiply back to ×1, so the undo of ×5/4 is exactly ×4/5 — a 20% ' +
-      'fall. The −25% guess lands at 375, ten dollars short. Every markup has an ' +
+      'fall. The −25% guess lands at 375, twenty-five dollars short. Every markup has an ' +
       'exact undo, and it is always a SMALLER percent than the markup.',
   },
   {

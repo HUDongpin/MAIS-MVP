@@ -404,7 +404,7 @@ const STEPS = [
     answer: 0,
     feedback:
       '1 ÷ 3 never ends: 0.3333…, written 0.3 with a bar. Close to 0.3 but not equal — 0.3 ' +
-      'exactly would be 3/10. A denominator built only from 2s and 5s terminates; anything else, ' +
+      'exactly would be 3/10. In lowest terms, a denominator built only from 2s and 5s terminates; anything else, ' +
       'like the 3 here, repeats.',
   },
   {

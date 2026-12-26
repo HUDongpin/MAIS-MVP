@@ -1470,17 +1470,17 @@ export default function CountingLab() {
           flex-wrap: wrap;
           gap: 2px;
         }
-        .equation .t-seq {
+        :global(.clab .equation .t-seq) {
           color: var(--ink-soft);
           padding: 0 3px;
         }
-        .equation .t-dots {
+        :global(.clab .equation .t-dots) {
           letter-spacing: 0.1em;
         }
-        .equation .t-op {
+        :global(.clab .equation .t-op) {
           color: var(--ink-soft);
         }
-        .equation .t-num {
+        :global(.clab .equation .t-num) {
           color: #fff;
           background: var(--curve);
           font-weight: 700;

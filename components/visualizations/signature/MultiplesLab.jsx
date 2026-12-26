@@ -226,7 +226,7 @@ const STEPS = [
     ],
     answer: 0,
     feedback:
-      'Every whole number has infinitely many multiples — you can always take one more jump. (Its FACTORS, ' +
+      'Every counting number has infinitely many multiples — you can always take one more jump. (Its FACTORS, ' +
       'by contrast, are a short finite list: 4 has only 1, 2, 4.) Do not mix them up: factors DIVIDE the ' +
       'number and stop; multiples are BUILT FROM it and go on forever.',
   },

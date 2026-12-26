@@ -212,8 +212,9 @@ export function ProbabilitySimulator({ topicId = "probability-s2" }: { topicId?:
         <div className="grid h-72 grid-cols-6 items-end gap-3 rounded-3xl border border-slate-200/80 bg-slate-50 p-4 dark:border-white/10 dark:bg-white/[0.03]">
           {counts.map((count, index) => {
             const rawHeightPercent = total === 0 || max === 0 ? 0 : (count / max) * 100;
-            const minVisiblePercent = count > 0 ? 8 : 0;
-            const heightPercent = count > 0 ? Math.max(minVisiblePercent, rawHeightPercent) : 0;
+            // Strictly proportional: a minimum height would make rare faces look
+            // more frequent than they were.
+            const heightPercent = rawHeightPercent;
             return (
               <div key={index} className="flex h-full flex-col justify-end gap-2 text-center">
                 <motion.div
@@ -225,7 +226,6 @@ export function ProbabilitySimulator({ topicId = "probability-s2" }: { topicId?:
                   data-viz-frequency={total > 0 ? formatNumber(count / total, 4) : "0"}
                   data-viz-max-count={max}
                   data-viz-raw-height-percent={formatNumber(rawHeightPercent, 6)}
-                  data-viz-min-visible-percent={formatNumber(minVisiblePercent, 6)}
                   data-viz-height-percent={formatNumber(heightPercent, 6)}
                   data-viz-theoretical-frequency={formatNumber(1 / 6, 6)}
                   className="rounded-t-2xl bg-gradient-to-t from-cyan-400 via-violet-400 to-fuchsia-400 shadow-glow"
@@ -270,12 +270,12 @@ export function ProbabilitySimulator({ topicId = "probability-s2" }: { topicId?:
           data-viz-name="even probability summary"
           data-viz-total={total}
           data-viz-theoretical-even="0.5"
-          data-viz-empirical-even={total > 0 ? formatNumber(empiricalEven / 100, 4) : "0"}
+          data-viz-empirical-even={total > 0 ? formatNumber(empiricalEven / 100, 4) : "undefined"}
           className="grid gap-3 rounded-3xl border border-slate-200/70 bg-white/70 p-5 text-sm dark:border-white/10 dark:bg-white/[0.055]"
         >
           <div className="flex justify-between"><span>{t({ en: "Total rolls", zh: "總擲骰次數" })}</span><strong>{total}</strong></div>
           <div className="flex justify-between"><MathText text={isChineseLanguage(language) ? simplifyChineseText(String.raw`理論 \(P(\text{偶數})\)`, language) : String.raw`Theoretical \(P(\text{even})\)`} /><strong>50%</strong></div>
-          <div className="flex justify-between"><MathText text={isChineseLanguage(language) ? simplifyChineseText(String.raw`實驗 \(P(\text{偶數})\)`, language) : String.raw`Experimental \(P(\text{even})\)`} /><strong>{formatNumber(empiricalEven, 1)}%</strong></div>
+          <div className="flex justify-between"><MathText text={isChineseLanguage(language) ? simplifyChineseText(String.raw`實驗 \(P(\text{偶數})\)`, language) : String.raw`Experimental \(P(\text{even})\)`} /><strong>{total > 0 ? `${formatNumber(empiricalEven, 1)}%` : "—"}</strong></div>
         </div>
         <p className="rounded-2xl bg-cyan-500/10 p-4 text-sm leading-6 text-cyan-700 dark:text-cyan-200">
           {t({ en: "Discussion prompt: Why does the experimental probability become more stable after many trials?", zh: "思考：試驗次數增加後，實驗概率為何更穩定？" })}

@@ -214,7 +214,7 @@ const STEPS = [
     title: 'Re-syncing cycles are everywhere',
     body:
       'This is the LCM at work in the world. Two meshing gears with a and b teeth return to their starting ' +
-      'bite after LCM turns of teeth. Two lights blinking every a and b seconds flash together every ' +
+      'bite after LCM(a, b) teeth have passed. Two lights blinking every a and b seconds flash together every ' +
       'LCM seconds. Planets line up on an LCM-year cycle. Even adding fractions uses it: the least common ' +
       'denominator IS an LCM.',
     q: 'A red light blinks every 6 s and a green light every 8 s. They just flashed together. When next?',

@@ -101,8 +101,8 @@ const STEPS = [
     feedback:
       'It crosses at (0, 3). Put x = 0 into y = m·x + b and you always get y = b, so the ' +
       'y-intercept is the point (0, b). Changing b slides the line vertically; the slope never ' +
-      'moves. Don’t confuse it with the x-intercept (3, 0), which is where the line meets the ' +
-      'x-axis instead.',
+      'moves. Don’t confuse it with a point such as (3, 0): that sits on the ' +
+      'x-axis, not the y-axis.',
   },
   {
     title: 'Slope = rise ÷ run',

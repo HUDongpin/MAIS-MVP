@@ -220,7 +220,7 @@ const STEPS = [
     measure: 99,
     q: 'The tallest stack stands above 3. Is the longest worm 3 long?',
     choices: [
-      'No — most worms are 3 long; the longest is the farthest X',
+      'No — 3 is just the most common length; the longest is the farthest X',
       'Yes — the tallest stack holds the longest worm',
       'Yes — 3 is the biggest number here',
     ],
