@@ -1,0 +1,17 @@
+{
+  "schemaVersion": "pr343-review.v1",
+  "role": "A11",
+  "reviewerIdentity": "claude-code-subagent/a11_pr343",
+  "reviewedAt": "2026-12-26T14:13:30.352Z",
+  "reviewedSource": "4bedae45082a2f1d7896b7cc1af344dd050023f9",
+  "reviewedTooling": "d72965c670e8955b0f42fe0e4da519895bfbdca3",
+  "toolingInventoryDigest": "cafb9c7bf81fd931616a05bcac6fb729ba396a959dbabc154890fcfe9b579d98",
+  "sourceInventoryDigest": "d08f60f46c5a35bc4866fc6ae847fac1f7e515872ce36e7f59a1eefc78aaaa3e",
+  "checksRawSha256": "ee78aa9dbbeac5d0c4f7bbf629f86e0f9ab45ceeec5533ef08e5153ebeb70d79",
+  "result": "approved-for-exact-pr343-required-check",
+  "report": {
+    "path": "coordination/integration/reviewed-code/pr343-v1/a11-review.md",
+    "rawSha256": "13db034b73e5aeb14c6dbea97844f214cf795f86b35620de0d19b42afe1343e7"
+  },
+  "liveAllowed": false
+}
