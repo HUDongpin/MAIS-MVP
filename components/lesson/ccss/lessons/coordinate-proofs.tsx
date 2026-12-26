@@ -4,18 +4,18 @@ import { useState } from "react";
 import { MathCheck } from "@/components/lesson/ccss/MathCheck";
 import { Figure } from "@/components/lesson/ccss/Figure";
 import { clipLinearFunctionToSquare } from "@/lib/mathDiagramGeometry";
+import { fractionText } from "@/components/lesson/ccss/lessonMath";
 
 const ACCENT = "var(--band-high)";
 const R = 6, CELL = 22, PAD = 22;
 const SIZE = 2 * R * CELL + 2 * PAD;
-const r2 = (n: number) => Math.round(n * 100) / 100;
 
 export default function Lesson() {
   const [m, setM] = useState(2); // slope of first line
 
   // perpendicular slope is -1/m; parallel is same m
-  const perpSlope = r2(-1 / m);
-  const product = r2(m * perpSlope);
+  const perpSlope = -1 / m;
+  const perpText = fractionText(-1, m); // exact, so the product really is −1
   const primaryLine = clipLinearFunctionToSquare(m, 0, R)!;
   const perpendicularLine = clipLinearFunctionToSquare(perpSlope, 0, R)!;
 
@@ -27,7 +27,7 @@ export default function Lesson() {
       <p>
         Coordinates turn geometry into algebra. Placing a figure on a grid, you can{" "}
         <strong>prove</strong>{" "}theorems with slope and distance — for example, that
-        two lines are <strong>perpendicular exactly when their slopes multiply to
+        two non-vertical lines are <strong>perpendicular exactly when their slopes multiply to
         −1</strong>, and parallel when their slopes are equal.
       </p>
 
@@ -50,8 +50,8 @@ export default function Lesson() {
           </svg>
 
           <div className="rounded-xl border-2 px-6 py-2 text-center font-mono" style={{ borderColor: ACCENT }}>
-            slopes {m} and {perpSlope}: product = {m} × {perpSlope} = <strong style={{ color: ACCENT }}>{product}</strong>
-            <span className="ml-2 text-xs text-[var(--ink-faint)]">= −1 ⟹ perpendicular</span>
+            slopes {m} and {perpText}: product = {m} × ({perpText}) = <strong style={{ color: ACCENT }}>−1</strong>
+            <span className="ml-2 text-xs text-[var(--ink-faint)]">⟹ perpendicular</span>
           </div>
 
           <Stepper label="slope m" value={m} min={1} max={4} onChange={setM} />
@@ -60,8 +60,8 @@ export default function Lesson() {
 
       <h2>Algebra proves geometry</h2>
       <p>
-        A line of slope {m} and one of slope {perpSlope} meet at a right angle
-        because {m} × {perpSlope} = −1. Using this, you can prove a quadrilateral is a
+        A line of slope {m} and one of slope {perpText} meet at a right angle
+        because {m} × ({perpText}) = −1. Using this, you can prove a quadrilateral is a
         rectangle (opposite sides parallel, adjacent sides perpendicular), or find a
         triangle&apos;s type — all by computing slopes and distances between labeled
         coordinate points.

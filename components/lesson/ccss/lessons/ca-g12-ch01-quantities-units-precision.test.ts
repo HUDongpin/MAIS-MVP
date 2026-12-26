@@ -340,7 +340,7 @@ test("every reachable plot, tool and quantity keeps the figure true", () => {
             where
           );
           assert.ok(label.includes(`The ${q.noun} is highlighted: ${q.exact} ${q.unit}`), where);
-          assert.ok(label.includes(`between ${q.loText} and ${q.hiText} ${q.unit} — a band ${q.bandText} ${q.unit} wide, which stops the honest answer at ${q.reported} ${q.unit}`), where);
+          assert.ok(label.includes(`between ${q.loText} and ${q.hiText} ${q.unit} — a band at most ${q.bandText} ${q.unit} wide, which stops the honest answer at ${q.reported} ${q.unit}`), where);
         }
 
         // The finer tool narrows the band by exactly ten, which buys exactly one more digit —

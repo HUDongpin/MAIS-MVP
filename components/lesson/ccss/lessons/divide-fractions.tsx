@@ -70,8 +70,9 @@ export default function Lesson() {
         <p>
           Dividing a fraction by a fraction (6.NS.A.1) means finding how many of
           the divisor fit in the dividend. It equals multiplying by the{" "}
-          <strong>reciprocal</strong>: {n1}/{d1} ÷ {n2}/{d2} = {n1}/{d1} × {d2}/{n2} = {resultStr}. This works because dividing and multiplying by the
-          flipped fraction undo each other.
+          <strong>reciprocal</strong>: {n1}/{d1} ÷ {n2}/{d2} = {n1}/{d1} × {d2}/{n2} = {resultStr}. This works because multiplying by {n2}/{d2} and
+          multiplying by {d2}/{n2} undo each other, so dividing by {n2}/{d2} is the
+          same as multiplying by {d2}/{n2}.
         </p>
       </MathCheck>
     </div>

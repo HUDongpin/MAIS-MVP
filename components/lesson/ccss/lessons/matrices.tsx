@@ -71,9 +71,10 @@ export default function Lesson() {
         <p>
           Matrices <strong>organize data</strong>{" "}in rows and columns (N-VM.6).
           <strong>Scalar multiplication</strong>{" "}multiplies every entry (N-VM.7),
-          and same-size matrices <strong>add, subtract, and multiply</strong>{" "}
-          (N-VM.8) — with multiplication defined by the row-by-column dot product,
-          so the number of columns of A must match the rows of B.
+          and same-size matrices <strong>add and subtract</strong>{" "}entry by entry
+          (N-VM.8). <strong>Multiplication</strong>{" "}uses the row-by-column dot product,
+          so the number of columns of A must match the number of rows of B — the sizes
+          need not be the same.
         </p>
       </MathCheck>
     </div>

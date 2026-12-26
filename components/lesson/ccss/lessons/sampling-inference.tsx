@@ -23,7 +23,7 @@ export default function Lesson() {
     <div className="prose-lesson max-w-none">
       <p>
         Statistics reasons from a <strong>sample</strong>{" "}to the whole{" "}
-        <strong>population</strong>. A single sample won&apos;t exactly match the truth
+        <strong>population</strong>. A single sample may not match the truth exactly
         — but samples <strong>vary predictably</strong>{" "}around it. Watch many
         samples cluster near the true value of {Math.round(TRUE_P * 100)}%.
       </p>
@@ -51,7 +51,7 @@ export default function Lesson() {
 
       <h2>Inference and simulation</h2>
       <p>
-        No single sample equals the population, but their average homes in on the true
+        Any single sample can miss the population value, but the average of many samples homes in on the true
         60% as you collect more — and bigger samples vary less. This is the basis of{" "}
         <strong>inference</strong>: estimating a population value with a{" "}
         <strong>margin of error</strong>. Simulation also tests models: if a coin

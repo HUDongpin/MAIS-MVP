@@ -3,6 +3,7 @@
 import { useId, useState } from "react";
 import { MathCheck } from "@/components/lesson/ccss/MathCheck";
 import { Figure } from "@/components/lesson/ccss/Figure";
+import { roundTo } from "@/components/lesson/ccss/lessonMath";
 
 const ACCENT = "var(--band-high)";
 const MID = "var(--band-middle)";
@@ -60,10 +61,10 @@ export function bandOf(key: DesignKey, pct: number, n: number, claim: number): B
   return { show: true, se, half: 2 * se, lo: pct - 2 * se, hi: pct + 2 * se };
 }
 export type Shown = { seText: string; halfText: string; loText: string; hiText: string };
-/** The band rounded ONCE, before anything is printed: the shown margin is twice the shown standard error, and the shown endpoints are the estimate plus and minus the shown margin, so no printed line can contradict another. The drawing and the verdicts keep the exact numbers. */
+/** The margin is rounded from the EXACT doubled standard error, never from a rounded one. The standard error is printed to one more decimal, which makes twice the shown standard error round to the shown margin in every state; the shown endpoints are the estimate plus and minus the shown margin. The drawing and the verdicts keep the exact numbers. */
 export function shownBand(key: DesignKey, pct: number, n: number, claim: number): Shown {
-  const se = round1(bandOf(key, pct, n, claim).se), half = round1(2 * se);
-  return { seText: se.toFixed(1), halfText: half.toFixed(1), loText: round1(pct - half).toFixed(1), hiText: round1(pct + half).toFixed(1) };
+  const exactSe = bandOf(key, pct, n, claim).se, half = roundTo(2 * exactSe, 1);
+  return { seText: roundTo(exactSe, 2).toFixed(2), halfText: half.toFixed(1), loText: round1(pct - half).toFixed(1), hiText: round1(pct + half).toFixed(1) };
 }
 
 export type Design = { key: DesignKey; button: string; gathered: string; marker: string };
@@ -75,6 +76,9 @@ export function design(key: DesignKey, pct: number, n: number, claim: number): D
   return { key, button: "random sample", marker: `claim ${claim}%`, gathered: `All ${n} students were drawn at random from the ${DISTRICT_LABEL} in the district, and ${yes} said yes.` };
 }
 
+/** "=" when twice the printed standard error is exactly the printed margin, otherwise "≈". */
+export function doubling(s: Shown): "=" | "≈" { return Math.round(2 * Number(s.seText) * 100) === Math.round(Number(s.halfText) * 100) ? "=" : "≈"; }
+
 export type Readout = { headline: string; meaning: string; arithmetic: string };
 /** The three lines of the readout box, built from the rounded band so the arithmetic shown comes out. */
 export function readout(key: DesignKey, pct: number, n: number, claim: number): Readout {
@@ -82,9 +86,9 @@ export function readout(key: DesignKey, pct: number, n: number, claim: number): 
   if (key === "volunteer") return { headline: `${pct}% of the ${n} who answered, and no band`, meaning: "a percent measured on the students who chose to answer, and an estimate for nobody at all", arithmetic: `${yesCount(pct, n)} of ${n} answers · a margin of error measures the luck of the draw, and this design never drew, so there is no band to put around the number` };
   if (key === "experiment") {
     const pooled = pooledPercent(pct, claim);
-    return { headline: `${s.loText}% to ${s.hiText}%`, meaning: `two-SE comparison band for these observed rates, centered at the reminded group's ${pct}%; its width uses both groups`, arithmetic: `pooled rate (${pct} + ${claim}) / 2 = ${pooled}% · null SE sqrt(2 × ${pooled} × ${100 - pooled} / ${n}) ≈ ${s.seText} · approximate two-SE reference 2 × ${s.seText} = ${s.halfText} points` };
+    return { headline: `${s.loText}% to ${s.hiText}%`, meaning: `two-SE comparison band for these observed rates, centered at the reminded group's ${pct}%; its width uses both groups`, arithmetic: `pooled rate (${pct} + ${claim}) / 2 = ${pooled}% · null SE sqrt(2 × ${pooled} × ${100 - pooled} / ${n}) ≈ ${s.seText} · approximate two-SE reference 2 × ${s.seText} ${doubling(s)} ${s.halfText} points` };
   }
-  return { headline: `${s.loText}% to ${s.hiText}%`, meaning: `plausible values for the percent of all ${DISTRICT_LABEL} district students who would ride`, arithmetic: `${pct}% of ${n} students · estimated standard error sqrt(${pct} × ${100 - pct} / ${n}) ≈ ${s.seText} · margin of error 2 × ${s.seText} = ${s.halfText} points` };
+  return { headline: `${s.loText}% to ${s.hiText}%`, meaning: `plausible values for the percent of all ${DISTRICT_LABEL} district students who would ride`, arithmetic: `${pct}% of ${n} students · estimated standard error sqrt(${pct} × ${100 - pct} / ${n}) ≈ ${s.seText} · margin of error 2 × ${s.seText} ${doubling(s)} ${s.halfText} points` };
 }
 
 /** The sentence under the number line. True in every reachable state. */

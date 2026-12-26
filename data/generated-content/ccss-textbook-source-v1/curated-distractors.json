@@ -106,7 +106,7 @@
     "star shape"
   ],
   "compose-2d#1": [
-    "square"
+    "oval"
   ],
   "compose-2d#2": [
     "solid"
@@ -395,7 +395,7 @@
     "Cannot tell"
   ],
   "shape-hierarchy#2": [
-    "trapezoid"
+    "pentagon"
   ],
   "volume-unit-cubes#1": [
     "l × w"
