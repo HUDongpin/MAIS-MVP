@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { MathCheck } from "@/components/lesson/ccss/MathCheck";
 import { Figure } from "@/components/lesson/ccss/Figure";
+import { fractionText } from "@/components/lesson/ccss/lessonMath";
 
 const ACCENT = "var(--band-high)";
 
@@ -14,13 +15,18 @@ export default function Lesson() {
   const [d, setD] = useState(10);
 
   const solvable = a !== c;
-  const x = solvable ? (d - b) / (a - c) : NaN;
+  const xText = solvable ? fractionText(d - b, a - c) : "";
 
   const steps = [
     { line: `${a}x + ${b} = ${c}x + ${d}`, why: "original equation" },
+    ...(solvable ? [
     { line: `${a - c}x + ${b} = ${d}`, why: `subtract ${c}x from both sides` },
     { line: `${a - c}x = ${d - b}`, why: `subtract ${b} from both sides` },
-    { line: `x = ${solvable ? (Number.isInteger(x) ? x : x.toFixed(2)) : "?"}`, why: `divide both sides by ${a - c}` },
+    { line: `x = ${xText}`, why: `divide both sides by ${a - c}` },
+    ] : [
+      { line: `${b} = ${d}`, why: `subtract ${c}x from both sides: every x cancels` },
+      { line: b === d ? "true for every x" : "never true", why: b === d ? "infinitely many solutions" : "no solution" },
+    ]),
   ];
 
   return (
@@ -43,7 +49,7 @@ export default function Lesson() {
             ))}
           </div>
 
-          {!solvable && <p className="m-0 text-center text-sm font-bold" style={{ color: ACCENT }}>Equal slopes (a = c): no unique solution — all-x or no-x.</p>}
+          {!solvable && <p className="m-0 text-center text-sm font-bold" style={{ color: ACCENT }}>Here a = c, so x cancels. There is no x left to divide out: {b === d ? "every number works." : "no number works."}</p>}
 
           <div className="grid grid-cols-2 gap-x-8 gap-y-2 sm:grid-cols-4">
             <Stepper label="a" value={a} onChange={setA} />
@@ -57,10 +63,13 @@ export default function Lesson() {
       <h2>Every step is justified</h2>
       <p>
         Subtracting {c}x from both sides is the <strong>subtraction property of
-        equality</strong>; dividing by {a - c} is the <strong>division
-        property</strong>. Because each move is reversible, the final line x ={" "}
-        {solvable ? (Number.isInteger(x) ? x : x.toFixed(2)) : "?"} has exactly the
-        same solutions as the first — that&apos;s why the answer is valid.
+        equality</strong>
+        {solvable
+          ? <>; dividing by {a - c} is the <strong>division
+            property</strong>. Because each move is reversible, the final line x = {xText} has
+            exactly the same solutions as the first — that&apos;s why the answer is valid.</>
+          : <>. That leaves {b} = {d}, with no x at all. Dividing by 0 is never allowed, so the
+            argument stops here: a statement that is always {b === d ? "true makes every number a solution" : "false means there is no solution"}.</>}
       </p>
 
       <MathCheck>

@@ -55,16 +55,19 @@ export default function Lesson() {
 
           <div className="text-center">
             <div className="font-mono text-2xl font-black" style={{ color: SEL }}>{sel.r} × {sel.c} = {product}</div>
-            <div className="mt-1 font-mono text-sm text-[var(--ink-soft)]">so {product} ÷ {sel.r} = {sel.c} and {product} ÷ {sel.c} = {sel.r}</div>
+            <div className="mt-1 font-mono text-sm text-[var(--ink-soft)]">so {product} ÷ {sel.r} = {sel.c}{sel.r === sel.c ? "" : ` and ${product} ÷ ${sel.c} = ${sel.r}`}</div>
           </div>
         </div>
       </Figure>
 
-      <h2>One fact, four ways</h2>
+      <h2>One fact, a whole family</h2>
       <p>
         Each square gives a whole <strong>fact family</strong>: {sel.r} × {sel.c}{" "}
-        = {product}, {sel.c} × {sel.r} = {product}, {product} ÷ {sel.r} = {sel.c},
-        and {product} ÷ {sel.c} = {sel.r}. Learn one and you know all four.
+        = {product}
+        {sel.r === sel.c
+          ? <> and {product} ÷ {sel.r} = {sel.c}. Both factors are the same, so this family has just two facts.</>
+          : <>, {sel.c} × {sel.r} = {product}, {product} ÷ {sel.r} = {sel.c},
+            and {product} ÷ {sel.c} = {sel.r}. Learn one and you know all four.</>}
       </p>
 
       <MathCheck>

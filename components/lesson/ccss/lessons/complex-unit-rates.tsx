@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { MathCheck } from "@/components/lesson/ccss/MathCheck";
 import { Figure } from "@/components/lesson/ccss/Figure";
+import { isExactTo, roundTo } from "@/components/lesson/ccss/lessonMath";
 
 const ACCENT = "var(--band-middle)";
 
@@ -50,7 +51,7 @@ export default function Lesson() {
           </div>
 
           <div className="rounded-2xl border-2 px-8 py-3 text-center" style={{ borderColor: ACCENT }}>
-            <div className="font-mono text-2xl font-black" style={{ color: ACCENT }}>{rateDec % 1 === 0 ? rateDec : rateDec.toFixed(2)} miles per hour</div>
+            <div className="font-mono text-2xl font-black" style={{ color: ACCENT }}>{isExactTo(rateDec, 2) ? "" : "≈ "}{roundTo(rateDec, 2)} miles per hour</div>
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-8">

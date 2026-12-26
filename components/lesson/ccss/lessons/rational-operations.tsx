@@ -7,6 +7,14 @@ import { Figure } from "@/components/lesson/ccss/Figure";
 const POS = "var(--band-upper)";
 const NEG = "var(--band-early)";
 
+/** What the two running balances mean, including zero and a dip below zero on the way. */
+export function balanceSentence(after1: number, final: number): string {
+  if (final < 0) return "A negative balance means the account is overdrawn.";
+  if (after1 < 0) return `The account was overdrawn after the first transaction, but it ends ${final === 0 ? "at exactly zero" : "positive"}.`;
+  if (final === 0) return "The balance ends at exactly zero, which is neither positive nor negative.";
+  return after1 === 0 ? "The balance touches zero, then ends positive." : "The balance stays positive.";
+}
+
 export default function Lesson() {
   const [start, setStart] = useState(50);
   const [t1, setT1] = useState(-30);
@@ -62,7 +70,7 @@ export default function Lesson() {
       <h2>Positive and negative together</h2>
       <p>
         Starting with ${start}, a change of {t1 >= 0 ? "+" : ""}{t1} leaves ${after1},
-        and then {t2 >= 0 ? "+" : ""}{t2} leaves ${final}. {final < 0 ? "A negative balance means the account is overdrawn." : "The balance stays positive."} The same
+        and then {t2 >= 0 ? "+" : ""}{t2} leaves ${final}. {balanceSentence(after1, final)} The same
         adding of signed numbers models temperature, elevation, and more.
       </p>
 

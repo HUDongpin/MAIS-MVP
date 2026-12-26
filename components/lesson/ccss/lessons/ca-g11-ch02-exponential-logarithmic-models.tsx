@@ -52,6 +52,7 @@ export function reduce(n: number, d: number) { const k = gcd(n, d); return { p: 
 /** Two decimals, flagged with "≈" only when rounding to two decimals really does lose something. */
 export function round2(v: number) { return Number(v.toFixed(2)); }
 export function show(v: number) { return Number.isInteger(v) ? `${v}` : round2(v) === v ? v.toFixed(2) : `≈${v.toFixed(2)}`; }
+export function showEquals(v: number) { return show(v).startsWith("≈") ? `≈ ${show(v).slice(1)}` : `= ${show(v)}`; }
 export function spoken(v: number) { return Number.isInteger(v) ? `${v}` : round2(v) === v ? v.toFixed(2) : `about ${v.toFixed(2)}`; }
 export const SVG_W = 470, SVG_H = 268, PAD_L = 54, PAD_R = 18, PAD_T = 26, PAD_B = 42, CURVE_STEPS = 60;
 export function scaleX(t: number) { return PAD_L + (t / WEEKS) * (SVG_W - PAD_L - PAD_R); }
@@ -66,7 +67,7 @@ export function figureCopy(start: number, add: number, g: Growth, week: number) 
   const marks = [aNow <= CAP ? "pond A" : "", bNow <= CAP ? "pond B" : ""].filter((m) => m !== "");
   const markers = marks.length === 0 ? `Both ponds are covered before week ${week}, so no marker is drawn.` : marks.length === 1 ? `One marker, on ${marks[0]}, shows week ${week}.` : `Markers on pond A and pond B show week ${week}.`;
   const firstWholeWeek = crossover(start, add, g), cross = continuousCrossing(start, add, g), inPond = cross !== null && cross < full;
-  const wholeWeekNote = firstWholeWeek === null ? "" : ` The first whole-week reading with B strictly ahead is week ${firstWholeWeek}.`;
+  const wholeWeekNote = firstWholeWeek === null ? "" : ` The first whole-week reading with B strictly ahead is week ${firstWholeWeek}${firstWholeWeek > full ? " in the models, after a pond is already full" : ""}.`;
   return {
     marks, markers, cross, inPond, firstWholeWeek,
     aria: `Area covered, in square meters, against week number, up to the full pond at ${CAP}. Pond A is a straight line starting at ${start} and rising ${add} each week; its model reaches the full pond at week ${spoken(tA)}. Pond B is a curve starting at ${start} and multiplying by ${b} each week; its model reaches the full pond at week ${spoken(tB)}. ${markers}`,
@@ -164,12 +165,12 @@ export default function Lesson() {
             <div className="rounded-xl bg-[var(--surface-2)] px-4 py-3 text-center">
               <div className="text-xs font-bold uppercase tracking-wide text-[var(--ink-faint)]">Pond A: constant difference</div>
               <div className="mt-1 font-mono text-lg font-black" style={{ color: LIN }}>A(t) = {start} + {add}t</div>
-              <div className="mt-1 text-sm text-[var(--ink-soft)]">Week {week}: {copy.aWeek}. Solve {start} + {add}t = {CAP} by dividing: t = {CAP - start}/{add} = <strong>{show(tA)} weeks</strong>.</div>
+              <div className="mt-1 text-sm text-[var(--ink-soft)]">Week {week}: {copy.aWeek}. Solve {start} + {add}t = {CAP} by dividing: t = {CAP - start}/{add} <strong>{showEquals(tA)} weeks</strong>.</div>
             </div>
             <div className="rounded-xl bg-[var(--surface-2)] px-4 py-3 text-center">
               <div className="text-xs font-bold uppercase tracking-wide text-[var(--ink-faint)]">Pond B: constant ratio</div>
               <div className="mt-1 font-mono text-lg font-black" style={{ color: EXP }}>B(t) = {start}({b})<sup>t</sup></div>
-              <div className="mt-1 text-sm text-[var(--ink-soft)]">Week {week}: {copy.bWeek}. Solve {start}({b})<sup>t</sup> = {CAP}: the unknown is an exponent, so take a log of both sides and use log(b<sup>t</sup>) = t · log(b). That gives t = log({CAP}/{start}) ÷ log({b}) = <strong>{show(tB)} weeks</strong>.</div>
+              <div className="mt-1 text-sm text-[var(--ink-soft)]">Week {week}: {copy.bWeek}. Solve {start}({b})<sup>t</sup> = {CAP}: the unknown is an exponent, so take a log of both sides and use log(b<sup>t</sup>) = t · log(b). That gives t = log({CAP}/{start}) ÷ log({b}) <strong>{showEquals(tB)} weeks</strong>.</div>
             </div>
           </div>
 
@@ -237,7 +238,7 @@ export default function Lesson() {
 
       <MathCheck>
         <p>
-          Pond A gains the same {add} m² over every week, so equal intervals give equal <strong>differences</strong>: that is what makes A(t) = {start} + {add}t linear. Pond B is multiplied by the same factor every week, so equal intervals give equal <strong>ratios</strong>, which is what makes B(t) = {start}({b})<sup>t</sup> exponential (F-LE.1). Each model was built straight from its description, one from a per-week amount and one from a per-week percent (F-LE.2), and each number keeps its meaning: {start} is the week-0 patch in m², {add} is a rate of change in m² per week, and b = 1 + {g.percent}/100 = {b} is a unitless multiplier that is greater than 1, which is exactly what makes this growth rather than decay (F-LE.5). Because every week rescales the whole patch, pond B&rsquo;s model grows by a larger and larger amount each week and must eventually pass any adding model, however big its weekly gain (F-LE.3){copy.check}. Asking when a pond is covered is asking when the model equals {CAP}: for pond A that is a division, t = {CAP - start}/{add} = {show(tA)}. For pond B the unknown is an exponent, so we use the inverse of the exponential. A logarithm asks &ldquo;what exponent?&rdquo;, and because a log carries a power down in front of it &mdash; log(b<sup>t</sup>) = t · log(b) &mdash; taking a log of both sides of {start}({b})<sup>t</sup> = {CAP} turns that exponent into a factor, and dividing by log({b}) leaves t = log({CAP}/{start}) ÷ log({b}) = {show(tB)} (F-LE.4).
+          Pond A gains the same {add} m² over every week, so equal intervals give equal <strong>differences</strong>: that is what makes A(t) = {start} + {add}t linear. Pond B is multiplied by the same factor every week, so equal intervals give equal <strong>ratios</strong>, which is what makes B(t) = {start}({b})<sup>t</sup> exponential (F-LE.1). Each model was built straight from its description, one from a per-week amount and one from a per-week percent (F-LE.2), and each number keeps its meaning: {start} is the week-0 patch in m², {add} is a rate of change in m² per week, and b = 1 + {g.percent}/100 = {b} is a unitless multiplier that is greater than 1, which is exactly what makes this growth rather than decay (F-LE.5). Because every week rescales the whole patch, pond B&rsquo;s model grows by a larger and larger amount each week and must eventually pass any adding model, however big its weekly gain (F-LE.3){copy.check}. Asking when a pond is covered is asking when the model equals {CAP}: for pond A that is a division, t = {CAP - start}/{add} {showEquals(tA)}. For pond B the unknown is an exponent, so we use the inverse of the exponential. A logarithm asks &ldquo;what exponent?&rdquo;, and because a log carries a power down in front of it &mdash; log(b<sup>t</sup>) = t · log(b) &mdash; taking a log of both sides of {start}({b})<sup>t</sup> = {CAP} turns that exponent into a factor, and dividing by log({b}) leaves t = log({CAP}/{start}) ÷ log({b}) {showEquals(tB)} (F-LE.4).
         </p>
       </MathCheck>
     </div>

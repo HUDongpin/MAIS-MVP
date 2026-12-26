@@ -27,7 +27,7 @@ export default function Lesson() {
 
       <Figure caption="The big square is one whole = 100 hundredths. Each column is one tenth.">
         <div className="flex flex-col items-center gap-6">
-          <div className="grid gap-px rounded border-2 border-[var(--ink-soft)] p-px" style={{ gridTemplateColumns: "repeat(10, 1.35rem)" }}>
+          <div className="grid gap-px rounded border-2 border-[var(--ink-soft)] p-px" style={{ gridTemplateRows: "repeat(10, 1.35rem)", gridAutoFlow: "column" }}>
             {Array.from({ length: 100 }, (_, i) => (
               <div key={i} style={{ width: "1.35rem", height: "1.35rem", background: color(i) ?? "var(--surface-2)" }} />
             ))}

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { MathCheck } from "@/components/lesson/ccss/MathCheck";
 import { Figure } from "@/components/lesson/ccss/Figure";
+import { approxText } from "@/components/lesson/ccss/lessonMath";
 
 const ACCENT = "var(--band-high)";
 const LINE = "var(--band-upper)";
@@ -10,7 +11,6 @@ const LINE = "var(--band-upper)";
 // intersection marker (including its stroke) inside the semantic plot.
 const XR = 6, Y_MIN = -1, Y_MAX = 31, PXX = 40, PXY = 15, PAD = 28;
 const W = 2 * XR * PXX + 2 * PAD, H = (Y_MAX - Y_MIN) * PXY + 2 * PAD;
-const r2 = (n: number) => Math.round(n * 100) / 100;
 
 export default function Lesson() {
   const [m, setM] = useState(1);
@@ -63,7 +63,7 @@ export default function Lesson() {
 
           <div className="rounded-xl border-2 px-6 py-2 text-center font-mono text-sm" style={{ borderColor: ACCENT }}>
             x² − {m}x − {k} = 0 → discriminant {disc} → <strong style={{ color: ACCENT }}>{sols.length} intersection{sols.length === 1 ? "" : "s"}</strong>
-            {sols.length > 0 && <div className="mt-1 text-[var(--ink-soft)]">x = {sols.map((s) => r2(s)).join(", ")}</div>}
+            {sols.length > 0 && <div className="mt-1 text-[var(--ink-soft)]">{sols.map((s) => `x ${approxText(s, 2).startsWith("≈") ? "" : "= "}${approxText(s, 2)}`).join(" or ")}</div>}
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-6">

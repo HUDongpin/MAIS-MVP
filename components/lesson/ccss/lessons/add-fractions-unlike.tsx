@@ -32,7 +32,13 @@ export default function Lesson() {
   const lcm = (d1 * d2) / gcd(d1, d2);
   const na = n1 * (lcm / d1);
   const nc = n2 * (lcm / d2);
-  const resNum = op === "add" ? na + nc : Math.abs(na - nc);
+  // Subtraction always takes the smaller fraction from the larger one, and is
+  // written in that order.
+  const swap = op === "sub" && nc > na;
+  const first = { n: n1, d: d1, over: na, color: A };
+  const second = { n: n2, d: d2, over: nc, color: B };
+  const [left, right] = swap ? [second, first] : [first, second];
+  const resNum = op === "add" ? na + nc : left.over - right.over;
   const whole = Math.floor(resNum / lcm);
   const rem = resNum % lcm;
 
@@ -58,14 +64,14 @@ export default function Lesson() {
           </div>
 
           <div className="rounded-xl bg-[var(--surface-2)] px-5 py-3 text-center font-mono text-[15px]">
-            <span style={{ color: A }}>{n1}/{d1} = {na}/{lcm}</span>
+            <span style={{ color: left.color }}>{left.n}/{left.d} = {left.over}/{lcm}</span>
             <span className="mx-2 text-[var(--ink-faint)]">{op === "add" ? "+" : "−"}</span>
-            <span style={{ color: B }}>{n2}/{d2} = {nc}/{lcm}</span>
+            <span style={{ color: right.color }}>{right.n}/{right.d} = {right.over}/{lcm}</span>
           </div>
 
           <div className="text-center">
             <div className="font-mono text-2xl font-black">
-              = <span style={{ color: SUM }}>{resNum}/{lcm}</span>
+              {left.over}/{lcm} {op === "add" ? "+" : "−"} {right.over}/{lcm} = <span style={{ color: SUM }}>{resNum}/{lcm}</span>
               {resNum >= lcm && rem === 0 && <span className="text-[var(--ink-soft)]"> = {whole}</span>}
               {resNum > lcm && rem > 0 && <span className="text-[var(--ink-soft)]"> = {whole} {rem}/{lcm}</span>}
             </div>
@@ -80,9 +86,9 @@ export default function Lesson() {
 
       <h2>Common denominator first</h2>
       <p>
-        The smallest whole both {d1} and {d2} divide is {lcm}. Renaming{" "}
+        The smallest number that both {d1} and {d2} divide evenly is {lcm}. Renaming{" "}
         {n1}/{d1} as {na}/{lcm} and {n2}/{d2} as {nc}/{lcm} makes the pieces match,
-        so you can {op === "add" ? "add" : "subtract"} them: {resNum}/{lcm}.
+        so you can {op === "add" ? "add" : "subtract"} them: {resNum}/{lcm}.{swap && " The second fraction is larger here, so take the first one away from it."}
       </p>
 
       <MathCheck>
@@ -91,7 +97,7 @@ export default function Lesson() {
           means replacing them with <strong>equivalent fractions</strong>{" "}that
           share a common denominator, then combining numerators. Estimating with{" "}
           <strong>benchmarks</strong>{" "}like 1/2 (5.NF.A.2) checks the result is
-          sensible — here the answer {na}/{lcm} {op === "add" ? "+" : "−"} {nc}/{lcm} = {resNum}/{lcm}.
+          sensible — here the answer {left.over}/{lcm} {op === "add" ? "+" : "−"} {right.over}/{lcm} = {resNum}/{lcm}.
         </p>
       </MathCheck>
     </div>

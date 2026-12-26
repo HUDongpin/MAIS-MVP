@@ -3,9 +3,9 @@
 import { useState } from "react";
 import { MathCheck } from "@/components/lesson/ccss/MathCheck";
 import { Figure } from "@/components/lesson/ccss/Figure";
+import { equalsText } from "@/components/lesson/ccss/lessonMath";
 
 const ACCENT = "var(--band-high)";
-const r2 = (n: number) => Math.round(n * 1000) / 1000;
 
 export default function Lesson() {
   // draw 2 cards without replacement from a small deck: draw two aces from 4 aces in 12 cards
@@ -14,8 +14,8 @@ export default function Lesson() {
 
   const p1 = aces / deck;
   const p2 = (aces - 1) / (deck - 1); // conditional, without replacement
-  const both = r2(p1 * p2);
-  const withRepl = r2((aces / deck) * (aces / deck));
+  const both = p1 * p2;
+  const withRepl = p1 * p1;
 
   return (
     <div className="prose-lesson max-w-none">
@@ -29,13 +29,13 @@ export default function Lesson() {
       <Figure caption="Draw two aces without replacement: the second probability shrinks because a card is gone.">
         <div className="flex flex-col items-center gap-6">
           <div className="flex flex-col items-center gap-1 font-mono text-lg">
-            <span>P(1st ace) = {aces}/{deck} = {r2(p1)}</span>
-            <span>P(2nd ace | 1st ace) = {aces - 1}/{deck - 1} = {r2(p2)}</span>
-            <span className="mt-1 text-xl font-black" style={{ color: ACCENT }}>P(both) = {r2(p1)} × {r2(p2)} = {both}</span>
+            <span>P(1st ace) = {aces}/{deck} {equalsText(p1, 3)}</span>
+            <span>P(2nd ace | 1st ace) = {aces - 1}/{deck - 1} {equalsText(p2, 3)}</span>
+            <span className="mt-1 text-xl font-black" style={{ color: ACCENT }}>P(both) = {aces}/{deck} × {aces - 1}/{deck - 1} {equalsText(both, 3)}</span>
           </div>
 
           <div className="rounded-xl bg-[var(--surface-2)] px-6 py-2 text-center text-sm">
-            With replacement (independent), it would be {r2(aces / deck)} × {r2(aces / deck)} = {withRepl} — slightly higher.
+            With replacement (independent), it would be {aces}/{deck} × {aces}/{deck} {equalsText(withRepl, 3)} — higher.
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-6">
@@ -47,9 +47,9 @@ export default function Lesson() {
 
       <h2>The second draw depends on the first</h2>
       <p>
-        After removing one ace, only {aces - 1} aces remain among {deck - 1} cards —
-        so the second probability {r2(p2)} is smaller than the first. Multiplying gives
-        P(both) = {both}. This <strong>general multiplication rule</strong>{" "}works for
+        After removing one ace, only {aces - 1} {aces === 2 ? "ace remains" : "aces remain"} among {deck - 1} cards —
+        so the second probability, {aces - 1}/{deck - 1}, is smaller than the first. Multiplying gives
+        P(both) {equalsText(both, 3)}. This <strong>general multiplication rule</strong>{" "}works for
         any two events; independence is just the special case where the condition
         doesn&apos;t matter.
       </p>
