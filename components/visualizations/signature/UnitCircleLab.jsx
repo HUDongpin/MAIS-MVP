@@ -644,7 +644,7 @@ export default function UnitCircleLab() {
       [`cos t ${c.exact ? '=' : '≈'} ${c.cos}`, BLUE],
       ['   ', INK_SOFT],
       [`sin t ${c.exact ? '=' : '≈'} ${c.sin}`, GOLD],
-      [c.exact ? '   (exact)' : '   (≈)', INK_SOFT],
+      [c.exact ? '   (exact)' : '   (rounded)', INK_SOFT],
     ];
     const totalW = parts.reduce((a, [s]) => a + ctx.measureText(s).width, 0);
     let xPen = W / 2 - totalW / 2;

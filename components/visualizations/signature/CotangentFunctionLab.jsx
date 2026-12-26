@@ -531,7 +531,7 @@ export default function CotangentFunctionLab() {
       let txt;
       let dotY = null;
       if (!isFinite(hy) || Math.abs(hy) > 40) {
-        txt = `x=${hx.toFixed(2)}  →  ±∞ (near asymptote)`;
+        txt = `x ≈ ${hx.toFixed(2)}  →  ±∞ (near asymptote)`;
       } else {
         txt = `(${hx.toFixed(2)}, ${hy.toFixed(2)})`;
         if (hy >= WORLD.ymin && hy <= WORLD.ymax) dotY = sy(hy);

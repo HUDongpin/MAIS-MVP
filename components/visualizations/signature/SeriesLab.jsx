@@ -1222,7 +1222,7 @@ export default function SeriesLab() {
               <span className="fact-k">Partial sum (by adding)</span>
               <span className="fact-v mono">
                 S{sub(n)} = <b style={{ color: CURVE }}>{ratStr(Sn)}</b>
-                {Sn.d !== 1 && <span className="dec"> ≈ {ratDec(Sn)}</span>}
+                {Sn.d !== 1 && <span className="dec"> {Number(ratDec(Sn)) * Sn.d === Sn.n ? '=' : '≈'} {ratDec(Sn)}</span>}
               </span>
             </div>
             <div className="fact">
@@ -1257,9 +1257,9 @@ export default function SeriesLab() {
                 <span className="fact-v mono">
                   |r| = {ratStr(ratAbs(r))} &lt; 1 ⇒ S = a/(1−r) ={' '}
                   <b style={{ color: GOLD }}>{ratStr(sInf)}</b>
-                  {sInf.d !== 1 && <span className="dec"> ≈ {ratDec(sInf)}</span>} · gap after {n}:{' '}
+                  {sInf.d !== 1 && <span className="dec"> {Number(ratDec(sInf)) * sInf.d === sInf.n ? '=' : '≈'} {ratDec(sInf)}</span>} · gap after {n}:{' '}
                   <b style={{ color: GOLD }}>{ratStr(gap)}</b>
-                  {gap.d !== 1 && <span className="dec"> ≈ {ratDec(gap)}</span>}
+                  {gap.d !== 1 && <span className="dec"> {Number(ratDec(gap)) * gap.d === gap.n ? '=' : '≈'} {ratDec(gap)}</span>}
                 </span>
               ) : (
                 <span className="fact-v mono">

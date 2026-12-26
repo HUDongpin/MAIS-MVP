@@ -54,7 +54,7 @@ A second review passed the regression side but rejected two more readouts: the T
 
 A third review found two more (`area = 68.3%` on the normal curve and a rounded height in the Parallelogram area line). Reading had now missed cases three times, so all 192 benches were driven in a headless browser through every lesson step with random slider and keyboard input, while every formatter logged which strings it had rounded. Any logged string shown after `=`, inside an equation without `≈`, or exact but marked `≈`, was checked by hand. The sweep also found Unit Circle (`cos t = 0.966`), Standard Deviation (`√3.51` for a rounded variance), the Cosine expanded form (`1.37` for 7π/16), Data, Angle, Closure, Complex Arithmetic, Rational Function and Rectangle, plus rounded coordinates and lengths with no sign. All are fixed.
 
-Limits of the sweep: it samples states, it does not cover integers produced by plain rounding, and rounded coordinates of a dragged or preset point (Triangle vertices, the Derivative point) stay unmarked by convention.
+Limits of the sweep: it covers only the 192 benches, not the shared template lab, the explorers or the 3D scenes; it samples states, it does not cover integers produced by plain rounding, and rounded coordinates of a dragged or preset point (Triangle vertices, the Derivative point) stay unmarked by convention. A reviewer repeated the sweep with mouse hover and dragging, which found one more unmarked value (Cotangent, near an asymptote), now fixed.
 
 ## Regression tests
 
