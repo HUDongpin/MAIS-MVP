@@ -19,7 +19,7 @@
     "ccss-textbook-practice-v1-counting-ten-frame-q03": "097627418f04bdb7b6fe868bd5960b4f936c0425716f69f120ded42c6a8ab793",
     "ccss-textbook-practice-v1-count-to-100-q01": "d85a7b1e92d909e1ad9c4ecf62281cdc3b10ee9681f69aaa00e96f2792fb4881",
     "ccss-textbook-practice-v1-count-to-100-q02": "90f87bb1dd7cad494bb48d338b548688416ed3d0fcabf6ded1e53881ca392f1f",
-    "ccss-textbook-practice-v1-count-to-100-q03": "3b730b3b5b307145da4c41a3e115359d0d28ee3d38d8d0fb3e22d7c120f25e1a",
+    "ccss-textbook-practice-v1-count-to-100-q03": "0c37cac21f967d43bcae2a46133411c588eb5e4d98b8a2308f2f3d2ded49ddfc",
     "ccss-textbook-practice-v1-compare-groups-q01": "49bd18b727242748f29895cfd02cd1d6fee1d617e62cea9d7f13c704b95321b4",
     "ccss-textbook-practice-v1-compare-groups-q02": "18de4ead2ddc6f42a390b345fbb7d22d2bf803b7d4c2f254a05c83d9bd9e4a66",
     "ccss-textbook-practice-v1-compare-groups-q03": "b6d29d08cc4728d2832242a3cfabca7710e920410216313280f13d5367ea2e51",
@@ -297,7 +297,7 @@
     "ccss-textbook-practice-v1-write-expressions-q02": "06304e56e9409aa9232897bf4671dfe6ab97cb79da5879969f66a7d862620c2a",
     "ccss-textbook-practice-v1-write-expressions-q03": "37606334893914fe48e8d8d26adaa559ab6556d96b9d78c4f58505ff47da5439",
     "ccss-textbook-practice-v1-two-patterns-graph-q01": "bdc66e444cd019031e8fe21cfe705bc991e9a97360385a1dc5aef1c6a1388562",
-    "ccss-textbook-practice-v1-two-patterns-graph-q02": "12b64cc971fbc1ecf09b3b414b4c649ccb6a0579829e1e67f80270cb17594853",
+    "ccss-textbook-practice-v1-two-patterns-graph-q02": "2b3f72256536ec7de274c38a68252915ef08494414a5c51b383ff2444c4de239",
     "ccss-textbook-practice-v1-two-patterns-graph-q03": "68b891435da284684ef3d72887079400ed8e1f2d95eaa5b9abe4e7127f4e58c3",
     "ccss-textbook-practice-v1-decimal-place-value-q01": "54ad5b57c8dc1903d0297f5336e331b604651424184a340757c6158d3ad2824d",
     "ccss-textbook-practice-v1-decimal-place-value-q02": "d7c2700faf0c9fb2a5fce2540f723a84e9d6d967e2395db8b6a230882b2c4a97",
@@ -315,7 +315,7 @@
     "ccss-textbook-practice-v1-multiply-whole-numbers-q02": "e908a5fe8d3dd916613df12e835d404b62cda049c12e06b97a692fe02097b4cd",
     "ccss-textbook-practice-v1-multiply-whole-numbers-q03": "3103d8bfedd8beaee5eec042e7bd67e333818dcd80cac4a79f18e39da0c27c73",
     "ccss-textbook-practice-v1-divide-two-digit-q01": "8e2fb7274583aa646985016f739c0f28507144411cea3dc338ceb8d4857583a5",
-    "ccss-textbook-practice-v1-divide-two-digit-q02": "a5b4ae2d6aa86cfca397ae758b7622e9156688eb0651b781dc6221bc2ff276ea",
+    "ccss-textbook-practice-v1-divide-two-digit-q02": "fbc768c9986f116da705a1971ac3de3e0e3757d76c9453d308716f6b63ea03b1",
     "ccss-textbook-practice-v1-divide-two-digit-q03": "bf23785d8e6a8c665bafc291d989a0fc25c57a2db2d25d4cd656a557e6b33e63",
     "ccss-textbook-practice-v1-decimal-operations-q01": "d4568b956559c3f87ef0e7e16bd35b41ee451a452c5441e5e47c1cd9a4fd2798",
     "ccss-textbook-practice-v1-decimal-operations-q02": "aedaf07b185e57123164eb47359aaee0413c67b73523de2ee5840ca2109c4282",
@@ -377,7 +377,7 @@
       },
       {
         "expected": "10",
-        "reason": "Skip-counting to 100 by tens says 10, 20, 30, 40, 50, 60, 70, 80, 90, 100 — ten numbers."
+        "reason": "10, 20, 30, 40, 50, 60, 70, 80, 90, 100 is 10 numbers."
       }
     ],
     "compare-groups": [
@@ -1675,7 +1675,7 @@
       },
       {
         "expected": "2 times",
-        "reason": "Pattern 1 gives x = 0,1,2,3,… and pattern 2 gives y = 0,2,4,6,…, so each y is 2 times its x."
+        "reason": "Pairs are (0,0), (1,2), (2,4), (3,6), so y = 2x; half, 3 times and 4 times fail at (1,2)."
       },
       {
         "expected": "a straight line",
@@ -1759,7 +1759,7 @@
       },
       {
         "expected": "22",
-        "reason": "432 divided by 20 is 21.6, which rounds to whole-number estimate 22."
+        "reason": "432 ÷ 20 = 21.6, and the nearest whole number is 22."
       },
       {
         "expected": "25",

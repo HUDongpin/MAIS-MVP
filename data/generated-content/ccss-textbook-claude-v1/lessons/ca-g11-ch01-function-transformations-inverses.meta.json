@@ -26,7 +26,7 @@
       "prompt": "A function g is built from the parent f(x) = 2^x by shifting right 4, multiplying the output by 3, and then adding 1, so g(x) = 3 * 2^(x - 4) + 1. Which expression is g inverse of x?",
       "choices": ["log₂((x − 1)/3) − 4", "3·2^(x − 1) + 4", "log₂((x − 1)/3) + 4", "(log₂ x − 1)/3 + 4"],
       "answer": 2,
-      "explanation": "Reverse the order and reverse each step: subtract 1, divide by 3, take log base 2, then add 4, giving log₂((x - 1)/3) + 4. Test it at x = 4, since g(4) = 3 x 2^0 + 1 = 3 + 1 = 4: log₂((4 - 1)/3) + 4 = log₂(1) + 4 = 0 + 4 = 4, the input it came from. The other choices fail that test: log₂((4-1)/3) - 4 = -4, 3 x 2^(4-1) + 4 = 28, and (log₂ 4 - 1)/3 + 4 = (2 - 1)/3 + 4 = 4.33."
+      "explanation": "Reverse the order and reverse each step: subtract 1, divide by 3, take log base 2, then add 4, giving log₂((x - 1)/3) + 4. Test it at x = 4, since g(4) = 3 x 2^0 + 1 = 3 + 1 = 4: log₂((4 - 1)/3) + 4 = log₂(1) + 4 = 0 + 4 = 4, the input it came from. The other choices fail that test: log₂((4-1)/3) - 4 = -4, 3 x 2^(4-1) + 4 = 28, and (log₂ 4 - 1)/3 + 4 = (2 - 1)/3 + 4 ≈ 4.33."
     }
   ]
 }

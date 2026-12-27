@@ -18,6 +18,7 @@ export function VisualizationCard({
   children,
   analyticsSource,
   autoExplore = false,
+  compact = false,
   explorationScopeKey,
   formula,
   initialExplored = false,
@@ -33,6 +34,8 @@ export function VisualizationCard({
   // manual "Mark explored" button. The host flips this on once the student has
   // actually reached the working lab (its interactive runtime is ready).
   autoExplore?: boolean;
+  /** Give a phone-width play lab the room the card padding would take. */
+  compact?: boolean;
   explorationScopeKey?: string;
   formula?: string;
   initialExplored?: boolean;
@@ -87,7 +90,11 @@ export function VisualizationCard({
     try {
       const response = await fetch("/api/visualization-sessions", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        // The API refuses (409) a save that does not name the account it is for.
+        headers: {
+          "Content-Type": "application/json",
+          ...(currentUser ? { "X-MAIS-Expected-User-Id": currentUser.id } : {})
+        },
         body: JSON.stringify({
           moduleId,
           topicId,
@@ -152,13 +159,16 @@ export function VisualizationCard({
       data-viz-save-state={saveState}
       data-viz-explore-gate={autoExplore ? (interacted ? (dwellSatisfied ? "engaged" : "dwell") : "awaiting-interaction") : "inactive"}
       className={
-        opaqueSurface
+        compact
+          ? "sm:rounded-2xl sm:border sm:border-slate-200 sm:bg-white sm:p-6 sm:shadow-xl sm:shadow-slate-900/5 dark:sm:border-slate-100/15 dark:sm:bg-slate-950"
+          : opaqueSurface
           ? "overflow-hidden rounded-2xl border border-slate-200 bg-white p-4 shadow-xl shadow-slate-900/5 sm:p-6 dark:border-slate-100/15 dark:bg-slate-950"
           : "glass-panel overflow-hidden p-4 sm:p-6"
       }
     >
       <div className="mb-5 min-w-0">
-        <h2 className="text-2xl font-black text-slate-950 dark:text-white">{title}</h2>
+        {/* A compact card has no background of its own on phones, so the title sits on the white panel. */}
+        <h2 className={compact ? "text-2xl font-black text-slate-950 dark:sm:text-white" : "text-2xl font-black text-slate-950 dark:text-white"}>{title}</h2>
         {formula ? (
           <div
             data-viz-card-formula

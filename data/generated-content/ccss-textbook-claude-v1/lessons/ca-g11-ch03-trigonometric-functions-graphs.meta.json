@@ -29,7 +29,7 @@
       "prompt": "A rider boards at the bottom of a wheel, and their height in meters after t seconds is h(t) = 15 - 12 cos(pi t / 5). The rider passes a height of 9 m twice on the way round. At what time t, in seconds, does the SECOND pass happen? Round to two decimal places.",
       "answer": 8.33,
       "tolerance": 0.01,
-      "explanation": "Set 15 - 12 cos(pi t / 5) = 9, so -12 cos(pi t / 5) = -6 and cos(pi t / 5) = 1/2. On the restricted domain 0 to pi, where cosine is one-to-one, arccos(1/2) = pi/3, giving pi t / 5 = pi/3 and the first pass at t = 5/3 s. The second pass is the mirror angle: cosine is even, so pi t / 5 = 2pi - pi/3 = 5pi/3, and t = (5pi/3)(5/pi) = 25/3 = 8.33 s. Equivalently, one turn takes 2pi / (pi/5) = 10 s, and the second pass is 10 - 5/3 = 25/3 s. Check: cos(pi(25/3)/5) = cos(5pi/3) = 1/2, so h = 15 - 12(1/2) = 9."
+      "explanation": "Set 15 - 12 cos(pi t / 5) = 9, so -12 cos(pi t / 5) = -6 and cos(pi t / 5) = 1/2. On the restricted domain 0 to pi, where cosine is one-to-one, arccos(1/2) = pi/3, giving pi t / 5 = pi/3 and the first pass at t = 5/3 s. The second pass is the mirror angle: cosine is even, so pi t / 5 = 2pi - pi/3 = 5pi/3, and t = (5pi/3)(5/pi) = 25/3 ≈ 8.33 s. Equivalently, one turn takes 2pi / (pi/5) = 10 s, and the second pass is 10 - 5/3 = 25/3 s. Check: cos(pi(25/3)/5) = cos(5pi/3) = 1/2, so h = 15 - 12(1/2) = 9."
     },
     {
       "kind": "mc",

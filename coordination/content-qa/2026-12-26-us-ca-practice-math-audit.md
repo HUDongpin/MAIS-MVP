@@ -57,7 +57,7 @@ No stored answer was wrong.
 - **Independent re-review:** done for the seven K–5 items that `audit-us-ca-ccss-textbook-k5-independent.mjs` bound to older wording (see "K–5 re-review" below); that audit passes again, 336 of 336. The other digest audits already failed on `main` and were not re-signed.
 - **Do not re-run `build-ccss-practice-pack.mjs` as is.** Its source lacks the nine reviewed data displays, so it overwrites them with older text.
 - **Not changed (style, not math):** "1 units", repeated equalities such as "1/9 = 1/9", and very short explanations.
-- **Chapter checks:** all 105 answers are correct. Two explanations in `ccss-textbook-claude-v1` write "=" for a rounded value (8.33, 4.33). Left alone because the CA004 review covers that file's lessons.
+- **Chapter checks:** all 105 answers are correct. Two explanations in `ccss-textbook-claude-v1` wrote "=" for a rounded value (8.33, 4.33); now "≈". The CA004 records are frozen evidence for PR 308 and were not edited.
 
 ## Regression test
 
@@ -125,3 +125,18 @@ Two separate AI reviewers (A11, A23) checked the finished change for the PR 340 
 - A scene label given in one language only is completed, so it cannot crash the page. No California figure had one.
 
 Left open: 184 of the 336 K-5 ledger items have a figure attached in code, which the ledger's digests do not cover; in `us-ca-g6-g12-v2-s4-c01-q38` the 96° label sits away from its narrow angle; and figures make the Grade 8 question data about 1 MB larger before compression.
+
+## K–5 explanations review (2026-12-26): follow-up PR
+
+`audit-us-ca-ccss-textbook-k5-explanations.mjs` listed 33 items changed since their last sign-off. A new AI reviewer (not a human) derived each answer from the visible question first, then judged the explanation. It found no false equation, approved 23 and rejected 10. After the fixes it derived the answers again and approved all of them. The audit now passes, 336 of 336, and so does the independent answer audit.
+
+| Item | Change |
+|---|---|
+| fluent-within-20-q01, multiplication-fluency-q01, multiply-whole-numbers-q02, multiply-whole-numbers-q03, decimal-operations-q01 | Explanation showed no working → worked calculation |
+| arithmetic-patterns-q01, shape-hierarchy-q03, compose-2d-q02 | Explanation gave no reason, or an unclear one → reason stated |
+| measure-line-plot-q01 | "Every other length has one X" was false for the option 2½ → corrected |
+| two-patterns-graph-q02 | Prompt never said which pattern is x or y; explanation ignored the start at 0 → both stated |
+| count-to-100-q03 | Starting at 0 gives 11, which is an option → "Start at 10" |
+| divide-two-digit-q02 | "Whole number" allowed 21 → "Round to the nearest whole number" |
+
+The reviewer proposed most of the new explanations, so its second approval is not fully independent of the wording. Left alone as minor: symbols a grade early (< in kindergarten, × in Grade 2), and "a partial product" in multiply-whole-numbers-q02 and -q03, which names no larger product.

@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import type { ComponentType } from "react";
+import type { ComponentType, ReactNode } from "react";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { VisualizationCard } from "@/components/visualizations/VisualizationCard";
 import VisualizationLabLoading from "@/components/visualizations/VisualizationLabLoading";
@@ -9,6 +9,7 @@ import { dictionary, useSettings } from "@/components/providers/AppProviders";
 import { buildVisualizationLabHref, buildVisualizationPracticeHref, buildVisualizationSessionModuleId, buildVisualizationSnapshotMarkSample } from "@/components/visualizations/visualizationDiagnostics";
 import { ccssStandardEmoji, defaultLabEmoji, visualizationTemplateEmoji } from "@/data/visualizationLabEmoji";
 import { gradeIds } from "@/data/grades";
+import { getKidPlayLab, kidPlayTopicOrder } from "@/data/kidPlayLabs";
 import { getSignatureLabAssignment, type SignatureLabId } from "@/data/signatureLabAssignments";
 import { publisherLabels } from "@/lib/curriculumProfile";
 import { formatGradeLabel, formatGradeLabelForCurriculum, formatUnitedStatesGradeLabel, simplifyChineseText } from "@/lib/i18n";
@@ -172,6 +173,21 @@ const CalculusStatsLab = dynamic<LabComponentProps>(
   () => import("@/components/visualizations/CalculusStatsLab").then((module) =>
     createRuntimeReadyLabComponent(module.CalculusStatsLab as ComponentType<LabComponentRuntimeProps>)),
   { loading: () => <LabRuntimeLoading /> }
+);
+
+/**
+ * California K–3 play labs (see `data/kidPlayLabs.ts`). The games and their
+ * artwork load only when a play lab or its directory tile is on screen.
+ */
+const KidPlayLab = dynamic<LabComponentProps>(
+  () => import("@/components/visualizations/kidplay/KidPlayLab").then((module) =>
+    createRuntimeReadyLabComponent(module.KidPlayLab as ComponentType<LabComponentRuntimeProps>)),
+  { loading: () => <LabRuntimeLoading />, ssr: false }
+);
+
+const KidPlayTileArt = dynamic<{ topicId: string }>(
+  () => import("@/components/visualizations/kidplay/KidPlayTileArt").then((module) => module.KidPlayTileArt),
+  { loading: () => <span className="block h-36" />, ssr: false }
 );
 
 /**
@@ -2321,6 +2337,85 @@ function LabTile({
   );
 }
 
+/**
+ * Directory tile for a play lab: a big picture, a name a child can say, and a
+ * play button. Standards stay out of sight here — they live in the lab's
+ * grown-ups drawer.
+ */
+function KidLabTile({ active, blurb, exploredLabel, href, isExplored, lab, onOpen, playLabel, recommended, recommendedLabel, title }: {
+  active: boolean;
+  blurb: string;
+  exploredLabel: string;
+  href: string;
+  isExplored: boolean;
+  lab: FeaturedLabDefinition;
+  onOpen: () => void;
+  playLabel: string;
+  recommended: boolean;
+  recommendedLabel: string;
+  title: string;
+}) {
+  return (
+    <a
+      id={`lab-tile-${lab.labId}`}
+      href={href}
+      onClick={(event) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+        event.preventDefault();
+        onOpen();
+      }}
+      aria-current={active ? "page" : undefined}
+      data-lab-id={lab.labId}
+      data-viz-lab-tile
+      data-viz-kid-lab-tile
+      {...(recommended ? { "data-viz-recommended-lab-link": true, "data-viz-recommended-lab-id": lab.labId } : {})}
+      className="focus-ring group relative flex flex-col rounded-[1.75rem] border-[3px] border-[#2b2350] bg-white text-left text-[#2b2350] shadow-[0_6px_0_#2b2350] transition hover:-translate-y-1 hover:shadow-[0_10px_0_#2b2350] active:translate-y-1 active:shadow-[0_2px_0_#2b2350]"
+    >
+      {recommended ? (
+        <span className="absolute -top-3.5 right-4 z-10 rounded-full border-[3px] border-[#2b2350] bg-[#ffc233] px-3 py-1 text-sm font-black leading-none">
+          {recommendedLabel}
+        </span>
+      ) : null}
+      <span className="block overflow-hidden rounded-t-[1.5rem]">
+        <KidPlayTileArt topicId={lab.topicId} />
+      </span>
+      <span className="flex flex-1 items-center justify-between gap-3 p-4">
+        <span className="min-w-0">
+          <span className="block text-2xl font-black leading-tight">{title}</span>
+          <span className="mt-1 block text-base font-bold leading-snug text-[#574e80]">{blurb}</span>
+        </span>
+        <span className={cn("flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-[3px] border-[#2b2350] text-2xl font-black", isExplored ? "bg-[#c9f0c5]" : "bg-[#ffc233]")}>
+          <span aria-hidden="true">{isExplored ? "✓" : "▶"}</span>
+          <span className="sr-only">{isExplored ? exploredLabel : playLabel}</span>
+        </span>
+      </span>
+    </a>
+  );
+}
+
+/**
+ * Everything on a play lab that is for adults: the standards, the share tools,
+ * and the step-by-step benches the games replaced. Closed by default, and the
+ * benches do not load until it is opened.
+ */
+function GrownUpsDrawer({ children, label, summary }: { children: ReactNode; label: string; summary: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <details
+      data-viz-grown-ups
+      className="mt-6 rounded-2xl border border-slate-200 bg-slate-50 dark:border-slate-100/15 dark:bg-slate-900"
+      onToggle={(event) => {
+        if (event.target === event.currentTarget) setOpen(event.currentTarget.open);
+      }}
+    >
+      <summary data-viz-grown-ups-toggle className="focus-ring min-h-11 cursor-pointer rounded-2xl px-4 py-3 text-sm font-bold text-slate-600 dark:text-slate-300">
+        {label}
+      </summary>
+      {open ? <div className="border-t border-slate-200 px-1 py-3 sm:p-4 dark:border-slate-100/15">{summary}{children}</div> : null}
+    </details>
+  );
+}
+
 // Builds a smooth Catmull-Rom -> cubic-bezier path through the given points, so
 // the teaser reads as a flowing curve rather than a jagged polyline.
 function heroTeaserSmoothPath(points: { x: number; y: number }[]) {
@@ -2515,7 +2610,15 @@ function VisualizationLabPageContent({
       null
     );
   }, [activeDirectoryGrade, activeGroup.grade, directoryGroups]);
-  const visibleLabs = activeDirectoryGroup?.labs ?? [];
+  // Play labs lead their grade, in teaching order: young children pick from the
+  // top row, and guests see several states' labs in one list.
+  const visibleLabs = useMemo(() => {
+    const labs = activeDirectoryGroup?.labs ?? [];
+    return [
+      ...labs.filter((lab) => getKidPlayLab(lab.topicId)).sort((a, b) => kidPlayTopicOrder(a.topicId) - kidPlayTopicOrder(b.topicId)),
+      ...labs.filter((lab) => !getKidPlayLab(lab.topicId))
+    ];
+  }, [activeDirectoryGroup]);
   const activeDirectoryLab = useMemo(() => {
     return activeDirectoryGroup?.labs.find((lab) => lab.labId === activeLabId) ?? activeDirectoryGroup?.labs[0] ?? null;
   }, [activeDirectoryGroup, activeLabId]);
@@ -2675,7 +2778,10 @@ function VisualizationLabPageContent({
 
     async function loadExploredSessions() {
       try {
-        const response = await fetch("/api/visualization-sessions", { cache: "no-store" });
+        const response = await fetch("/api/visualization-sessions", {
+          cache: "no-store",
+          headers: currentUser ? { "X-MAIS-Expected-User-Id": currentUser.id } : undefined
+        });
         if (!response.ok) throw new Error("Unable to load visualization sessions.");
         const payload = await response.json() as VisualizationSessionsResponse;
         const nextExploredIds = new Set(
@@ -2707,6 +2813,16 @@ function VisualizationLabPageContent({
 
   function displayCatalogText(value: string) {
     return simplifyChineseText(value, language);
+  }
+
+  function displayLabTitle(lab: FeaturedLabDefinition) {
+    const kidLab = getKidPlayLab(lab.topicId);
+    return kidLab ? text(kidLab.title) : displayCatalogText(compactTitle(text(lab.title)));
+  }
+
+  function displayLabDescription(lab: FeaturedLabDefinition) {
+    const kidLab = getKidPlayLab(lab.topicId);
+    return kidLab ? text(kidLab.blurb) : displayCatalogText(text(lab.description));
   }
 
   function displayLabGradeLabel(lab: FeaturedLabDefinition) {
@@ -3087,7 +3203,11 @@ function VisualizationLabPageContent({
     return text(visualizationTrackLabels[option]);
   }
 
-  const chooseLabTitle = t({ en: "Choose your lab", zh: "選擇你的實驗", zhHans: "选择你的实验" });
+  const onlyKidLabs = visibleLabs.length > 0 && visibleLabs.every((lab) => getKidPlayLab(lab.topicId));
+  const chooseLabTitle = onlyKidLabs
+    ? t({ en: "Pick a game!", zh: "選一個遊戲！", zhHans: "选一个游戏！" })
+    : t({ en: "Choose your lab", zh: "選擇你的實驗", zhHans: "选择你的实验" });
+  const playLabel = t({ en: "Play", zh: "開始玩", zhHans: "开始玩" });
   const yourGradeLabel = t({ en: "Your grade", zh: "你的年級", zhHans: "你的年级" });
   const backToMyGradeLabel = t({ en: "Back to my grade", zh: "回到我的年級", zhHans: "回到我的年级" });
   const nextUpLabel = t({ en: "Next up", zh: "下一站", zhHans: "下一站" });
@@ -3121,6 +3241,54 @@ function VisualizationLabPageContent({
     : directLinkStatus === "unavailable"
       ? t({ en: "This lab exists, but it is not available under the current curriculum or filter.", zh: "此實驗存在，但不屬於目前課程或篩選條件。", zhHans: "此实验存在，但不属于当前课程或筛选条件。" })
       : null;
+
+  const activeKidPlayLab = activeDirectoryLab ? getKidPlayLab(activeDirectoryLab.topicId) : null;
+  const shareTools = (
+    <>
+      <button
+        type="button"
+        onClick={copyActiveLabLink}
+        disabled={!isHydrated || !activeLabCanDistribute}
+        aria-disabled={!isHydrated || !activeLabCanDistribute}
+        data-viz-copy-lab-link
+        data-viz-copy-lab-link-state={shareState}
+        data-viz-copy-lab-link-safeguard-status={activeLabSafeguardStatus}
+        className="focus-ring inline-flex min-h-11 items-center justify-center rounded-lg border border-cyan-200 bg-cyan-50 px-4 py-2 text-sm font-black text-cyan-800 shadow-sm transition hover:-translate-y-0.5 hover:bg-cyan-100 disabled:cursor-not-allowed disabled:border-slate-300 disabled:bg-slate-100 disabled:text-slate-700"
+      >
+        {!activeLabCanDistribute || shareState === "blocked"
+          ? t({ en: "Approval required", zh: "需要批准", zhHans: "需要批准" })
+          : shareState === "copied"
+          ? t({ en: "Link copied", zh: "連結已複製", zhHans: "链接已复制" })
+          : t({ en: "Copy lab link", zh: "複製實驗連結", zhHans: "复制实验链接" })}
+      </button>
+      <button
+        type="button"
+        onClick={copyActiveLabSnapshot}
+        disabled={!isHydrated || !activeLabCanDistribute}
+        aria-disabled={!isHydrated || !activeLabCanDistribute}
+        data-viz-copy-lab-snapshot
+        data-viz-snapshot-state={snapshotState}
+        data-viz-snapshot-safeguard-status={activeLabSafeguardStatus}
+        className="focus-ring inline-flex min-h-11 items-center justify-center rounded-lg border border-violet-200 bg-violet-50 px-4 py-2 text-sm font-black text-violet-800 shadow-sm transition hover:-translate-y-0.5 hover:bg-violet-100 disabled:cursor-not-allowed disabled:border-slate-300 disabled:bg-slate-100 disabled:text-slate-700"
+      >
+        {!activeLabCanDistribute || snapshotState === "blocked"
+          ? t({ en: "Approval required", zh: "需要批准", zhHans: "需要批准" })
+          : snapshotState === "copied"
+          ? t({ en: "Snapshot copied", zh: "快照已複製", zhHans: "快照已复制" })
+          : t({ en: "Copy snapshot", zh: "複製快照", zhHans: "复制快照" })}
+      </button>
+      {shareState === "error" ? (
+        <span className="text-xs font-bold text-rose-600" role="status">
+          {t({ en: "Use the address bar link.", zh: "請使用網址列連結。", zhHans: "请使用地址栏链接。" })}
+        </span>
+      ) : null}
+      {snapshotState === "error" ? (
+        <span className="text-xs font-bold text-rose-600" role="status">
+          {t({ en: "Snapshot unavailable.", zh: "未能複製快照。", zhHans: "未能复制快照。" })}
+        </span>
+      ) : null}
+    </>
+  );
 
   return (
     <div className="min-h-full overflow-hidden bg-transparent text-slate-950">
@@ -3227,17 +3395,17 @@ function VisualizationLabPageContent({
                               youngLearnerMode ? "text-lg" : ""
                             )}
                           >
-                            {displayCatalogText(compactTitle(text(recommendedLab.title)))}
+                            {displayLabTitle(recommendedLab)}
                           </span>
                           <span className={cn("mt-1 block font-bold text-slate-600 dark:text-slate-300", youngLearnerMode ? "text-base leading-7" : "text-sm leading-6")}>
                             {recommendedLabIsProgressBased ? nextUpProgressHint : (
-                              <span className="line-clamp-2">{displayCatalogText(text(recommendedLab.description))}</span>
+                              <span className="line-clamp-2">{displayLabDescription(recommendedLab)}</span>
                             )}
                           </span>
                         </span>
                       </span>
                       <span className="flex flex-wrap items-center gap-1.5">
-                        {youngLearnerMode
+                        {youngLearnerMode || getKidPlayLab(recommendedLab.topicId)
                           ? null
                           : labTileStandardIds(recommendedLab).slice(0, 3).map((standardId) => (
                               <span key={standardId} className={labStandardChipClass}>
@@ -3308,7 +3476,7 @@ function VisualizationLabPageContent({
                             }}
                             data-viz-mission-strip-lab={lab.labId}
                             data-viz-mission-strip-lab-explored={String(explored)}
-                            title={displayCatalogText(text(lab.title))}
+                            title={getKidPlayLab(lab.topicId) ? displayLabTitle(lab) : displayCatalogText(text(lab.title))}
                             className={cn(
                               "focus-ring group inline-flex shrink-0 items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-bold transition hover:-translate-y-0.5",
                               explored
@@ -3322,7 +3490,7 @@ function VisualizationLabPageContent({
                               {labTileEmojiForLab(lab)}
                             </span>
                             <span className="max-w-[9rem] truncate">
-                              {displayCatalogText(compactTitle(text(lab.title)))}
+                              {displayLabTitle(lab)}
                             </span>
                             <span
                               aria-hidden="true"
@@ -3477,8 +3645,23 @@ function VisualizationLabPageContent({
 
                 <div ref={labGridRef} className="scroll-mt-24">
                   {visibleLabs.length > 0 ? (
-                    <div className="mt-6 grid auto-rows-fr gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                      {visibleLabs.map((lab) => (
+                    <div className={cn("mt-6 grid auto-rows-fr sm:grid-cols-2 lg:grid-cols-3", onlyKidLabs ? "gap-6" : "gap-4 xl:grid-cols-4")}>
+                      {visibleLabs.map((lab) => getKidPlayLab(lab.topicId) ? (
+                        <KidLabTile
+                          key={lab.labId}
+                          active={activeDirectoryLab?.labId === lab.labId}
+                          blurb={displayLabDescription(lab)}
+                          exploredLabel={exploredLabel}
+                          href={buildVisualizationLabHref(lab, effectiveTrackFilter)}
+                          isExplored={exploredSessionIds.has(buildVisualizationSessionModuleId(lab))}
+                          lab={lab}
+                          onOpen={() => selectDirectoryLab(lab, "lab-tile")}
+                          playLabel={playLabel}
+                          recommended={recommendedLab?.labId === lab.labId}
+                          recommendedLabel={tryThisLabel}
+                          title={displayLabTitle(lab)}
+                        />
+                      ) : (
                         <LabTile
                           key={lab.labId}
                           active={activeDirectoryLab?.labId === lab.labId}
@@ -3531,7 +3714,7 @@ function VisualizationLabPageContent({
               data-viz-current-track={activeDirectoryLab.curriculumTrack}
               data-viz-direct-lab-href={activeDirectoryLabHref ?? ""}
               data-viz-copy-controls-ready={String(isHydrated)}
-              className="rounded-[1.35rem] bg-white/95 p-4 shadow-2xl shadow-cyan-900/15 ring-1 ring-cyan-100 sm:p-7"
+              className={cn("rounded-[1.35rem] bg-white/95 shadow-2xl shadow-cyan-900/15 ring-1 ring-cyan-100 sm:p-7", activeKidPlayLab ? "p-2.5" : "p-4")}
             >
               <div className="mb-5 flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
                 <div className="flex flex-wrap items-center gap-3">
@@ -3549,59 +3732,21 @@ function VisualizationLabPageContent({
                   >
                     ← {backToLabsLabel}
                   </a>
-                  <span className="rounded-full border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-black text-blue-700">
-                    {displayLabGradeLabel(activeDirectoryLab)}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={copyActiveLabLink}
-                    disabled={!isHydrated || !activeLabCanDistribute}
-                    aria-disabled={!isHydrated || !activeLabCanDistribute}
-                    data-viz-copy-lab-link
-                    data-viz-copy-lab-link-state={shareState}
-                    data-viz-copy-lab-link-safeguard-status={activeLabSafeguardStatus}
-                    className="focus-ring inline-flex min-h-11 items-center justify-center rounded-lg border border-cyan-200 bg-cyan-50 px-4 py-2 text-sm font-black text-cyan-800 shadow-sm transition hover:-translate-y-0.5 hover:bg-cyan-100 disabled:cursor-not-allowed disabled:border-slate-300 disabled:bg-slate-100 disabled:text-slate-700"
-                  >
-                    {!activeLabCanDistribute || shareState === "blocked"
-                      ? t({ en: "Approval required", zh: "需要批准", zhHans: "需要批准" })
-                      : shareState === "copied"
-                      ? t({ en: "Link copied", zh: "連結已複製", zhHans: "链接已复制" })
-                      : t({ en: "Copy lab link", zh: "複製實驗連結", zhHans: "复制实验链接" })}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={copyActiveLabSnapshot}
-                    disabled={!isHydrated || !activeLabCanDistribute}
-                    aria-disabled={!isHydrated || !activeLabCanDistribute}
-                    data-viz-copy-lab-snapshot
-                    data-viz-snapshot-state={snapshotState}
-                    data-viz-snapshot-safeguard-status={activeLabSafeguardStatus}
-                    className="focus-ring inline-flex min-h-11 items-center justify-center rounded-lg border border-violet-200 bg-violet-50 px-4 py-2 text-sm font-black text-violet-800 shadow-sm transition hover:-translate-y-0.5 hover:bg-violet-100 disabled:cursor-not-allowed disabled:border-slate-300 disabled:bg-slate-100 disabled:text-slate-700"
-                  >
-                    {!activeLabCanDistribute || snapshotState === "blocked"
-                      ? t({ en: "Approval required", zh: "需要批准", zhHans: "需要批准" })
-                      : snapshotState === "copied"
-                      ? t({ en: "Snapshot copied", zh: "快照已複製", zhHans: "快照已复制" })
-                      : t({ en: "Copy snapshot", zh: "複製快照", zhHans: "复制快照" })}
-                  </button>
-                  {shareState === "error" ? (
-                    <span className="text-xs font-bold text-rose-600" role="status">
-                      {t({ en: "Use the address bar link.", zh: "請使用網址列連結。", zhHans: "请使用地址栏链接。" })}
+                  {activeKidPlayLab ? null : (
+                    <span className="rounded-full border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-black text-blue-700">
+                      {displayLabGradeLabel(activeDirectoryLab)}
                     </span>
-                  ) : null}
-                  {snapshotState === "error" ? (
-                    <span className="text-xs font-bold text-rose-600" role="status">
-                      {t({ en: "Snapshot unavailable.", zh: "未能複製快照。", zhHans: "未能复制快照。" })}
-                    </span>
-                  ) : null}
+                  )}
+                  {activeKidPlayLab ? null : shareTools}
                 </div>
               </div>
 
               <div className="min-w-0">
                 <VisualizationCard
-                  title={displayCatalogText(text(activeDirectoryLab.title))}
+                  title={activeKidPlayLab ? text(activeKidPlayLab.title) : displayCatalogText(text(activeDirectoryLab.title))}
                   analyticsSource={activeDirectoryLab.analyticsSource}
                   autoExplore={activeLabRuntimeReadyId === activeDirectoryLab.labId}
+                  compact={Boolean(activeKidPlayLab)}
                   explorationScopeKey={currentUser?.id ?? "guest"}
                   formula={
                     // Both lab modules render their own mathematics, so the
@@ -3629,7 +3774,14 @@ function VisualizationLabPageContent({
                   }}
                   topicId={activeDirectoryLab.topicId}
                 >
-                  {activeSignatureAssignment ? (
+                  {activeKidPlayLab ? (
+                    <KidPlayLab
+                      lab={activeDirectoryLab}
+                      topicId={activeDirectoryLab.topicId}
+                      labId={activeDirectoryLab.labId}
+                      onRuntimeReady={handleActiveLabRuntimeReady}
+                    />
+                  ) : activeSignatureAssignment ? (
                     <SignatureBenchSwitcher
                       assignment={activeSignatureAssignment}
                       lab={activeDirectoryLab}
@@ -3647,6 +3799,40 @@ function VisualizationLabPageContent({
                     />
                   )}
                 </VisualizationCard>
+                {activeKidPlayLab ? (
+                  <GrownUpsDrawer
+                    key={activeDirectoryLab.labId}
+                    label={t({ en: "For grown-ups", zh: "給大人看的", zhHans: "给大人看的" })}
+                    summary={
+                      <div className="mb-5 flex flex-wrap items-center gap-3">
+                        <span className="text-sm font-bold text-slate-700 dark:text-slate-200">{displayLabGradeLabel(activeDirectoryLab)}</span>
+                        {labTileStandardIds(activeDirectoryLab).map((standardId) => (
+                          <span key={standardId} data-viz-lab-standard-chip className={labStandardChipClass}>{standardId}</span>
+                        ))}
+                        {shareTools}
+                      </div>
+                    }
+                  >
+                    {activeSignatureAssignment ? (
+                      <>
+                        <p className="mb-4 max-w-2xl text-sm leading-6 text-slate-600 dark:text-slate-300">
+                          {t({
+                            en: "These step-by-step labs cover the same standards with sliders and longer text. They work best with an adult.",
+                            zh: "以下逐步實驗涵蓋相同的課程標準，使用滑桿和較長的文字，適合由大人陪同使用。",
+                            zhHans: "以下逐步实验涵盖相同的课程标准，使用滑杆和较长的文字，适合由大人陪同使用。"
+                          })}
+                        </p>
+                        <SignatureBenchSwitcher
+                          assignment={activeSignatureAssignment}
+                          lab={activeDirectoryLab}
+                          topicId={activeDirectoryLab.topicId}
+                          labId={activeDirectoryLab.labId}
+                          onBenchSwitch={(benchId) => recordVisualizationNavigationEvent("bench-switch", benchId)}
+                        />
+                      </>
+                    ) : null}
+                  </GrownUpsDrawer>
+                ) : null}
               </div>
             </section>
           ) : (

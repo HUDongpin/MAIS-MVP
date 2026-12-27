@@ -360,9 +360,9 @@
       "manualQaStatus": "accepted-ccss-textbook-hand-check",
       "type": "multiple-choice",
       "prompt": {
-        "en": "Counting to 100 by tens — how many numbers do you say?",
-        "zh": "Counting to 100 by tens — how many numbers do you say?",
-        "zhHans": "Counting to 100 by tens — how many numbers do you say?"
+        "en": "Start at 10 and count by tens to 100. How many numbers do you say?",
+        "zh": "Start at 10 and count by tens to 100. How many numbers do you say?",
+        "zhHans": "Start at 10 and count by tens to 100. How many numbers do you say?"
       },
       "options": [
         {
@@ -4497,12 +4497,12 @@
         "hexagon"
       ],
       "explanation": {
-        "en": "Two trapezoids fit together into a hexagon.",
-        "zh": "Two trapezoids fit together into a hexagon.",
-        "zhHans": "Two trapezoids fit together into a hexagon."
+        "en": "Two matching trapezoids can join along their long sides. The new shape can have 3 + 3 = 6 sides, a hexagon.",
+        "zh": "Two matching trapezoids can join along their long sides. The new shape can have 3 + 3 = 6 sides, a hexagon.",
+        "zhHans": "Two matching trapezoids can join along their long sides. The new shape can have 3 + 3 = 6 sides, a hexagon."
       },
       "independentAnswer": "hexagon",
-      "independentSolution": "Two trapezoids fit together into a hexagon."
+      "independentSolution": "Two matching trapezoids can join along their long sides. The new shape can have 3 + 3 = 6 sides, a hexagon."
     },
     {
       "id": "ccss-textbook-practice-v1-compose-2d-q03",
@@ -4969,12 +4969,12 @@
         "14"
       ],
       "explanation": {
-        "en": "A double you can memorize.",
-        "zh": "A double you can memorize.",
-        "zhHans": "A double you can memorize."
+        "en": "7 + 7 = 7 + 3 + 4 = 10 + 4 = 14.",
+        "zh": "7 + 7 = 7 + 3 + 4 = 10 + 4 = 14.",
+        "zhHans": "7 + 7 = 7 + 3 + 4 = 10 + 4 = 14."
       },
       "independentAnswer": "14",
-      "independentSolution": "A double you can memorize."
+      "independentSolution": "7 + 7 = 7 + 3 + 4 = 10 + 4 = 14."
     },
     {
       "id": "ccss-textbook-practice-v1-fluent-within-20-q02",
@@ -9035,12 +9035,12 @@
         "42"
       ],
       "explanation": {
-        "en": "A fact to know from memory.",
-        "zh": "A fact to know from memory.",
-        "zhHans": "A fact to know from memory."
+        "en": "5 × 7 = 35, and one more 7 makes 42. So 6 × 7 = 42.",
+        "zh": "5 × 7 = 35, and one more 7 makes 42. So 6 × 7 = 42.",
+        "zhHans": "5 × 7 = 35, and one more 7 makes 42. So 6 × 7 = 42."
       },
       "independentAnswer": "42",
-      "independentSolution": "A fact to know from memory."
+      "independentSolution": "5 × 7 = 35, and one more 7 makes 42. So 6 × 7 = 42."
     },
     {
       "id": "ccss-textbook-practice-v1-multiplication-fluency-q02",
@@ -9367,12 +9367,12 @@
         "0"
       ],
       "explanation": {
-        "en": "Ten is one full place.",
-        "zh": "Ten is one full place.",
-        "zhHans": "Ten is one full place."
+        "en": "10, 20, 30, 40: a multiple of 10 is all tens and 0 ones, so it ends in 0.",
+        "zh": "10, 20, 30, 40: a multiple of 10 is all tens and 0 ones, so it ends in 0.",
+        "zhHans": "10, 20, 30, 40: a multiple of 10 is all tens and 0 ones, so it ends in 0."
       },
       "independentAnswer": "0",
-      "independentSolution": "Ten is one full place."
+      "independentSolution": "10, 20, 30, 40: a multiple of 10 is all tens and 0 ones, so it ends in 0."
     },
     {
       "id": "ccss-textbook-practice-v1-arithmetic-patterns-q02",
@@ -10744,12 +10744,12 @@
         "1½"
       ],
       "explanation": {
-        "en": "Two X marks stand above 1½; every other length has one X.",
-        "zh": "Two X marks stand above 1½; every other length has one X.",
-        "zhHans": "Two X marks stand above 1½; every other length has one X."
+        "en": "Two X marks stand above 1½. 1¼ and 1¾ have one X each, and 2½ has none.",
+        "zh": "Two X marks stand above 1½. 1¼ and 1¾ have one X each, and 2½ has none.",
+        "zhHans": "Two X marks stand above 1½. 1¼ and 1¾ have one X each, and 2½ has none."
       },
       "independentAnswer": "1½",
-      "independentSolution": "Two X marks stand above 1½; every other length has one X."
+      "independentSolution": "Two X marks stand above 1½. 1¼ and 1¾ have one X each, and 2½ has none."
     },
     {
       "id": "ccss-textbook-practice-v1-measure-line-plot-q02",
@@ -16914,9 +16914,9 @@
       "manualQaStatus": "accepted-ccss-textbook-hand-check",
       "type": "multiple-choice",
       "prompt": {
-        "en": "Pattern 1 adds 1, pattern 2 adds 2 (both from 0). Each y is ___ its x.",
-        "zh": "Pattern 1 adds 1, pattern 2 adds 2 (both from 0). Each y is ___ its x.",
-        "zhHans": "Pattern 1 adds 1, pattern 2 adds 2 (both from 0). Each y is ___ its x."
+        "en": "Pattern 1 (x) adds 1 and pattern 2 (y) adds 2, both starting at 0. Each y is ___ its x.",
+        "zh": "Pattern 1 (x) adds 1 and pattern 2 (y) adds 2, both starting at 0. Each y is ___ its x.",
+        "zhHans": "Pattern 1 (x) adds 1 and pattern 2 (y) adds 2, both starting at 0. Each y is ___ its x."
       },
       "options": [
         {
@@ -16945,12 +16945,12 @@
         "2 times"
       ],
       "explanation": {
-        "en": "y grows twice as fast as x.",
-        "zh": "y grows twice as fast as x.",
-        "zhHans": "y grows twice as fast as x."
+        "en": "Both start at 0, so the pairs are (0, 0), (1, 2), (2, 4), (3, 6). Each y is 2 × x.",
+        "zh": "Both start at 0, so the pairs are (0, 0), (1, 2), (2, 4), (3, 6). Each y is 2 × x.",
+        "zhHans": "Both start at 0, so the pairs are (0, 0), (1, 2), (2, 4), (3, 6). Each y is 2 × x."
       },
       "independentAnswer": "2 times",
-      "independentSolution": "y grows twice as fast as x."
+      "independentSolution": "Both start at 0, so the pairs are (0, 0), (1, 2), (2, 4), (3, 6). Each y is 2 × x."
     },
     {
       "id": "ccss-textbook-practice-v1-two-patterns-graph-q03",
@@ -17777,12 +17777,12 @@
         "238"
       ],
       "explanation": {
-        "en": "The ones partial product.",
-        "zh": "The ones partial product.",
-        "zhHans": "The ones partial product."
+        "en": "30 × 7 = 210 and 4 × 7 = 28. 210 + 28 = 238.",
+        "zh": "30 × 7 = 210 and 4 × 7 = 28. 210 + 28 = 238.",
+        "zhHans": "30 × 7 = 210 and 4 × 7 = 28. 210 + 28 = 238."
       },
       "independentAnswer": "238",
-      "independentSolution": "The ones partial product."
+      "independentSolution": "30 × 7 = 210 and 4 × 7 = 28. 210 + 28 = 238."
     },
     {
       "id": "ccss-textbook-practice-v1-multiply-whole-numbers-q03",
@@ -17825,12 +17825,12 @@
         "680"
       ],
       "explanation": {
-        "en": "The tens partial product.",
-        "zh": "The tens partial product.",
-        "zhHans": "The tens partial product."
+        "en": "34 × 2 = 68, and 68 × 10 = 680.",
+        "zh": "34 × 2 = 68, and 68 × 10 = 680.",
+        "zhHans": "34 × 2 = 68, and 68 × 10 = 680."
       },
       "independentAnswer": "680",
-      "independentSolution": "The tens partial product."
+      "independentSolution": "34 × 2 = 68, and 68 × 10 = 680."
     },
     {
       "id": "ccss-textbook-practice-v1-divide-two-digit-q01",
@@ -17912,9 +17912,9 @@
       "manualQaStatus": "accepted-ccss-textbook-hand-check",
       "type": "fill-in",
       "prompt": {
-        "en": "Estimate 432 ÷ 16 by rounding 16 to 20: 432 ÷ 20 ≈ ? (whole number)",
-        "zh": "Estimate 432 ÷ 16 by rounding 16 to 20: 432 ÷ 20 ≈ ? (whole number)",
-        "zhHans": "Estimate 432 ÷ 16 by rounding 16 to 20: 432 ÷ 20 ≈ ? (whole number)"
+        "en": "Estimate 432 ÷ 16 by rounding 16 to 20: 432 ÷ 20 ≈ ? (Round to the nearest whole number.)",
+        "zh": "Estimate 432 ÷ 16 by rounding 16 to 20: 432 ÷ 20 ≈ ? (Round to the nearest whole number.)",
+        "zhHans": "Estimate 432 ÷ 16 by rounding 16 to 20: 432 ÷ 20 ≈ ? (Round to the nearest whole number.)"
       },
       "answer": "22",
       "acceptedAnswers": [
@@ -18017,12 +18017,12 @@
         "1.65"
       ],
       "explanation": {
-        "en": "Line up the points.",
-        "zh": "Line up the points.",
-        "zhHans": "Line up the points."
+        "en": "Line up the decimal points: 1.25 + 0.40 = 1.65.",
+        "zh": "Line up the decimal points: 1.25 + 0.40 = 1.65.",
+        "zhHans": "Line up the decimal points: 1.25 + 0.40 = 1.65."
       },
       "independentAnswer": "1.65",
-      "independentSolution": "Line up the points."
+      "independentSolution": "Line up the decimal points: 1.25 + 0.40 = 1.65."
     },
     {
       "id": "ccss-textbook-practice-v1-decimal-operations-q02",
@@ -19411,12 +19411,12 @@
         "parallelogram"
       ],
       "explanation": {
-        "en": "A rhombus is a special parallelogram.",
-        "zh": "A rhombus is a special parallelogram.",
-        "zhHans": "A rhombus is a special parallelogram."
+        "en": "A rhombus has two pairs of parallel sides, so it is always a parallelogram.",
+        "zh": "A rhombus has two pairs of parallel sides, so it is always a parallelogram.",
+        "zhHans": "A rhombus has two pairs of parallel sides, so it is always a parallelogram."
       },
       "independentAnswer": "parallelogram",
-      "independentSolution": "A rhombus is a special parallelogram."
+      "independentSolution": "A rhombus has two pairs of parallel sides, so it is always a parallelogram."
     },
     {
       "id": "ccss-textbook-practice-v1-volume-unit-cubes-q01",

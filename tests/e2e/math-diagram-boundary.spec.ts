@@ -1809,6 +1809,10 @@ test.describe("mathematical diagram boundary integrity", () => {
         }
 
         if (lab.signatureBenchIds.length > 0) {
+          // California K–3 topics open on a play lab; their benches wait in the
+          // closed grown-ups drawer.
+          const grownUps = activeLabSection.locator("[data-viz-grown-ups-toggle]");
+          if (await grownUps.count()) await grownUps.click();
           const switcher = activeLabSection.locator("[data-viz-signature-switcher]");
           await expect(switcher).toHaveAttribute(
             "data-viz-active-signature-bench-id",
@@ -1822,6 +1826,7 @@ test.describe("mathematical diagram boundary integrity", () => {
             await expect(tab).toHaveAttribute("aria-selected", "true");
             await expect(switcher).toHaveAttribute("data-viz-active-signature-bench-id", benchId);
             await expect(activePanel).toHaveAttribute("data-viz-lab-runtime-status", "lab", { timeout: 30_000 });
+            await expect(switcher.locator("[data-viz-surface] [data-viz-mark]").first()).toBeVisible({ timeout: 30_000 });
             const benchRecords = await recordViewportStates({
               page,
               testInfo,

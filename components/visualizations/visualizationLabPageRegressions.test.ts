@@ -283,8 +283,10 @@ test("visualization lab renders catalog copy through Simplified Chinese conversi
   assert.match(source, /function displayCatalogText\(value: string\)/);
   assert.match(source, /return simplifyChineseText\(value, language\);/);
   assert.match(source, /title=\{displayCatalogText\(compactTitle\(text\(lab\.title\)\)\)\}/);
-  assert.match(source, /\{displayCatalogText\(compactTitle\(text\(recommendedLab\.title\)\)\)\}/);
-  assert.match(source, /title=\{displayCatalogText\(text\(activeDirectoryLab\.title\)\)\}/);
+  // Play labs carry their own explicit zhHans names; every other lab converts.
+  assert.match(source, /return kidLab \? text\(kidLab\.title\) : displayCatalogText\(compactTitle\(text\(lab\.title\)\)\);/);
+  assert.match(source, /\{displayLabTitle\(recommendedLab\)\}/);
+  assert.match(source, /title=\{activeKidPlayLab \? text\(activeKidPlayLab\.title\) : displayCatalogText\(text\(activeDirectoryLab\.title\)\)\}/);
 });
 
 test("switching to a related bench is reported as navigation telemetry", () => {
