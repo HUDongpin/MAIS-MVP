@@ -742,7 +742,7 @@ export default function SymmetryLab() {
 
       <footer className="foot">
         <span className="mono">fold, test, count</span> &nbsp;·&nbsp; a line of symmetry folds a
-        figure onto itself; a figure owns a countable number of them — from the parallelogram’s
+        figure onto itself; each figure here owns a number you can count — from the parallelogram’s
         zero to the regular hexagon’s six (CCSS 4.G.A.3). Same size is not the test; landing is.
       </footer>
 

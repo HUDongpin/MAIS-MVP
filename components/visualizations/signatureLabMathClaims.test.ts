@@ -23,7 +23,7 @@ const retiredClaims: Array<[string, RegExp, string]> = [
   ["SamplingDistribution", /18 of the 20/, "all 20 even totals miss 21"],
   ["Shapes", /4 a square/, "four sides make a quadrilateral"],
   ["TangentFunction", /steepest slope/, "tangent is gentlest at its centre points"],
-  ["Transversal", /every rule except the vertical/, "linear pairs also survive a tilt"],
+  ["Transversal", /every rule except the vertical|Only the vertical equalities|vertical equality is free/, "linear pairs also survive a tilt"],
   ["TriangleBuild", /flip-free/, "mirror images need a flip"],
   ["Triangle", /RIGHT_TOL = 0\.5/, "89.6 degrees is not a right angle"],
   ["UnitConversion", /never larger than the factor/, "a remainder is strictly smaller"],

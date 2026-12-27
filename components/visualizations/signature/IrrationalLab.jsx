@@ -330,7 +330,7 @@ const STEPS = [
     answer: 0,
     feedback:
       '1⁄4 terminates: at 0.25 the squeeze CLOSES on a tick — nothing left to pin down. A repeating ' +
-      'decimal (try 1⁄3) never lands, but sits in the same spot at every zoom.',
+      'decimal never lands: 1⁄3, with its one-digit block, sits in the same spot at every zoom.',
   },
   {
     title: 'A number that is NOT a fraction: √2',

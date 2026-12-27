@@ -269,7 +269,7 @@ const STEPS = [
   {
     title: 'Between two tens',
     body:
-      'Every whole number lands between two neighbouring tens — a lower ten and an upper ten. ' +
+      'Every whole number that is not itself a ten lands between two neighbouring tens — a lower ten and an upper ten. ' +
       '47 sits between 40 and 50. The distance to each neighbour is what settles the winner: ' +
       '47 is 7 away from 40 but only 3 away from 50. Change the dials and watch the two ' +
       'distances trade places.',
@@ -1409,7 +1409,7 @@ export default function RoundingLab() {
       <footer className="foot">
         <span className="mono">round(n) = the nearest multiple of the place · ties round up</span>{' '}
         &nbsp;·&nbsp; rounding whole numbers to the nearest 10 / 100 / 1,000 (CCSS 3.NBT.A.1,
-        4.NBT.A.3). Rounding decimals is the natural next lab.
+        4.NBT.A.3), then decimals to the nearest tenth (5.NBT.A.4).
       </footer>
 
       <style jsx>{`

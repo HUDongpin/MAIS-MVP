@@ -430,7 +430,7 @@ const STEPS = [
       'Turn on the Squares lens. Now every deviation is drawn as a literal SQUARE whose side is that ' +
       'distance from the mean, so its AREA is the deviation squared, (value − mean)². Drag a dot farther ' +
       'from the mean and watch its square grow far faster than the amber distance does: double the ' +
-      'distance and the area quadruples. Every square is positive, so nothing cancels any more.',
+      'distance and the area quadruples. No square is ever negative, so nothing cancels any more.',
     q: 'A value has a deviation of −4. What is the area of its square?',
     choices: ['16 — because (−4)² = 16', '−16 — keep the minus sign', '8 — that is −4 doubled'],
     answer: 0,

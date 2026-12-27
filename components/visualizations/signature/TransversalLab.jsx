@@ -252,13 +252,13 @@ const STEPS = [
     tiltDial: true,
     q: 'With the lines no longer parallel, what survives?',
     choices: [
-      'Only the vertical equalities — the cross-crossing rules die with the parallels',
+      'Only the rules inside one crossing — vertical pairs stay equal and neighbours still add to 180°',
       'Everything — angles are angles',
       'Nothing — all eight become unrelated',
     ],
     answer: 0,
     feedback:
-      'Four numbers now: θ, 180 − θ, φ, 180 − φ. Vertical pairs still match (they ' +
+      'Four numbers now: θ, 180 − θ, φ, 180 − φ. Vertical pairs still match and neighbours still add to 180° (they ' +
       'never needed parallels), but corresponding and alternate pairs disagree and ' +
       'co-interior pairs miss 180°. Which hands you a TEST: if an alternate pair is ' +
       'equal, the lines must be parallel.',
@@ -730,8 +730,8 @@ export default function TransversalLab() {
 
       <footer className="foot">
         <span className="mono">the second crossing is a copy · tilt it and the rules die</span>{' '}
-        &nbsp;·&nbsp; eight angles, two numbers: vertical equality is free, and the rest
-        is the fingerprint of parallel lines.
+        &nbsp;·&nbsp; eight angles, two numbers: the rules inside one crossing are free, and
+        the rules between crossings are the fingerprint of parallel lines.
       </footer>
 
       <style jsx>{`

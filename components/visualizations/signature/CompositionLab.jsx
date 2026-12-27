@@ -6,8 +6,8 @@
 
                         f(g(x))  is  NOT  g(f(x)).
 
-   ORDER MATTERS. That is the whole lab. Composition is the first operation a
-   student meets that is NOT commutative, and this bench makes the asymmetry a
+   ORDER MATTERS. That is the whole lab. Like subtraction and division,
+   composition is NOT commutative, and this bench makes the asymmetry a
    thing you watch: two machines on a bench, a number that flows through them
    left to right, and a SWAP that reorders them — after which the same input
    comes out a different number.

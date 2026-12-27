@@ -238,8 +238,8 @@ const STEPS = [
   {
     title: 'The 68–95–99.7 rule',
     body:
-      'Now the headline. Shade within ±1σ of the mean and the area is 68.3 % of the data; within ±2σ it is ' +
-      '95.4 %; within ±3σ it is 99.7 %. The remarkable part: these numbers never change. Slide μ, slide σ ' +
+      'Now the headline. Shade within ±1σ of the mean and the area is about 68.3 % of the data; within ±2σ it is ' +
+      'about 95.4 %; within ±3σ it is about 99.7 %. The remarkable part: these numbers never change. Slide μ, slide σ ' +
       '— the picture moves and reshapes, but the area within k standard deviations stays locked. Use the ' +
       'band buttons to check each one, and “All” to see the nested shells.',
     q: 'About what share of the data falls within TWO standard deviations of the mean?',

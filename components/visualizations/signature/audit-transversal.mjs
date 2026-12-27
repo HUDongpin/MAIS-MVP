@@ -123,7 +123,7 @@ check(!!STEPS[3].tiltDial && STEPS[3].tilt !== 0, 'the sabotage arrives at step 
 check(/^Always equal — at ANY crossing/.test(STEPS[0].choices[STEPS[0].answer]), 'step 1 key: vertical is free');
 check(/^Two — the parallel crossing is a perfect copy/.test(STEPS[1].choices[STEPS[1].answer]), 'step 2 key: two numbers');
 check(/^65° and 65° — equal/.test(STEPS[2].choices[STEPS[2].answer]), 'step 3 key: the Z');
-check(/^Only the vertical equalities/.test(STEPS[3].choices[STEPS[3].answer]), 'step 4 key: what survives');
+check(/^Only the rules inside one crossing — vertical pairs stay equal and neighbours still add to 180°/.test(STEPS[3].choices[STEPS[3].answer]), 'step 4 key: what survives');
 check(/^65° — co-interior pairs add to 180°/.test(STEPS[4].choices[STEPS[4].answer]), 'step 5 key: the C');
 /* the real beliefs are offered and refuted */
 check(/Four — each crossing brings its own pair/.test(STEPS[1].choices.join('|')), 'the four-numbers belief is offered');

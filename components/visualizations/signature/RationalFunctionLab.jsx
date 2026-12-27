@@ -694,7 +694,7 @@ export default function RationalFunctionLab() {
         <p className="lede">
           Two functions, both undefined at the same input — one hides a <em>hole</em> (the
           factor cancels), one builds a <em>wall</em> (the factor survives). A table of exact
-          values cannot tell them apart. The graph can, and the algebra says why.
+          values gives the hint, the graph shows it, and the algebra says why.
         </p>
       </header>
 

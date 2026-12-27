@@ -884,7 +884,7 @@ export default function AbsoluteValueLab() {
         <p className="lede">
           Absolute value doesn’t “drop the minus sign” — it <em>folds</em>. Put a line inside the bars
           and the half hanging below the axis swings up, like creasing paper, and lands as a V. The
-          crease falls exactly where the inside is <em>zero</em>; the V opens up no matter what; and
+          crease falls exactly where the inside is <em>zero</em>; the V always opens <em>up</em>; and
           because a V has <em>two sides</em>, an equation like |x + 1| = 3 has two answers.
         </p>
       </header>

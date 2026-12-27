@@ -1433,7 +1433,7 @@ function TemplateMarks({
           })}
         </g>
         <text x="82" y="286" fill={vizTheme.labelText} className="text-xs font-black">
-          {state.hour}:{String(state.minute).padStart(2, "0")} | value = {state.moneyTotal}
+          {state.hour}:{String(state.minute).padStart(2, "0")} | {t({ en: "value", zh: "金額", zhHans: "金额" })} = {state.moneyTotal}
         </text>
       </g>
     );

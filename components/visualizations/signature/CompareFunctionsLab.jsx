@@ -209,7 +209,7 @@ const STEPS = [
     focus: 'readA',
     body:
       'A’s dials are live. Every function like these gives up exactly two numbers: where it STARTS (its ' +
-      'value at x = 0) and its RATE (how much it climbs for ONE step of x). Move A’s dials and watch ' +
+      'value at x = 0) and its RATE (how much it changes for ONE step of x). Move A’s dials and watch ' +
       'both numbers land on the scorecard.',
     q: 'What does a function’s “start” mean?',
     choices: [

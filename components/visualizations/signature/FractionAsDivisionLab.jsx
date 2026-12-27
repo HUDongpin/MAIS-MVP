@@ -251,8 +251,8 @@ const STEPS = [
     answer: 0,
     feedback:
       'Between 3 and 4: the dealing reached three full rounds (that is the 3) and fell short ' +
-      'of a fourth (that is the 4). A fraction a/b is a NUMBER — the dealing tells you ' +
-      'exactly which two whole numbers it lives between.',
+      'of a fourth (that is the 4). A fraction a/b is a NUMBER — and when it is not whole, ' +
+      'the dealing tells you exactly which two whole numbers it lives between.',
   },
   {
     title: 'Five bars, four kids',

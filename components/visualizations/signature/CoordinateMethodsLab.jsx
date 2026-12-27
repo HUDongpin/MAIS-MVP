@@ -202,7 +202,7 @@ const STEPS = [
     answer: 0,
     feedback:
       'The ratio names PARTS, not distances: 2 : 1 makes three parts and you take two, so P sits 2/3 ' +
-      'of the way. That is why the fraction is m/(m+n) and not m/n — a mix-up that lands the point ' +
+      'of the way. That is why the fraction is m/(m+n) and not m/n — a mix-up that here lands the point ' +
       'outside the segment.',
   },
   {
