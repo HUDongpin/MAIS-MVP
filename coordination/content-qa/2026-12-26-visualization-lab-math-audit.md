@@ -69,6 +69,8 @@ A final content review read the lesson text of all 192 benches. It found stateme
 
 Known limits: reading and sampling cannot prove that no error remains. In `CalculusStatsLab.tsx` a z-score beyond the graph is marked at its edge, and Graph Story assumes distance is measured along the path.
 
+PR342 later put tap-to-play games in front of the 19 California K–3 topics. This audit does not cover those games, which had their own review in PR342. The K–3 benches corrected here stay reachable from the lab page's "For grown-ups" drawer. After that merge the sweep of all 192 benches was repeated on the combined code, with no new finding.
+
 ## Regression tests
 
 `mathScenePanelAgreement.test.ts`, `signatureLabMathClaims.test.ts`, and additions to `configuredVisualizationLabModel.test.ts` and `mathSceneCurriculumMath.test.ts`.
