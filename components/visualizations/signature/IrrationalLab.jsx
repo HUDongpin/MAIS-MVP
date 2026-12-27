@@ -822,7 +822,7 @@ export default function IrrationalLab() {
         <h1>Irrational Numbers: The Endless Decimal</h1>
         <p className="lede">
           Some numbers are a tidy <em>ratio</em> of integers — their decimals <em>terminate</em> or{' '}
-          <em>repeat</em>. Others, the <em>irrationals</em>, run on forever with no pattern and match no
+          <em>repeat</em>. Others, the <em>irrationals</em>, run on forever with no repeating block and match no
           fraction at all. Pick a number, then <em>zoom the telescope</em> to watch it get squeezed
           between ever-closer decimals — and see whether the squeeze ever closes.
         </p>
@@ -880,9 +880,9 @@ export default function IrrationalLab() {
               </span>
             </div>
             <div className="fact">
-              <span className="fact-k">Squeezed between</span>
+              <span className="fact-k">{br.exact ? 'Lands exactly on' : 'Squeezed between'}</span>
               <span className="fact-v mono">
-                {br.loStr} … {br.hiStr}
+                {br.exact ? br.loStr : `${br.loStr} … ${br.hiStr}`}
               </span>
             </div>
           </div>

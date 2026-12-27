@@ -810,7 +810,7 @@ export function buildTrigUnitWaveMathSceneSpec({
 }
 
 function calculusCoefficient(state: ThreeDStateSummary) {
-  // Matches the 2D panel: "Curvature a" slider (value) sets a = value / 10.
+  // Matches the 2D panel: "Second derivative a" slider (value) sets a = value / 10.
   return state.value / 10;
 }
 
@@ -2026,7 +2026,9 @@ function formulaForStatisticalInference(state: ThreeDStateSummary) {
   const margin = inferenceStandardError(state) * 1.96;
   const nullMean = inferenceNullMean(state);
 
-  return `$\\bar{x}\\pm z^*SE=${formatCoefficient(estimate)}\\pm ${formatCoefficient(margin)};\\ H_0:\\mu=${formatCoefficient(nullMean)}$`;
+  // the margin is a rounded root, and the null mean is exact only at two decimals
+  const nullRelation = Math.abs(nullMean * 100 - Math.round(nullMean * 100)) < 1e-9 ? "=" : "\\approx ";
+  return `$\\bar{x}\\pm z^*SE\\approx ${formatCoefficient(estimate)}\\pm ${formatCoefficient(margin)};\\ H_0:\\mu${nullRelation}${formatCoefficient(nullMean)}$`;
 }
 
 export function buildStatisticalInferenceLabMathSceneSpec({
@@ -2052,7 +2054,7 @@ export function buildStatisticalInferenceLabMathSceneSpec({
   const nullMean = inferenceNullMean(state);
   const standardError = inferenceStandardError(state);
   const margin = standardError * 1.96;
-    const samplingDistribution = buildParametricCurveObject({
+  const samplingDistribution = buildParametricCurveObject({
     colorRole: "function",
     conceptId: "sample-estimate",
     coordinateSystem,

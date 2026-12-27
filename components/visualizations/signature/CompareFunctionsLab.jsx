@@ -95,9 +95,9 @@ import { useCallback, useEffect, useRef, useState } from 'react';
    A is drawn as a graph; B is printed as a table. Neither costume is ever
    allowed to become the other — see the header's refusals. */
 const PARAMS = [
-  { key: 'mA', label: 'A rate', min: -3, max: 3, step: 0.5, unlock: 1, role: 'A’s climb per step' },
+  { key: 'mA', label: 'A rate', min: -3, max: 3, step: 0.5, unlock: 1, role: 'A’s change per step' },
   { key: 'bA', label: 'A start', min: -4, max: 6, step: 1, unlock: 1, role: 'A’s value at x = 0' },
-  { key: 'mB', label: 'B rate', min: -3, max: 3, step: 0.5, unlock: 2, role: 'B’s climb per step' },
+  { key: 'mB', label: 'B rate', min: -3, max: 3, step: 0.5, unlock: 2, role: 'B’s change per step' },
   { key: 'bB', label: 'B start', min: -4, max: 6, step: 1, unlock: 2, role: 'B’s value at x = 0' },
 ];
 const START = { mA: 1, bA: 1, mB: 1.5, bB: -1 };

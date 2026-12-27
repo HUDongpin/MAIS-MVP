@@ -446,11 +446,11 @@ const STEPS = [
       'AVERAGE area is the variance — the mean squared deviation, drawn as one bold carmine square. ' +
       'Because we averaged SQUARED distances, the variance is measured in SQUARED units (if the data are ' +
       'in points, the variance is in points²).',
-    q: 'Three squared deviations are 4, 0, and 8. What is the variance (n = 3)?',
-    choices: ['4 — because (4 + 0 + 8) ÷ 3 = 4', '12 — just add them', '2 — the middle value'],
+    q: 'Three squared deviations are 1, 1, and 4. What is the variance (n = 3)?',
+    choices: ['2 — because (1 + 1 + 4) ÷ 3 = 2', '6 — just add them', '1 — the middle value'],
     answer: 0,
     feedback:
-      'Add the squares: 4 + 0 + 8 = 12, then divide by n = 3 to average them: 12 ÷ 3 = 4. That average ' +
+      'Add the squares: 1 + 1 + 4 = 6, then divide by n = 3 to average them: 6 ÷ 3 = 2. That average ' +
       'square area is the variance. Its side length, √variance, would carry the spread back to the ' +
       'data’s own units — that square root is the standard deviation (the sequel lab).',
   },

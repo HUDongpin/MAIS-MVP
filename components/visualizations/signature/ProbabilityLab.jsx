@@ -1070,7 +1070,7 @@ export default function ProbabilityLab() {
         <p className="lede">
           Chance is a <em>number</em>. Cut a spinner into equal slices, mark the outcomes you care about,
           and the probability is just a ratio: <span className="mono">favorable ÷ total</span>. Then{' '}
-          <em>spin it hundreds of times</em> and watch the experimental results settle onto that exact
+          <em>spin it hundreds of times</em> and watch the experimental results settle toward that exact
           number — the <em>law of large numbers</em>. Each lens unlocks with the lesson, so the picture is
           never ahead of the idea.
         </p>

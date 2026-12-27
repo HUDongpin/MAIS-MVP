@@ -67,6 +67,16 @@ A final content review read the lesson text of all 192 benches. It found stateme
 - Fraction, Ratio, Equivalent Fractions: 1/11 printed as `0.091…`. `CalculusStatsLab.tsx`: a rounded slope after `=`.
 - Wording and screen-reader fixes on Proportional, Systems, Sequences, Polynomial, Graphs, Rounding, Unit Conversion, Symmetry, Shapes, Compare Functions, Line and Parabola, Derivative and Standard Deviation.
 
+Two later AI reviews of that version found more, now fixed. Page introductions and footers had been skipped, so all 192 of each were then read:
+
+- Coordinate Methods: a readout of 17/2 that never appears (the area is 42), "no square fits", and side lengths from another triangle.
+- Composition: "the first operation where order matters", and "the other order" shown before Swap is pressed.
+- Variance: squared deviations 4, 0, 8, which no three values can have.
+- Introductions and footers of Transversal, Prime Factorization, Irrational, Symmetry, Probability, Rational Numbers, Normal Distribution and Fraction as Division: claims that were too broad.
+- Template clock and money labels are now translated, and the statistical-inference scene marks rounded values with `≈`.
+
+The statistical-inference and cross-section 3D scenes still use their own parameters instead of the panel's. No catalog lab was found that shows either one, so they were left as they are.
+
 Known limits: reading and sampling cannot prove that no error remains. In `CalculusStatsLab.tsx` a z-score beyond the graph is marked at its edge, and Graph Story assumes distance is measured along the path.
 
 PR342 later put tap-to-play games in front of the 19 California K–3 topics. This audit does not cover those games, which had their own review in PR342. The K–3 benches corrected here stay reachable from the lab page's "For grown-ups" drawer. After that merge the sweep of all 192 benches was repeated on the combined code, with no new finding.

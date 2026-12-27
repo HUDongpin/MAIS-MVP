@@ -15,11 +15,12 @@ import {
   fractionState,
   probabilityState,
   relationAndNumber,
+  relationTo,
   squareRootLabel,
   trigState,
   vectorComponents
 } from "@/components/visualizations/configuredVisualizationLabModel";
-import { formatNumber, roundedRelation } from "@/lib/math";
+import { formatNumber } from "@/lib/math";
 import { sliderBoundsForThreeDTemplate } from "@/components/visualizations/three/configuredThreeDControls";
 import { visualizationLabCatalog } from "@/data/visualizationLabs";
 
@@ -221,7 +222,7 @@ test("probability readouts never claim a rounded decimal equals an exact value",
       if (!state.probabilityDefined) continue;
 
       const decimal = formatNumber(state.probability, 2);
-      const relation = roundedRelation(state.probability, decimal);
+      const relation = relationTo(state.probability, decimal);
 
       if (relation === "=") {
         assert.equal(
@@ -242,18 +243,18 @@ test("probability readouts never claim a rounded decimal equals an exact value",
   // The case that shipped as a falsehood: P = 1/3 displayed as "= 0.33".
   const oneThird = probabilityState(1, 2);
   assert.equal(oneThird.trials, 3);
-  assert.equal(roundedRelation(oneThird.probability, formatNumber(oneThird.probability, 2)), "≈");
+  assert.equal(relationTo(oneThird.probability, formatNumber(oneThird.probability, 2)), "≈");
 
   // An exact case must still read "=".
   const half = probabilityState(1, 1);
-  assert.equal(roundedRelation(half.probability, formatNumber(half.probability, 2)), "=");
+  assert.equal(relationTo(half.probability, formatNumber(half.probability, 2)), "=");
 });
 
 test("trig amplitudes are exact at the precision they are displayed", () => {
   for (const comparison of sliderRange(1, 10)) {
     const { amplitude } = trigState(1, comparison, 0);
     assert.equal(
-      roundedRelation(amplitude, formatNumber(amplitude, 2)),
+      relationTo(amplitude, formatNumber(amplitude, 2)),
       "=",
       `comparison ${comparison}: the plotted amplitude must equal the amplitude shown`
     );

@@ -11,18 +11,23 @@ const bench = (name: string) => fs.readFileSync(`components/visualizations/signa
 const retiredClaims: Array<[string, RegExp, string]> = [
   ["BestFit", /outweighs nine misses of 1/, "3 squared equals nine 1s"],
   ["Composition", /makes both outputs equal for THAT/, "at x = 0 the outputs are b and c·b"],
+  ["Composition", /first operation where/, "subtraction and division came earlier"],
+  ["CoordinateMethods", /readout says 17\/2|no square fits/, "the area is 42 and whole squares do fit"],
   ["Derivative", /without crossing it there/, "tangents cross at inflection points"],
   ["Hyperbola", /diagonals of the a-by-b/, "the box is 2a by 2b"],
   ["LineFunction", /x-intercept \(3, 0\)/, "(3, 0) is not on every such line"],
   ["PercentChange", /ten dollars short/, "400 − 375 = 25"],
   ["PolynomialArithmetic", /6 in slot/, "at a = 3 slot 3 totals 9"],
+  ["PrimeFactorization", />\s*Every whole number is built/, "1 is not a product of primes"],
   ["Revolution", /half-turn of sweep already reaches/, "a half-disc needs a full turn"],
   ["SamplingDistribution", /18 of the 20/, "all 20 even totals miss 21"],
   ["Shapes", /4 a square/, "four sides make a quadrilateral"],
   ["TangentFunction", /steepest slope/, "tangent is gentlest at its centre points"],
+  ["Transversal", /every rule except the vertical/, "linear pairs also survive a tilt"],
   ["TriangleBuild", /flip-free/, "mirror images need a flip"],
   ["Triangle", /RIGHT_TOL = 0\.5/, "89.6 degrees is not a right angle"],
-  ["UnitConversion", /never larger than the factor/, "a remainder is strictly smaller"]
+  ["UnitConversion", /never larger than the factor/, "a remainder is strictly smaller"],
+  ["Variance", /4, 0, and 8/, "deviations of three values cannot be 2, 0 and the root of 8"]
 ];
 
 test("retired false claims stay out of the California benches", () => {

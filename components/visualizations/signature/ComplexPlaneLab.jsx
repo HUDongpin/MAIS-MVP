@@ -502,7 +502,7 @@ export default function ComplexPlaneLab() {
 
   /* accessibility — the spoken summary for screen readers */
   const spoken = calib
-    ? `The stamp: ${kase != null ? `${fmtC(ARMS[CASES[kase].z])}, ${CASES[kase].k} presses, and i to the ${CASES[kase].m}` : ''}. Landing ${armPick ?? 'unruled'}; power ${powPick ?? 'unruled'}. ${calibrated ? 'Calibrated.' : ''}`
+    ? `The stamp: ${kase != null ? `${fmtC(ARMS[CASES[kase].z])}, ${CASES[kase].k} press${CASES[kase].k === 1 ? '' : 'es'}, and i to the ${CASES[kase].m}` : ''}. Landing ${armPick ?? 'unruled'}; power ${powPick ?? 'unruled'}. ${calibrated ? 'Calibrated.' : ''}`
     : current.roots
       ? 'The roots 1 plus 2i and 1 minus 2i, plotted; the check lands exactly on zero.'
       : `${fmtC(baseArm)} with ${kNow} press${kNow === 1 ? '' : 'es'} of times i: now ${fmtC(rotK(baseArm, kNow))}, length squared ${len2(rotK(baseArm, kNow))}.`;

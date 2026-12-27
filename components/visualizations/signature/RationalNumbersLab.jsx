@@ -1019,7 +1019,7 @@ export default function RationalNumbersLab() {
         <h1>Rational Numbers: Cut the Unit, Step the Pieces</h1>
         <p className="lede">
           A <em>rational number</em> is any number you can write as a ratio{' '}
-          <span className="mono">p/q</span> of two integers. On the number line it is the point you
+          <span className="mono">p/q</span> of two integers, with q not 0. On the number line it is the point you
           reach by cutting each unit into <em>q</em> equal pieces and stepping off <em>p</em> of them.
           Explore how the <em>numerator</em> counts, the <em>denominator</em> sizes, how{' '}
           <em>equivalent</em> fractions share a point, and why every rational number’s{' '}

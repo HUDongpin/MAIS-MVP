@@ -517,7 +517,7 @@ export default function TransversalLab() {
           Cross two parallel lines with a transversal and eight angles appear — carrying
           only <span className="mono">θ</span> and <span className="mono">180 − θ</span>.
           The pair families point at one fact: the second crossing is a{' '}
-          <em>copy</em> — and tilting a line kills every rule except the vertical one.
+          <em>copy</em> — and tilting a line kills every rule that links the two crossings.
         </p>
       </header>
 

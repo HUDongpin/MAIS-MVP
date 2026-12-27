@@ -1052,7 +1052,7 @@ export default function GraphsLab() {
         `The most common is ${modeNames}. ` +
         (focusCat
           ? `${focusCat.name} has ${counts[focus]} students — a bar of length ${counts[focus]}, ` +
-            `${fmtIcons(counts[focus], KEY)} icons, and a slice of ${fmtRatio(counts[focus] * 360, total).approx ? 'about ' : ''}${fmtRatio(counts[focus] * 360, total).text} degrees.`
+            `${fmtIcons(counts[focus], KEY)} icon${counts[focus] <= KEY && counts[focus] > 0 ? '' : 's'}, and a slice of ${fmtRatio(counts[focus] * 360, total).approx ? 'about ' : ''}${fmtRatio(counts[focus] * 360, total).text} degrees.`
           : '');
 
   return (
@@ -1148,7 +1148,7 @@ export default function GraphsLab() {
                     effView === 'bar'
                       ? val + ' units'
                       : effView === 'picto'
-                      ? fmtIcons(val, KEY) + ' icons'
+                      ? fmtIcons(val, KEY) + (val > 0 && val <= KEY ? ' icon' : ' icons')
                       : total > 0
                       ? (fmtRatio(val * 360, total).approx ? '≈' : '') +
                         fmtRatio(val * 360, total).text +

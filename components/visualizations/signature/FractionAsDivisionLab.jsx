@@ -791,8 +791,8 @@ export default function FractionAsDivisionLab() {
       <footer className="foot">
         <span className="mono">7 ÷ 2 = 7/2 = 3 and 1/2 · 3 ÷ 4 = 3/4</span> &nbsp;·&nbsp; a
         fraction is a division of the numerator by the denominator (CCSS 5.NF.B.3): deal the
-        wholes, cut the leftover, and every friend&apos;s share is a/b — a number that lives
-        between two whole numbers the dealing already found.
+        wholes, cut the leftover, and every friend&apos;s share is a/b — a whole number, or
+        one that lives between two whole numbers the dealing already found.
       </footer>
 
       <style jsx>{`

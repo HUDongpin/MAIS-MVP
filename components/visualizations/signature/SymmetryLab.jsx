@@ -547,7 +547,7 @@ export default function SymmetryLab() {
           A line of symmetry is a <em>test</em> a line passes — fold the figure along it and the
           halves must <em>land on each other</em>. And the lines that pass can be{' '}
           <em>counted</em>: <span className="mono">parallelogram 0 · kite 1 · rectangle 2 ·
-          triangle 3 · square 4</span> — the count belongs to the figure.
+          equilateral triangle 3 · square 4</span> — the count belongs to the figure.
         </p>
       </header>
 

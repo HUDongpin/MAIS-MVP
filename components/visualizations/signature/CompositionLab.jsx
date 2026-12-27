@@ -462,7 +462,7 @@ export default function CompositionLab() {
     if (focus === 'rule' || focus === 'agree')
       return ordersAgree(b, c) ? 'both orders: same function' : `order matters:  ${orderGap(b, c) === 0 ? '' : 'gap ' + orderGap(b, c)}`;
     if (focus === 'calib' && target) return `goal: output = ${target.target}`;
-    return `${chain.out} = ${current.focus === 'swap' ? 'the other order' : ruleText(order, b, c).replace('x', `·${x}`)}`;
+    return `${chain.out} = ${current.focus === 'swap' && order === 'add-first' ? 'the other order' : ruleText(order, b, c).replace('x', `·${x}`)}`;
   })();
 
   return (
@@ -471,8 +471,8 @@ export default function CompositionLab() {
         <h1>Composing Functions</h1>
         <p className="lede">
           Wire two machines together and send a number through. Then <em>swap</em> them — and watch the
-          same number come out different. <span className="mono">f(g(x))</span> is not{' '}
-          <span className="mono">g(f(x))</span>: composition is the first operation where{' '}
+          same number come out different. <span className="mono">f(g(x))</span> is usually not{' '}
+          <span className="mono">g(f(x))</span>: composition is an operation where{' '}
           <strong>order matters</strong>.
         </p>
       </header>
@@ -605,7 +605,7 @@ export default function CompositionLab() {
       </div>
 
       <footer className="foot">
-        <span className="mono">f(g(x)) ≠ g(f(x)) · order matters</span> &nbsp;·&nbsp;
+        <span className="mono">f(g(x)) is usually not g(f(x)) · order matters</span> &nbsp;·&nbsp;
         two machines, one wire, rendered live on a dependency-free canvas.
       </footer>
 

@@ -1039,8 +1039,8 @@ export default function NormalDistributionLab() {
 
       <footer className="foot">
         <span className="mono">f(x) = 1/(σ√2π) · e^(−(x−μ)²/2σ²)</span> &nbsp;·&nbsp; the normal
-        distribution — two dials, μ for center and σ for spread; area is probability, and 68–95–99.7% of
-        it always lies within 1, 2, 3 standard deviations of the mean.
+        distribution — two dials, μ for center and σ for spread; area is probability, and about 68, 95 and
+        99.7% of it lies within 1, 2, 3 standard deviations of the mean.
       </footer>
 
       <style jsx>{`

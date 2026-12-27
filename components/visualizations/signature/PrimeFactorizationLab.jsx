@@ -700,7 +700,7 @@ export default function PrimeFactorizationLab() {
       <header className="head">
         <h1>Prime Factorization</h1>
         <p className="lede">
-          Every whole number is built out of <em>primes</em> — the atoms of arithmetic. Take a
+          Every whole number above 1 is built out of <em>primes</em> — the atoms of arithmetic. Take a
           number apart with a <em>factor tree</em>: split it, split the pieces, and stop when every
           leaf is a carmine prime. Split it a different way and the tree changes shape, yet the very
           same atoms always fall out — the one, unique <em>prime factorization</em>.

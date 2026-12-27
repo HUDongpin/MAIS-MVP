@@ -1004,6 +1004,7 @@ function TemplateMarks({
   const secondary = "#f472b6";
   const gold = "#facc15";
   const soft = vizTheme.softFill;
+  const { t } = useSettings();
   const surfaceId = useId().replace(/:/g, "");
   const [modelPointHovered, setModelPointHovered] = useState(false);
 
@@ -1394,13 +1395,17 @@ function TemplateMarks({
             fill={vizTheme.labelText}
             className="text-xs font-black"
           >
-            {clockMoneyHourlyRate} per hour: value = {state.moneyTotal}
+            {t({
+              en: `${clockMoneyHourlyRate} per hour: value = ${state.moneyTotal}`,
+              zh: `每小時 ${clockMoneyHourlyRate}：金額 = ${state.moneyTotal}`,
+              zhHans: `每小时 ${clockMoneyHourlyRate}：金额 = ${state.moneyTotal}`
+            })}
           </text>
         </g>
         <g data-viz-model="data" opacity={dataOpacity}>
           {[
-            { label: "hours", value: state.hour },
-            { label: "5-min steps", value: state.minuteStep }
+            { label: t({ en: "hours", zh: "小時", zhHans: "小时" }), value: state.hour },
+            { label: t({ en: "5-min steps", zh: "5 分鐘格數", zhHans: "5 分钟格数" }), value: state.minuteStep }
           ].map((datum, index) => {
             const barHeight = datum.value * clockMoneyDataLayout.dataUnitHeight;
             const barX = 326 + index * 116;
