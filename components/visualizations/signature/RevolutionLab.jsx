@@ -213,7 +213,7 @@ const STEPS = [
     scene: 'sph',
     q: 'Why the HALF-disc rather than the full disc?',
     choices: [
-      'One half-turn of sweep already reaches everywhere — a full disc would cover every point of the sphere twice',
+      'One full turn of the half-disc already covers the sphere once — a full disc would cover every point twice',
       'A full disc would spin into a cube',
       'Because spheres are half as big as discs',
     ],
@@ -274,7 +274,7 @@ const STEPS = [
       'from the axis is the loudest dimension there is.',
     note:
       'This is the deep reason lathes and doubled reach matter beyond ' +
-      'geometry: capacity, momentum, and stiffness all inherit a w² from ' +
+      'geometry: capacity and the weight of a solid cylinder both inherit a w² from ' +
       'sweeping — one picture, many bills, and always the same square sitting ' +
       'in the middle of them.',
   },

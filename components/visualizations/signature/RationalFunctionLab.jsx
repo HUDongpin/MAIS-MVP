@@ -1,5 +1,13 @@
 'use client';
 
+/* “ = 1.9” for 19/10, “ ≈ 0.33” for 1/3, nothing after a whole number. */
+function probeDecimal(n, d, dp) {
+  if (n % d === 0) return '';
+  const shown = Number((n / d).toFixed(dp));
+  const exact = Math.abs(shown * d - n) < 1e-9 * Math.abs(d);
+  return ` ${exact ? '=' : '≈'} ${exact ? shown : (n / d).toFixed(dp)}`;
+}
+
 /* ============================================================================
    RationalFunctionLab — an interactive "bench" for the RATIONAL FUNCTION's
    two kinds of forbidden point: the HOLE (a cancelled factor — one missing
@@ -281,7 +289,7 @@ const STEPS = [
       'with algebra.',
   },
   {
-    title: 'The table that cannot tell',
+    title: 'What the table cannot prove',
     body:
       'The gold probe walks toward x = 1: first 0.9, then 0.99, then 0.999 — every row an ' +
       'exact fraction. Watch this function’s column: it settles calmly toward 2.',
@@ -603,7 +611,7 @@ export default function RationalFunctionLab() {
         ctx.fillStyle = INK_HEX;
         ctx.fillText(
           val
-            ? `f = ${fracText(val)} ≈ ${(val.n / val.d).toFixed(Math.min(4, k + 1))}`
+            ? `f = ${fracText(val)}${probeDecimal(val.n, val.d, Math.min(4, k + 1))}`
             : 'f = undefined',
           tx,
           rowY + 14
@@ -686,7 +694,7 @@ export default function RationalFunctionLab() {
         <p className="lede">
           Two functions, both undefined at the same input — one hides a <em>hole</em> (the
           factor cancels), one builds a <em>wall</em> (the factor survives). A table of exact
-          values cannot tell them apart. The graph can, and the algebra says why.
+          values gives the hint, the graph shows it, and the algebra says why.
         </p>
       </header>
 

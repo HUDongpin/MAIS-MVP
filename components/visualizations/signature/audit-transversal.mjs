@@ -36,12 +36,12 @@ const code = src.slice(headerEnd);
 
 const sandbox = new Function(
   `${modelSrc}
-   return { CARMINE, BLUE, GOLD, CALIB_STEP, POSITIONS, measureOf, allMeasures, relOf,
+   return { CARMINE, BLUE, GOLD, CALIB_STEP, POSITIONS, measureOf, allMeasures, wedgeOf, relOf,
             REL_NAMES, CASES, makeCase, caseText, partnerTruth, partnerChips, relTruth,
             calibChecks, closeness, isCalibrated, STEPS };`
 )();
 const {
-  CALIB_STEP, POSITIONS, measureOf, allMeasures, relOf, REL_NAMES, CASES, makeCase,
+  CALIB_STEP, POSITIONS, measureOf, allMeasures, wedgeOf, relOf, REL_NAMES, CASES, makeCase,
   caseText, partnerTruth, partnerChips, relTruth, calibChecks, closeness, isCalibrated,
   STEPS,
 } = sandbox;
@@ -61,8 +61,17 @@ check(pairsOf('corresponding').length === 4, 'four corresponding pairs');
 check(pairsOf('alternate interior').length === 2, 'two alternate-interior pairs');
 check(pairsOf('co-interior').length === 2, 'two co-interior pairs');
 
+/* every label sits in a wedge drawn at exactly the size it prints */
+for (let theta = 25; theta <= 155; theta += 5)
+  for (let tilt = -20; tilt <= 20; tilt += 5)
+    for (const pos of POSITIONS) {
+      const [from, to] = wedgeOf(pos, theta, theta + tilt);
+      check(to - from === measureOf(pos, theta, theta + tilt), `θ=${theta},tilt=${tilt}: ${pos} is drawn at its measure`);
+    }
+check(/wedgeOf\(pos, S\.theta, S\.phi\)/.test(src) && /lineAngle\('B', S\.theta, S\.phi\)/.test(src), 'the canvas draws from the same model');
+
 for (let theta = 25; theta <= 155; theta += 5) {
-  /* parallel: exactly two distinct values among eight */
+  /* parallel: two distinct values among eight, one at 90° */
   const parallel = allMeasures(theta, theta);
   check(new Set(parallel).size === (theta === 90 ? 1 : 2), `θ=${theta}: two numbers (one at 90°)`);
   check(parallel.every((m) => m === theta || m === 180 - theta), `θ=${theta}: every angle is θ or 180−θ`);
@@ -74,8 +83,8 @@ for (let theta = 25; theta <= 155; theta += 5) {
     check(measureOf(p, theta, theta) === measureOf(q, theta, theta), `θ=${theta}: alternate ${p}${q} equal`);
   for (const [p, q] of pairsOf('co-interior'))
     check(measureOf(p, theta, theta) + measureOf(q, theta, theta) === 180, `θ=${theta}: co-interior ${p}${q} supplementary`);
-  /* tilted: four numbers; the vertical rules survive, the rest die */
-  for (const tilt of [-20, 10, 25]) {
+  /* tilted: up to four numbers; the vertical rules survive, the rest die */
+  for (const tilt of [-20, 10, 20]) {
     const phi = theta + tilt;
     if (phi < 5 || phi > 175 || phi === 180 - theta) continue;
     const tilted = allMeasures(theta, phi);
@@ -123,7 +132,7 @@ check(!!STEPS[3].tiltDial && STEPS[3].tilt !== 0, 'the sabotage arrives at step 
 check(/^Always equal — at ANY crossing/.test(STEPS[0].choices[STEPS[0].answer]), 'step 1 key: vertical is free');
 check(/^Two — the parallel crossing is a perfect copy/.test(STEPS[1].choices[STEPS[1].answer]), 'step 2 key: two numbers');
 check(/^65° and 65° — equal/.test(STEPS[2].choices[STEPS[2].answer]), 'step 3 key: the Z');
-check(/^Only the vertical equalities/.test(STEPS[3].choices[STEPS[3].answer]), 'step 4 key: what survives');
+check(/^Only the rules inside one crossing — vertical pairs stay equal and neighbours still add to 180°/.test(STEPS[3].choices[STEPS[3].answer]), 'step 4 key: what survives');
 check(/^65° — co-interior pairs add to 180°/.test(STEPS[4].choices[STEPS[4].answer]), 'step 5 key: the C');
 /* the real beliefs are offered and refuted */
 check(/Four — each crossing brings its own pair/.test(STEPS[1].choices.join('|')), 'the four-numbers belief is offered');

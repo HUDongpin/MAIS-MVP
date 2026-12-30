@@ -312,7 +312,7 @@ const STEPS = [
     choices: ['5 — the two halves meet in a whole', '4 1/2 — add the wholes, keep a half', '4 2/4'],
     answer: 0,
     feedback:
-      '2 1/2 + 2 1/2 = 5: the wholes make 4 and the two halves close into a fifth. The plot is ' +
+      '2 1/2 + 2 1/2 = 5: the wholes make 4 and the two halves make one more whole. The plot is ' +
       'built for exactly this — 4.MD.B.4’s problems hand you a plot and ask for sums and ' +
       'differences of what it shows. Read the marks; the arithmetic is already staged.',
   },

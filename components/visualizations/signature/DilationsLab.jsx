@@ -301,8 +301,8 @@ const STEPS = [
     ],
     answer: 0,
     feedback:
-      'One slope, everywhere — because ANY two staircase triangles on the line are dilations ' +
-      'of each other from a point of the line, and dilation scales rise and run by the same ' +
+      'One slope, everywhere — because ANY two staircase triangles on the line match by a slide ' +
+      'along the line, a dilation from a point of the line, or both. A slide changes nothing, and a dilation scales rise and run by the same ' +
       'k, leaving rise ÷ run fixed. The line bench asserted this for years; the dilation just ' +
       'proved it (8.EE.B.6). Similar triangles carry the whole idea of slope on their backs.',
   },

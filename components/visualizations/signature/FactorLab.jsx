@@ -246,8 +246,8 @@ const STEPS = [
     title: 'Find every factor',
     body:
       'The N dial unlocks — now you can pick any number. To list ALL of a number’s factors, test each ' +
-      'width from 1 upward. You only have to check up to √N: every factor at or below √N pairs with one ' +
-      'above it, so they arrive two at a time. The factor track below the array fills in as you sweep d, ' +
+      'width from 1 upward. You only have to check up to √N: every factor below √N pairs with one ' +
+      'above it, so they arrive two at a time (only an exact √N pairs with itself). The factor track below the array fills in as you sweep d, ' +
       'and the pairs meet at √N.',
     q: 'How many factors does 12 have in all?',
     choices: [

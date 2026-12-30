@@ -21,7 +21,7 @@ function doubleSignedArea(t) {
   return t.A.x * (t.B.y - t.C.y) + t.B.x * (t.C.y - t.A.y) + t.C.x * (t.A.y - t.B.y);
 }
 const SIDE_TOL2 = 1e-6;
-const RIGHT_TOL = 0.5;
+const RIGHT_TOL = 1e-6; // the bench's own rule
 function classifyBySides(a, b, c) {
   const a2 = a * a, b2 = b * b, c2 = c * c;
   const eqAB = Math.abs(a2 - b2) < SIDE_TOL2;

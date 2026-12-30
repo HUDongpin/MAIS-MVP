@@ -290,7 +290,7 @@ const STEPS = [
       '(1,0,2), (2,0,1), and every side² is exactly 2: a REGULAR hexagon hiding in a ' +
       'square-cornered box. The most surprising slice in school geometry.',
     note:
-      'Regular means every side equal, and this one earns it honestly. Check any ' +
+      'Regular means every side equal AND every angle equal, and this one earns both: every corner measures 120°. For the sides, check any ' +
       'neighboring pair of corners: each coordinate moves by at most one step, and ' +
       'side² comes out 2 again. Six sides, one shared length, zero luck.',
   },
@@ -389,19 +389,26 @@ export default function CrossSectionLab() {
     ctx.stroke();
 
     const bandH = 52;
-    /* isometric projection (pixels only) */
+    /* parallel projection (pixels only).  Not isometric: from (1, 1, 1) the
+       tilt y = z is seen edge-on and its rectangle collapses to a line. */
     const scale = Math.min(W, H2 - bandH) / 5.4;
     const cx = W / 2;
     const cy = bandH + (H2 - bandH) / 2 + 30;
-    const iso = ([x, y, z]) => [cx + (x - y) * scale * 0.866, cy + (x + y) * scale * 0.5 - z * scale];
+    const view = ([x, y, z]) => {
+      const [u, v, w] = [x - 1, y - 1, z - 1];
+      return [
+        cx + (u * 0.848 - v * 0.53) * scale * 1.15,
+        cy + ((u * 0.53 + v * 0.848) * 0.44 - w * 0.898) * scale * 1.15,
+      ];
+    };
 
     /* the cube frame */
     ctx.strokeStyle = BLUE;
     ctx.lineWidth = 1.6;
     for (const [P, Q] of EDGES) {
       ctx.beginPath();
-      ctx.moveTo(...iso(P));
-      ctx.lineTo(...iso(Q));
+      ctx.moveTo(...view(P));
+      ctx.lineTo(...view(Q));
       ctx.stroke();
     }
     /* the section */
@@ -411,15 +418,15 @@ export default function CrossSectionLab() {
       ctx.strokeStyle = CARMINE;
       ctx.lineWidth = 2.4;
       ctx.beginPath();
-      ctx.moveTo(...iso(verts[0]));
-      for (let i = 1; i < verts.length; i++) ctx.lineTo(...iso(verts[i]));
+      ctx.moveTo(...view(verts[0]));
+      for (let i = 1; i < verts.length; i++) ctx.lineTo(...view(verts[i]));
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
       for (const v of verts) {
         ctx.fillStyle = CARMINE;
         ctx.beginPath();
-        ctx.arc(...iso(v), 4, 0, 2 * Math.PI);
+        ctx.arc(...view(v), 4, 0, 2 * Math.PI);
         ctx.fill();
       }
     }

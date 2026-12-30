@@ -269,7 +269,7 @@ const STEPS = [
   {
     title: 'Between two tens',
     body:
-      'Every whole number lands between two neighbouring tens — a lower ten and an upper ten. ' +
+      'Every whole number that is not itself a ten lands between two neighbouring tens — a lower ten and an upper ten. ' +
       '47 sits between 40 and 50. The distance to each neighbour is what settles the winner: ' +
       '47 is 7 away from 40 but only 3 away from 50. Change the dials and watch the two ' +
       'distances trade places.',
@@ -384,7 +384,7 @@ const STEPS = [
     body:
       'Your turn. Build a number with the dials so it rounds to the TARGET shown, using the place ' +
       'given. Remember the winning zone: for the nearest ten, everything from 5 below the target ' +
-      'to 4 above it rounds to the target. Land anywhere in the gold zone for CALIBRATED. Press ' +
+      'up to, but not including, 5 above it rounds to the target. Land anywhere in the gold zone for CALIBRATED. Press ' +
       '“New target” for another.',
     calib: true,
   },
@@ -1121,8 +1121,14 @@ export default function RoundingLab() {
       : ''
     : `${commas(n)} rounds to ${commas(info.rounded)} to the nearest ${
         placeOf(activePlace).label
-      }. It is between ${commas(info.lower)} and ${commas(info.upper)}, ${
-        info.distLower < info.distUpper
+      }. ${
+        info.distLower === 0
+          ? 'It is already there, so it stays put'
+          : `It is between ${commas(info.lower)} and ${commas(info.upper)}, `
+      }${
+        info.distLower === 0
+          ? ''
+          : info.distLower < info.distUpper
           ? `nearer ${commas(info.lower)}`
           : info.distUpper < info.distLower
           ? `nearer ${commas(info.upper)}`
@@ -1153,6 +1159,8 @@ export default function RoundingLab() {
                 ? target
                   ? `goal: rounds to ${commas(target.goal)}`
                   : ''
+                : info.distLower === 0
+                ? 'already there — stays put'
                 : info.distLower === info.distUpper
                 ? 'exactly halfway — rounds up'
                 : info.up
@@ -1409,7 +1417,7 @@ export default function RoundingLab() {
       <footer className="foot">
         <span className="mono">round(n) = the nearest multiple of the place · ties round up</span>{' '}
         &nbsp;·&nbsp; rounding whole numbers to the nearest 10 / 100 / 1,000 (CCSS 3.NBT.A.1,
-        4.NBT.A.3). Rounding decimals is the natural next lab.
+        4.NBT.A.3), then decimals to the nearest tenth (5.NBT.A.4).
       </footer>
 
       <style jsx>{`

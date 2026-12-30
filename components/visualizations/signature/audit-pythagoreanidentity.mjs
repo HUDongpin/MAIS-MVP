@@ -197,7 +197,7 @@ const forbid = [
   [/turning point/i, 'the turning story stays on the unit-circle bench'],
   [/inscribed|\bchords?\b|\barcs?\b(?!\()/i, 'no circle theorems (CircleTheoremsLab; ctx.arc is the canvas API, not vocabulary)'],
   [/one-way gate|checkpoint|intruder/i, 'no gate machinery (ExtraneousLab; the cousin is cited by bench)'],
-  [/gap gauge|narrowest station/i, 'no gauge machinery (LineParabolaLab)'],
+  [/gap gauge|(?:narrowest|lowest) station/i, 'no gauge machinery (LineParabolaLab)'],
   [/census|constraint kit/i, 'no kit machinery (TriangleBuildLab)'],
   [/\btags?\b|\bcoins?\b/i, 'no sibling currency'],
   [/odometer|brigade|\bslats?\b|\btrap\b/i, 'no slats or traps (IntegralLab)'],

@@ -632,7 +632,7 @@ export default function QuadraticPolynomialLab() {
         ctx.stroke();
         ctx.restore();
         paperLabel(
-          `spread ±${trim(half)} = √Δ / (2|a|)`,
+          `spread ±√Δ / (2|a|) ${Math.abs(Number(trim(half)) - half) < 1e-9 ? '=' : '≈'} ±${trim(half)}`,
           (Xl + Xr) / 2,
           yBar - 4,
           'center',
@@ -870,7 +870,7 @@ export default function QuadraticPolynomialLab() {
     ? 'none — the roots are complex'
     : info.rootCount === 1
     ? `x = ${info.rootsStr[0]} (double)`
-    : `x = ${info.rootsStr[0]}  and  x = ${info.rootsStr[1]}${info.rootsExact ? '' : '  (≈)'}`;
+    : `x ${info.rootsExact ? '=' : '≈'} ${info.rootsStr[0]}  and  x ${info.rootsExact ? '=' : '≈'} ${info.rootsStr[1]}`;
 
   // spoken description for screen readers, kept in sync with the picture
   const spoken = info.linear

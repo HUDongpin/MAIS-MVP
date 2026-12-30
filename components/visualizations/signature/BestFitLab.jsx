@@ -291,7 +291,7 @@ const STEPS = [
     feedback:
       'Add raw misses and a +2 cancels a −2 — a terrible line could score zero by missing ' +
       'symmetrically. Squaring makes every miss cost something and charges big misses ' +
-      'quadratically: one miss of 3 (area 9) outweighs nine misses of 1. That pricing is the ' +
+      'quadratically: one miss of 3 (area 9) costs as much as nine misses of 1. That pricing is the ' +
       'whole personality of "least squares."',
   },
   {

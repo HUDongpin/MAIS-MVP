@@ -330,7 +330,7 @@ const STEPS = [
     answer: 0,
     feedback:
       'Three 2’s multiplied is 2³ (base 2, exponent 3), so the answer is 2³ × 5. 2³ = 8, not 6 — ' +
-      'multiplying is not the same as adding the exponent onto the base. And 3² = 9 means TWO 3’s, ' +
+      '2 × 2 × 2 is not the same as 2 × 3, base times exponent. And 3² = 9 means TWO 3’s, ' +
       'a completely different number. The exponent just counts identical prime factors.',
   },
   {
@@ -690,7 +690,9 @@ export default function PrimeFactorizationLab() {
   const spoken =
     `Factor tree of ${activeN}. ${nIsPrime ? `${activeN} is prime — it is already an atom.` : ''} ` +
     `Current leaves multiply to ${productText(leafParts.map((p) => p.v))}. ` +
-    (complete && !nIsPrime
+    (nIsPrime
+      ? 'There is nothing to split.'
+      : complete
       ? `Complete: the prime factorization is ${exponentText(groups)}.`
       : 'Keep splitting the blue composite branches.') +
     (calibrated ? ' Calibrated.' : '');
@@ -700,7 +702,7 @@ export default function PrimeFactorizationLab() {
       <header className="head">
         <h1>Prime Factorization</h1>
         <p className="lede">
-          Every whole number is built out of <em>primes</em> — the atoms of arithmetic. Take a
+          Every whole number above 1 is built out of <em>primes</em> — the atoms of arithmetic. Take a
           number apart with a <em>factor tree</em>: split it, split the pieces, and stop when every
           leaf is a carmine prime. Split it a different way and the tree changes shape, yet the very
           same atoms always fall out — the one, unique <em>prime factorization</em>.

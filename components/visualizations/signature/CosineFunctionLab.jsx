@@ -218,7 +218,7 @@ function gcd(a, b) {
 function piLabel(v) {
   if (Math.abs(v) < 1e-9) return '0';
   const r = v / Math.PI;
-  for (let d = 1; d <= 12; d++) {
+  for (let d = 1; d <= 48; d++) { // B·h reaches 48ths of π (quarters × twelfths)
     const n = Math.round(r * d);
     if (n !== 0 && Math.abs(r * d - n) < 1e-6) {
       const g = gcd(n, d);

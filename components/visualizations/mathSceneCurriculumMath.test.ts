@@ -139,34 +139,32 @@ test("the accumulation curve is the integral of the plotted function", () => {
   }
 });
 
-test("experimental distribution converges to the same theoretical curve as n grows", () => {
-  const p = 0.18 + 5 / 12;
-  const meanX = (p - 0.5) * 3.2;
-  const spread = 1.25 - Math.abs(p - 0.5) * 1.1;
-  const model = (x: number) => 0.36 + 1.62 * Math.exp(-((x - meanX) ** 2) / (2 * spread ** 2));
+test("the probability scene plots the binomial model of the panel's P(success), and its illustrative gap shrinks with n", () => {
+  const binomial = (n: number, k: number, p: number) => {
+    let choose = 1;
+    for (let step = 1; step <= k; step += 1) choose = (choose * (n - k + step)) / step;
+    return choose * p ** k * (1 - p) ** (n - k);
+  };
+  // Linear interpolation between whole-number outcomes: a frequency polygon.
+  const polygon = (n: number, p: number, x: number) => {
+    const k = Math.min(n - 1, Math.max(0, Math.floor(x)));
+    return binomial(n, k, p) + (binomial(n, k + 1, p) - binomial(n, k, p)) * (x - k);
+  };
 
-  const deviations = sliderRange(1, 9).map((comparison) => {
-    const state = stateFor({ comparison, value: 5 });
-    const scene = buildProbabilityMachineMathSceneSpec({ accent: "#facc15", state });
+  const deviations = sliderRange(1, 9).map((count) => {
+    const n = 2 * count;
+    const scene = buildProbabilityMachineMathSceneSpec({ accent: "#facc15", state: stateFor({ comparison: count, value: count }) });
     assert.match(scene.formulas[0].latex, /illustrative/, "sampling variation must be labelled as illustrative");
-    const theoreticalSamples = mathSamplesOf(scene as unknown as MathScene, "theoretical-distribution");
-    const experimentalSamples = mathSamplesOf(scene as unknown as MathScene, "experimental-distribution");
-    for (const [x, y] of theoreticalSamples) {
-      assert.ok(Math.abs(y - model(x)) < renderingTolerance(model(x)), "theory must plot the stated model");
+    assert.match(scene.formulas[0].latex, new RegExp(`frac\\{${count}\\}\\{${n}\\}=0\\.5`));
+    for (const [x, y] of mathSamplesOf(scene as unknown as MathScene, "theoretical-distribution")) {
+      assert.ok(Math.abs(y - polygon(n, 0.5, x)) < 6e-3, `binomial n = ${n} at ${x}: ${y}`);
     }
-    const n = Math.round(18 + Math.min(1.45, Math.max(0.95, 0.78 + comparison / 16)) * 28);
-    const standardError = Math.sqrt((p * (1 - p)) / n);
-    const gaps = experimentalSamples.map(([x, y]) => Math.abs(y - model(x)));
-    assert.ok(Math.max(...gaps) <= standardError * 1.6 + renderingTolerance(1), "experimental gap must fit sampling error");
-    return Math.max(...gaps);
+    return Math.max(...mathSamplesOf(scene as unknown as MathScene, "experimental-distribution").map(([x, y]) => Math.abs(y - polygon(n, 0.5, x))));
   });
 
-  const first = deviations[0];
-  const last = deviations[deviations.length - 1];
-  assert.ok(
-    last < first,
-    `raising n must settle the experimental curve, got ${first.toFixed(4)} -> ${last.toFixed(4)}`
-  );
+  assert.ok(deviations.at(-1)! < deviations[0], `raising n must settle the experimental curve, got ${deviations}`);
+  const empty = buildProbabilityMachineMathSceneSpec({ accent: "#facc15", state: stateFor({ comparison: 0, value: 0 }) });
+  assert.match(empty.formulas[0].latex, /undefined/, "no trials means no probability");
 });
 
 test("the trig scene keeps a unit circle and scales its y-coordinate for the wave", () => {

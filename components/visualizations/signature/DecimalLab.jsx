@@ -274,7 +274,7 @@ const STEPS = [
     feedback:
       '0.3 = 0.30. Three tenths and thirty hundredths shade exactly the same part of the ' +
       'whole. Adding a zero to the RIGHT of a decimal does not change its value — it just ' +
-      'renames the same amount in a smaller unit. (Adding a zero on the LEFT of a whole ' +
+      'renames the same amount in a smaller unit. (Adding a zero to the right end of a WHOLE ' +
       'number is different — 30 ≠ 3.)',
   },
   {
@@ -1176,16 +1176,16 @@ export default function DecimalLab() {
           margin: 0;
           letter-spacing: 0.01em;
         }
-        .equation .t-ones {
+        :global(.dlab .equation .t-ones) {
           color: var(--ink);
         }
-        .equation .t-pt {
+        :global(.dlab .equation .t-pt) {
           color: var(--ink-soft);
         }
-        .equation .t-tenths {
+        :global(.dlab .equation .t-tenths) {
           color: var(--addend);
         }
-        .equation .t-hund {
+        :global(.dlab .equation .t-hund) {
           color: var(--curve);
         }
         .equation-sub {

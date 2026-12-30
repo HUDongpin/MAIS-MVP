@@ -1048,11 +1048,11 @@ export default function GraphsLab() {
   const spoken =
     total === 0
       ? 'The data set is empty. Use the plus buttons to add students to each category.'
-      : `A ${viewName} of ${total} students across ${NC} categories. ` +
+      : `A ${viewName} of ${total} student${total === 1 ? '' : 's'} across ${NC} categories. ` +
         `The most common is ${modeNames}. ` +
         (focusCat
-          ? `${focusCat.name} has ${counts[focus]} students — a bar of length ${counts[focus]}, ` +
-            `${fmtIcons(counts[focus], KEY)} icons, and a ${fmtRatio(counts[focus] * 360, total).text}-degree slice.`
+          ? `${focusCat.name} has ${counts[focus]} student${counts[focus] === 1 ? '' : 's'} — a bar of length ${counts[focus]}, ` +
+            `${fmtIcons(counts[focus], KEY)} icon${counts[focus] <= KEY && counts[focus] > 0 ? '' : 's'}, and a slice of ${fmtRatio(counts[focus] * 360, total).approx ? 'about ' : ''}${fmtRatio(counts[focus] * 360, total).text} degrees.`
           : '');
 
   return (
@@ -1148,7 +1148,7 @@ export default function GraphsLab() {
                     effView === 'bar'
                       ? val + ' units'
                       : effView === 'picto'
-                      ? fmtIcons(val, KEY) + ' icons'
+                      ? fmtIcons(val, KEY) + (val > 0 && val <= KEY ? ' icon' : ' icons')
                       : total > 0
                       ? (fmtRatio(val * 360, total).approx ? '≈' : '') +
                         fmtRatio(val * 360, total).text +

@@ -1,17 +1,26 @@
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import test from "node:test";
 
 import {
   angleGeometryState,
   baseTenState,
   calculusAreaLowerLimit,
+  calculusModel,
   calculusProbeX,
+  clockMoneyValue,
+  configuredFunctionModel,
   coordinateTransformState,
+  ellipseAxes,
   fractionState,
   probabilityState,
-  trigState
+  relationAndNumber,
+  relationTo,
+  squareRootLabel,
+  trigState,
+  vectorComponents
 } from "@/components/visualizations/configuredVisualizationLabModel";
-import { formatNumber, roundedRelation } from "@/lib/math";
+import { formatNumber } from "@/lib/math";
 import { sliderBoundsForThreeDTemplate } from "@/components/visualizations/three/configuredThreeDControls";
 import { visualizationLabCatalog } from "@/data/visualizationLabs";
 
@@ -213,7 +222,7 @@ test("probability readouts never claim a rounded decimal equals an exact value",
       if (!state.probabilityDefined) continue;
 
       const decimal = formatNumber(state.probability, 2);
-      const relation = roundedRelation(state.probability, decimal);
+      const relation = relationTo(state.probability, decimal);
 
       if (relation === "=") {
         assert.equal(
@@ -234,18 +243,18 @@ test("probability readouts never claim a rounded decimal equals an exact value",
   // The case that shipped as a falsehood: P = 1/3 displayed as "= 0.33".
   const oneThird = probabilityState(1, 2);
   assert.equal(oneThird.trials, 3);
-  assert.equal(roundedRelation(oneThird.probability, formatNumber(oneThird.probability, 2)), "≈");
+  assert.equal(relationTo(oneThird.probability, formatNumber(oneThird.probability, 2)), "≈");
 
   // An exact case must still read "=".
   const half = probabilityState(1, 1);
-  assert.equal(roundedRelation(half.probability, formatNumber(half.probability, 2)), "=");
+  assert.equal(relationTo(half.probability, formatNumber(half.probability, 2)), "=");
 });
 
 test("trig amplitudes are exact at the precision they are displayed", () => {
   for (const comparison of sliderRange(1, 10)) {
     const { amplitude } = trigState(1, comparison, 0);
     assert.equal(
-      roundedRelation(amplitude, formatNumber(amplitude, 2)),
+      relationTo(amplitude, formatNumber(amplitude, 2)),
       "=",
       `comparison ${comparison}: the plotted amplitude must equal the amplitude shown`
     );
@@ -275,4 +284,67 @@ test("fraction model keeps the numerator within the whole it draws", () => {
       );
     }
   }
+});
+
+test("every printed function coefficient is exactly the plotted one", () => {
+  for (const value of sliderRange(1, 9)) {
+    for (const mode of [0, 1, 2, 3]) {
+      const { formula, scaleParameter } = configuredFunctionModel(value, 5, mode);
+      const printed = formatNumber(scaleParameter, 1);
+      assert.ok(Math.abs(Number(printed) - scaleParameter) < 1e-12, `${formula}: coefficient must not be rounded`);
+      assert.ok(printed === "1" || formula.includes(printed));
+      assert.doesNotMatch(formula, /\b1x/, "a coefficient of 1 is not written");
+      assert.doesNotMatch(formula, / x 2\^x/, "x must not double as a multiplication sign");
+    }
+  }
+});
+
+test("coins add up to the money value, which is a whole number for every clock time", () => {
+  for (const value of sliderRange(1, 12)) {
+    for (const comparison of sliderRange(0, 11)) {
+      const state = clockMoneyValue(value, comparison);
+      assert.equal(state.total, 12 * value + comparison);
+      assert.equal(state.tensCoins * 10 + state.onesCoins, state.total);
+      assert.ok(state.tensCoins + state.onesCoins <= 27, "three rows of nine coins must be enough");
+    }
+  }
+});
+
+test("roots are printed exactly or marked as approximate", () => {
+  assert.equal(squareRootLabel(25), "5");
+  assert.equal(squareRootLabel(41, 1), "√41 ≈ 6.4");
+  assert.equal(relationAndNumber(2.5), "= 2.5");
+  assert.equal(relationAndNumber(1 / 3), "≈ 0.33");
+  // Binary noise is not rounding: 0.4 * 0.7 = 0.27999999999999997 is exactly 0.28.
+  assert.equal(relationAndNumber(0.4 * 0.7), "= 0.28");
+  assert.equal(relationAndNumber(0.4 + 4 * 0.05), "= 0.6");
+});
+
+test("each ellipse dial drives its own axis, and the zero vector has no direction", () => {
+  for (const value of sliderRange(0, 10)) {
+    for (const comparison of sliderRange(0, 10)) {
+      const { focalDistance, semiMajor, semiMinor } = ellipseAxes(value, comparison);
+      assert.equal(semiMajor, 52 + 8 * value);
+      assert.ok(semiMajor >= semiMinor, "the major axis must be the longer one");
+      assert.ok(Math.abs(focalDistance ** 2 - (semiMajor ** 2 - semiMinor ** 2)) < 1e-6);
+      assert.equal(vectorComponents(value, comparison).angleDegrees === null, value === 5 && comparison === 5);
+    }
+  }
+});
+
+test("the calculus plot, its axis ticks and its strips share one vertical scale", () => {
+  const source = fs.readFileSync("components/visualizations/ConfiguredVisualizationLab.tsx", "utf8");
+  assert.match(source, /yScale: \(286 - 74\) \/ 8/);
+  assert.match(source, /const mapFrameY = \(tick: number\) => frame\.bottom - tick \* frame\.yScale/);
+  assert.match(source, /const mapY = \(y: number\) => frame\.bottom - y \* frame\.yScale;/);
+  assert.match(source, /const stripHeight = state\.f\(midX\) \* frame\.yScale;/);
+  for (const value of sliderRange(1, 9)) assert.ok(calculusModel(value, 5).f(4) <= 8, "the curve must fit its axis");
+});
+
+test("measured objects start at the ruler's zero mark", () => {
+  const source = fs.readFileSync("components/visualizations/ConfiguredVisualizationLab.tsx", "utf8");
+  const branch = source.slice(source.indexOf('if (templateId === "measurement-scale") {'), source.indexOf('if (templateId === "angle-geometry"'));
+  assert.match(branch, /data-viz-name="measure object a"[^>]*x=\{measurementOriginX\}/);
+  assert.match(branch, /data-viz-name="measure object b"[^>]*x=\{measurementOriginX\}/);
+  assert.match(branch, /x1=\{measurementOriginX \+ index \* state\.unitScale\}/);
 });

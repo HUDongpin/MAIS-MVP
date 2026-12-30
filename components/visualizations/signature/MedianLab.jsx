@@ -11,8 +11,8 @@
         Whatever is left standing in the middle IS the median.  With an ODD count
         one value survives (a real data value); with an EVEN count two survive and
         the median is halfway between them — it need not be a value in the set.
-     2. HALF below, HALF above.  The median splits the ordered data into two equal
-        COUNTS: as many values below it as above it.  That is its defining job.
+     2. HALF before, HALF after.  The median splits the ordered data into two equal
+        COUNTS: as many PLACES before the middle as after it (ties may equal it).
      3. It RESISTS outliers.  Because the median only cares about POSITION in the
         order, one runaway value barely moves it — while the mean, a balance of
         distances, chases the outlier.  This is why medians are reported for home
@@ -93,7 +93,7 @@ const STEP_DATA = 0; // meet data — build a dot plot
 const STEP_ORDER = 1; // put the data in order (the sorted row appears)
 const STEP_PINCER = 2; // cross out from both ends — walk to the middle
 const STEP_MIDDLE = 3; // the median value: odd vs even ((a+b)/2)
-const STEP_SPLIT = 4; // half below, half above (the 50/50 split)
+const STEP_SPLIT = 4; // half before, half after (the 50/50 split, by place)
 const STEP_OUTLIER = 5; // the outlier test — median resists, mean chases
 const STEP_CALIB = 6; // build a set with a target median (calibration)
 
@@ -102,7 +102,7 @@ const STEP_CALIB = 6; // build a set with a target median (calibration)
 const LENSES = [
   { key: 'order', unlock: STEP_ORDER, color: '#5b6b7b', name: 'Sorted row', role: 'line them up + the pincer' },
   { key: 'middle', unlock: STEP_MIDDLE, color: '#c81e4f', name: 'Median', role: 'the middle value' },
-  { key: 'split', unlock: STEP_SPLIT, color: '#3f74a6', name: 'Split 50/50', role: 'half below, half above' },
+  { key: 'split', unlock: STEP_SPLIT, color: '#3f74a6', name: 'Split 50/50', role: 'half before, half after' },
   { key: 'mean', unlock: STEP_OUTLIER, color: '#5b6b7b', name: 'Compare mean', role: 'the outlier foil' },
 ];
 
@@ -189,7 +189,7 @@ function computeStats(data) {
     }
   }
   // the 50/50 split, BY POSITION (the honest statement, immune to value ties):
-  // exactly ⌊n/2⌋ values sit below the middle and ⌊n/2⌋ above it.
+  // exactly ⌊n/2⌋ places come before the middle and ⌊n/2⌋ after it.
   const half = Math.floor(n / 2);
   const maxPeel = n > 0 ? Math.floor((n - 1) / 2) : 0; // pincer steps to reach the middle
 
@@ -255,7 +255,7 @@ function MedianEquation({ medStr, exists, n, showSplit, half, oddMiddle, showMea
       <span style={{ ...CHIP_BASE, color: '#1c2b3a', background: 'rgba(28,43,58,0.08)' }}>n = {n}</span>
       {showSplit && exists && (
         <span style={{ ...CHIP_BASE, color: '#3f74a6', background: 'rgba(63,116,166,0.12)' }}>
-          {half} below · {half} above{oddMiddle ? ' · 1 middle' : ''}
+          {half} before · {half} after{oddMiddle ? ' · 1 middle' : ''}
         </span>
       )}
       {showMean && exists && (
@@ -352,21 +352,21 @@ const STEPS = [
       'the ends 3 and 9), and you never just keep the bigger middle.',
   },
   {
-    title: 'Half below, half above',
+    title: 'Half before, half after',
     body:
       'This is the median’s definition, and its whole reason to exist: it splits the ordered data ' +
-      'into two equal COUNTS — just as many values below the line as above it. Watch the braces under ' +
+      'into two equal COUNTS — just as many places in the row before the middle as after it (tied values can equal the median). Watch the braces under ' +
       'the row: the same number on each side. The median balances the data by COUNT, where the mean ' +
       'balances it by DISTANCE — a key difference you will feel in the next step.',
-    q: 'In a set of 9 values, how many sit below the median, and how many above?',
+    q: 'In a row of 9 sorted values, how many places come before the middle one, and how many after?',
     choices: [
-      '4 below and 4 above, with 1 value on the median itself',
-      '4 below and 5 above',
+      '4 before and 4 after, with 1 in the middle',
+      '4 before and 5 after',
       'It depends on how big the numbers are',
     ],
     answer: 0,
     feedback:
-      'With 9 values the middle one is the median; that leaves 4 on each side — 4 below, 4 above. ' +
+      'With 9 values the middle one is the median; that leaves 4 places on each side — 4 before, 4 after. ' +
       'The split is by COUNT and by POSITION, so the actual sizes of the numbers never change it. ' +
       'That evenness of counts is exactly what the median guarantees.',
   },
@@ -852,8 +852,8 @@ export default function MedianLab() {
           ctx.textBaseline = 'top';
           ctx.fillText(label, (x0 + x1) / 2, braceY + 7);
         };
-        drawBrace(0, S.half - 1, BLUE, S.half + ' below');
-        drawBrace(S.n - S.half, S.n - 1, AMBER, S.half + ' above');
+        drawBrace(0, S.half - 1, BLUE, S.half + ' before');
+        drawBrace(S.n - S.half, S.n - 1, AMBER, S.half + ' after');
       }
     }
 
@@ -1071,7 +1071,7 @@ export default function MedianLab() {
       : `A data set of ${n} value${n === 1 ? '' : 's'}. ` +
         `Sorted: ${sorted.join(', ')}. ` +
         `The median is ${medStr}. ` +
-        (eff.split ? `${half} value${half === 1 ? '' : 's'} lie below it and ${half} above. ` : '') +
+        (eff.split ? `${half} place${half === 1 ? ' comes' : 's come'} before the middle and ${half} after. ` : '') +
         (eff.mean ? `For comparison the mean is ${meanFmt.approx ? 'about ' : ''}${meanFmt.text}. ` : '');
 
   return (
@@ -1081,7 +1081,7 @@ export default function MedianLab() {
         <p className="lede">
           The <em>median</em> is the <em>middle</em> value of a data set. Build a{' '}
           <span className="mono">dot plot</span>, put the values in order, then cross out from both ends until
-          only the middle is left. See why the median splits the data <em>half below, half above</em> — and why,
+          only the middle is left. See why the median splits the data <em>half before, half after</em> — and why,
           unlike the mean, it barely flinches at an <em>outlier</em>. Each lens unlocks with the lesson, so the
           picture is never ahead of the idea.
         </p>
@@ -1147,11 +1147,11 @@ export default function MedianLab() {
               <span className="fact-v mono carm big">{exists ? medStr : '—'}</span>
             </div>
             <div className="fact">
-              <span className="fact-k"># Below</span>
+              <span className="fact-k"># before middle</span>
               <span className="fact-v mono blue">{exists ? half : '—'}</span>
             </div>
             <div className="fact">
-              <span className="fact-k"># Above</span>
+              <span className="fact-k"># after middle</span>
               <span className="fact-v mono amber">{exists ? half : '—'}</span>
             </div>
             <div className="fact">
@@ -1413,8 +1413,8 @@ export default function MedianLab() {
 
       <footer className="foot">
         <span className="mono">
-          median = middle of the ordered data &nbsp;·&nbsp; even count → (two middles) ÷ 2 &nbsp;·&nbsp; half below, half
-          above
+          median = middle of the ordered data &nbsp;·&nbsp; even count → (two middles) ÷ 2 &nbsp;·&nbsp; half before, half
+          after
         </span>{' '}
         &nbsp;·&nbsp; the median is a balance of COUNTS, so it resists outliers (CCSS 6.SP). Data here are whole numbers
         0–10; the same ideas scale to any values.

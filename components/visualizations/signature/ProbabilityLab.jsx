@@ -234,7 +234,7 @@ const CHIP_BASE = {
   lineHeight: 1,
   whiteSpace: 'nowrap',
 };
-function ProbEquation({ prob, showComplement, showExp, expText, trials }) {
+function ProbEquation({ prob, showComplement, showExp, expText, expRel, trials }) {
   const { k, N, big, dec, pct, comp, word } = prob;
   return (
     <span style={{ display: 'inline-flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
@@ -271,7 +271,7 @@ function ProbEquation({ prob, showComplement, showExp, expText, trials }) {
       )}
       {showExp && trials > 0 && (
         <span style={{ ...CHIP_BASE, color: '#c81e4f', background: 'rgba(200,30,79,0.12)' }}>
-          exp ≈ {expText} ({trials})
+          exp {expRel} {expText} ({trials})
         </span>
       )}
       {!showComplement && !showExp && (
@@ -356,7 +356,7 @@ const STEPS = [
     body:
       'Theory says P = k/N. Now TEST it. Each spin is real: press Spin (or ×10, ×100) and count hits. ' +
       'The experimental probability is hits ÷ spins. Watch the chart: it lurches around at first, then ' +
-      'settles onto the carmine theoretical line. More spins ⇒ closer. That convergence is the law of ' +
+      'settles toward the carmine theoretical line. More spins ⇒ usually closer. That convergence is the law of ' +
       'large numbers.',
     q: 'After 5 spins you have 4 hits (0.8) but P = 1/2. What should you expect as you keep spinning?',
     choices: [
@@ -424,6 +424,7 @@ export default function ProbabilityLab() {
 
   // experimental probability, exact-ish for display (a genuine ratio hits/trials)
   const expText = exp.trials > 0 ? (exp.hits / exp.trials).toFixed(3) : '—';
+  const expRel = (exp.hits * 1000) % (exp.trials || 1) === 0 ? '=' : '≈';
 
   // Snapshot everything the renderer needs so draw() (a stable callback) and the
   // pointer / animation handlers never read stale values.
@@ -1059,7 +1060,7 @@ export default function ProbabilityLab() {
       `The probability is ${prob.big}${prob.dec.approx ? ', about ' + prob.dec.text : ''} — ${prob.word}. ` +
       (eff.complement ? `The complement, not A, has probability ${prob.comp.num} over ${prob.comp.den}. ` : '') +
       (eff.longrun && exp.trials > 0
-        ? `After ${exp.trials} spins the experimental probability is about ${expText}.`
+        ? `After ${exp.trials} spins the experimental probability is ${expRel === '=' ? '' : 'about '}${expText}.`
         : '');
 
   return (
@@ -1069,7 +1070,7 @@ export default function ProbabilityLab() {
         <p className="lede">
           Chance is a <em>number</em>. Cut a spinner into equal slices, mark the outcomes you care about,
           and the probability is just a ratio: <span className="mono">favorable ÷ total</span>. Then{' '}
-          <em>spin it hundreds of times</em> and watch the experimental results settle onto that exact
+          <em>spin it hundreds of times</em> and watch the experimental results settle toward that exact
           number — the <em>law of large numbers</em>. Each lens unlocks with the lesson, so the picture is
           never ahead of the idea.
         </p>
@@ -1086,6 +1087,7 @@ export default function ProbabilityLab() {
                   showComplement={eff.complement}
                   showExp={eff.longrun}
                   expText={expText}
+                  expRel={expRel}
                   trials={exp.trials}
                 />
               ) : (
@@ -1244,7 +1246,7 @@ export default function ProbabilityLab() {
                 Reset trials
               </button>
               <span className="trial-read mono">
-                {exp.trials > 0 ? `${exp.hits} hits / ${exp.trials} spins = ${expText}` : 'no spins yet'}
+                {exp.trials > 0 ? `${exp.hits} hits / ${exp.trials} spins ${expRel} ${expText}` : 'no spins yet'}
                 {exp.trials >= MAX_TRIALS ? ' · max' : ''}
               </span>
             </div>
