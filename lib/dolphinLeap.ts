@@ -31,6 +31,8 @@ export type DolphinLeapOutcome = "hit" | "before" | "past";
 export type DolphinLeapLeap = { round: number; jumps: number; parts: number };
 export type DolphinLeapProgress = {
   completedRounds: number[];
+  /** For each round, the numbers of parts that have reached the fish. */
+  foundParts: number[][];
   recentLeaps: DolphinLeapLeap[];
 };
 

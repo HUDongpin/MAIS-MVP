@@ -49,8 +49,17 @@ test("a student opens Dolphin Leap from Practice, eats every fish and keeps the 
   await expect(page.getByTestId("dolphin-leap-message")).toContainText("past the fish");
   await expect(page.getByTestId("dolphin-leap-scene")).toHaveAttribute("data-fish-left", "1");
 
-  for (const [round, leaps] of winningLeaps.entries()) {
+  for (const [round, leaps] of structuredClone(winningLeaps).entries()) {
     await expect(game).toHaveAttribute("data-round", String(round + 1));
+    if (round === 2) {
+      // One way found, then the page closes: the first way must still count.
+      const [parts, jumps] = leaps.shift()!;
+      await leap(page, parts, jumps);
+      await expect(page.getByTestId("dolphin-leap-save")).toHaveAttribute("data-save-state", "saved");
+      await page.reload();
+      await expect(game).toHaveAttribute("data-round", "3");
+      await expect(page.getByTestId("dolphin-leap-scene")).toHaveAttribute("data-fish-left", "1");
+    }
     for (const [index, [parts, jumps]] of leaps.entries()) {
       await leap(page, parts, jumps);
       await expect(page.getByTestId("dolphin-leap-scene")).toHaveAttribute("data-fish-left", String(leaps.length - index - 1));

@@ -66,6 +66,7 @@ export function dolphinLeapProgressForStudent(
   const found = cleanFoundParts(record?.found_parts);
   return {
     completedRounds: found.flatMap((parts, round) => (isDolphinLeapRoundComplete(round, parts) ? [round] : [])),
+    foundParts: found,
     recentLeaps: cleanLeaps(record?.recent_leaps)
   };
 }
@@ -84,11 +85,12 @@ export function recordDolphinLeapsInPersistence(
   }
 
   const found = cleanFoundParts(record.found_parts);
-  for (const leap of leaps) {
+  const possibleLeaps = leaps.filter(isDolphinLeapLeap);
+  for (const leap of possibleLeaps) {
     if (dolphinLeapOutcome(leap) === "hit" && !found[leap.round].includes(leap.parts)) found[leap.round].push(leap.parts);
   }
   record.found_parts = found;
-  record.recent_leaps = cleanLeaps([...cleanLeaps(record.recent_leaps), ...leaps]);
+  record.recent_leaps = cleanLeaps([...cleanLeaps(record.recent_leaps), ...possibleLeaps]);
   record.updated_at = now;
   return dolphinLeapProgressForStudent(database, studentId);
 }

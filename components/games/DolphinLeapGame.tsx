@@ -4,7 +4,6 @@ import { Fragment, useCallback, useEffect, useRef, useState, type ReactNode } fr
 import { useSettings } from "@/components/providers/AppProviders";
 import {
   dolphinLeapMarksReachFish,
-  dolphinLeapMaxLeapsPerSave,
   dolphinLeapMaxParts,
   dolphinLeapOutcome,
   dolphinLeapRecentLimit,
@@ -15,6 +14,7 @@ import {
   type DolphinLeapLeap,
   type DolphinLeapProgress
 } from "@/lib/dolphinLeap";
+import { createDolphinLeapQueue, type DolphinLeapSaveState } from "@/lib/dolphinLeapQueue";
 import { cn } from "@/lib/utils";
 import type { LocalizedText } from "@/types";
 import styles from "./DolphinLeapGame.module.css";
@@ -23,12 +23,12 @@ import { dolphinLeapCopy as copy, dolphinLeapRoundGoals, dolphinLeapRoundIntros 
 import { createDolphinLeapSound, readDolphinLeapSoundSettings, type DolphinLeapSound, type DolphinLeapSoundSettings } from "./dolphinLeapSound";
 
 type Translate = (text: LocalizedText) => string;
-type SaveState = "idle" | "saving" | "saved" | "failed" | "load-failed";
+type SaveState = "idle" | "load-failed" | DolphinLeapSaveState;
 type Play = {
   round: number;
   parts: number;
   jumps: number;
-  /** Numbers of parts that reached the fish in this visit to the round. */
+  /** Numbers of parts that reached the fish. An unfinished round keeps them. */
   ways: number[];
   misses: number;
   landing: DolphinLeapLanding | null;
@@ -38,10 +38,9 @@ type Play = {
 };
 
 const progressUrl = "/api/gamification/dolphin-leap";
-const retryMilliseconds = 8000;
 
-const startRound = (round: number): Play => ({
-  round, parts: 1, jumps: 1, ways: [], misses: 0, landing: null, repeated: false, finale: false
+const startRound = (round: number, ways: number[] = []): Play => ({
+  round, parts: 1, jumps: 1, ways, misses: 0, landing: null, repeated: false, finale: false
 });
 const jumpsToTarget = (round: number, parts: number) =>
   (dolphinLeapRounds[round].target[0] * parts) / dolphinLeapRounds[round].target[1];
@@ -94,51 +93,29 @@ function landingMessage(t: Translate, play: Play): ReactNode[] {
   return sentences;
 }
 
-/** Keeps leaps until the server has them. A failed save is tried again. */
 function useSavedLeaps(studentId: string | null, onLoaded: (progress: DolphinLeapProgress) => void) {
   const [saveState, setSaveState] = useState<SaveState>("idle");
-  const waiting = useRef<DolphinLeapLeap[]>([]);
-  const sending = useRef(false);
-  const retry = useRef(0);
-  const closed = useRef(false);
   const loaded = useRef(onLoaded);
   loaded.current = onLoaded;
-
-  const save = useCallback(async (leaving = false) => {
-    if (!studentId || !waiting.current.length || (sending.current && !leaving)) return;
-    window.clearTimeout(retry.current);
-    const batch = waiting.current.slice(0, dolphinLeapMaxLeapsPerSave);
-    if (leaving) waiting.current = waiting.current.slice(batch.length);
-    else setSaveState("saving");
-    sending.current = true;
-    let saved = false;
-    let retryable = true;
-    try {
+  const [queue] = useState(() => createDolphinLeapQueue({
+    onState: setSaveState,
+    send: async (leaps) => {
+      if (!studentId) return "refused";
       const response = await fetch(progressUrl, {
         method: "POST",
         headers: { "Content-Type": "application/json", "X-MAIS-Expected-User-Id": studentId },
-        body: JSON.stringify({ leaps: batch }),
-        keepalive: leaving
+        body: JSON.stringify({ leaps }),
+        // Lets a save finish even if the page closes while it is on its way.
+        keepalive: true
       });
-      saved = response.ok;
-      retryable = response.status >= 500;
-    } catch {
-      saved = false;
+      return response.ok ? "saved" : response.status >= 500 ? "retry" : "refused";
     }
-    sending.current = false;
-    if (leaving) {
-      if (!saved) waiting.current = [...batch, ...waiting.current];
-      return;
-    }
-    if (saved) waiting.current = waiting.current.filter((leap) => !batch.includes(leap));
-    setSaveState(saved ? "saved" : "failed");
-    if (!saved && retryable && !closed.current) retry.current = window.setTimeout(() => void save(), retryMilliseconds);
-  }, [studentId]);
+  }));
 
   useEffect(() => {
     if (!studentId) return;
     const controller = new AbortController();
-    closed.current = false;
+    queue.open();
     void (async () => {
       try {
         const response = await fetch(progressUrl, {
@@ -151,27 +128,27 @@ function useSavedLeaps(studentId: string | null, onLoaded: (progress: DolphinLea
         if (controller.signal.aborted) return;
         loaded.current({
           completedRounds: (progress.completedRounds ?? []).filter((round) => Boolean(dolphinLeapRounds[round])),
+          foundParts: dolphinLeapRounds.map((_, round) => progress.foundParts?.[round] ?? []),
           recentLeaps: (progress.recentLeaps ?? []).filter(isDolphinLeapLeap)
         });
       } catch {
         if (!controller.signal.aborted) setSaveState("load-failed");
       }
     })();
-    const leave = () => void save(true);
+    const leave = () => void queue.leave();
     window.addEventListener("pagehide", leave);
     return () => {
       controller.abort();
-      closed.current = true;
       window.removeEventListener("pagehide", leave);
+      queue.close();
       leave();
-      window.clearTimeout(retry.current);
     };
-  }, [save, studentId]);
+  }, [queue, studentId]);
 
   const remember = useCallback((leap: DolphinLeapLeap) => {
-    if (studentId) waiting.current.push(leap);
-  }, [studentId]);
-  return { remember, save, saveState };
+    if (studentId) queue.add(leap);
+  }, [queue, studentId]);
+  return { remember, save: queue.save, saveState };
 }
 
 function DolphinLeapBoard({ studentId }: { studentId: string | null }) {
@@ -179,6 +156,7 @@ function DolphinLeapBoard({ studentId }: { studentId: string | null }) {
   const [play, setPlay] = useState<Play>(() => startRound(0));
   const [eatenRounds, setEatenRounds] = useState<number[]>([]);
   const [recentLeaps, setRecentLeaps] = useState<DolphinLeapLeap[]>([]);
+  const [unfinishedWays, setUnfinishedWays] = useState<Record<number, number[]>>({});
   const [leaping, setLeaping] = useState(false);
   const [settings, setSettings] = useState<DolphinLeapSoundSettings>({ music: true, sound: true });
   const scene = useRef<DolphinLeapSceneHandle>(null);
@@ -188,9 +166,12 @@ function DolphinLeapBoard({ studentId }: { studentId: string | null }) {
   const { remember, save, saveState } = useSavedLeaps(studentId, (progress) => {
     setEatenRounds((current) => [...new Set([...current, ...progress.completedRounds])]);
     setRecentLeaps((current) => [...progress.recentLeaps, ...current].slice(-dolphinLeapRecentLimit));
+    const unfinished = Object.fromEntries(progress.foundParts.flatMap((found, round) =>
+      found.length && !progress.completedRounds.includes(round) ? [[round, found]] : []));
+    setUnfinishedWays((current) => ({ ...unfinished, ...current }));
     // Pick up at the first fish still waiting, unless the child is already playing.
     const next = dolphinLeapRounds.findIndex((_, round) => !progress.completedRounds.includes(round));
-    if (!started.current && next > 0) setPlay(startRound(next));
+    if (!started.current && next >= 0) setPlay(startRound(next, unfinished[next]));
   });
 
   useEffect(() => {
@@ -216,7 +197,7 @@ function DolphinLeapBoard({ studentId }: { studentId: string | null }) {
     started.current = true;
     scene.current?.cancel();
     setLeaping(false);
-    setPlay(startRound(next));
+    setPlay(startRound(next, unfinishedWays[next]));
     void save();
   };
 
@@ -249,8 +230,9 @@ function DolphinLeapBoard({ studentId }: { studentId: string | null }) {
     setPlay({ ...play, ways: nextWays, misses: play.misses + (hit ? 0 : 1), landing: { jumps, parts, outcome }, repeated });
     setRecentLeaps((current) => [...current, move].slice(-dolphinLeapRecentLimit));
     remember(move);
-    if (roundDone) {
-      setEatenRounds((current) => [...new Set([...current, round])]);
+    if (hit && !repeated) {
+      setUnfinishedWays((current) => ({ ...current, [round]: roundDone ? [] : nextWays }));
+      if (roundDone) setEatenRounds((current) => [...new Set([...current, round])]);
       void save();
     }
 

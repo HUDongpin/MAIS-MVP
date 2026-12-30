@@ -21,17 +21,19 @@ function setup() {
 
 test("rounds are finished by the leaps, and each child sees only their own", async () => {
   const { store } = setup();
-  assert.deepEqual(await store.getDolphinLeapProgress("a"), { completedRounds: [], recentLeaps: [] });
+  const nothing = { completedRounds: [], foundParts: [[], [], [], [], [], []], recentLeaps: [] };
+  assert.deepEqual(await store.getDolphinLeapProgress("a"), nothing);
   const progress = await store.recordDolphinLeaps("a", [{ round: 0, jumps: 1, parts: 4 }, { round: 0, jumps: 3, parts: 4 }]);
   assert.deepEqual(progress?.completedRounds, [0]);
   assert.equal(progress?.recentLeaps.length, 2);
-  assert.deepEqual(await store.getDolphinLeapProgress("b"), { completedRounds: [], recentLeaps: [] });
+  assert.deepEqual(await store.getDolphinLeapProgress("b"), nothing);
 });
 
 test("two ways may come from two visits, but one way twice is not enough", async () => {
   const { store } = setup();
   const half = { round: 2, jumps: 1, parts: 2 };
   assert.deepEqual((await store.recordDolphinLeaps("a", [half, half]))?.completedRounds, []);
+  assert.deepEqual((await store.getDolphinLeapProgress("a"))?.foundParts[2], [2]);
   assert.deepEqual((await store.recordDolphinLeaps("a", [{ round: 2, jumps: 2, parts: 4 }]))?.completedRounds, [2]);
 });
 
