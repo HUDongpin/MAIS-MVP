@@ -4,7 +4,7 @@
 - Owner: repository owner
 - Branch: `claude/k3-play-labs-polish-20261230`
 - Baseline: `1058b72b8` (`origin/main`, the PR342 merge)
-- Target PR: pending
+- Target PR: https://github.com/HUDongpin/MAIS-MVP/pull/346
 - Creation date: 2026-12-30
 - Expected closeout date: 2027-01-06
 - Scope: the minor findings left open by the PR342 reviews, in `components/visualizations/kidplay/` only.
