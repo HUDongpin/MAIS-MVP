@@ -1148,7 +1148,8 @@ const fractionLine: KidGame = {
 
 const sameAmount: KidGame = {
   id: "same-amount", name: L("Same amount", "一樣多", "一样多"), icon: { v: "bars", rows: [{ parts: 2, shaded: 1 }, { parts: 4, shaded: 2 }] }, standards: ["3.NF.3"],
-  make: (random) => shuffle(random, [[1, 2, 2, 4], [1, 2, 3, 6], [1, 3, 2, 6], [2, 3, 4, 6], [1, 4, 2, 8], [3, 4, 6, 8], [1, 2, 4, 8]] as const).slice(0, roundsPerGame).map(([n, d, m, e]) => {
+  // Five different fractions; one half has three partners, so it takes turns with them.
+  make: (random) => shuffle(random, [pick(random, [[1, 2, 2, 4], [1, 2, 3, 6], [1, 2, 4, 8]] as const), [1, 3, 2, 6], [2, 3, 4, 6], [1, 4, 2, 8], [3, 4, 6, 8]] as const).map(([n, d, m, e]) => {
     const words = fractionWords(n, d);
     const same = fractionWords(m, e);
     const wrong = shuffle(random, range(1, e - 1).filter((value) => value !== m)).slice(0, 2);
@@ -1253,15 +1254,21 @@ const equalPieces: KidGame = {
 // --- The table ------------------------------------------------------------
 
 /**
- * What is really being asked: the words, the picture and the right answer. Other
- * wrong cards, another order, or new colours and tilts do not make a new question.
+ * What is really being asked: the words and the picture, or the words and the
+ * right card when there is no picture. Other wrong cards, new colours and tilts,
+ * or the same bars, rows or numbers in another order do not make a new question.
  */
 export function questionKey(round: Round) {
-  const plain = (value: unknown) => JSON.stringify(value, (key, part) => (["tone", "turn", "scale"].includes(key) ? undefined : part));
+  const plain = (value: unknown): string => JSON.stringify(value, (key, part) => {
+    if (["tone", "turn", "scale"].includes(key)) return undefined;
+    if (key === "rows" && Array.isArray(part)) return part.map((row) => JSON.stringify(row)).sort();
+    return part?.v === "versus" ? [part.left, part.right].sort() : part;
+  });
   if (round.kind === "sort") return plain({ ...round, items: round.items.map(plain).sort() });
   if (!("choices" in round)) return plain(round);
   const right = round.choices.find((choice) => choice.id === round.answer);
-  return plain({ ...round, choices: [right?.label, right?.visual] });
+  const picture = round.kind === "choose" ? round.visual : undefined;
+  return plain({ prompt: round.prompt, asked: picture ?? [right?.label, right?.visual] });
 }
 
 /** Draws the five rounds again if chance asked one question twice. */

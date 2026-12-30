@@ -8,6 +8,6 @@
 - Creation date: 2026-12-30
 - Expected closeout date: 2027-01-06
 - Scope: the minor findings left open by the PR342 reviews, in `components/visualizations/kidplay/` only.
-- Fixed: basket labels fit three across on phones; no game asks the same question twice, even with other wrong cards or colours; "Same" and "=" no longer come at a fixed turn, and no turn favours one card; help messages clear when the child fills, hops or adds a cube; screen-reader text no longer gives the total for the jug, ten frames and scaled charts; pictures in "Find it" and "Which makes it?" are larger on phones.
+- Fixed: basket labels fit three across on phones; no game shows the same words and picture twice (or, without a picture, the same words and right card), whatever the wrong cards, colours or order; "Same" and "=" no longer come at a fixed turn, and no turn favours one card; help messages clear when the child fills, hops or adds a cube; screen-reader text no longer gives the total for the jug, ten frames and scaled charts; pictures in "Find it" and "Which makes it?" are larger on phones.
 - Kept on purpose: the halfway turn in "Round it" always rounds up, and screen-reader text for one-to-one charts still gives each row's count.
 - Overlap: PR341 (`claude/viz-lab-math-fixes-20261226`) merged first, as planned, and shares no file with this slice. PR344 is open and shares no file either.

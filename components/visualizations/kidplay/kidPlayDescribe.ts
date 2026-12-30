@@ -103,11 +103,14 @@ export function describeVisual(visual: Visual): LocalizedText {
     case "round-line": return say(`${visual.at} on a line from ${visual.from} to ${visual.to}`, `${visual.from} 到 ${visual.to} 的數線上，${visual.at} 的位置`, `${visual.from} 到 ${visual.to} 的数线上，${visual.at} 的位置`);
     case "balance": return say(`${visual.left} = ${visual.right}`, `${visual.left} = ${visual.right}`);
     case "beaker": {
-      // Only 0, 5 and 10 are written on the jug; the lines between are for counting.
-      const [mark, past] = [visual.liters - (visual.liters % 5), visual.liters % 5];
-      return past === 0
-        ? say(`water up to the line marked ${mark}`, `水到標著 ${mark} 的線`, `水到标着 ${mark} 的线`)
-        : say(`water ${past} ${past === 1 ? "line" : "lines"} above the ${mark}`, `水在 ${mark} 上面 ${past} 條線`, `水在 ${mark} 上面 ${past} 条线`);
+      // Only 0, 5 and 10 are written on the jug. The rest are told from the 5,
+      // never from the 0: "3 lines above the 0" would be the answer.
+      if (visual.liters % 5 === 0) return say(`water up to the line marked ${visual.liters}`, `水到標著 ${visual.liters} 的線`, `水到标着 ${visual.liters} 的线`);
+      const [lines, above] = [Math.abs(visual.liters - 5), visual.liters > 5];
+      return join([
+        say("each line is one liter", "每條線是一公升", "每条线是一升"),
+        say(`water ${lines} ${lines === 1 ? "line" : "lines"} ${above ? "above" : "below"} the 5`, `水在 5 ${above ? "上面" : "下面"} ${lines} 條線`, `水在 5 ${above ? "上面" : "下面"} ${lines} 条线`)
+      ]);
     }
     case "ten-groups": return say(`${visual.groups} groups of ${visual.tens} tens`, `${visual.groups} 組，每組 ${visual.tens} 個十`, `${visual.groups} 组，每组 ${visual.tens} 个十`);
   }

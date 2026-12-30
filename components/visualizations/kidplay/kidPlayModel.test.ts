@@ -219,6 +219,10 @@ test("new colours, wrong cards or order do not make a new question", () => {
   });
   assert.equal(questionKey(cone(1, "cube")), questionKey(cone(3, "sphere")));
   // Checked without questionKey, so a mistake in it cannot hide a repeat.
+  for (const { topicId, game } of games) for (const seed of seeds) {
+    const shown = game.make(createRng(seed)).flatMap((round) => (round.kind === "choose" && round.visual ? [round.prompt.en + describeVisual(round.visual).en.split(/, | and /).sort()] : []));
+    assert.equal(new Set(shown).size, shown.length, `${topicId}/${game.id} seed ${seed}: the same words and picture twice, in some order`);
+  }
   const facts = kidPlayGames["us-ca-math-p2-2-oa-fluency-arrays"].find((game) => game.id === "quick-facts")!;
   for (let seed = 0; seed < 3000; seed += 1) {
     const asked = facts.make(createRng(seed)).map((round) => round.prompt.en);
@@ -266,11 +270,12 @@ test("screen-reader text for a question's picture does not say the answer's name
   // Totals stay the child's job too, unless the number itself is printed on the picture.
   everyRound((round, where, game) => {
     if (round.kind !== "choose" || !round.visual) return;
-    if (game.id !== "ten-and-more" && !(round.visual.v === "beaker" && round.visual.liters > 5 && round.visual.liters < 10)) return;
+    if (game.id !== "ten-and-more" && !(round.visual.v === "beaker" && round.visual.liters % 5 !== 0)) return;
     const spoken = describeVisual(round.visual);
     for (const said of [spoken.en, spoken.zh, spoken.zhHans ?? ""]) assert.ok(!said.split(/\D+/).includes(round.answer), `${where}: ${said}`);
   });
-  assert.equal(describeVisual({ v: "beaker", liters: 7 }).en, "water 2 lines above the 5");
+  assert.equal(describeVisual({ v: "beaker", liters: 7 }).en, "each line is one liter, water 2 lines above the 5");
+  assert.equal(describeVisual({ v: "beaker", liters: 4 }).en, "each line is one liter, water 1 line below the 5");
   assert.equal(describeVisual({ v: "beaker", liters: 10 }).en, "water up to the line marked 10");
   assert.equal(describeVisual({ v: "group", sprite: "apple", count: 13, frame: "ten" }).en, "a full frame of 10, 3 apples outside it");
   assert.equal(describeVisual({ v: "chart", each: 5, rows: [{ sprite: "apple", count: 15 }, { sprite: "duck", count: 5 }] }).en, "each circle is 5, apples: 3 circles, ducks: 1 circle");
