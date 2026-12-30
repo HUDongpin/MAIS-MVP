@@ -137,7 +137,7 @@ function drawBlocks(parts: Blocks, tone: number, startX: number): { body: ReactN
 
 export function blocksDrawing(first: Blocks, second?: Blocks): Drawing {
   const a = drawBlocks(first, 1, 6);
-  if (!second) return { width: Math.max(150, a.end + 6), height: 134, body: a.body };
+  if (!second) return { width: Math.max(88, a.end + 6), height: 134, body: a.body };
   const b = drawBlocks(second, 0, a.end + 58);
   return { width: b.end + 6, height: 134, body: <>{a.body}<Label x={a.end + 26} y={66} size={42}>+</Label>{b.body}</> };
 }

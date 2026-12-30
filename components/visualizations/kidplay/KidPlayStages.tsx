@@ -66,9 +66,11 @@ function Choices({ answer, choices, locked, misses, onMiss, onWin, sound, stacke
   const { text } = useSettings();
   const [tried, setTried] = useState<string[]>([]);
   const hasPictures = choices.some((choice) => choice.visual);
+  // Two groups side by side are too wide for a third of a phone.
+  const wide = choices.some((choice) => choice.visual?.v === "group" && choice.visual.plus);
   const longest = Math.max(...choices.map((choice) => (choice.label ? text(choice.label).length : 0)));
   return (
-    <div data-kidplay-choices className={cn("grid w-full gap-3 sm:gap-4", stacked ? "max-w-2xl grid-cols-1" : choices.length === 4 ? "max-w-3xl grid-cols-2 sm:grid-cols-4" : choices.length === 3 ? "max-w-3xl grid-cols-3" : "max-w-xl grid-cols-2")}>
+    <div data-kidplay-choices className={cn("grid w-full gap-3 sm:gap-4", stacked ? "max-w-2xl grid-cols-1" : choices.length === 4 ? "max-w-3xl grid-cols-2 sm:grid-cols-4" : choices.length === 3 ? cn("max-w-3xl", wide ? "grid-cols-1 md:grid-cols-3" : "grid-cols-3") : "max-w-xl grid-cols-2")}>
       {choices.map((choice) => {
         const wrong = tried.includes(choice.id);
         const right = locked && choice.id === answer;
@@ -85,7 +87,7 @@ function Choices({ answer, choices, locked, misses, onMiss, onWin, sound, stacke
               stacked ? "min-h-[64px] px-[9px] py-2 sm:px-[17px]" : hasPictures ? "min-h-[112px] p-2 sm:min-h-[150px] sm:p-3" : "min-h-[84px] px-2 py-3",
               longest > 5 ? "text-[15px] sm:text-2xl" : longest > 4 ? "text-2xl sm:text-3xl" : longest === 4 ? "text-2xl sm:text-4xl" : "text-4xl sm:text-5xl",
               wrong && "kidplay-wrong", right && "kidplay-right", !wrong && !locked && misses >= 2 && choice.id === answer && "kidplay-nudge")}>
-            {choice.visual ? <Picture visual={choice.visual} hint={misses > 0 && choice.visual.v === "group"} className={stacked ? cn("h-auto w-full", choice.visual.v === "stick" && "max-h-14") : "h-24 w-full sm:h-32"} /> : <ChoiceLabel value={name} />}
+            {choice.visual ? <Picture visual={choice.visual} hint={misses > 0 && choice.visual.v === "group"} className={stacked ? cn("h-auto w-full", choice.visual.v === "stick" && "max-h-14") : choice.visual.v === "blocks" ? "h-32 w-full" : "h-24 w-full sm:h-32"} /> : <ChoiceLabel value={name} />}
           </button>
         );
       })}
@@ -149,12 +151,13 @@ function CountStage({ round, ...props }: StageProps<CountRound>) {
 
 // --- Fill -----------------------------------------------------------------
 
-function FillStage({ round, locked, misses, onMiss, onWin, sound }: StageProps<FillRound>) {
+function FillStage({ round, locked, misses, onMiss, onStep, onWin, sound }: StageProps<FillRound>) {
   const { t } = useSettings();
   const { board } = round;
   const [on, setOn] = useState<number[]>([]);
   const toggle = (index: number) => {
     if (locked) return;
+    onStep(); // "A few more" may no longer be true.
     sound.play("tap");
     setOn((current) => (current.includes(index) ? current.filter((item) => item !== index) : [...current, index]));
   };
@@ -271,12 +274,13 @@ function SortStage({ round, locked, misses, onMiss, onStep, onWin, sound }: Stag
   const [placed, setPlaced] = useState(0);
   const [slip, setSlip] = useState<string | null>(null);
   const item = round.items[placed];
+  const three = round.bins.length === 3;
   return (
     <>
       <div className="flex h-36 items-center justify-center sm:h-44">
         {item ? <div key={placed} className="kidplay-paper kidplay-pop h-32 w-32 p-3 sm:h-40 sm:w-40"><Picture visual={item.visual} label={text(describeVisual(item.visual))} className="h-full w-full" /></div> : null}
       </div>
-      <div className={cn("grid w-full max-w-2xl gap-4", round.bins.length === 3 ? "grid-cols-3" : "grid-cols-2")}>
+      <div className={cn("grid w-full max-w-2xl", three ? "grid-cols-3 gap-2 sm:gap-4" : "grid-cols-2 gap-4")}>
         {round.bins.map((bin) => (
           <button key={bin.id} type="button" data-kidplay-bin={bin.id} disabled={locked || slip === bin.id} aria-label={text(bin.label)}
             onClick={() => {
@@ -288,11 +292,12 @@ function SortStage({ round, locked, misses, onMiss, onStep, onWin, sound }: Stag
               onStep();
               if (placed + 1 === round.items.length) onWin();
             }}
-            className={cn("kidplay-toy kidplay-basket flex min-h-[150px] flex-col items-center justify-between gap-2 rounded-b-[2.2rem] rounded-t-2xl p-3", slip === bin.id && "kidplay-wrong", item && misses >= 2 && slip && bin.id === item.bin && "kidplay-nudge")}>
+            className={cn("kidplay-toy kidplay-basket flex min-h-[150px] min-w-0 flex-col items-center justify-between gap-2 rounded-b-[2.2rem] rounded-t-2xl", three ? "px-1 py-3 sm:p-3" : "p-3", slip === bin.id && "kidplay-wrong", item && misses >= 2 && slip && bin.id === item.bin && "kidplay-nudge")}>
             <span className="flex min-h-[92px] flex-wrap content-start items-center justify-center gap-1">
               {round.items.slice(0, placed).filter((done) => done.bin === bin.id).map((done, index) => <Picture key={index} visual={done.visual} className="kidplay-pop h-11 w-11" />)}
             </span>
-            <span className="flex items-center gap-2 rounded-full bg-white px-4 py-1 text-lg font-black sm:text-xl">
+            {/* Picture above word: side by side, long words spill out of small baskets. */}
+            <span data-kidplay-bin-label className={cn("flex flex-col items-center rounded-2xl bg-white py-1 font-black leading-tight sm:px-3 sm:text-xl", three ? "px-1 text-xs min-[360px]:text-[13px]" : "px-2 text-lg")}>
               {bin.visual ? <Picture visual={bin.visual} className="h-8 w-8" /> : null}{text(bin.label)}
             </span>
           </button>
@@ -343,7 +348,7 @@ function OrderStage({ round, locked, misses, onMiss, onStep, onWin, sound }: Sta
 
 // --- Hop ------------------------------------------------------------------
 
-function HopStage({ round, locked, misses, onMiss, onWin, sound }: StageProps<HopRound>) {
+function HopStage({ round, locked, misses, onMiss, onStep, onWin, sound }: StageProps<HopRound>) {
   const { t } = useSettings();
   const [spot, setSpot] = useState(round.start);
   const cells = round.to - round.from + 1;
@@ -352,6 +357,7 @@ function HopStage({ round, locked, misses, onMiss, onWin, sound }: StageProps<Ho
   const move = (by: 1 | -1) => {
     const count = Math.abs(spot + by - round.start);
     setSpot(spot + by);
+    onStep();
     sound.play("tap");
     if (count > 0) sound.say(String(count));
   };
@@ -392,12 +398,12 @@ function HopStage({ round, locked, misses, onMiss, onWin, sound }: StageProps<Ho
 
 // --- Measure --------------------------------------------------------------
 
-function MeasureStage({ round, locked, misses, onMiss, onWin, sound }: StageProps<MeasureRound>) {
+function MeasureStage({ round, locked, misses, onMiss, onStep, onWin, sound }: StageProps<MeasureRound>) {
   const { t } = useSettings();
   const [cubes, setCubes] = useState(0);
   const [fill, line] = tones[round.tone];
   const unit = 50;
-  const change = (by: 1 | -1) => { setCubes(cubes + by); sound.play("tap"); if (by > 0) sound.say(String(cubes + 1)); };
+  const change = (by: 1 | -1) => { setCubes(cubes + by); onStep(); sound.play("tap"); if (by > 0) sound.say(String(cubes + 1)); };
   const check = () => {
     if (cubes === round.length) { onWin(); return; }
     sound.play("oops");
