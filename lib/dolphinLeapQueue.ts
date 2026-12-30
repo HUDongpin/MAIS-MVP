@@ -44,10 +44,12 @@ export function createDolphinLeapQueue({ send, onState, retryMilliseconds = 8000
       waiting.push(leap);
     },
     save,
-    /** Sends what is still waiting without delay. The page may be about to close. */
+    /** Sends everything still waiting at once, because the page may be about to close. */
     async leave() {
-      const batch = take();
-      if (batch.length && await trySend(batch) !== "saved") waiting = [...batch, ...waiting];
+      const batches: DolphinLeapLeap[][] = [];
+      while (waiting.length) batches.push(take());
+      const results = await Promise.all(batches.map(trySend));
+      waiting = [...batches.filter((_, index) => results[index] !== "saved").flat(), ...waiting];
     },
     open() {
       closed = false;

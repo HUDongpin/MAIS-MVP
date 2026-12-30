@@ -48,6 +48,21 @@ test("leaving during a save sends only the leaps not already on their way", asyn
   assert.equal(sent.length, 2);
 });
 
+test("leaving with a long list sends every leap, including a win at the end", async () => {
+  const { answers, queue, sent } = setup();
+  const misses = Array.from({ length: 2 * dolphinLeapMaxLeapsPerSave }, () => leap(1));
+  for (const miss of [...misses, leap(16)]) queue.add(miss);
+  const left = queue.leave();
+  assert.deepEqual(sent.map((batch) => batch.length), [dolphinLeapMaxLeapsPerSave, dolphinLeapMaxLeapsPerSave, 1]);
+  assert.deepEqual(sent.flat(), [...misses, leap(16)]);
+  answers[0]("saved");
+  answers[1]("retry");
+  answers[2]("saved");
+  await left;
+  void queue.save();
+  assert.deepEqual(sent[3], misses.slice(dolphinLeapMaxLeapsPerSave));
+});
+
 test("a failed save keeps its order and is tried again", async () => {
   const { answers, queue, sent, states } = setup();
   queue.add(leap(1));
