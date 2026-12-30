@@ -4,7 +4,7 @@
 - Owner: repository owner
 - Branch: `claude/dolphin-leap-20261230`
 - Baseline: `3eee9e09f` (`origin/main`)
-- Target PR: pending
+- Target PR: https://github.com/HUDongpin/MAIS-MVP/pull/348
 - Creation date: 2026-12-30
 - Expected closeout date: 2027-01-06
 - Scope: the owner-approved Dolphin Leap prototype becomes a practice game at `/student/practice/games/dolphin-leap`, with a card on `/practice`. It is open to every student: no score unlocks it.
