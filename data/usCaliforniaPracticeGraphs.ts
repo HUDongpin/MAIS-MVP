@@ -107,9 +107,21 @@ function heightTriangle(base: number, height: number, baseLabel: string, heightL
   });
 }
 
+/** A narrow angle at C leaves AB too short for two angle labels, so the longest side becomes the base instead. */
+function anglePoints(a: number, b: number): ReturnType<typeof triangleFromAngles> {
+  const c = 180 - a - b;
+  if (c >= 30) return triangleFromAngles(a, b);
+  if (a > b) {
+    const { A: B, B: C, C: A } = triangleFromAngles(b, c);
+    return { A, B, C };
+  }
+  const { A: C, B: A, C: B } = triangleFromAngles(c, a);
+  return { A, B, C };
+}
+
 function angleTriangle(a: number, b: number, labels: [string, string, string], alt: string) {
   return geo({
-    points: triangleFromAngles(a, b),
+    points: anglePoints(a, b),
     polygons: [{ ids: "ABC", fill: "accent" }],
     angles: [{ ids: "BAC", label: labels[0] }, { ids: "ABC", label: labels[1] }, { ids: "ACB", label: labels[2] }],
     alt
