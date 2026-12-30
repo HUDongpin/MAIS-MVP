@@ -1,6 +1,6 @@
 import { expect, test, type APIResponse, type Locator, type Page, type Response as PlaywrightResponse, type TestInfo } from "@playwright/test";
 import { questions } from "../../data/questions";
-import { uniqueSuffix } from "./helpers";
+import { openPracticeQuestions, uniqueSuffix } from "./helpers";
 import { startIsolatedApp, type IsolatedApp } from "./isolated-app";
 
 type AdventureIslandEligibility = {
@@ -443,6 +443,7 @@ test.describe.serial("topic-bound Adventure Island game", () => {
 
       await page.goto(app.url("/practice"), { waitUntil: "domcontentloaded" });
       await expect(page.getByRole("heading", { name: /Practice Arena/i })).toBeVisible();
+      await openPracticeQuestions(page);
       const adaptivePanel = page.locator("#adaptive-practice-round");
       await expect(adaptivePanel).toBeVisible({ timeout: 20_000 });
       await expect(adaptivePanel.getByRole("region", { name: /Practice questions/i }).getByText(/Question 1 of 5/i)).toBeVisible({ timeout: 20_000 });

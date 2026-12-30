@@ -23,6 +23,7 @@ const anchorSurfaceFiles = [
   "components/lesson/LessonView.tsx",
   "components/lesson/worlds/LessonMenuRail.tsx",
   "components/practice/PracticeAdventureArenaShell.tsx",
+  "components/practice/PracticePlayStep.tsx",
   "components/visualizations/PremiumThreeDDirectRouteShell.tsx",
   "components/visualizations/VisualizationLabPage.tsx"
 ];

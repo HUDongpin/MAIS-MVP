@@ -526,3 +526,19 @@ test("the guided tour can spotlight the Unit Exercise card while a round is avai
     /data-tour=\{showUnitModeContext && status !== "unavailable" \? "student-practice-start" : undefined\}/
   );
 });
+
+test("California K–3 rounds open on their games, with the questions one tap away", () => {
+  assert.match(practicePageSource, /unitMissionStatus === "ready" && hasKidPlayLab\(unitRoundTopicId\) \? unitRoundTopicId : null/);
+  assert.match(practicePageSource, /unitPlayTopicId !== null && \(unitStep \?\? "play"\) === "play"/, "Play is the default step.");
+  assert.match(practicePageSource, /onQuestions=\{openUnitQuestions\}/);
+  assert.equal(
+    (practicePageSource.match(/unitMissionStatus === "ready" && !isUnitPlayStep/g) ?? []).length,
+    2,
+    "Neither question pager may run behind the games."
+  );
+});
+
+test("a late plan refresh never changes the topic under a child who is playing", () => {
+  assert.match(practicePageSource, /adaptiveProgressQuestionIdsRef\.current\.size === 0 &&\s*!unitPlayStartedRef\.current/);
+  assert.match(practicePageSource, /adaptiveProgressQuestionIdsRef\.current = new Set\(\);\s*unitPlayStartedRef\.current = false;/);
+});

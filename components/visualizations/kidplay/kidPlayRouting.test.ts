@@ -7,6 +7,7 @@ const lesson = readFileSync("components/visualizations/LessonSignatureLab.tsx", 
 const card = readFileSync("components/visualizations/VisualizationCard.tsx", "utf8");
 const lab = readFileSync("components/visualizations/kidplay/KidPlayLab.tsx", "utf8");
 const info = readFileSync("data/kidPlayLabs.ts", "utf8");
+const practiceStep = readFileSync("components/practice/PracticePlayStep.tsx", "utf8");
 
 test("a K–3 lab opens on its games, with the bench only in the grown-ups drawer", () => {
   assert.match(page, /activeKidPlayLab \? \(\s*<KidPlayLab[\s\S]*?\) : activeSignatureAssignment \? \(\s*<SignatureBenchSwitcher/);
@@ -19,7 +20,7 @@ test("lessons show the same play lab as the lab page", () => {
 });
 
 test("games and artwork stay out of the page, lesson and data bundles", () => {
-  for (const source of [page, lesson, info]) assert.doesNotMatch(source, /^import .*kidplay\//m);
+  for (const source of [page, lesson, info, practiceStep]) assert.doesNotMatch(source, /^import .*kidplay\//m);
 });
 
 test("the play lab keeps the host contract: surface, mark, reset, learning events", () => {
@@ -36,4 +37,9 @@ test("saving and loading explored labs names the signed-in account", () => {
 
 test("a play lab's title is dark on the white phone panel, even in the dark theme", () => {
   assert.match(card, /compact \? "[^"]*text-slate-950 dark:sm:text-white"/);
+});
+
+test("only Practice reorders the games and sends the child on to questions", () => {
+  assert.match(practiceStep, /<KidPlayLab topicId=\{topicId\} handsOnFirst analyticsSource="practice" finish=/);
+  for (const source of [page, lesson]) assert.doesNotMatch(source, /handsOnFirst|finish=\{/);
 });
