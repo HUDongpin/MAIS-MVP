@@ -687,7 +687,7 @@ export default function AbsoluteValueLab() {
         ctx.fillText(ratStr(r), clampTxt(px, W, 26), sy(0) - 6);
       });
       if (kind === 'none') {
-        const msg = S.d < 0 ? 'no crossings — the graph never dips below 0' : 'no crossings';
+        const msg = S.d < 0 ? 'no crossings — never below 0' : 'no crossings';
         ctx.font = `11.5px ${MONO}`;
         ctx.textAlign = 'right';
         ctx.textBaseline = S.d < 0 ? 'top' : 'bottom';
@@ -941,7 +941,7 @@ export default function AbsoluteValueLab() {
 
           <div className="legend" aria-hidden="true">
             <span className="lg">
-              <span className="sw" style={{ background: CURVE }} /> |inside| — the V
+              <span className="sw" style={{ background: CURVE }} /> |inside| — {m === 0 ? 'flat here' : 'the V'}
             </span>
             <span className="lg">
               <span className="sw dash" style={{ borderColor: BLUE }} /> the inside line

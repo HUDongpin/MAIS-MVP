@@ -322,6 +322,7 @@ const ptStr = ([x, y]) => `(${trim(x)}, ${trim(y)})`;
 
 /* Inverse (mirror) function as a compact readable string y = h + b^(exponent). */
 function inverseText(q) {
+  if (q.a === 0) return 'none — a = 0 is a flat line';
   const base = baseLabel(q.b);
   const idA = Math.abs(q.a - 1) < 1e-9;
   const idK = q.k === 0;
@@ -591,7 +592,7 @@ export default function LogarithmLab() {
           break;
         }
       }
-      if (lx != null) labelChip('y = bˣ  (inverse)', sx(lx) + 6, sy(WORLD.ymax) + 6, '#356B8A');
+      if (lx != null) labelChip(q.a === 1 && q.h === 0 && q.k === 0 ? 'y = bˣ  (inverse)' : 'inverse', sx(lx) + 6, sy(WORLD.ymax) + 6, '#356B8A');
     }
 
     /* the vertical asymptote — a dashed grey wall at x = h. Label sits partway
@@ -599,7 +600,7 @@ export default function LogarithmLab() {
        the bottom-left "hover" hint chip. */
     if (!S.calib) {
       line(S.h, WORLD.ymin, S.h, WORLD.ymax, 'rgba(91,107,123,0.8)', 1.7, [6, 5]);
-      labelChip(`x ${rel(S.h)} ${trim(S.h)}  (asymptote)`, sx(S.h) + 6, sy(7), '#5B6B7B');
+      labelChip(`x ${rel(S.h)} ${trim(S.h)}  (${S.a === 0 ? 'edge of the domain' : 'asymptote'})`, sx(S.h) + 6, sy(7), '#5B6B7B');
     }
 
     /* target curve (calibration only) — dashed grey, drawn under the accent */
@@ -833,7 +834,8 @@ export default function LogarithmLab() {
             <LogEquation q={params} />
             {!calib && (
               <p className="equation-sub mono">
-                domain x &gt; {trim(h)} &nbsp;·&nbsp; asymptote x {rel(h)} {trim(h)} &nbsp;·&nbsp; base {baseLabel(b)}
+                domain x &gt; {trim(h)} &nbsp;·&nbsp;{' '}
+                {a === 0 ? 'no asymptote (a = 0)' : `asymptote x ${rel(h)} ${trim(h)}`} &nbsp;·&nbsp; base {baseLabel(b)}
               </p>
             )}
           </div>
@@ -873,7 +875,7 @@ export default function LogarithmLab() {
             </div>
             <div className="fact">
               <span className="fact-k">x-intercept</span>
-              <span className="fact-v mono">{xi == null ? '—' : `x ${rel(xi)} ${trim(xi)}`}</span>
+              <span className="fact-v mono">{xi == null ? (k === 0 ? `every x > ${trim(h)}` : 'none') : `x ${rel(xi)} ${trim(xi)}`}</span>
             </div>
             <div className="fact wide">
               <span className="fact-k">Inverse (mirror across y = x)</span>

@@ -390,7 +390,7 @@ const STEPS = [
   {
     title: 'The exponent counts the factors',
     body:
-      'The m dial is live. Slide it and tiles join or leave the train — m IS the tile count. Each ' +
+      'The m dial is live. Slide it and tiles join or leave the train — for m of 1 or more, m IS the tile count. Each ' +
       'extra tile multiplies the running value by another 2: the numbers climb 2, 4, 8, 16 … A ' +
       'power grows by MULTIPLYING, so it gets big in a hurry.',
     q: 'Slide m to 5. What is 2⁵?',
@@ -1404,7 +1404,7 @@ export default function ExponentRulesLab() {
                     <span style={{ fontWeight: 700 }}>{fmtExp(E)}</span>
                   </>
                 ) : (
-                  fmtExp(m) + ' tiles'
+                  m === 0 ? 'no tiles' : Math.abs(m) + (Math.abs(m) === 1 ? ' tile' : ' tiles') + (m < 0 ? ' under the bar' : '')
                 )}
               </span>
             </div>

@@ -676,7 +676,7 @@ export default function MultiplesLab() {
     ? `Build the target least common multiple ${fmt(target)}. Counter n is ${fmt(n)}, counter m is ${fmt(m)}, and their least common multiple is ${fmt(L)}. ${calibrated ? 'Calibrated — the target is built.' : 'Not yet on target.'}`
     : twoCounters
     ? `Counting by ${fmt(n)} and by ${fmt(m)}. Their first ${commonsList.length} common multiples are ${commonsList.join(', ')}, and the least common multiple is ${fmt(L)}.`
-    : `Counting by ${fmt(n)}. The first ${fmt(k)} multiples of ${fmt(n)} are ${multiplesOf(n, k).join(', ')}. Multiples of ${fmt(n)} go on forever.`;
+    : `Counting by ${fmt(n)}. ${k === 1 ? `The first multiple of ${fmt(n)} is` : `The first ${fmt(k)} multiples of ${fmt(n)} are`} ${multiplesOf(n, k).join(', ')}. Multiples of ${fmt(n)} go on forever.`;
 
   return (
     <div className="mlab">

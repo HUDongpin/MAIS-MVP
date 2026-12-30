@@ -183,7 +183,8 @@ const STEPS = [
     body:
       'Set the number to 290 and press +10. It does not go to 2-(10)-0 — there is no digit for ten ' +
       'tens. The 9 tens fill a whole hundred, so the tens roll to 0 AND the hundreds tick up: 300. ' +
-      'Two digits change at once. Going back, 300 − 10 undoes both. Every other jump is a single tick.',
+      'Two digits change at once. Going back, 300 − 10 undoes both. It happens whenever +10 starts ' +
+      'with 9 tens, or −10 starts with 0 tens and a hundred to break. Every other jump is a single tick.',
     q: 'What is 290 + 10?',
     choices: ['300 — tens roll over, hundreds tick', '2100 — write ten in the tens', '291 — the ones tick'],
     answer: 0,

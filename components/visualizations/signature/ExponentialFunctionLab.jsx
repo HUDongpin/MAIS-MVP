@@ -267,10 +267,11 @@ function trim(v, dp = 2) {
   return (Object.is(n, -0) ? 0 : n).toString().replace('-', MINUS);
 }
 
-function rateText(b) {
+function rateText(b, k = 0) {
   if (Math.abs(b - 1) < 1e-9) return 'constant · b = 1 (the boundary)';
   const pct = trim(Math.abs(b - 1) * 100, 0);
-  return b > 1 ? `+ ${pct}% each step · growth` : `− ${pct}% each step · decay`;
+  const height = k === 0 ? '' : ' above y = k';
+  return b > 1 ? `+ ${pct}% each step${height} · growth` : `− ${pct}% each step${height} · decay`;
 }
 function factorWord(b) {
   if (Math.abs(b - 1) < 1e-9) return 'constant';
@@ -816,7 +817,7 @@ export default function ExponentialFunctionLab() {
   const spoken =
     `Exponential y = ${trim(a)} times ${trim(b)} to the x` +
     `${k === 0 ? '' : (k > 0 ? ' plus ' : ' minus ') + trim(Math.abs(k))}. ` +
-    `${factorWord(b)}, ${rateText(b)}. y-intercept at (0, ${trim(yInt)}). ` +
+    `${factorWord(b)}, ${rateText(b, k)}. y-intercept at (0, ${trim(yInt)}). ` +
     (Math.abs(b - 1) < 1e-9
       ? `The graph is the flat line y = ${trim(yInt)}.`
       : `Horizontal asymptote y = ${trim(k)}. The curve ${behaviorText(b)}.`);
@@ -841,7 +842,7 @@ export default function ExponentialFunctionLab() {
             <p className="equation">
               <ExpEquation a={a} b={b} k={k} />
             </p>
-            <p className="equation-sub mono">{rateText(b)}</p>
+            <p className="equation-sub mono">{rateText(b, k)}</p>
           </div>
 
           <div
@@ -873,7 +874,7 @@ export default function ExponentialFunctionLab() {
             </div>
             <div className="fact">
               <span className="fact-k">Per-step rate</span>
-              <span className="fact-v">{rateText(b)}</span>
+              <span className="fact-v">{rateText(b, k)}</span>
             </div>
             <div className="fact">
               <span className="fact-k">Asymptote</span>

@@ -20,7 +20,7 @@ const retiredClaims: Array<[string, RegExp, string]> = [
   ["LineFunction", /x-intercept \(3, 0\)/, "(3, 0) is not on every such line"],
   ["Median", /[Hh]alf below|sit below the median|lie below it/, "tied values can equal the median"],
   ["PercentChange", /ten dollars short/, "400 − 375 = 25"],
-  ["PlaceJump", /The nines cascaded/, "300 − 10 also changes two digits, with no nine"],
+  ["PlaceJump", /The nines cascaded|undoes both\. Every other/, "every +10 from 9 tens and −10 from 0 tens changes two digits"],
   ["PolynomialArithmetic", /6 in slot/, "at a = 3 slot 3 totals 9"],
   ["PrimeFactorization", />\s*Every whole number is built/, "1 is not a product of primes"],
   ["Revolution", /half-turn of sweep already reaches/, "a half-disc needs a full turn"],
@@ -46,6 +46,8 @@ test("spoken text and fact boxes stay true at the ends of the dials", () => {
   assert.match(bench("PrimeFactorization"), /nIsPrime\s*\? 'There is nothing to split\.'/);
   assert.match(bench("ExponentialFunction"), /The graph is the flat line y =/); // b = 1
   assert.match(bench("Logarithm"), /a === 0 \? `only y = /);
+  assert.match(bench("Logarithm"), /if \(q\.a === 0\) return 'none/); // no division by 0 in the inverse
+  assert.match(bench("ExponentRules"), /' under the bar'/);
   assert.match(bench("ExponentRules"), /m < 0 \? 'one over ' : ''/); // 2⁻³ is not three factors of 2
   assert.match(bench("Rounding"), /info\.distLower === 0\s*\? 'already there/);
   assert.match(bench("Sphere"), /only touches the sphere, at one point/);

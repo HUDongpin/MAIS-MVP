@@ -103,6 +103,20 @@ const measureOf = (pos, theta, phi) => {
   return idx === 2 || idx === 4 ? ang : 180 - ang;
 };
 const allMeasures = (theta, phi) => POSITIONS.map((p) => measureOf(p, theta, phi));
+/* The drawing, as data.  Degrees counterclockwise from due right: line A is
+   horizontal, the transversal stands at θ, and line B leans by θ − φ so that it
+   meets the transversal at φ.  A wedge runs from one side to the next, so the
+   picture can never show a size its label denies. */
+const lineAngle = (letter, theta, phi) => (letter === 'A' ? 0 : theta - phi);
+const wedgeOf = (pos, theta, phi) => {
+  const line = lineAngle(pos[0], theta, phi);
+  return [
+    [theta, line + 180],
+    [line, theta],
+    [theta + 180, line + 360],
+    [line + 180, theta + 180],
+  ][Number(pos[1]) - 1];
+};
 /* the pair families, as position structure */
 const relOf = (p, q) => {
   const [a, b] = [p, q].sort();
@@ -363,52 +377,36 @@ export default function TransversalLab() {
     ctx.stroke();
 
     const bandH = 52;
-    const yA = bandH + (H - bandH) * 0.3;
-    const yB = bandH + (H - bandH) * 0.68;
-    const cxA = W * 0.44;
-    const cxB = W * 0.56;
-
-    /* the transversal through both crossings */
-    const txRad = ((180 - 58) * Math.PI) / 180; /* drawn steepness only */
-    const dirX = Math.cos(txRad);
-    const dirY = -Math.sin(txRad);
-    /* actually anchor the transversal through A and B crossing points */
-    const dx = cxB - cxA;
-    const dy = yB - yA;
-    const len = 1.5;
-    ctx.strokeStyle = BLUE;
-    ctx.lineWidth = 2.2;
-    ctx.beginPath();
-    ctx.moveTo(cxA - dx * len, yA - dy * len);
-    ctx.lineTo(cxB + dx * len, yB + dy * len);
-    ctx.stroke();
-
-    /* line A: rotated by (58 − θ) relative to the transversal’s slant —
-       drawn via its angle to the horizontal so the READOUTS stay integer */
-    const lineAt = (cx, cy, angDeg, color) => {
-      const r = ((-angDeg * Math.PI) / 180);
+    /* the transversal through both crossings, really drawn at θ to line A */
+    const tan = Math.tan((S.theta * Math.PI) / 180);
+    const gap = Math.min((H - bandH) * 0.4, W * 0.36 * Math.abs(tan));
+    const run = gap / tan;
+    const midY = bandH + (H - bandH) * 0.5;
+    const yA = midY - gap / 2;
+    const yB = midY + gap / 2;
+    const cxA = W * 0.5 + run / 2;
+    const cxB = W * 0.5 - run / 2;
+    const lineAt = (cx, cy, angDeg, color, half) => {
+      const r = (angDeg * Math.PI) / 180;
       const ux = Math.cos(r);
-      const uy = Math.sin(r);
-      const L = W * 0.45;
+      const uy = -Math.sin(r);
       ctx.strokeStyle = color;
       ctx.lineWidth = 2.2;
       ctx.beginPath();
-      ctx.moveTo(cx - ux * L, cy - uy * L);
-      ctx.lineTo(cx + ux * L, cy + uy * L);
+      ctx.moveTo(cx - ux * half, cy - uy * half);
+      ctx.lineTo(cx + ux * half, cy + uy * half);
       ctx.stroke();
     };
-    /* the transversal's drawn angle to horizontal */
-    const tAng = (Math.atan2(-(yB - yA), cxB - cxA) * 180) / Math.PI; /* negative-ish */
-    /* line angles chosen so the angle between line and transversal is θ (φ) */
-    lineAt(cxA, yA, tAng + S.theta, BLUE);
-    if (!S.single) lineAt(cxB, yB, tAng + S.phi, BLUE);
+    const reach = W + H;
+    lineAt(cxA, yA, S.theta, BLUE, reach);
+    lineAt(cxA, yA, lineAngle('A', S.theta, S.phi), BLUE, reach);
+    if (!S.single) lineAt(cxB, yB, lineAngle('B', S.theta, S.phi), BLUE, reach);
 
-    /* the eight readouts */
+    /* the eight readouts, each on the bisector of its own wedge */
     const label = (cx, cy, pos, val) => {
-      const idx = Number(pos[1]);
-      const off = 34;
-      const dxs = idx === 1 ? -off : idx === 2 ? off : idx === 3 ? off : -off;
-      const dys = idx <= 2 ? -20 : 24;
+      const [from, to] = wedgeOf(pos, S.theta, S.phi);
+      const mid = ((from + to) * Math.PI) / 360;
+      const off = Math.min(96, W * 0.24, 26 + 12 / Math.sin(((to - from) * Math.PI) / 360));
       const inFam =
         S.family != null &&
         POSITIONS.some(
@@ -416,14 +414,18 @@ export default function TransversalLab() {
         );
       const posted = S.calib && S.kase != null && CASES[S.kase].pair.includes(pos);
       const hidden = S.calib && S.kase != null && pos === CASES[S.kase].pair[1];
-      ctx.fillStyle = posted ? GOLD : inFam ? GOLD : CARMINE;
+      const text = hidden ? `${pos}: ?` : `${pos} ${val}°`;
+      const x = cx + off * Math.cos(mid);
+      const y = cy - off * Math.sin(mid);
       ctx.font = inFam || posted ? '700 13px ui-monospace, monospace' : '600 11.5px ui-monospace, monospace';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(hidden ? `${pos}: ?` : `${val}°`, cx + dxs, cy + dys);
-      ctx.fillStyle = INK_SOFT;
-      ctx.font = '600 8.5px ui-monospace, monospace';
-      ctx.fillText(pos, cx + dxs, cy + dys + (idx <= 2 ? -13 : 13));
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = 'rgba(251,251,248,0.95)';
+      ctx.strokeText(text, x, y);
+      ctx.fillStyle = posted ? GOLD : inFam ? GOLD : CARMINE;
+      ctx.fillText(text, x, y);
     };
     for (const pos of POSITIONS) {
       if (S.single && pos[0] === 'B') continue;
@@ -442,28 +444,32 @@ export default function TransversalLab() {
     ctx.font = '700 13px ui-monospace, monospace';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
-    ctx.fillText(
-      `${S.single ? 4 : 8} angles · ${vals.size} distinct value${vals.size === 1 ? '' : 's'}`,
-      22,
-      bandH + 10
-    );
+    const tally =
+      `${S.single ? 4 : 8} angles · ${vals.size} distinct value${vals.size === 1 ? '' : 's'}`;
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = 'rgba(251,251,248,0.95)';
+    ctx.strokeText(tally, 22, bandH + 10);
+    ctx.fillText(tally, 22, bandH + 10);
 
     /* ---- the readout band ---- */
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = CARMINE;
-    ctx.font = '700 14.5px ui-monospace, monospace';
-    ctx.fillText(
+    const headline =
       S.calib && S.kase != null
         ? `posted: ${caseText(S.kase)}`
         : S.phi === S.theta
           ? S.theta === 90
             ? 'θ = 90° · every angle is 90°'
             : `θ = ${S.theta}° · the two numbers: ${S.theta}° and ${180 - S.theta}°`
-          : `θ = ${S.theta}°, φ = ${S.phi}° · the copy is broken`,
-      W / 2,
-      bandH / 2
-    );
+          : `θ = ${S.theta}°, φ = ${S.phi}° · the copy is broken`;
+    ctx.font = '700 14.5px ui-monospace, monospace';
+    const fit = Math.min(1, (W - 20) / ctx.measureText(headline).width);
+    ctx.font = `700 ${14.5 * fit}px ui-monospace, monospace`;
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = 'rgba(251,251,248,0.95)';
+    ctx.strokeText(headline, W / 2, bandH / 2);
+    ctx.fillText(headline, W / 2, bandH / 2);
   }, []);
 
   useEffect(() => {
@@ -546,8 +552,8 @@ export default function TransversalLab() {
                   </div>
                   <input
                     type="range"
-                    min={25}
-                    max={155}
+                    min={40}
+                    max={140}
                     step={5}
                     value={theta}
                     onChange={(e) => setTheta(Number(e.target.value))}

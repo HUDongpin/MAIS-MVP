@@ -516,7 +516,7 @@ export default function CongruenceLab() {
         ctx.font = '700 12px ui-monospace, monospace';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(String(i + 1), labelX, labelY);
+        ctx.fillText(`#${i + 1}`, labelX, labelY);
       });
     }
 

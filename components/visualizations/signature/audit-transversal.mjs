@@ -36,12 +36,12 @@ const code = src.slice(headerEnd);
 
 const sandbox = new Function(
   `${modelSrc}
-   return { CARMINE, BLUE, GOLD, CALIB_STEP, POSITIONS, measureOf, allMeasures, relOf,
+   return { CARMINE, BLUE, GOLD, CALIB_STEP, POSITIONS, measureOf, allMeasures, wedgeOf, relOf,
             REL_NAMES, CASES, makeCase, caseText, partnerTruth, partnerChips, relTruth,
             calibChecks, closeness, isCalibrated, STEPS };`
 )();
 const {
-  CALIB_STEP, POSITIONS, measureOf, allMeasures, relOf, REL_NAMES, CASES, makeCase,
+  CALIB_STEP, POSITIONS, measureOf, allMeasures, wedgeOf, relOf, REL_NAMES, CASES, makeCase,
   caseText, partnerTruth, partnerChips, relTruth, calibChecks, closeness, isCalibrated,
   STEPS,
 } = sandbox;
@@ -60,6 +60,15 @@ check(pairsOf('vertical').length === 4, 'four vertical pairs');
 check(pairsOf('corresponding').length === 4, 'four corresponding pairs');
 check(pairsOf('alternate interior').length === 2, 'two alternate-interior pairs');
 check(pairsOf('co-interior').length === 2, 'two co-interior pairs');
+
+/* every label sits in a wedge drawn at exactly the size it prints */
+for (let theta = 25; theta <= 155; theta += 5)
+  for (let tilt = -20; tilt <= 20; tilt += 5)
+    for (const pos of POSITIONS) {
+      const [from, to] = wedgeOf(pos, theta, theta + tilt);
+      check(to - from === measureOf(pos, theta, theta + tilt), `θ=${theta},tilt=${tilt}: ${pos} is drawn at its measure`);
+    }
+check(/wedgeOf\(pos, S\.theta, S\.phi\)/.test(src) && /lineAngle\('B', S\.theta, S\.phi\)/.test(src), 'the canvas draws from the same model');
 
 for (let theta = 25; theta <= 155; theta += 5) {
   /* parallel: two distinct values among eight, one at 90° */

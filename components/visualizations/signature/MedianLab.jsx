@@ -189,7 +189,7 @@ function computeStats(data) {
     }
   }
   // the 50/50 split, BY POSITION (the honest statement, immune to value ties):
-  // exactly ⌊n/2⌋ values sit below the middle and ⌊n/2⌋ above it.
+  // exactly ⌊n/2⌋ places come before the middle and ⌊n/2⌋ after it.
   const half = Math.floor(n / 2);
   const maxPeel = n > 0 ? Math.floor((n - 1) / 2) : 0; // pincer steps to reach the middle
 

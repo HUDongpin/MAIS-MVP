@@ -358,7 +358,7 @@ const STEPS = [
     ],
     answer: 0,
     feedback:
-      'The median is the positional center: half the places in the sorted row come before it, half after. Those two ' +
+      'The median is the positional center: as many places in the sorted row come before it as after. Those two ' +
       'halves are exactly what we quarter next — the median is the hinge the whole box plot turns on.',
   },
   {
