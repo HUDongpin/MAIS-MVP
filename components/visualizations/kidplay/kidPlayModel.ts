@@ -321,7 +321,8 @@ const whoHasMore: KidGame = {
   standards: ["K.CC.6"],
   make: (random) => {
     const things = sprites(random);
-    const asks = ["more", "fewer", "same", "more", "fewer"] as const;
+    const asks: Array<"more" | "fewer" | "same"> = ["more", "fewer", "more", "fewer"];
+    asks.splice(between(random, 1, 4), 0, "same"); // Not always the same turn, or its place gives it away.
     return asks.map((question, index) => {
       const small = between(random, 2 + Math.floor(index / 2), 5);
       const large = small + (index < 2 ? 3 : between(random, 1, 3));
@@ -396,7 +397,8 @@ const putTogether: KidGame = {
       return ask(
         L(`${first.en} and ${second.en}. How many in all?`, `${first.zh}和${second.zh}，一共有多少？`, `${hans(first)}和${hans(second)}，一共有多少？`),
         whole, L(`${a} and ${b} make ${whole}!`, `${a} 和 ${b} 合起來是 ${whole}！`, `${a} 和 ${b} 合起来是 ${whole}！`),
-        numberChoices(random, whole, { min: 1, max: 10 }),
+        // A little past 10, or a whole of 10 would always be the last card.
+        numberChoices(random, whole, { min: 1, max: 12 }),
         { v: "group", sprite: things[index * 2], count: a, plus: { sprite: things[index * 2 + 1], count: b } }
       );
     });
@@ -455,7 +457,7 @@ const tenAndMore: KidGame = {
     return climb(random, 11, 19).map((total, index) => ask(
       L(`10 and ${total - 10} more. How many?`, `10 個，再加 ${total - 10} 個，是多少？`, `10 个，再加 ${total - 10} 个，是多少？`), total,
       L(`10 and ${total - 10} make ${total}!`, `10 和 ${total - 10} 合起來是 ${total}！`, `10 和 ${total - 10} 合起来是 ${total}！`),
-      numberChoices(random, total, { min: 11, max: 19 }), { v: "group", sprite: things[index], count: total, frame: "ten" }
+      numberChoices(random, total, { min: 10, max: 20 }), { v: "group", sprite: things[index], count: total, frame: "ten" }
     ));
   }
 };
@@ -703,14 +705,15 @@ const compareTens: KidGame = {
     const same = between(random, 21, 69);
     const swapA = between(random, 2, 5);
     const swapB = between(random, swapA + 1, 8);
-    return [
-      compareRound(10 * tens + 3, 10 * (tens + 2) + 3, true),
-      compareRound(10 * tens + between(random, 6, 9), 10 * tens + between(random, 1, 4), true),
-      compareRound(same, same, true),
+    const pairs = [
+      [10 * tens + 3, 10 * (tens + 2) + 3],
+      [10 * tens + between(random, 6, 9), 10 * tens + between(random, 1, 4)],
       // Reversed digits: the tens decide, not the ones.
-      compareRound(10 * swapB + swapA, 10 * swapA + swapB, true),
-      compareRound(10 * swapA + 9, 10 * (swapA + 1), true)
-    ];
+      [10 * swapB + swapA, 10 * swapA + swapB],
+      [10 * swapA + 9, 10 * (swapA + 1)]
+    ].map((pair) => shuffle(random, pair));
+    pairs.splice(between(random, 1, 4), 0, [same, same]);
+    return pairs.map(([left, right]) => compareRound(left, right, true));
   }
 };
 
@@ -1249,11 +1252,16 @@ const equalPieces: KidGame = {
 
 // --- The table ------------------------------------------------------------
 
-/** What a child sees and hears: the same question with its cards moved is still the same question. */
+/**
+ * What is really being asked: the words, the picture and the right answer. Other
+ * wrong cards, another order, or new colours and tilts do not make a new question.
+ */
 export function questionKey(round: Round) {
-  return JSON.stringify("choices" in round
-    ? { ...round, choices: round.choices.map((choice) => JSON.stringify(choice)).sort() }
-    : round);
+  const plain = (value: unknown) => JSON.stringify(value, (key, part) => (["tone", "turn", "scale"].includes(key) ? undefined : part));
+  if (round.kind === "sort") return plain({ ...round, items: round.items.map(plain).sort() });
+  if (!("choices" in round)) return plain(round);
+  const right = round.choices.find((choice) => choice.id === round.answer);
+  return plain({ ...round, choices: [right?.label, right?.visual] });
 }
 
 /** Draws the five rounds again if chance asked one question twice. */

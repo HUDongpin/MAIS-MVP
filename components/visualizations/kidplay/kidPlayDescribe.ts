@@ -56,6 +56,11 @@ function clockHands(hour: number, minute: number): LocalizedText {
 export function describeVisual(visual: Visual): LocalizedText {
   switch (visual.v) {
     case "group": {
+      // A full ten frame and some more: adding them up is the question.
+      if (visual.frame === "ten" && visual.count > 10 && !visual.plus && !visual.away) {
+        const more = quantity(visual.count - 10, visual.sprite);
+        return join([say("a full frame of 10", "填滿的十格", "填满的十格"), say(`${more.en} outside it`, `外面還有 ${more.zh}`, `外面还有 ${more.zhHans ?? more.zh}`)]);
+      }
       const parts = [quantity(visual.count, visual.sprite)];
       if (visual.plus) parts.push(quantity(visual.plus.count, visual.plus.sprite));
       if (visual.away) parts.push(say(`${visual.away} crossed out`, `劃掉 ${visual.away}`, `划掉 ${visual.away}`));
@@ -77,7 +82,14 @@ export function describeVisual(visual: Visual): LocalizedText {
     case "place": return places[visual.place];
     case "clock": return clockHands(visual.hour, visual.minute);
     case "coins": return join(visual.coins.map((coin) => say(`${coin} cents`, `${coin} 美分`)));
-    case "chart": return join(visual.rows.map((row) => quantity(row.count, row.sprite)));
+    // When a circle stands for more than one, working out the total is the child's job.
+    case "chart": return visual.each === 1 ? join(visual.rows.map((row) => quantity(row.count, row.sprite))) : join([
+      say(`each circle is ${visual.each}`, `每個圓代表 ${visual.each}`, `每个圆代表 ${visual.each}`),
+      ...visual.rows.map((row) => {
+        const [word, circles] = [spriteWords[row.sprite], row.count / visual.each];
+        return say(`${word.many}: ${circles} ${circles === 1 ? "circle" : "circles"}`, `${word.zh}：${circles} 個圓`, `${word.zhHans}：${circles} 个圆`);
+      })
+    ]);
     case "array": case "tiles": return say(`${visual.rows} rows of ${visual.cols}`, `${visual.rows} 行，每行 ${visual.cols} 個`, `${visual.rows} 行，每行 ${visual.cols} 个`);
     case "plates": return visual.loose
       ? say(`${visual.plates * visual.each} to share on ${visual.plates} plates`, `${visual.plates * visual.each} 塊，平分到 ${visual.plates} 個盤子`, `${visual.plates * visual.each} 块，平分到 ${visual.plates} 个盘子`)
@@ -90,7 +102,13 @@ export function describeVisual(visual: Visual): LocalizedText {
     case "ruler": return say(`pencil from 0 to ${visual.length} on a ruler`, `鉛筆在尺子上從 0 到 ${visual.length}`, `铅笔在尺子上从 0 到 ${visual.length}`);
     case "round-line": return say(`${visual.at} on a line from ${visual.from} to ${visual.to}`, `${visual.from} 到 ${visual.to} 的數線上，${visual.at} 的位置`, `${visual.from} 到 ${visual.to} 的数线上，${visual.at} 的位置`);
     case "balance": return say(`${visual.left} = ${visual.right}`, `${visual.left} = ${visual.right}`);
-    case "beaker": return say(`water up to line ${visual.liters}, counting up from 0`, `從 0 往上數，水到第 ${visual.liters} 條線`, `从 0 往上数，水到第 ${visual.liters} 条线`);
+    case "beaker": {
+      // Only 0, 5 and 10 are written on the jug; the lines between are for counting.
+      const [mark, past] = [visual.liters - (visual.liters % 5), visual.liters % 5];
+      return past === 0
+        ? say(`water up to the line marked ${mark}`, `水到標著 ${mark} 的線`, `水到标着 ${mark} 的线`)
+        : say(`water ${past} ${past === 1 ? "line" : "lines"} above the ${mark}`, `水在 ${mark} 上面 ${past} 條線`, `水在 ${mark} 上面 ${past} 条线`);
+    }
     case "ten-groups": return say(`${visual.groups} groups of ${visual.tens} tens`, `${visual.groups} 組，每組 ${visual.tens} 個十`, `${visual.groups} 组，每组 ${visual.tens} 个十`);
   }
 }
