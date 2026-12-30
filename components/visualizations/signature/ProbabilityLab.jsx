@@ -1060,7 +1060,7 @@ export default function ProbabilityLab() {
       `The probability is ${prob.big}${prob.dec.approx ? ', about ' + prob.dec.text : ''} — ${prob.word}. ` +
       (eff.complement ? `The complement, not A, has probability ${prob.comp.num} over ${prob.comp.den}. ` : '') +
       (eff.longrun && exp.trials > 0
-        ? `After ${exp.trials} spins the experimental probability is about ${expText}.`
+        ? `After ${exp.trials} spins the experimental probability is ${expRel === '=' ? '' : 'about '}${expText}.`
         : '');
 
   return (

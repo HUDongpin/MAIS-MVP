@@ -62,7 +62,7 @@ check(pairsOf('alternate interior').length === 2, 'two alternate-interior pairs'
 check(pairsOf('co-interior').length === 2, 'two co-interior pairs');
 
 for (let theta = 25; theta <= 155; theta += 5) {
-  /* parallel: exactly two distinct values among eight */
+  /* parallel: two distinct values among eight, one at 90° */
   const parallel = allMeasures(theta, theta);
   check(new Set(parallel).size === (theta === 90 ? 1 : 2), `θ=${theta}: two numbers (one at 90°)`);
   check(parallel.every((m) => m === theta || m === 180 - theta), `θ=${theta}: every angle is θ or 180−θ`);
@@ -74,8 +74,8 @@ for (let theta = 25; theta <= 155; theta += 5) {
     check(measureOf(p, theta, theta) === measureOf(q, theta, theta), `θ=${theta}: alternate ${p}${q} equal`);
   for (const [p, q] of pairsOf('co-interior'))
     check(measureOf(p, theta, theta) + measureOf(q, theta, theta) === 180, `θ=${theta}: co-interior ${p}${q} supplementary`);
-  /* tilted: four numbers; the vertical rules survive, the rest die */
-  for (const tilt of [-20, 10, 25]) {
+  /* tilted: up to four numbers; the vertical rules survive, the rest die */
+  for (const tilt of [-20, 10, 20]) {
     const phi = theta + tilt;
     if (phi < 5 || phi > 175 || phi === 180 - theta) continue;
     const tilted = allMeasures(theta, phi);

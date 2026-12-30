@@ -707,7 +707,7 @@ export default function IntegralLab() {
     ? `The audit: ${P.story}, stop at ${kase ? kase.b : '?'}. Area ruled ${areaPick ?? 'nothing'}; formula ${formulaPick ?? 'unruled'}. ${calibrated ? 'Calibrated.' : ''}`
     : current.odometer
       ? `${P.story}. Swept to x = ${xText(sweepP)}; area banked ${fracText(trueA(P, xsNow))}.`
-      : `${P.story}. ${SLATS[slatIdx]} slats: under ${fracText(Lnow)}, over ${fracText(Rnow)}; the true area ${fracText(trueA(P, xsNow))} lies between.`;
+      : `${P.story}. ${SLATS[slatIdx]} slats: under ${fracText(Lnow)}, over ${fracText(Rnow)}; the true area ${fracText(trueA(P, xsNow))} ${fracText(Lnow) === fracText(Rnow) ? 'equals both' : 'lies between'}.`;
 
   return (
     <div className="itlab">

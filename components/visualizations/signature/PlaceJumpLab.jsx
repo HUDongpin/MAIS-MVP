@@ -183,7 +183,7 @@ const STEPS = [
     body:
       'Set the number to 290 and press +10. It does not go to 2-(10)-0 — there is no digit for ten ' +
       'tens. The 9 tens fill a whole hundred, so the tens roll to 0 AND the hundreds tick up: 300. ' +
-      'Two digits change at once. This is the one place a jump is not a single tick.',
+      'Two digits change at once. Going back, 300 − 10 undoes both. Every other jump is a single tick.',
     q: 'What is 290 + 10?',
     choices: ['300 — tens roll over, hundreds tick', '2100 — write ten in the tens', '291 — the ones tick'],
     answer: 0,
@@ -356,7 +356,11 @@ export default function PlaceJumpLab() {
     if (last) {
       const casc = changedColumns(last.from, last.to).length > 1;
       return `${last.from} ${last.delta > 0 ? 'plus' : 'minus'} ${Math.abs(last.delta)} is ${last.to}. ` +
-        (casc ? 'The nines cascaded: two digits changed.' : 'One digit changed.');
+        (casc
+          ? last.delta > 0
+            ? 'The 9 tens filled a hundred: two digits changed.'
+            : 'There were no tens to take, so a hundred was broken: two digits changed.'
+          : 'One digit changed.');
     }
     return `${n}: ${d[2]} hundreds, ${d[1]} tens, ${d[0]} ones.`;
   })();
@@ -367,8 +371,8 @@ export default function PlaceJumpLab() {
         <h1>Ten More, a Hundred More</h1>
         <p className="lede">
           Add ten and only the <strong>tens</strong> digit ticks. Add a hundred and only the{' '}
-          <strong>hundreds</strong> digit ticks. Each jump owns one column — <em>except</em> at the
-          nines, where it cascades. That’s the whole trick to doing it in your head.
+          <strong>hundreds</strong> digit ticks. Each jump owns one column — <em>except</em> when
+          the tens run past 9 or below 0, where it cascades. That’s the whole trick to doing it in your head.
         </p>
       </header>
 

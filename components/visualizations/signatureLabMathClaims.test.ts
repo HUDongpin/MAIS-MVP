@@ -13,17 +13,22 @@ const retiredClaims: Array<[string, RegExp, string]> = [
   ["Composition", /makes both outputs equal for THAT/, "at x = 0 the outputs are b and c·b"],
   ["Composition", /first operation where/, "subtraction and division came earlier"],
   ["CoordinateMethods", /readout says 17\/2|no square fits/, "the area is 42 and whole squares do fit"],
+  ["AbsoluteValue", /the V never dips/, "at slope 0 the graph is a flat line"],
+  ["BoxPlot", /half the values fall below it/, "tied values can equal the median"],
   ["Derivative", /without crossing it there/, "tangents cross at inflection points"],
   ["Hyperbola", /diagonals of the a-by-b/, "the box is 2a by 2b"],
   ["LineFunction", /x-intercept \(3, 0\)/, "(3, 0) is not on every such line"],
+  ["Median", /[Hh]alf below|sit below the median|lie below it/, "tied values can equal the median"],
   ["PercentChange", /ten dollars short/, "400 − 375 = 25"],
+  ["PlaceJump", /The nines cascaded/, "300 − 10 also changes two digits, with no nine"],
   ["PolynomialArithmetic", /6 in slot/, "at a = 3 slot 3 totals 9"],
   ["PrimeFactorization", />\s*Every whole number is built/, "1 is not a product of primes"],
   ["Revolution", /half-turn of sweep already reaches/, "a half-disc needs a full turn"],
   ["SamplingDistribution", /18 of the 20/, "all 20 even totals miss 21"],
   ["Shapes", /4 a square/, "four sides make a quadrilateral"],
+  ["StandardDeviation", /makes every value/, "a value at the mean squares to 0"],
   ["TangentFunction", /steepest slope/, "tangent is gentlest at its centre points"],
-  ["Transversal", /every rule except the vertical|Only the vertical equalities|vertical equality is free/, "linear pairs also survive a tilt"],
+  ["Transversal", /every rule except the vertical|Only the vertical equalities|vertical equality is free|'Four numbers now|'four'\} distinct/, "linear pairs also survive a tilt"],
   ["TriangleBuild", /flip-free/, "mirror images need a flip"],
   ["Triangle", /RIGHT_TOL = 0\.5/, "89.6 degrees is not a right angle"],
   ["UnitConversion", /never larger than the factor/, "a remainder is strictly smaller"],
@@ -32,6 +37,18 @@ const retiredClaims: Array<[string, RegExp, string]> = [
 
 test("retired false claims stay out of the California benches", () => {
   for (const [name, claim, reason] of retiredClaims) assert.doesNotMatch(bench(name), claim, `${name}: ${reason}`);
+});
+
+test("spoken text and fact boxes stay true at the ends of the dials", () => {
+  // Each of these was right in the opening state and false at an extreme one.
+  assert.match(bench("AbsoluteValue"), /: c\s*\? 'It is a V opening upward\. '\s*: ''/); // slope 0 is flat
+  assert.match(bench("Transversal"), /const distinctNow = new Set\(/); // θ = 80°, φ = 100° has two values
+  assert.match(bench("PrimeFactorization"), /nIsPrime\s*\? 'There is nothing to split\.'/);
+  assert.match(bench("ExponentialFunction"), /The graph is the flat line y =/); // b = 1
+  assert.match(bench("Logarithm"), /a === 0 \? `only y = /);
+  assert.match(bench("ExponentRules"), /m < 0 \? 'one over ' : ''/); // 2⁻³ is not three factors of 2
+  assert.match(bench("Rounding"), /info\.distLower === 0\s*\? 'already there/);
+  assert.match(bench("Sphere"), /only touches the sphere, at one point/);
 });
 
 test("measured readouts choose between = and ≈ from the value they show", () => {

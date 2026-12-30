@@ -488,7 +488,7 @@ export default function HistogramLab() {
 
   const spoken = calib
     ? `The editor's order: ${kase ? `${kase.humps} hump${kase.humps === 1 ? '' : 's'}, with [${kase.bin[0]}, ${kase.bin[1]}) as a bin` : ''}. ` +
-      `Width ${w}, ${humpsAt(w)} humps. Declared ${declared ?? 'nothing'}. ${calibrated ? 'Calibrated.' : ''}`
+      `Width ${w}, ${humpsAt(w)} hump${humpsAt(w) === 1 ? '' : 's'}. Declared ${declared ?? 'nothing'}. ${calibrated ? 'Calibrated.' : ''}`
     : `Bin width ${w}: ${humpsAt(w)} hump${humpsAt(w) === 1 ? '' : 's'} from the same 24 numbers.`;
 
   return (

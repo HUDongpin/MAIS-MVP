@@ -363,8 +363,8 @@ const STEPS = [
   {
     title: 'Square each deviation',
     body:
-      'The fix is to SQUARE every deviation. Squaring does two jobs at once: it makes every value ' +
-      'positive, so a step left and a step right both count as spread (no more cancelling); and it makes ' +
+      'The fix is to SQUARE every deviation. Squaring does two jobs at once: it leaves no value ' +
+      'negative, so a step left and a step right both count as spread (no more cancelling); and it makes ' +
       'far points count much more — a point twice as far contributes four times as much. Each squared ' +
       'deviation is drawn as a real SQUARE of area dᵢ². Add them: the sum of squares, SS = Σ(xᵢ − μ)².',
     q: 'One point is 3 units from the mean; another is 1 unit from the mean. How do their SQUARED contributions compare?',

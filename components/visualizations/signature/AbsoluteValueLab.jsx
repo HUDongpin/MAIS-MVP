@@ -179,7 +179,7 @@ function negRegion(m, b) {
    Returns { kind, xs } where kind is 'two' | 'one' | 'none' | 'all'.
      m ≠ 0, d > 0 → two:  m·x + b = d   or   m·x + b = −d
      m ≠ 0, d = 0 → one:  the corner itself
-     d < 0        → none: the V never dips below the axis
+     d < 0        → none: the graph never dips below the axis
      m = 0        → the inside is the constant b, so |b| = d is either always
                     true (every x) or never true. */
 function solve(m, b, d) {
@@ -687,7 +687,7 @@ export default function AbsoluteValueLab() {
         ctx.fillText(ratStr(r), clampTxt(px, W, 26), sy(0) - 6);
       });
       if (kind === 'none') {
-        const msg = S.d < 0 ? 'no crossings — the V never dips below 0' : 'no crossings';
+        const msg = S.d < 0 ? 'no crossings — the graph never dips below 0' : 'no crossings';
         ctx.font = `11.5px ${MONO}`;
         ctx.textAlign = 'right';
         ctx.textBaseline = S.d < 0 ? 'top' : 'bottom';
@@ -868,7 +868,9 @@ export default function AbsoluteValueLab() {
     `The graph of y equals the absolute value of ${insideStr(m, b)}. ` +
     (fold < 0.999
       ? `The fold is ${Math.round(fold * 100)} percent complete. `
-      : 'It is a V opening upward. ') +
+      : c
+      ? 'It is a V opening upward. '
+      : '') +
     (c
       ? `Its corner is at x equals ${ratStr(c)}, where the inside is zero, and its arms have slope plus and minus ${Math.abs(
           m
@@ -1244,7 +1246,7 @@ export default function AbsoluteValueLab() {
       <footer className="foot">
         <span className="mono">|u| = u if u ≥ 0, else {MINUS}u</span> &nbsp;·&nbsp; folding a line along
         the x-axis makes y = |m·x + b|: a V whose corner sits where the inside is zero, never below the
-        axis, so |m·x + b| = d has two solutions when d &gt; 0, one when d = 0, and none when d &lt; 0.
+        axis. So when m is not 0, |m·x + b| = d has two solutions when d &gt; 0, one when d = 0, and none when d &lt; 0.
         And |x − c| is exactly the distance from x to c. CCSS&nbsp;6.NS.C.7c, 7.NS.A.1c, HSF‑IF.B.4,
         HSF‑BF.B.3.
       </footer>

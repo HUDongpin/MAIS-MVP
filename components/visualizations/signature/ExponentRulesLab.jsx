@@ -1261,7 +1261,7 @@ export default function ExponentRulesLab() {
       '. On the exponents, ' +
       expSentence(op, m, n) +
       '.' +
-      (k > 0 ? ' ' + k + ' pairs of tiles cancel.' : '') +
+      (k > 0 ? ' ' + k + (k === 1 ? ' pair of tiles cancels.' : ' pairs of tiles cancel.') : '') +
       (calib && target
         ? calibrated
           ? ' Calibrated — your exponent matches the target ' + spokenExp(T) + '.'
@@ -1270,10 +1270,9 @@ export default function ExponentRulesLab() {
     : activeB +
       ' to the power ' +
       spokenExp(m) +
-      ' is a train of ' +
-      Math.abs(m) +
-      ' tiles, each a factor of ' +
-      activeB +
+      (m === 0
+        ? ' has no tiles at all'
+        : ' is ' + (m < 0 ? 'one over ' : '') + 'a train of ' + Math.abs(m) + (Math.abs(m) === 1 ? ' tile' : ' tiles, each') + (Math.abs(m) === 1 ? ', a factor of ' : ' a factor of ') + activeB) +
       ', worth ' +
       spokenRat(value) +
       '.';
@@ -1283,7 +1282,7 @@ export default function ExponentRulesLab() {
       <header className="head">
         <h1>Exponent Rules</h1>
         <p className="lede">
-          An exponent is not a mystery symbol — it is a <em>count</em>. Every power <em>b</em>
+          An exponent is not a mystery symbol — it is a <em>count</em>. When <em>n</em> is 1 or more, <em>b</em>
           <sup>n</sup> is a train of <em>n</em> tiles, each one a factor of <em>b</em>. Then every rule you
           are asked to memorise is just <em>re-counting the same tiles</em>: couple two trains and the
           counts <em>add</em>; cancel matched tiles across a fraction bar and they <em>subtract</em>; lay
@@ -1382,7 +1381,15 @@ export default function ExponentRulesLab() {
             <div className="fact">
               <span className="fact-k">The rule in play</span>
               <span className="fact-v mono" style={{ color: CURVE, fontWeight: 700 }}>
-                {showSecond ? ruleFor(op) : <>b<sup>m</sup> = m factors of b</>}
+                {showSecond ? (
+                  ruleFor(op)
+                ) : m > 0 ? (
+                  <>b<sup>m</sup> = m factors of b</>
+                ) : m === 0 ? (
+                  <>b<sup>0</sup> = 1 — no factors at all</>
+                ) : (
+                  <>b<sup>{MINUS}n</sup> = 1 ÷ (n factors of b)</>
+                )}
               </span>
             </div>
             <div className="fact">

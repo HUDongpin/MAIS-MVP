@@ -859,7 +859,7 @@ export default function LogarithmLab() {
             </div>
             <div className="fact">
               <span className="fact-k">Range</span>
-              <span className="fact-v mono">all real y</span>
+              <span className="fact-v mono">{a === 0 ? `only y = ${trim(k)} (a = 0)` : 'all real y'}</span>
             </div>
             <div className="fact">
               <span className="fact-k">Behavior</span>

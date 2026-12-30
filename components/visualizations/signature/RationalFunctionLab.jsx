@@ -289,7 +289,7 @@ const STEPS = [
       'with algebra.',
   },
   {
-    title: 'The table that cannot tell',
+    title: 'What the table cannot prove',
     body:
       'The gold probe walks toward x = 1: first 0.9, then 0.99, then 0.999 — every row an ' +
       'exact fraction. Watch this function’s column: it settles calmly toward 2.',

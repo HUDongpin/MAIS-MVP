@@ -690,7 +690,9 @@ export default function PrimeFactorizationLab() {
   const spoken =
     `Factor tree of ${activeN}. ${nIsPrime ? `${activeN} is prime — it is already an atom.` : ''} ` +
     `Current leaves multiply to ${productText(leafParts.map((p) => p.v))}. ` +
-    (complete && !nIsPrime
+    (nIsPrime
+      ? 'There is nothing to split.'
+      : complete
       ? `Complete: the prime factorization is ${exponentText(groups)}.`
       : 'Keep splitting the blue composite branches.') +
     (calibrated ? ' Calibrated.' : '');

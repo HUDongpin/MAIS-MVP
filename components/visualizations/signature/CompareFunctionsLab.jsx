@@ -458,8 +458,9 @@ export default function CompareFunctionsLab() {
   const showScore = focus !== 'meet';
   // A's column is withheld during the build challenge — see the scorecard markup.
   const hideA = focus === 'calib' && !calibrated;
-  const spoken = `A starts at ${trim(sA.start)} and ${sA.rate < 0 ? 'falls' : 'climbs'} ${trim(Math.abs(sA.rate))} per step. ` +
-    `B starts at ${trim(sB.start)} and ${sB.rate < 0 ? 'falls' : 'climbs'} ${trim(Math.abs(sB.rate))} per step.`;
+  const moveText = (rate) => (rate === 0 ? 'stays level' : `${rate < 0 ? 'falls' : 'climbs'} ${trim(Math.abs(rate))} per step`);
+  const spoken = `A starts at ${trim(sA.start)} and ${moveText(sA.rate)}. ` +
+    `B starts at ${trim(sB.start)} and ${moveText(sB.rate)}.`;
 
   return (
     <div className="cflab">

@@ -1121,8 +1121,14 @@ export default function RoundingLab() {
       : ''
     : `${commas(n)} rounds to ${commas(info.rounded)} to the nearest ${
         placeOf(activePlace).label
-      }. It is between ${commas(info.lower)} and ${commas(info.upper)}, ${
-        info.distLower < info.distUpper
+      }. ${
+        info.distLower === 0
+          ? 'It is already there, so it stays put'
+          : `It is between ${commas(info.lower)} and ${commas(info.upper)}, `
+      }${
+        info.distLower === 0
+          ? ''
+          : info.distLower < info.distUpper
           ? `nearer ${commas(info.lower)}`
           : info.distUpper < info.distLower
           ? `nearer ${commas(info.upper)}`
@@ -1153,6 +1159,8 @@ export default function RoundingLab() {
                 ? target
                   ? `goal: rounds to ${commas(target.goal)}`
                   : ''
+                : info.distLower === 0
+                ? 'already there — stays put'
                 : info.distLower === info.distUpper
                 ? 'exactly halfway — rounds up'
                 : info.up

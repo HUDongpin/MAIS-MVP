@@ -51,8 +51,8 @@
    MATH CORRECTNESS CONTRACT (what a K-12 lab owes a student):
      • Integer degrees only.  All eight measures are derived from θ (and
        the sabotage angle φ) by one function; the audit proves, over the
-       whole dial space: exactly two distinct values when φ = θ, exactly
-       four when φ ≠ θ, vertical pairs equal ALWAYS, corresponding and
+       whole dial space: two distinct values when φ = θ (one at 90°), up
+       to four when φ ≠ θ, vertical pairs equal ALWAYS, corresponding and
        alternate-interior pairs equal iff φ = θ, co-interior pairs
        supplementary iff φ = θ.
      • The crossing-guard's stamp needs two exact rulings (the partner's
@@ -217,7 +217,7 @@ const STEPS = [
       'Still two. Parallel means same direction, and the transversal meets the same ' +
       'direction the same way — crossing B is a translated copy of crossing A. That ' +
       'copying is the entire theorem; the famous pair names are just ways of pointing ' +
-      'at it.',
+      'at it. (At θ = 90° the two numbers meet: all eight are 90°.)',
   },
   {
     title: 'The pair families',
@@ -258,7 +258,7 @@ const STEPS = [
     ],
     answer: 0,
     feedback:
-      'Four numbers now: θ, 180 − θ, φ, 180 − φ. Vertical pairs still match and neighbours still add to 180° (they ' +
+      'Usually four numbers now: θ, 180 − θ, φ, 180 − φ. Vertical pairs still match and neighbours still add to 180° (they ' +
       'never needed parallels), but corresponding and alternate pairs disagree and ' +
       'co-interior pairs miss 180°. Which hands you a TEST: if an alternate pair is ' +
       'equal, the lines must be parallel.',
@@ -457,7 +457,9 @@ export default function TransversalLab() {
       S.calib && S.kase != null
         ? `posted: ${caseText(S.kase)}`
         : S.phi === S.theta
-          ? `θ = ${S.theta}° · the two numbers: ${S.theta}° and ${180 - S.theta}°`
+          ? S.theta === 90
+            ? 'θ = 90° · every angle is 90°'
+            : `θ = ${S.theta}° · the two numbers: ${S.theta}° and ${180 - S.theta}°`
           : `θ = ${S.theta}°, φ = ${S.phi}° · the copy is broken`,
       W / 2,
       bandH / 2
@@ -505,9 +507,12 @@ export default function TransversalLab() {
   const canNext = step < STEPS.length - 1 && (!hasQuestion || answered);
 
   /* accessibility — the spoken summary for screen readers */
+  const distinctNow = new Set(
+    (current.single ? POSITIONS.filter((p) => p[0] === 'A') : POSITIONS).map((p) => measureOf(p, thetaNow, phiNow))
+  ).size;
   const spoken = calib
     ? `The stamp: ${kase != null ? caseText(kase) : ''}. Partner ${mPick ?? 'unruled'}; relationship ${rPick ?? 'unruled'}. ${calibrated ? 'Calibrated.' : ''}`
-    : `Theta ${thetaNow} degrees${phiNow !== thetaNow ? `, phi ${phiNow}` : ''}: the angles carry ${phiNow === thetaNow ? 'two' : 'four'} distinct values.`;
+    : `Theta ${thetaNow} degrees${phiNow !== thetaNow ? `, phi ${phiNow}` : ''}: the angles carry ${distinctNow} distinct value${distinctNow === 1 ? '' : 's'}.`;
 
   return (
     <div className="tvlab">
@@ -558,8 +563,8 @@ export default function TransversalLab() {
                   </div>
                   <input
                     type="range"
-                    min={-25}
-                    max={25}
+                    min={-20}
+                    max={20}
                     step={5}
                     value={tilt}
                     onChange={(e) => setTilt(Number(e.target.value))}

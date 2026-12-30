@@ -504,7 +504,7 @@ export default function ExponentialFunctionLab() {
       ctx.lineTo(W, Y);
       ctx.stroke();
       ctx.setLineDash([]);
-      paperLabel(`asymptote  y = ${trim(p.k)}`, W - 8, Y, 'right', 'bottom', TEAL);
+      paperLabel(`${Math.abs(p.b - 1) < 1e-9 ? 'baseline' : 'asymptote'}  y = ${trim(p.k)}`, W - 8, Y, 'right', 'bottom', TEAL);
       ctx.restore();
     }
 
@@ -817,7 +817,9 @@ export default function ExponentialFunctionLab() {
     `Exponential y = ${trim(a)} times ${trim(b)} to the x` +
     `${k === 0 ? '' : (k > 0 ? ' plus ' : ' minus ') + trim(Math.abs(k))}. ` +
     `${factorWord(b)}, ${rateText(b)}. y-intercept at (0, ${trim(yInt)}). ` +
-    `Horizontal asymptote y = ${trim(k)}. The curve ${behaviorText(b)}.`;
+    (Math.abs(b - 1) < 1e-9
+      ? `The graph is the flat line y = ${trim(yInt)}.`
+      : `Horizontal asymptote y = ${trim(k)}. The curve ${behaviorText(b)}.`);
 
   return (
     <div className="xlab">
@@ -875,7 +877,9 @@ export default function ExponentialFunctionLab() {
             </div>
             <div className="fact">
               <span className="fact-k">Asymptote</span>
-              <span className="fact-v mono">y = {trim(k)}</span>
+              <span className="fact-v mono">
+                {Math.abs(b - 1) < 1e-9 ? `— · flat line y = ${trim(yInt)}` : `y = ${trim(k)}`}
+              </span>
             </div>
           </div>
 
