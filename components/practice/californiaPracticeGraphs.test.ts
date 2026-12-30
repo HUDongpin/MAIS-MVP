@@ -250,6 +250,23 @@ test("triangles, rectangles and sectors are drawn to scale", () => {
   }
 });
 
+test("a triangle's angle labels sit beside the angles they name", () => {
+  for (const { question, numbers } of matching(/^Two angles of a triangle measure (\d+)° and (\d+)°/)) {
+    const triangle = shapes(question)[0].points;
+    numbers.forEach((angle, index) => {
+      // Narrower angles are labeled further out, where the label fits between the rays.
+      if (angle < 45) return;
+      const [vertex, next, previous] = [0, 1, 2].map((step) => triangle[(index + step) % 3]);
+      const towards = [next, previous].map((end) => [(end[0] - vertex[0]) / side(end, vertex), (end[1] - vertex[1]) / side(end, vertex)]);
+      const inward = [towards[0][0] + towards[1][0], towards[0][1] + towards[1][1]];
+      const length = Math.hypot(inward[0], inward[1]);
+      const beside: [number, number] = [vertex[0] + (28 * inward[0]) / length, vertex[1] + (28 * inward[1]) / length];
+      const gaps = labels(sceneOf(question)).filter((label) => label.text.en === `${angle}°`).map((label) => side([label.x, label.y], beside));
+      assert.ok(Math.min(...gaps) <= 7, `${question.id}: the ${angle}° label is ${Math.min(...gaps).toFixed(1)} from its angle`);
+    });
+  }
+});
+
 test("plotted data and number lines show the prompt's values", () => {
   for (const { question, match } of matching(/(?:data values|data set) ([\d, ]+)\./)) {
     const scene = sceneOf(question);
