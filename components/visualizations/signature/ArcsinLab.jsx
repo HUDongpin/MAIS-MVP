@@ -169,7 +169,7 @@ const STEPS = [
     ],
     answer: 0,
     feedback:
-      'The circle bench showed that each height is reached twice per lap — once ' +
+      'The circle bench showed that each height strictly between −1 and 1 is reached twice per lap — once ' +
       'rising, once falling — and those two spots are mirror partners: θ and ' +
       '180° − θ. So 150° = 180° − 30°. The lap law then copies BOTH seats every ' +
       '360°: −210° = 150° − 360°, −330° = 30° − 360°.',
@@ -246,7 +246,7 @@ const STEPS = [
     feedback:
       'sin 150° = 1/2, and the window’s seat for 1/2 is 30° — so arcsin(sin ' +
       '150°) = 30°. The round trip returns your angle only if you started ' +
-      'inside the window: arcsin repays the mirror partner 180° − θ otherwise. ' +
+      'inside the window: otherwise arcsin repays whichever seat inside the window has the same height — here the mirror partner, 180° − 150°. ' +
       'The dial makes the rule visible seat by seat.',
     note:
       'This is the single most common arcsin error in calculators and ' +

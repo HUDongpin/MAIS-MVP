@@ -1075,10 +1075,10 @@ export default function PercentageLab() {
           margin: 0;
           letter-spacing: 0.01em;
         }
-        .equation .t-pct {
+        :global(.plab .equation .t-pct) {
           color: var(--curve);
         }
-        .equation .t-sign {
+        :global(.plab .equation .t-sign) {
           color: var(--curve);
         }
         .equation-sub {

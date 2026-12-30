@@ -258,6 +258,11 @@ function trim(v) {
   return (Object.is(n, -0) ? 0 : n).toString().replace('-', MINUS);
 }
 
+/* “=” only when the shown decimal IS the value; “≈” when it was rounded. */
+function rel(v) {
+  return Math.abs(Number(trim(v).replace(MINUS, '-')) - v) < 1e-9 ? '=' : '≈';
+}
+
 /* ============================================================================
    COMPONENT
    ========================================================================== */
@@ -930,7 +935,7 @@ export default function AreaLab() {
               <span className="fact-v mono">{trim(h)}</span>
             </div>
             <div className="fact">
-              <span className="fact-k">Area</span>
+              <span className="fact-k">{diagonal ? 'Area of one triangle' : 'Area'}</span>
               <span className="fact-v mono accent">
                 {diagonal ? `${trim((w * h) / 2)} (½·b·h)` : trim(w * h)}
               </span>
@@ -941,7 +946,7 @@ export default function AreaLab() {
             </div>
             <div className="fact">
               <span className="fact-k">Perimeter</span>
-              <span className="fact-v mono">≈ {geo.perimeter.toFixed(2)}</span>
+              <span className="fact-v mono">{rel(geo.perimeter)} {trim(geo.perimeter)}</span>
             </div>
             <div className="fact">
               <span className="fact-k">Unit squares</span>

@@ -238,8 +238,8 @@ const STEPS = [
   {
     title: 'The 68–95–99.7 rule',
     body:
-      'Now the headline. Shade within ±1σ of the mean and the area is 68.3 % of the data; within ±2σ it is ' +
-      '95.4 %; within ±3σ it is 99.7 %. The remarkable part: these numbers never change. Slide μ, slide σ ' +
+      'Now the headline. Shade within ±1σ of the mean and the area is about 68.3 % of the data; within ±2σ it is ' +
+      'about 95.4 %; within ±3σ it is about 99.7 %. The remarkable part: these numbers never change. Slide μ, slide σ ' +
       '— the picture moves and reshapes, but the area within k standard deviations stays locked. Use the ' +
       'band buttons to check each one, and “All” to see the nested shells.',
     q: 'About what share of the data falls within TWO standard deviations of the mean?',
@@ -594,9 +594,9 @@ export default function NormalDistributionLab() {
       if (S.band === 'all') {
         // label each shell's cumulative area near the top of its right edge
         const rows = [
-          { k: 1, txt: '±1σ · 68.3%' },
-          { k: 2, txt: '±2σ · 95.4%' },
-          { k: 3, txt: '±3σ · 99.7%' },
+          { k: 1, txt: '±1σ · ≈ 68.3%' },
+          { k: 2, txt: '±2σ · ≈ 95.4%' },
+          { k: 3, txt: '±3σ · ≈ 99.7%' },
         ];
         let ly = 16;
         for (const r of rows) {
@@ -609,7 +609,7 @@ export default function NormalDistributionLab() {
         const cx = sx(p.mu);
         const cy = sy(peakHeight(p.sig) * 0.42);
         paperLabel(
-          `area = ${pct1(area)}`,
+          `area ≈ ${pct1(area)}`,
           cx,
           cy,
           'center',
@@ -727,7 +727,7 @@ export default function NormalDistributionLab() {
       ctx.beginPath();
       ctx.arc(X, Y, 3.2, 0, Math.PI * 2);
       ctx.fill();
-      const txt = `x = ${fmt(hx, 1)} · z = ${fmt(z, 2)}`;
+      const txt = `x ≈ ${fmt(hx, 1)} · z ≈ ${fmt(z, 2)}`;
       ctx.font = '12px ui-monospace, "SF Mono", Menlo, monospace';
       const tw = ctx.measureText(txt).width;
       const bx = Math.min(Math.max(X + 8, 4), W - tw - 12);
@@ -805,16 +805,16 @@ export default function NormalDistributionLab() {
   const infl = [mu - sig, mu + sig];
   const spoken =
     `Normal distribution bell curve. Mean mu = ${fmt(mu)}, the center and peak. ` +
-    `Standard deviation sigma = ${fmt(sig)}, the spread. Peak height ${fmt(peakHeight(sig), 3)}. ` +
+    `Standard deviation sigma = ${fmt(sig)}, the spread. Peak height about ${fmt(peakHeight(sig), 3)}. ` +
     `Inflection points at ${fmt(infl[0])} and ${fmt(infl[1])}, one sigma from the mean. ` +
     `About 68 percent of the area lies within one sigma of the mean, 95 percent within two, ` +
     `99.7 percent within three.`;
 
   const BANDS = [
     { key: 'off', label: 'Off' },
-    { key: '1', label: '±1σ · 68%' },
-    { key: '2', label: '±2σ · 95%' },
-    { key: '3', label: '±3σ · 99.7%' },
+    { key: '1', label: '±1σ · ≈ 68%' },
+    { key: '2', label: '±2σ · ≈ 95%' },
+    { key: '3', label: '±3σ · ≈ 99.7%' },
     { key: 'all', label: 'All' },
   ];
 
@@ -869,7 +869,7 @@ export default function NormalDistributionLab() {
             </div>
             <div className="fact">
               <span className="fact-k">Peak height</span>
-              <span className="fact-v mono">1/(σ√2π) = {fmt(peakHeight(sig), 3)}</span>
+              <span className="fact-v mono">1/(σ√2π) ≈ {fmt(peakHeight(sig), 3)}</span>
             </div>
             <div className="fact">
               <span className="fact-k">Inflection points</span>
@@ -879,7 +879,7 @@ export default function NormalDistributionLab() {
             </div>
             <div className="fact wide">
               <span className="fact-k">Empirical rule · area within 1, 2, 3 SD</span>
-              <span className="fact-v mono">±1σ 68.3% &nbsp;·&nbsp; ±2σ 95.4% &nbsp;·&nbsp; ±3σ 99.7%</span>
+              <span className="fact-v mono">±1σ ≈ 68.3% &nbsp;·&nbsp; ±2σ ≈ 95.4% &nbsp;·&nbsp; ±3σ ≈ 99.7%</span>
             </div>
           </div>
 
@@ -1039,8 +1039,8 @@ export default function NormalDistributionLab() {
 
       <footer className="foot">
         <span className="mono">f(x) = 1/(σ√2π) · e^(−(x−μ)²/2σ²)</span> &nbsp;·&nbsp; the normal
-        distribution — two dials, μ for center and σ for spread; area is probability, and 68–95–99.7% of
-        it always lies within 1, 2, 3 standard deviations of the mean.
+        distribution — two dials, μ for center and σ for spread; area is probability, and about 68, 95 and
+        99.7% of it lies within 1, 2, 3 standard deviations of the mean.
       </footer>
 
       <style jsx>{`
@@ -1139,7 +1139,7 @@ export default function NormalDistributionLab() {
           font-size: 12.5px;
           margin: 0;
         }
-        .eq-main {
+        :global(.nlab .eq-main) {
           font-family: var(--mono);
           font-variant-numeric: tabular-nums;
           color: var(--curve);
@@ -1148,11 +1148,11 @@ export default function NormalDistributionLab() {
           display: inline-flex;
           align-items: center;
         }
-        .eq-main sup.exp {
+        :global(.nlab .eq-main sup.exp) {
           font-size: 0.72em;
           font-weight: 500;
         }
-        .frac {
+        :global(.nlab .frac) {
           display: inline-flex;
           flex-direction: column;
           align-items: center;
@@ -1160,14 +1160,14 @@ export default function NormalDistributionLab() {
           margin: 0 2px;
           line-height: 1.05;
         }
-        .fr-n {
+        :global(.nlab .fr-n) {
           padding: 0 4px;
         }
-        .fr-d {
+        :global(.nlab .fr-d) {
           padding: 1px 4px 0;
           border-top: 1.4px solid var(--curve);
         }
-        .rad {
+        :global(.nlab .rad) {
           border-top: 1.4px solid var(--curve);
           margin-left: 1px;
           padding: 0 1px;

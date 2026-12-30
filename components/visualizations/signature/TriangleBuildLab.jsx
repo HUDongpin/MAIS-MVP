@@ -189,7 +189,7 @@ const STEPS = [
     feedback:
       'One. Triangles are the only rigid polygon: three closed struts leave no hinge ' +
       'free. The mirror image is the same triangle by the congruence bench’s carrying ' +
-      'test — a flip-free tour of rigid motions lands one on the other.',
+      'test — a rigid motion that includes one flip lands one on the other.',
   },
   {
     title: 'SAS and ASA pin it too',

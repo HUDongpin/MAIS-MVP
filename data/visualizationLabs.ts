@@ -868,9 +868,9 @@ const topicFormulaOverrides: Partial<Record<string, LocalizedText>> = {
     zhHans: "等份 = 一个整体"
   },
   "us-ca-math-p3-3-oa-mult-div": {
-    en: "rows x groups = total; total / groups = size",
-    zh: "行 x 組 = 總數；總數 / 組 = 每組數",
-    zhHans: "行 x 组 = 总数；总数 / 组 = 每组数"
+    en: "groups x size = total; total / groups = size",
+    zh: "組數 x 每組數 = 總數；總數 / 組數 = 每組數",
+    zhHans: "组数 x 每组数 = 总数；总数 / 组数 = 每组数"
   },
   "us-ca-math-p3-3-md-time-data-area-perimeter": {
     en: "measure -> record -> compare",

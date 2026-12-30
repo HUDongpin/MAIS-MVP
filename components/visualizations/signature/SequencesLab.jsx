@@ -228,7 +228,7 @@ function classify(type, d, r) {
   if (type === 'geom') {
     if (r === 1) return 'geometric (r = 1 — constant)';
     if (r === -1) return 'geometric (r = −1 — alternating)';
-    return r < 0 ? 'geometric (alternating)' : 'geometric (growing)';
+    return r < 0 ? 'geometric (alternating)' : 'geometric (growing in size)';
   }
   if (d === 0) return 'arithmetic (d = 0 — constant)';
   return d < 0 ? 'arithmetic (decreasing)' : 'arithmetic (increasing)';
@@ -1165,7 +1165,7 @@ export default function SequencesLab() {
     equation =
       type === 'geom'
         ? `${aOf('n')} = ${fmt(a1)} · ${paren(r)}${supDigits('n−1')}`
-        : `${aOf('n')} = ${fmt(a1)} + (n − 1)·${fmt(d)}`;
+        : `${aOf('n')} = ${fmt(a1)} + (n − 1)·${paren(d)}`;
     verdict = calibrated
       ? `both terms land — you rebuilt the sequence from ${aOf(target.i1)} and ${aOf(target.i2)}`
       : `make ${aOf(target.i1)} = ${fmtBig(target.v1)} and ${aOf(target.i2)} = ${fmtBig(target.v2)}`;
@@ -1175,7 +1175,7 @@ export default function SequencesLab() {
     verdict = `start at ${fmt(a1)}, multiply by ${fmt(r)} each hop`;
     headClass = 'curve';
   } else {
-    equation = `${aOf('n')} = ${fmt(a1)} + (n − 1)·${fmt(d)}`;
+    equation = `${aOf('n')} = ${fmt(a1)} + (n − 1)·${paren(d)}`;
     verdict = d === 0 ? `start at ${fmt(a1)} and stand still (d = 0)` : `start at ${fmt(a1)}, ${d < 0 ? 'subtract' : 'add'} ${fmt(Math.abs(d))} each hop`;
     headClass = 'curve';
   }
@@ -1185,7 +1185,7 @@ export default function SequencesLab() {
 
   const spoken = calib && target
     ? `Rebuild the sequence. The goal is ${withArticle(target.type)} sequence with ${aOf(target.i1)} equal to ${fmt(target.v1)} and ${aOf(target.i2)} equal to ${fmt(target.v2)}. Your sequence is currently ${termsText(type, a1, d, r, 5)}. ${calibrated ? 'Calibrated — both terms land.' : 'Not yet on target.'}`
-    : `A ${classify(type, d, r)} sequence. The first terms are ${termsText(type, a1, d, r, Math.min(nClamped, 5))}. Term number ${fmt(nClamped)} is ${fmtBig(an)}, reached in ${fmt(hops(nClamped))} hops from the first term.`;
+    : `${/^[aeiou]/i.test(classify(type, d, r)) ? 'An' : 'A'} ${classify(type, d, r)} sequence. The first terms are ${termsText(type, a1, d, r, Math.min(nClamped, 5))}. Term number ${fmt(nClamped)} is ${fmtBig(an)}, reached in ${fmt(hops(nClamped))} hops from the first term.`;
 
   const hopParam = type === 'geom'
     ? { key: 'hop', label: 'r', min: 0, max: R_VALUES.length - 1, step: 1, unlock: 2, hop: true, role: 'the common ratio — what you multiply by' }
@@ -1289,7 +1289,7 @@ export default function SequencesLab() {
                     </>
                   ) : (
                     <>
-                      {aOf('n')} = {fmt(a1)} + (n − 1)·{fmt(d)} ={' '}
+                      {aOf('n')} = {fmt(a1)} + (n − 1)·{paren(d)} ={' '}
                       <b style={{ color: CURVE }}>
                         {slope === 0 ? '' : (slope === 1 ? 'n' : slope === -1 ? '−n' : fmt(slope) + 'n')}
                         {slope === 0 ? fmt(intercept) : intercept === 0 ? '' : ' ' + signed(intercept)}

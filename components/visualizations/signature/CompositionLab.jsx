@@ -6,8 +6,8 @@
 
                         f(g(x))  is  NOT  g(f(x)).
 
-   ORDER MATTERS. That is the whole lab. Composition is the first operation a
-   student meets that is NOT commutative, and this bench makes the asymmetry a
+   ORDER MATTERS. That is the whole lab. Like subtraction and division,
+   composition is NOT commutative, and this bench makes the asymmetry a
    thing you watch: two machines on a bench, a number that flows through them
    left to right, and a SWAP that reorders them — after which the same input
    comes out a different number.
@@ -197,7 +197,7 @@ const STEPS = [
     body:
       'Press Swap. Now +b comes first: the 5 gets 2 added (making 7), and THAT is what gets ' +
       'multiplied by 3 — landing on 21. Same input, same two machines, different answer. Order ' +
-      'matters. Composition is the first operation you have met that is not "either way is fine".',
+      'matters. Like subtraction and division, composition is not an "either way is fine" operation.',
     q: 'Send x = 5 through +2 first, THEN ×3. What lands now?',
     choices: ['21', '17', '15'],
     answer: 0,
@@ -233,8 +233,8 @@ const STEPS = [
     answer: 0,
     feedback:
       'b = 0 makes the add machine do nothing, so the order cannot matter — c·(x+0) = c·x + 0. ' +
-      '(c = 1 does it the other way.) Careful with x = 0: it makes both outputs equal for THAT ' +
-      'input only (c·b vs b need not match), not for every x. Order-independence is about the ' +
+      '(c = 1 does it the other way.) Careful with x = 0: it is no shortcut. ' +
+      'Times-first gives b while add-first gives c·b, and those differ unless b = 0 or c = 1. Order-independence is about the ' +
       'machines, not the number you happen to send in.',
   },
   {
@@ -462,7 +462,7 @@ export default function CompositionLab() {
     if (focus === 'rule' || focus === 'agree')
       return ordersAgree(b, c) ? 'both orders: same function' : `order matters:  ${orderGap(b, c) === 0 ? '' : 'gap ' + orderGap(b, c)}`;
     if (focus === 'calib' && target) return `goal: output = ${target.target}`;
-    return `${chain.out} = ${current.focus === 'swap' ? 'the other order' : ruleText(order, b, c).replace('x', `·${x}`)}`;
+    return `${chain.out} = ${current.focus === 'swap' && order === 'add-first' ? 'the other order' : ruleText(order, b, c).replace('x', `·${x}`)}`;
   })();
 
   return (
@@ -471,8 +471,8 @@ export default function CompositionLab() {
         <h1>Composing Functions</h1>
         <p className="lede">
           Wire two machines together and send a number through. Then <em>swap</em> them — and watch the
-          same number come out different. <span className="mono">f(g(x))</span> is not{' '}
-          <span className="mono">g(f(x))</span>: composition is the first operation where{' '}
+          same number come out different. <span className="mono">f(g(x))</span> is usually not{' '}
+          <span className="mono">g(f(x))</span>: composition is an operation where{' '}
           <strong>order matters</strong>.
         </p>
       </header>
@@ -482,7 +482,7 @@ export default function CompositionLab() {
           <div className="stage-head">
             <p className="equation">{headline}</p>
             <p className="equation-sub mono">
-              ×{c} · +{b} · x={x} · out={chain.out}
+              x={x} · {order === 'add-first' ? `+${b} · ×${c}` : `×${c} · +${b}`} · out={chain.out}
             </p>
           </div>
           <div className="stage" ref={stageRef}>
@@ -605,7 +605,7 @@ export default function CompositionLab() {
       </div>
 
       <footer className="foot">
-        <span className="mono">f(g(x)) ≠ g(f(x)) · order matters</span> &nbsp;·&nbsp;
+        <span className="mono">f(g(x)) is usually not g(f(x)) · order matters</span> &nbsp;·&nbsp;
         two machines, one wire, rendered live on a dependency-free canvas.
       </footer>
 

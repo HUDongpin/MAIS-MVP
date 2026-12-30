@@ -267,10 +267,11 @@ function trim(v, dp = 2) {
   return (Object.is(n, -0) ? 0 : n).toString().replace('-', MINUS);
 }
 
-function rateText(b) {
+function rateText(b, k = 0) {
   if (Math.abs(b - 1) < 1e-9) return 'constant · b = 1 (the boundary)';
   const pct = trim(Math.abs(b - 1) * 100, 0);
-  return b > 1 ? `+ ${pct}% each step · growth` : `− ${pct}% each step · decay`;
+  const height = k === 0 ? '' : ' above y = k';
+  return b > 1 ? `+ ${pct}% each step${height} · growth` : `− ${pct}% each step${height} · decay`;
 }
 function factorWord(b) {
   if (Math.abs(b - 1) < 1e-9) return 'constant';
@@ -504,7 +505,7 @@ export default function ExponentialFunctionLab() {
       ctx.lineTo(W, Y);
       ctx.stroke();
       ctx.setLineDash([]);
-      paperLabel(`asymptote  y = ${trim(p.k)}`, W - 8, Y, 'right', 'bottom', TEAL);
+      paperLabel(`${Math.abs(p.b - 1) < 1e-9 ? 'baseline' : 'asymptote'}  y = ${trim(p.k)}`, W - 8, Y, 'right', 'bottom', TEAL);
       ctx.restore();
     }
 
@@ -591,7 +592,8 @@ export default function ExponentialFunctionLab() {
         const g = gap(n, p);
         if (Math.abs(g) > 0.12) {
           const above = g >= 0 ? Yt - 8 : Yt + 8;
-          paperLabel(trim(g), X, above, 'center', g >= 0 ? 'bottom' : 'top', TEAL);
+          const exact = Math.abs(Number(trim(g).replace(MINUS, '-')) - g) < 1e-9;
+          paperLabel(`${exact ? '' : '≈ '}${trim(g)}`, X, above, 'center', g >= 0 ? 'bottom' : 'top', TEAL);
         }
       }
     }
@@ -626,7 +628,7 @@ export default function ExponentialFunctionLab() {
         ctx.lineWidth = 1.6;
         ctx.stroke();
         ctx.restore();
-        paperLabel(`y = ${trim(wy)}`, X + 9, Y - 9, 'left', 'bottom', CARMINE);
+        paperLabel(`y ${Math.abs(Number(trim(wy).replace(MINUS, '-')) - wy) < 1e-9 ? '=' : '≈'} ${trim(wy)}`, X + 9, Y - 9, 'left', 'bottom', CARMINE);
       }
     }
 
@@ -815,8 +817,10 @@ export default function ExponentialFunctionLab() {
   const spoken =
     `Exponential y = ${trim(a)} times ${trim(b)} to the x` +
     `${k === 0 ? '' : (k > 0 ? ' plus ' : ' minus ') + trim(Math.abs(k))}. ` +
-    `${factorWord(b)}, ${rateText(b)}. y-intercept at (0, ${trim(yInt)}). ` +
-    `Horizontal asymptote y = ${trim(k)}. The curve ${behaviorText(b)}.`;
+    `${factorWord(b)}, ${rateText(b, k)}. y-intercept at (0, ${trim(yInt)}). ` +
+    (Math.abs(b - 1) < 1e-9
+      ? `The graph is the flat line y = ${trim(yInt)}.`
+      : `Horizontal asymptote y = ${trim(k)}. The curve ${behaviorText(b)}.`);
 
   return (
     <div className="xlab">
@@ -838,7 +842,7 @@ export default function ExponentialFunctionLab() {
             <p className="equation">
               <ExpEquation a={a} b={b} k={k} />
             </p>
-            <p className="equation-sub mono">{rateText(b)}</p>
+            <p className="equation-sub mono">{rateText(b, k)}</p>
           </div>
 
           <div
@@ -870,11 +874,13 @@ export default function ExponentialFunctionLab() {
             </div>
             <div className="fact">
               <span className="fact-k">Per-step rate</span>
-              <span className="fact-v">{rateText(b)}</span>
+              <span className="fact-v">{rateText(b, k)}</span>
             </div>
             <div className="fact">
               <span className="fact-k">Asymptote</span>
-              <span className="fact-v mono">y = {trim(k)}</span>
+              <span className="fact-v mono">
+                {Math.abs(b - 1) < 1e-9 ? `— · flat line y = ${trim(yInt)}` : `y = ${trim(k)}`}
+              </span>
             </div>
           </div>
 

@@ -95,9 +95,9 @@ import { useCallback, useEffect, useRef, useState } from 'react';
    A is drawn as a graph; B is printed as a table. Neither costume is ever
    allowed to become the other — see the header's refusals. */
 const PARAMS = [
-  { key: 'mA', label: 'A rate', min: -3, max: 3, step: 0.5, unlock: 1, role: 'A’s climb per step' },
+  { key: 'mA', label: 'A rate', min: -3, max: 3, step: 0.5, unlock: 1, role: 'A’s change per step' },
   { key: 'bA', label: 'A start', min: -4, max: 6, step: 1, unlock: 1, role: 'A’s value at x = 0' },
-  { key: 'mB', label: 'B rate', min: -3, max: 3, step: 0.5, unlock: 2, role: 'B’s climb per step' },
+  { key: 'mB', label: 'B rate', min: -3, max: 3, step: 0.5, unlock: 2, role: 'B’s change per step' },
   { key: 'bB', label: 'B start', min: -4, max: 6, step: 1, unlock: 2, role: 'B’s value at x = 0' },
 ];
 const START = { mA: 1, bA: 1, mB: 1.5, bB: -1 };
@@ -209,7 +209,7 @@ const STEPS = [
     focus: 'readA',
     body:
       'A’s dials are live. Every function like these gives up exactly two numbers: where it STARTS (its ' +
-      'value at x = 0) and its RATE (how much it climbs for ONE step of x). Move A’s dials and watch ' +
+      'value at x = 0) and its RATE (how much it changes for ONE step of x). Move A’s dials and watch ' +
       'both numbers land on the scorecard.',
     q: 'What does a function’s “start” mean?',
     choices: [
@@ -458,8 +458,9 @@ export default function CompareFunctionsLab() {
   const showScore = focus !== 'meet';
   // A's column is withheld during the build challenge — see the scorecard markup.
   const hideA = focus === 'calib' && !calibrated;
-  const spoken = `A starts at ${trim(sA.start)} and climbs ${trim(sA.rate)} per step. ` +
-    `B starts at ${trim(sB.start)} and climbs ${trim(sB.rate)} per step.`;
+  const moveText = (rate) => (rate === 0 ? 'stays level' : `${rate < 0 ? 'falls' : 'climbs'} ${trim(Math.abs(rate))} per step`);
+  const spoken = `A starts at ${trim(sA.start)} and ${moveText(sA.rate)}. ` +
+    `B starts at ${trim(sB.start)} and ${moveText(sB.rate)}.`;
 
   return (
     <div className="cflab">
@@ -509,8 +510,8 @@ export default function CompareFunctionsLab() {
               {focus === 'compare' && (
                 <p className="verdict">
                   {fasterOne === 'tie'
-                    ? 'Same rate — neither climbs faster.'
-                    : `${fasterOne} climbs faster.`}{' '}
+                    ? 'Same rate.'
+                    : `${fasterOne} has the greater rate.`}{' '}
                   {higherOne === 'tie'
                     ? 'And they start level.'
                     : `${higherOne} starts higher.`}

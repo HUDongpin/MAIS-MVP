@@ -173,7 +173,7 @@ for (const p of CASES)
 }
 
 /* ---- 5. formatting -------------------------------------------------------- */
-check(asymptoteText({ a: 3, b: 2, h: 0, k: 0, orient: 'h' }) === `y = ± 0.67·x`, `asymptoteText origin: "${asymptoteText({ a: 3, b: 2, h: 0, k: 0, orient: 'h' })}"`);
+check(asymptoteText({ a: 3, b: 2, h: 0, k: 0, orient: 'h' }) === `y = ± (2/3)·x`, `asymptoteText origin: "${asymptoteText({ a: 3, b: 2, h: 0, k: 0, orient: 'h' })}"`);
 check(
   asymptoteText({ a: 1, b: 1, h: 2, k: -1, orient: 'h' }) === `y + 1 = ± (x ${MINUS} 2)`,
   `asymptoteText shifted: "${asymptoteText({ a: 1, b: 1, h: 2, k: -1, orient: 'h' })}"`

@@ -12,7 +12,7 @@
    graphically.)
 
    THE SIGNATURE CENTERPIECE — "THE GAP GAUGE."  The parabola and the line
-   share the paper; between them, at the gap's narrowest station, a gold
+   share the paper; between them, at the gap's lowest station, a gold
    gauge segment is drawn with its exact reading: the FLOOR of d(x).  The
    floor is the verdict — −4 means the line dove under the curve (two
    crossings), 0 means a kiss, +4 means the line never arrives and 4 is the
@@ -40,12 +40,12 @@
      · No linear–linear machinery — the systems bench owns two lines and
        their bookkeeping; it is cited as the prequel, never re-run.
    COLORS: one accent. CARMINE = the meetings (the object). GOLD = the gap
-   gauge at its narrowest (the tool). BLUE = the quiet line and parabola.
+   gauge at its lowest (the tool). BLUE = the quiet line and parabola.
    GREEN only on correct answers and the CALIBRATED stamp.
 
    THE CALIBRATION — a line is posted against y = x².  Rule the meeting
    count first (read the encounter), then rule the gap's floor (the exact
-   integer at the narrowest station).  Truths are derived from floorOf and
+   integer at the lowest station).  Truths are derived from floorOf and
    countOf at answer time; the meter is quantized to {0, 50, 100}; the floor
    earns nothing until the count stands.  The stamp provably cannot fire
    falsely.
@@ -73,7 +73,7 @@ const lineText = (m, b) => {
 
 /* the gap d(x) = x² − mx − b, evaluated exactly */
 const gapAt = (m, b, x) => x * x - m * x - b;
-/* the gap's floor: at the narrowest station x = m/2 (m is always even) */
+/* the gap's floor: at the lowest station x = m/2 (m is always even) */
 const floorOf = (m, b) => {
   if (m % 2 !== 0) throw new Error('the bench posts even slopes only, for an integer floor');
   const h = m / 2;
@@ -187,7 +187,7 @@ const STEPS = [
     note:
       'The gap is negative between the meetings — the line rides ABOVE the ' +
       'parabola there. Read the gauge at x = 1: d(1) = 1 − 2 − 3 = −4, the ' +
-      'floor, drawn in gold at the narrowest station.',
+      'floor, drawn in gold at the lowest station.',
   },
   {
     title: 'The kiss',
@@ -217,7 +217,7 @@ const STEPS = [
     title: 'The miss, measured',
     body:
       'Lower it again: y = 2x − 5. Now d(x) = x² − 2x + 5, and its floor — at ' +
-      'the narrowest station x = 1 — reads 1 − 2 + 5 = 4.',
+      'the lowest station x = 1 — reads 1 − 2 + 5 = 4.',
     scene: 'miss',
     q: 'What does the floor value 4 tell you?',
     choices: [
@@ -267,7 +267,7 @@ const STEPS = [
     body:
       'A line is posted against y = x², its gauge drawn but unread. Rule the ' +
       'meeting count first, then rule the gap’s floor — the exact integer ' +
-      'reading at the narrowest station. Remember the order of work: the ' +
+      'reading at the lowest station. Remember the order of work: the ' +
       'floor’s sign is what justifies the count. Both exact, or no stamp; the ' +
       'meter reports only how much of the ruling stands.',
     scene: 'cross',
@@ -373,7 +373,7 @@ export default function LineParabolaLab() {
     ctx.lineTo(xOf(5), yOf(S.m * 5 + S.b));
     ctx.stroke();
 
-    /* the gap gauge at the narrowest station */
+    /* the gap gauge at the lowest station */
     const h = stationOf(S.m);
     const yTop = h * h;
     const yBot = S.m * h + S.b;
@@ -413,7 +413,7 @@ export default function LineParabolaLab() {
     ctx.fillText(S.calib ? 'meetings: ?' : `meetings: ${S.count}`, 22, bandH + 26);
     ctx.fillStyle = GOLD;
     ctx.fillText(
-      S.calib ? `narrowest at x = ${fmtInt(stationOf(S.m))} · floor ?` : `narrowest at x = ${fmtInt(stationOf(S.m))} · floor ${fmtInt(S.floor)}`,
+      S.calib ? `lowest at x = ${fmtInt(stationOf(S.m))} · floor ?` : `lowest at x = ${fmtInt(stationOf(S.m))} · floor ${fmtInt(S.floor)}`,
       22,
       bandH + 44
     );
@@ -602,7 +602,7 @@ export default function LineParabolaLab() {
                   {calibrated
                     ? 'both ruled, exactly — the gauge agrees'
                     : checks[0]
-                      ? 'count ruled — now read the narrowest station'
+                      ? 'count ruled — now read the lowest station'
                       : 'the floor’s sign decides the count'}
                 </span>
               </div>

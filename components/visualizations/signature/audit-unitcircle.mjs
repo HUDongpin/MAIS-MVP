@@ -222,7 +222,8 @@ check(/v: Math\.sqrt\(3\) \/ 2/.test(code), '√3/2 computed, not typed');
 /* one model serves both panels: the wave trace uses the same sin */
 check(/Math\.sin\(\(kk \* Math\.PI\) \/ 12\)/.test(code), 'the wave is the wrap’s own record');
 /* the readout is honest about exactness */
-check(/exact \? '\s*\(exact\)' : '\s*\(≈\)'/.test(code) || /c\.exact \? '   \(exact\)' : '   \(≈\)'/.test(code), 'the band marks exact vs approximate');
+check(['cos', 'sin'].every((k) => code.includes("`" + k + " t ${c.exact ? '=' : '≈'} ${c." + k + "}`")) &&
+  /c\.exact \? '   \(exact\)' : '   \(rounded\)'/.test(code), 'the band marks exact vs approximate');
 /* the wrong answers preserve the misconceptions verbatim */
 check(/360 of something/.test(code), 'the "360 is a length" belief is offered and refuted');
 check(/It depends on the size of the circle/.test(code), 'the "size matters" belief is offered and refuted');

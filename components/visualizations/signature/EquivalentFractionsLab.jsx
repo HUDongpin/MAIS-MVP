@@ -276,7 +276,7 @@ function decimalString(p, q) {
     }
   }
   if (terminates) return `${whole}.${digits}`;
-  return '≈ ' + Math.round((p / q) * 1000) / 1000 + '…';
+  return '≈ ' + (p / q).toFixed(3);
 }
 
 /* EDIT 5 — Equation display. The fraction stacked, numerator carmine (the up /
@@ -1078,8 +1078,8 @@ export default function EquivalentFractionsLab() {
             </p>
             <p className="equation-sub mono">
               {readFraction(p, q)}
-              {'  ·  = '}
-              {decimalString(p, q)}
+              {'  ·  '}
+              {decimalString(p, q).startsWith('≈') ? '' : '= '}{decimalString(p, q)}
               {showRay ? `  ·  step ${g} of ${famMax}` : ''}
             </p>
           </div>

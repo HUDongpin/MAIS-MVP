@@ -213,7 +213,7 @@ const STEPS = [
     demo: { amt: 50, chg: 0 },
     mode: 'scale',
     q: 'A hen’s egg weighs about…',
-    choices: ['60 g — sixty paperclips of mass', '60 kg — like a whole third-grader', '6 kg — a big bag of rice'],
+    choices: ['60 g — sixty paperclips of mass', '60 kg — like a whole grown-up', '6 kg — a big bag of rice'],
     answer: 0,
     feedback:
       'About 60 grams. A kilogram is a THOUSAND grams — 60 kg is a person, not an egg. ' +
@@ -257,7 +257,7 @@ const STEPS = [
   {
     title: 'Milliliters, or liters?',
     body:
-      'A milliliter is a droplet — a teaspoon holds 5. A liter is 1000 milliliters — the big ' +
+      'A milliliter is tiny, about 20 drops — a teaspoon holds 5 milliliters. A liter is 1000 milliliters — the big ' +
       'water bottle. Which unit fits the thing?',
     demo: { amt: 250, chg: 0 },
     mode: 'beaker',
@@ -442,7 +442,7 @@ export default function GramsAndLitersLab() {
     ctx.fillStyle = CARMINE;
     ctx.font = `700 ${Math.min(23, W / 25)}px ui-monospace, Menlo, monospace`;
     ctx.fillText(
-      S.mul
+      S.mul && S.reading === MUL.n * MUL.cup
         ? `${MUL.n} × ${MUL.cup} = ${S.reading} ${unit}`
         : S.dir !== 0 && S.chg > 0
           ? `${S.amt} ${S.dir > 0 ? '+' : '−'} ${S.chg} = ${S.reading} ${unit}`

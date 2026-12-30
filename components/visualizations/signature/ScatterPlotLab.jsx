@@ -223,14 +223,14 @@ const DATA = {
     label: 'launch angle vs distance',
     x: 'launch angle (notches)',
     y: 'distance',
-    /* a perfect parabola with EXACTLY zero linear trend: y = (x−6)²/4 */
-    pts: [[0, 9], [2, 4], [4, 1], [6, 0], [8, 1], [10, 4], [12, 9]],
+    /* a perfect parabola with EXACTLY zero linear trend: y = 9 − (x−6)²/4 */
+    pts: [[0, 0], [2, 5], [4, 8], [6, 9], [8, 8], [10, 5], [12, 0]],
   },
   teams: {
     label: 'two practice squads, and a visitor',
     x: 'sprint time',
     y: 'jump height',
-    pts: [[1, 2], [2, 1], [2, 3], [3, 2], [9, 9], [10, 8], [10, 10], [11, 9], [11, 10], [3, 11]],
+    pts: [[1, 2], [2, 1], [2, 3], [3, 2], [9, 9], [10, 8], [10, 10], [11, 9], [11, 10], [3, 9]],
   },
 };
 
@@ -352,8 +352,8 @@ const STEPS = [
     ],
     answer: 0,
     feedback:
-      'A tendency: the cloud drifts upward as you read rightward. Two students broke the ' +
-      'drift and the claim survives — association is about the crowd, not each member. (How ' +
+      'A tendency: the cloud drifts upward as you read rightward. Some students studied ' +
+      'longer for the same score and the claim survives — association is about the crowd, not each member. (How ' +
       'strong the drift is, and what line best rides it, is the NEXT bench’s story.)',
   },
   {
@@ -411,8 +411,8 @@ const STEPS = [
     ],
     answer: 0,
     feedback:
-      'Distance from the crowd. Its numbers are not extreme one at a time — plenty of dots ' +
-      'share its height or its speed — but no dot is NEAR it, and the gap rule (nearest ' +
+      'Distance from the crowd. Its numbers are not extreme one at a time — other dots ' +
+      'share its height, and another shares its speed — but no dot is NEAR it, and the gap rule (nearest ' +
       'neighbour beyond 4× everyone else’s, squared) certifies it. Clusters say "two kinds ' +
       'of individual"; the outlier says "one of these is not like the others."',
   },

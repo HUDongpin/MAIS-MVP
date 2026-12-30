@@ -202,7 +202,7 @@ const STEPS = [
     answer: 0,
     feedback:
       'The ratio names PARTS, not distances: 2 : 1 makes three parts and you take two, so P sits 2/3 ' +
-      'of the way. That is why the fraction is m/(m+n) and not m/n — a mix-up that lands the point ' +
+      'of the way. That is why the fraction is m/(m+n) and not m/n — a mix-up that here lands the point ' +
       'outside the segment.',
   },
   {
@@ -240,8 +240,8 @@ const STEPS = [
     ],
     answer: 0,
     feedback:
-      'Squared lengths stay whole; the lengths themselves are √13, √25, √20 and so on, and only the ' +
-      'perfect squares come out whole. The bench prints the exact squares beside the rounded total so ' +
+      'Squared lengths stay whole; the lengths themselves are √208, √82 and √90, and only a perfect ' +
+      'square has a whole root. The bench prints the exact squares beside the rounded total so ' +
       'you can always see which number is the fact.',
   },
   {
@@ -249,7 +249,7 @@ const STEPS = [
     focus: 'area',
     unlock: 2,
     body:
-      'A tilted triangle cannot be measured by counting unit squares — no whole square fits. But the ' +
+      'A tilted triangle cannot be measured by counting unit squares — the slanted sides cut through them. But the ' +
       'corners are numbers, and the SHOELACE SUM turns them straight into twice the area: multiply ' +
       'across the pairs, subtract back, take the size. The area is exact, in halves.',
     q: 'Why is a lattice polygon’s area always a whole number of halves?',
@@ -261,8 +261,8 @@ const STEPS = [
     answer: 0,
     feedback:
       'Every term xᵢ·yᵢ₊₁ − xᵢ₊₁·yᵢ is a product of integers, so the whole sum is an integer — and the ' +
-      'area is half of it. That is why the readout says 17/2 and not 8.5: the fraction is the exact ' +
-      'answer, and the decimal is a rounding of it.',
+      'area is half of it. Here the sum is 84, so the area is exactly 42. An odd sum would leave a half: ' +
+      '17 would give 17/2, which is exactly 8.5.',
   },
   {
     title: 'The surveyor’s stamp',
@@ -477,7 +477,7 @@ export default function CoordinateMethodsLab() {
         <p className="lede">
           Once the corners are <strong>numbers</strong>, the figure answers questions you cannot see:
           where a point sits when it cuts a segment in a ratio, and how much fence and floor a tilted
-          polygon has. The area is <em>exact</em> — no counting squares, because no square fits.
+          polygon has. The area is <em>exact</em> — no counting squares, because the slanted sides cut through them.
         </p>
       </header>
 

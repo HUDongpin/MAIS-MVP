@@ -853,7 +853,7 @@ export default function PolynomialFunctionLab() {
             onPointerMove={onPointerMove}
             onPointerLeave={onPointerLeave}
             role="img"
-            aria-label={`Graph of ${spokenEq}. Degree ${n}. ${describeRoots(a, distinct)}.`}
+            aria-label={`Graph of ${spokenEq}. ${Math.abs(a) < 1e-9 ? 'With a = 0 this is the zero polynomial' : `Degree ${n}`}. ${describeRoots(a, distinct)}.`}
           >
             <canvas ref={canvasRef} />
             <span className="hint mono">hover the graph to read a point</span>

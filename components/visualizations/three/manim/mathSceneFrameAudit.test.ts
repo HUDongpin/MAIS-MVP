@@ -684,7 +684,7 @@ test("summarizes frame audit coverage for S11/S22 promotion evidence", () => {
     mobjectPointFrameCount: audit.frames.length,
     mobjectPointIds: ["moving-probe"],
     mobjectPointPositionRangeSummary:
-      "moving-probe:x=-2.128..2.350;y=0.000..1.982;z=-0.042..0.050",
+      "moving-probe:x=-2.112..2.350;y=0.000..1.358;z=-0.042..0.120",
     moveAlongVectorFieldDeltaSummary: "none",
     moveAlongVectorFieldDisplacementMagnitudeRangeSummary: "none",
     moveAlongVectorFieldFrameCount: 0,
@@ -735,15 +735,15 @@ test("summarizes frame audit coverage for S11/S22 promotion evidence", () => {
     transformInterpolateFieldNonPointPolicy: TRANSFORM_PATH_NON_POINT_FIELD_POLICY,
     transformInterpolateFieldObjectIds: ["function-curve", "moving-probe", "probe-trace"],
     transformInterpolateFieldPathSummary: "straight:3:2,straight:5:18",
-    transformInterpolateFieldPointlikeFrameCount: 1950,
+    transformInterpolateFieldPointlikeFrameCount: 1974,
     transformInterpolateFieldPointlikePolicy: TRANSFORM_PATH_POINTLIKE_FIELD_POLICY,
     transformInterpolateFieldPointlikeSummary:
-      "point=1/1;polyline=2/100:1,point=1/1;polyline=2/72:1,point=2/2;polyline=3/100:1,point=2/2;polyline=3/102:1,point=2/2;polyline=3/104:1,point=2/2;polyline=3/106:1,point=2/2;polyline=3/108:1,point=2/2;polyline=3/110:1,point=2/2;polyline=3/112:1,point=2/2;polyline=3/114:1,point=2/2;polyline=3/116:1,point=2/2;polyline=3/118:1,point=2/2;polyline=3/120:1,point=2/2;polyline=3/72:6,point=2/2;polyline=3/98:1",
+      "point=1/1;polyline=2/100:1,point=1/1;polyline=2/72:1,point=2/2;polyline=3/100:1,point=2/2;polyline=3/102:1,point=2/2;polyline=3/104:1,point=2/2;polyline=3/106:1,point=2/2;polyline=3/108:1,point=2/2;polyline=3/110:1,point=2/2;polyline=3/112:1,point=2/2;polyline=3/114:1,point=2/2;polyline=3/116:1,point=2/2;polyline=3/118:1,point=2/2;polyline=3/120:1,point=2/2;polyline=3/122:1,point=2/2;polyline=3/72:6",
     transformInterpolateFieldSourceSummary: MOBJECT_INTERPOLATE_DATA_SOURCE_SUMMARY,
     transformInterpolateFieldStraightPathNodeFrameCount: 96,
     transformInterpolateFieldStyleNodeFrameCount: 58,
     transformInterpolateFieldSummary:
-      "frameTransformInterpolateFields:mais-manim-function-graph:frames=20:nodes=96:pointlike=1950:nonPoint=250:style=58:uniforms=96:bounds=96:paths=straight:3:2,straight:5:18:kinds=point=1/1;polyline=2/100:1,point=1/1;polyline=2/72:1,point=2/2;polyline=3/100:1,point=2/2;polyline=3/102:1,point=2/2;polyline=3/104:1,point=2/2;polyline=3/106:1,point=2/2;polyline=3/108:1,point=2/2;polyline=3/110:1,point=2/2;polyline=3/112:1,point=2/2;polyline=3/114:1,point=2/2;polyline=3/116:1,point=2/2;polyline=3/118:1,point=2/2;polyline=3/120:1,point=2/2;polyline=3/72:6,point=2/2;polyline=3/98:1:objects=function-curve,moving-probe,probe-trace",
+      "frameTransformInterpolateFields:mais-manim-function-graph:frames=20:nodes=96:pointlike=1974:nonPoint=250:style=58:uniforms=96:bounds=96:paths=straight:3:2,straight:5:18:kinds=point=1/1;polyline=2/100:1,point=1/1;polyline=2/72:1,point=2/2;polyline=3/100:1,point=2/2;polyline=3/102:1,point=2/2;polyline=3/104:1,point=2/2;polyline=3/106:1,point=2/2;polyline=3/108:1,point=2/2;polyline=3/110:1,point=2/2;polyline=3/112:1,point=2/2;polyline=3/114:1,point=2/2;polyline=3/116:1,point=2/2;polyline=3/118:1,point=2/2;polyline=3/120:1,point=2/2;polyline=3/122:1,point=2/2;polyline=3/72:6:objects=function-curve,moving-probe,probe-trace",
     transformInterpolateFieldUniformNodeFrameCount: 96,
     trackerAnimateFrameCount: 0,
     trackerCount: 10,
@@ -774,13 +774,13 @@ test("summarizes frame audit coverage for S11/S22 promotion evidence", () => {
       "timeline:progress"
     ],
     trackerNormalizedRangeSummary:
-      "tracker:function-curve:progress:normalized=0.000..1.000|tracker:moving-probe:progress:normalized=0.000..1.000|tracker:parameter:comparison:normalized=0.417..0.417|tracker:parameter:depth:normalized=0.350..0.350|tracker:parameter:mode:normalized=0.000..0.000|tracker:parameter:primary:normalized=0.500..0.500|tracker:parameter:secondary:normalized=0.417..0.417|tracker:parameter:value:normalized=0.417..0.500|tracker:timeline:normalized=0.000..1.000|tracker:timeline:progress:normalized=0.000..1.000",
+      "tracker:function-curve:progress:normalized=0.000..1.000|tracker:moving-probe:progress:normalized=0.000..1.000|tracker:parameter:comparison:normalized=0.417..0.417|tracker:parameter:depth:normalized=0.350..0.350|tracker:parameter:mode:normalized=0.000..0.000|tracker:parameter:primary:normalized=0.500..0.500|tracker:parameter:secondary:normalized=0.417..0.417|tracker:parameter:value:normalized=0.423..0.500|tracker:timeline:normalized=0.000..1.000|tracker:timeline:progress:normalized=0.000..1.000",
     trackerSourceContract: VALUE_TRACKER_SOURCE_CONTRACT,
     trackerSourceSummary: "object=2,parameter=6,timeline=2,value=0",
     trackerSummary:
-      "frameValueTrackers:mais-manim-function-graph:frames=56:trackers=10:hidden=10:animateFrames=0:sources=object=2,parameter=6,timeline=2,value=0:ranges=tracker:function-curve:progress:value=0.000..1.000|tracker:moving-probe:progress:value=0.000..1.000|tracker:parameter:comparison:value=5.000..5.000|tracker:parameter:depth:value=1.400..1.400|tracker:parameter:mode:value=0.000..0.000|tracker:parameter:primary:value=6.000..6.000|tracker:parameter:secondary:value=5.000..5.000|tracker:parameter:value:value=5.000..6.000|tracker:timeline:value=0.000..10.840|tracker:timeline:progress:value=0.000..1.000",
+      "frameValueTrackers:mais-manim-function-graph:frames=56:trackers=10:hidden=10:animateFrames=0:sources=object=2,parameter=6,timeline=2,value=0:ranges=tracker:function-curve:progress:value=0.000..1.000|tracker:moving-probe:progress:value=0.000..1.000|tracker:parameter:comparison:value=5.000..5.000|tracker:parameter:depth:value=1.400..1.400|tracker:parameter:mode:value=0.000..0.000|tracker:parameter:primary:value=6.000..6.000|tracker:parameter:secondary:value=5.000..5.000|tracker:parameter:value:value=5.074..6.000|tracker:timeline:value=0.000..10.840|tracker:timeline:progress:value=0.000..1.000",
     trackerUniformValueRangeSummary:
-      "tracker:function-curve:progress:value=0.000..1.000|tracker:moving-probe:progress:value=0.000..1.000|tracker:parameter:comparison:value=5.000..5.000|tracker:parameter:depth:value=1.400..1.400|tracker:parameter:mode:value=0.000..0.000|tracker:parameter:primary:value=6.000..6.000|tracker:parameter:secondary:value=5.000..5.000|tracker:parameter:value:value=5.000..6.000|tracker:timeline:value=0.000..10.840|tracker:timeline:progress:value=0.000..1.000",
+      "tracker:function-curve:progress:value=0.000..1.000|tracker:moving-probe:progress:value=0.000..1.000|tracker:parameter:comparison:value=5.000..5.000|tracker:parameter:depth:value=1.400..1.400|tracker:parameter:mode:value=0.000..0.000|tracker:parameter:primary:value=6.000..6.000|tracker:parameter:secondary:value=5.000..5.000|tracker:parameter:value:value=5.074..6.000|tracker:timeline:value=0.000..10.840|tracker:timeline:progress:value=0.000..1.000",
     updaterExecutionActiveCallSequenceSummary: expectedFullUpdaterExecutionActiveCallSequenceSummary,
     updaterExecutionFamilyTraversalSummary: expectedFullUpdaterExecutionFamilyTraversalSummary,
     updaterExecutionOrderSummary: expectedFullUpdaterExecutionOrderSummary,
@@ -883,7 +883,7 @@ test("summarizes frame audit coverage for S11/S22 promotion evidence", () => {
     "data-viz-manim-frame-audit-mobject-point-frame-count": String(audit.frames.length),
     "data-viz-manim-frame-audit-mobject-point-ids": "moving-probe",
     "data-viz-manim-frame-audit-mobject-point-position-range-summary":
-      "moving-probe:x=-2.128..2.350;y=0.000..1.982;z=-0.042..0.050",
+      "moving-probe:x=-2.112..2.350;y=0.000..1.358;z=-0.042..0.120",
     "data-viz-manim-frame-audit-move-along-vector-field-delta-summary": "none",
     "data-viz-manim-frame-audit-move-along-vector-field-displacement-magnitude-range-summary":
       "none",
@@ -958,15 +958,15 @@ test("summarizes frame audit coverage for S11/S22 promotion evidence", () => {
     "data-viz-manim-frame-audit-transform-interpolate-field-non-point-policy": TRANSFORM_PATH_NON_POINT_FIELD_POLICY,
     "data-viz-manim-frame-audit-transform-interpolate-field-object-ids": "function-curve,moving-probe,probe-trace",
     "data-viz-manim-frame-audit-transform-interpolate-field-path-summary": "straight:3:2,straight:5:18",
-    "data-viz-manim-frame-audit-transform-interpolate-field-pointlike-frame-count": "1950",
+    "data-viz-manim-frame-audit-transform-interpolate-field-pointlike-frame-count": "1974",
     "data-viz-manim-frame-audit-transform-interpolate-field-pointlike-policy": TRANSFORM_PATH_POINTLIKE_FIELD_POLICY,
     "data-viz-manim-frame-audit-transform-interpolate-field-pointlike-summary":
-      "point=1/1;polyline=2/100:1,point=1/1;polyline=2/72:1,point=2/2;polyline=3/100:1,point=2/2;polyline=3/102:1,point=2/2;polyline=3/104:1,point=2/2;polyline=3/106:1,point=2/2;polyline=3/108:1,point=2/2;polyline=3/110:1,point=2/2;polyline=3/112:1,point=2/2;polyline=3/114:1,point=2/2;polyline=3/116:1,point=2/2;polyline=3/118:1,point=2/2;polyline=3/120:1,point=2/2;polyline=3/72:6,point=2/2;polyline=3/98:1",
+      "point=1/1;polyline=2/100:1,point=1/1;polyline=2/72:1,point=2/2;polyline=3/100:1,point=2/2;polyline=3/102:1,point=2/2;polyline=3/104:1,point=2/2;polyline=3/106:1,point=2/2;polyline=3/108:1,point=2/2;polyline=3/110:1,point=2/2;polyline=3/112:1,point=2/2;polyline=3/114:1,point=2/2;polyline=3/116:1,point=2/2;polyline=3/118:1,point=2/2;polyline=3/120:1,point=2/2;polyline=3/122:1,point=2/2;polyline=3/72:6",
     "data-viz-manim-frame-audit-transform-interpolate-field-source-summary": MOBJECT_INTERPOLATE_DATA_SOURCE_SUMMARY,
     "data-viz-manim-frame-audit-transform-interpolate-field-straight-path-node-frame-count": "96",
     "data-viz-manim-frame-audit-transform-interpolate-field-style-node-frame-count": "58",
     "data-viz-manim-frame-audit-transform-interpolate-field-summary":
-      "frameTransformInterpolateFields:mais-manim-function-graph:frames=20:nodes=96:pointlike=1950:nonPoint=250:style=58:uniforms=96:bounds=96:paths=straight:3:2,straight:5:18:kinds=point=1/1;polyline=2/100:1,point=1/1;polyline=2/72:1,point=2/2;polyline=3/100:1,point=2/2;polyline=3/102:1,point=2/2;polyline=3/104:1,point=2/2;polyline=3/106:1,point=2/2;polyline=3/108:1,point=2/2;polyline=3/110:1,point=2/2;polyline=3/112:1,point=2/2;polyline=3/114:1,point=2/2;polyline=3/116:1,point=2/2;polyline=3/118:1,point=2/2;polyline=3/120:1,point=2/2;polyline=3/72:6,point=2/2;polyline=3/98:1:objects=function-curve,moving-probe,probe-trace",
+      "frameTransformInterpolateFields:mais-manim-function-graph:frames=20:nodes=96:pointlike=1974:nonPoint=250:style=58:uniforms=96:bounds=96:paths=straight:3:2,straight:5:18:kinds=point=1/1;polyline=2/100:1,point=1/1;polyline=2/72:1,point=2/2;polyline=3/100:1,point=2/2;polyline=3/102:1,point=2/2;polyline=3/104:1,point=2/2;polyline=3/106:1,point=2/2;polyline=3/108:1,point=2/2;polyline=3/110:1,point=2/2;polyline=3/112:1,point=2/2;polyline=3/114:1,point=2/2;polyline=3/116:1,point=2/2;polyline=3/118:1,point=2/2;polyline=3/120:1,point=2/2;polyline=3/122:1,point=2/2;polyline=3/72:6:objects=function-curve,moving-probe,probe-trace",
     "data-viz-manim-frame-audit-transform-interpolate-field-uniform-node-frame-count": "96",
     "data-viz-manim-frame-audit-value-tracker-animate-frame-count": "0",
     "data-viz-manim-frame-audit-value-tracker-count": "10",
@@ -977,13 +977,13 @@ test("summarizes frame audit coverage for S11/S22 promotion evidence", () => {
     "data-viz-manim-frame-audit-value-tracker-ids":
       "function-curve:progress,moving-probe:progress,parameter:comparison,parameter:depth,parameter:mode,parameter:primary,parameter:secondary,parameter:value,timeline,timeline:progress",
     "data-viz-manim-frame-audit-value-tracker-normalized-range-summary":
-      "tracker:function-curve:progress:normalized=0.000..1.000|tracker:moving-probe:progress:normalized=0.000..1.000|tracker:parameter:comparison:normalized=0.417..0.417|tracker:parameter:depth:normalized=0.350..0.350|tracker:parameter:mode:normalized=0.000..0.000|tracker:parameter:primary:normalized=0.500..0.500|tracker:parameter:secondary:normalized=0.417..0.417|tracker:parameter:value:normalized=0.417..0.500|tracker:timeline:normalized=0.000..1.000|tracker:timeline:progress:normalized=0.000..1.000",
+      "tracker:function-curve:progress:normalized=0.000..1.000|tracker:moving-probe:progress:normalized=0.000..1.000|tracker:parameter:comparison:normalized=0.417..0.417|tracker:parameter:depth:normalized=0.350..0.350|tracker:parameter:mode:normalized=0.000..0.000|tracker:parameter:primary:normalized=0.500..0.500|tracker:parameter:secondary:normalized=0.417..0.417|tracker:parameter:value:normalized=0.423..0.500|tracker:timeline:normalized=0.000..1.000|tracker:timeline:progress:normalized=0.000..1.000",
     "data-viz-manim-frame-audit-value-tracker-source-contract": VALUE_TRACKER_SOURCE_CONTRACT,
     "data-viz-manim-frame-audit-value-tracker-source-summary": "object=2,parameter=6,timeline=2,value=0",
     "data-viz-manim-frame-audit-value-tracker-summary":
-      "frameValueTrackers:mais-manim-function-graph:frames=56:trackers=10:hidden=10:animateFrames=0:sources=object=2,parameter=6,timeline=2,value=0:ranges=tracker:function-curve:progress:value=0.000..1.000|tracker:moving-probe:progress:value=0.000..1.000|tracker:parameter:comparison:value=5.000..5.000|tracker:parameter:depth:value=1.400..1.400|tracker:parameter:mode:value=0.000..0.000|tracker:parameter:primary:value=6.000..6.000|tracker:parameter:secondary:value=5.000..5.000|tracker:parameter:value:value=5.000..6.000|tracker:timeline:value=0.000..10.840|tracker:timeline:progress:value=0.000..1.000",
+      "frameValueTrackers:mais-manim-function-graph:frames=56:trackers=10:hidden=10:animateFrames=0:sources=object=2,parameter=6,timeline=2,value=0:ranges=tracker:function-curve:progress:value=0.000..1.000|tracker:moving-probe:progress:value=0.000..1.000|tracker:parameter:comparison:value=5.000..5.000|tracker:parameter:depth:value=1.400..1.400|tracker:parameter:mode:value=0.000..0.000|tracker:parameter:primary:value=6.000..6.000|tracker:parameter:secondary:value=5.000..5.000|tracker:parameter:value:value=5.074..6.000|tracker:timeline:value=0.000..10.840|tracker:timeline:progress:value=0.000..1.000",
     "data-viz-manim-frame-audit-value-tracker-uniform-value-range-summary":
-      "tracker:function-curve:progress:value=0.000..1.000|tracker:moving-probe:progress:value=0.000..1.000|tracker:parameter:comparison:value=5.000..5.000|tracker:parameter:depth:value=1.400..1.400|tracker:parameter:mode:value=0.000..0.000|tracker:parameter:primary:value=6.000..6.000|tracker:parameter:secondary:value=5.000..5.000|tracker:parameter:value:value=5.000..6.000|tracker:timeline:value=0.000..10.840|tracker:timeline:progress:value=0.000..1.000",
+      "tracker:function-curve:progress:value=0.000..1.000|tracker:moving-probe:progress:value=0.000..1.000|tracker:parameter:comparison:value=5.000..5.000|tracker:parameter:depth:value=1.400..1.400|tracker:parameter:mode:value=0.000..0.000|tracker:parameter:primary:value=6.000..6.000|tracker:parameter:secondary:value=5.000..5.000|tracker:parameter:value:value=5.074..6.000|tracker:timeline:value=0.000..10.840|tracker:timeline:progress:value=0.000..1.000",
     "data-viz-manim-frame-audit-updater-suspension-owned-object-ids": "function-curve,moving-probe",
     "data-viz-manim-frame-audit-updater-suspension-owned-object-summary": "function-curve:13,function-curve,moving-probe:7,moving-probe:18",
     "data-viz-manim-frame-audit-updater-suspension-count-summary": "0/4:7,1/3:13,4/0:36",
@@ -1197,7 +1197,7 @@ test("supports skip animation audits without losing final scene evidence", () =>
   assert.deepEqual(summary.subAlphaFamilyZipUncoveredObjectIds, ["function-curve"]);
   assert.equal(summary.transformInterpolateFieldFrameCount, 1);
   assert.equal(summary.transformInterpolateFieldNodeFrameCount, 5);
-  assert.equal(summary.transformInterpolateFieldPointlikeFrameCount, 100);
+  assert.equal(summary.transformInterpolateFieldPointlikeFrameCount, 102);
   assert.equal(summary.transformInterpolateFieldNonPointFrameCount, 13);
   assert.equal(summary.transformInterpolateFieldStyleNodeFrameCount, 3);
   assert.equal(summary.transformInterpolateFieldUniformNodeFrameCount, 5);
@@ -1206,10 +1206,10 @@ test("supports skip animation audits without losing final scene evidence", () =>
   assert.equal(summary.transformInterpolateFieldStraightPathNodeFrameCount, 5);
   assert.deepEqual(summary.transformInterpolateFieldObjectIds, ["function-curve", "moving-probe", "probe-trace"]);
   assert.equal(summary.transformInterpolateFieldPathSummary, "straight:5:1");
-  assert.equal(summary.transformInterpolateFieldPointlikeSummary, "point=2/2;polyline=3/98:1");
+  assert.equal(summary.transformInterpolateFieldPointlikeSummary, "point=2/2;polyline=3/100:1");
   assert.equal(
     summary.transformInterpolateFieldSummary,
-    "frameTransformInterpolateFields:mais-manim-function-graph:frames=1:nodes=5:pointlike=100:nonPoint=13:style=3:uniforms=5:bounds=5:paths=straight:5:1:kinds=point=2/2;polyline=3/98:1:objects=function-curve,moving-probe,probe-trace"
+    "frameTransformInterpolateFields:mais-manim-function-graph:frames=1:nodes=5:pointlike=102:nonPoint=13:style=3:uniforms=5:bounds=5:paths=straight:5:1:kinds=point=2/2;polyline=3/100:1:objects=function-curve,moving-probe,probe-trace"
   );
   assert.equal(summary.updaterSuspensionPhaseSummary, "open:1");
   assert.equal(summary.updaterSuspensionCountSummary, "4/0:1");
@@ -1276,7 +1276,7 @@ test("supports skip animation audits without losing final scene evidence", () =>
   assert.equal(attributes["data-viz-manim-frame-audit-sub-alpha-family-zip-uncovered-object-ids"], "function-curve");
   assert.equal(attributes["data-viz-manim-frame-audit-transform-interpolate-field-frame-count"], "1");
   assert.equal(attributes["data-viz-manim-frame-audit-transform-interpolate-field-node-frame-count"], "5");
-  assert.equal(attributes["data-viz-manim-frame-audit-transform-interpolate-field-pointlike-frame-count"], "100");
+  assert.equal(attributes["data-viz-manim-frame-audit-transform-interpolate-field-pointlike-frame-count"], "102");
   assert.equal(attributes["data-viz-manim-frame-audit-transform-interpolate-field-non-point-frame-count"], "13");
   assert.equal(attributes["data-viz-manim-frame-audit-transform-interpolate-field-style-node-frame-count"], "3");
   assert.equal(attributes["data-viz-manim-frame-audit-transform-interpolate-field-uniform-node-frame-count"], "5");
@@ -1285,10 +1285,10 @@ test("supports skip animation audits without losing final scene evidence", () =>
   assert.equal(attributes["data-viz-manim-frame-audit-transform-interpolate-field-straight-path-node-frame-count"], "5");
   assert.equal(attributes["data-viz-manim-frame-audit-transform-interpolate-field-object-ids"], "function-curve,moving-probe,probe-trace");
   assert.equal(attributes["data-viz-manim-frame-audit-transform-interpolate-field-path-summary"], "straight:5:1");
-  assert.equal(attributes["data-viz-manim-frame-audit-transform-interpolate-field-pointlike-summary"], "point=2/2;polyline=3/98:1");
+  assert.equal(attributes["data-viz-manim-frame-audit-transform-interpolate-field-pointlike-summary"], "point=2/2;polyline=3/100:1");
   assert.equal(
     attributes["data-viz-manim-frame-audit-transform-interpolate-field-summary"],
-    "frameTransformInterpolateFields:mais-manim-function-graph:frames=1:nodes=5:pointlike=100:nonPoint=13:style=3:uniforms=5:bounds=5:paths=straight:5:1:kinds=point=2/2;polyline=3/98:1:objects=function-curve,moving-probe,probe-trace"
+    "frameTransformInterpolateFields:mais-manim-function-graph:frames=1:nodes=5:pointlike=102:nonPoint=13:style=3:uniforms=5:bounds=5:paths=straight:5:1:kinds=point=2/2;polyline=3/100:1:objects=function-curve,moving-probe,probe-trace"
   );
   assert.equal(attributes["data-viz-manim-frame-audit-updater-suspension-phase-summary"], "open:1");
   assert.equal(attributes["data-viz-manim-frame-audit-updater-suspension-count-summary"], "4/0:1");

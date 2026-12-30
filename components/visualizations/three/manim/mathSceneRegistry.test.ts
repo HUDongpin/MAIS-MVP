@@ -141,8 +141,8 @@ test("function graph scene authors a semantic parameter sweep bound to the formu
   assert.deepEqual(sweep, {
     type: "sweepParameter",
     trackerId: "parameter:value",
-    fromValue: 6,
-    targetValue: 5,
+    fromValue: 5,
+    targetValue: 6,
     duration: 1.2,
     easing: "smooth",
     conceptId: "function-rule",
@@ -293,14 +293,17 @@ test("builds a deterministic complex plane scene spec with rotation bindings", (
 
   assert.ok(spec);
   assert.equal(spec?.sceneId, "mais-manim-complex-plane");
+  // |6 + 7i| = 9.22 needs a window of 12, widened so x and y units match.
+  const xExtent = spec!.coordinateSpace.mathRange.x[1];
+  assert.ok(Math.abs(xExtent / 2.25 - 24 / (2.2 - 0.12)) < 1e-9);
   assert.equal(spec?.familyId, "three-complex-plane");
   assert.equal(spec?.objects.length, 6);
   assert.equal(spec?.odeTrajectories?.length, 1);
   assert.deepEqual(spec?.streamLines, [
     {
       bounds: {
-        x: [-2.4, 2.4],
-        y: [-2.4, 2.4],
+        x: [-xExtent, xExtent],
+        y: [-12, 12],
         z: [-1, 1]
       },
       colorRole: "reference",
@@ -318,9 +321,9 @@ test("builds a deterministic complex plane scene spec with rotation bindings", (
         type: "linear2d"
       },
       visibleProgress: 0.22,
-      xRange: [-1.35, 1.35],
+      xRange: [-12 * 0.55, 12 * 0.55],
       xSteps: 2,
-      yRange: [-1.35, 1.35],
+      yRange: [-12 * 0.55, 12 * 0.55],
       ySteps: 2,
       z: 0.2
     }
@@ -339,9 +342,9 @@ test("builds a deterministic complex plane scene spec with rotation bindings", (
         ],
         type: "linear2d"
       },
-      xRange: [-1.7, 1.7],
+      xRange: [-12 * 0.7, 12 * 0.7],
       xSteps: 3,
-      yRange: [-1.7, 1.7],
+      yRange: [-12 * 0.7, 12 * 0.7],
       ySteps: 3,
       z: 0.2
     }
@@ -349,8 +352,8 @@ test("builds a deterministic complex plane scene spec with rotation bindings", (
   const odeTrajectory = spec?.odeTrajectories?.[0];
   assert.ok(odeTrajectory);
   assert.deepEqual(odeTrajectory.bounds, {
-    x: [-2.4, 2.4],
-    y: [-2.4, 2.4],
+    x: [-xExtent, xExtent],
+    y: [-12, 12],
     z: [-1, 1]
   });
   assert.equal(odeTrajectory.colorRole, "function");
@@ -371,8 +374,8 @@ test("builds a deterministic complex plane scene spec with rotation bindings", (
   assert.deepEqual(odeTrajectory.tRange, [0, Math.PI * 2]);
   assert.deepEqual(odeTrajectory, {
     bounds: {
-      x: [-2.4, 2.4],
-      y: [-2.4, 2.4],
+      x: [-xExtent, xExtent],
+      y: [-12, 12],
       z: [-1, 1]
     },
     colorRole: "function",
@@ -557,7 +560,7 @@ test("calculus rate-area curves use CoordinateSystem3D graph helpers", () => {
   const source = fs.readFileSync("components/visualizations/three/manim/mathSceneRegistry.ts", "utf8");
   const calculusSource = source.slice(
     source.indexOf("export function buildCalculusRateAreaMathSceneSpec"),
-    source.indexOf("function vectorConicScale")
+    source.indexOf("function vectorConicModel")
   );
 
   assert.match(calculusSource, /createCoordinateSystem3D/);
@@ -599,7 +602,7 @@ test("vector conic strategy curves use CoordinateSystem3D parametric helpers", (
   const source = fs.readFileSync("components/visualizations/three/manim/mathSceneRegistry.ts", "utf8");
   const vectorConicSource = source.slice(
     source.indexOf("export function buildVectorConicStrategyMathSceneSpec"),
-    source.indexOf("function spacePlaneTilt")
+    source.indexOf("function spaceLineDirection")
   );
 
   assert.match(vectorConicSource, /createCoordinateSystem3D/);
@@ -648,7 +651,7 @@ test("space vectors lines planes use CoordinateSystem3D curve and surface helper
   const source = fs.readFileSync("components/visualizations/three/manim/mathSceneRegistry.ts", "utf8");
   const spaceVectorSource = source.slice(
     source.indexOf("export function buildSpaceVectorsLinesPlanesMathSceneSpec"),
-    source.indexOf("function conicSectionScale")
+    source.indexOf("const conicConeHalfHeight")
   );
 
   assert.match(spaceVectorSource, /createCoordinateSystem3D/);
@@ -745,7 +748,7 @@ test("optimization modeling curves and surface use CoordinateSystem3D helpers", 
   const source = fs.readFileSync("components/visualizations/three/manim/mathSceneRegistry.ts", "utf8");
   const optimizationSource = source.slice(
     source.indexOf("export function buildOptimizationModelingMathSceneSpec"),
-    source.indexOf("function probabilitySuccessRate")
+    source.indexOf("function probabilityModel")
   );
 
   assert.match(optimizationSource, /createCoordinateSystem3D/);
@@ -792,7 +795,7 @@ test("probability machine curves use CoordinateSystem3D parametric helpers", () 
   const source = fs.readFileSync("components/visualizations/three/manim/mathSceneRegistry.ts", "utf8");
   const probabilitySource = source.slice(
     source.indexOf("export function buildProbabilityMachineMathSceneSpec"),
-    source.indexOf("function statisticsCenter")
+    source.indexOf("function formulaForStatisticsDistribution")
   );
 
   assert.match(probabilitySource, /createCoordinateSystem3D/);
@@ -1073,7 +1076,7 @@ test("cross-section slicer uses CoordinateSystem3D curve and surface helpers", (
   const source = fs.readFileSync("components/visualizations/three/manim/mathSceneRegistry.ts", "utf8");
   const crossSectionSource = source.slice(
     source.indexOf("export function buildCrossSectionSlicerMathSceneSpec"),
-    source.indexOf("function crosswalkAlignment")
+    source.indexOf("function crosswalkReadiness")
   );
 
   assert.match(crossSectionSource, /createCoordinateSystem3D/);
@@ -1127,7 +1130,7 @@ test("curriculum crosswalk map uses CoordinateSystem3D curve and surface helpers
   const source = fs.readFileSync("components/visualizations/three/manim/mathSceneRegistry.ts", "utf8");
   const crosswalkSource = source.slice(
     source.indexOf("export function buildCurriculumCrosswalkMapMathSceneSpec"),
-    source.indexOf("function examStrategyScoreLift")
+    source.indexOf("function examStrategyScore(")
   );
 
   assert.match(crosswalkSource, /createCoordinateSystem3D/);
@@ -1181,7 +1184,7 @@ test("exam strategy capstone uses CoordinateSystem3D curve and surface helpers",
   const source = fs.readFileSync("components/visualizations/three/manim/mathSceneRegistry.ts", "utf8");
   const examStrategySource = source.slice(
     source.indexOf("export function buildExamStrategyCapstoneMathSceneSpec"),
-    source.indexOf("function numberLinePoint")
+    source.indexOf("function formulaForNumberLine")
   );
 
   assert.match(examStrategySource, /createCoordinateSystem3D/);
@@ -1227,7 +1230,7 @@ test("number line uses CoordinateSystem3D curve helpers for rail, unit hops, and
   const source = fs.readFileSync("components/visualizations/three/manim/mathSceneRegistry.ts", "utf8");
   const numberLineSource = source.slice(
     source.indexOf("export function buildNumberLineMathSceneSpec"),
-    source.indexOf("function measurementUnits")
+    source.indexOf("function formulaForMeasurementScale")
   );
 
   assert.match(numberLineSource, /createCoordinateSystem3D/);

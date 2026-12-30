@@ -310,13 +310,15 @@ export default function EqualSharesLab() {
   const calib = !!current.calib;
 
   const liveCutId = calib ? (picked != null ? picked : null) : cutId;
+  // piece 4 of a cake in fourths does not exist once the cake is cut in halves
+  const liveShade = liveCutId == null ? shade : Math.min(shade, piecesOf(cutById(liveCutId)) - 1);
   const pct = calib && order != null ? closeness(picked, order) : 0;
   const calibrated = calib && order != null ? isCalibrated(picked, order) : false;
   const checks = calib && order != null ? calibChecks(picked, order) : [false, false];
 
   sceneRef.current = {
     cutId: liveCutId,
-    shade,
+    shade: liveShade,
     calib,
     lens: current.lens || null,
     trioIds: current.lens === 'trio' ? current.chips : null,
@@ -667,8 +669,8 @@ export default function EqualSharesLab() {
                 <button
                   type="button"
                   key={i}
-                  className={'chipbtn' + (shade === i ? ' active' : '')}
-                  aria-pressed={shade === i}
+                  className={'chipbtn' + (liveShade === i ? ' active' : '')}
+                  aria-pressed={liveShade === i}
                   onClick={() => setShade(i)}
                 >
                   Share {i + 1}

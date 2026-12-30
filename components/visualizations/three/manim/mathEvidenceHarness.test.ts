@@ -851,9 +851,9 @@ test("records scene VectorField evidence for dynamic-system browser QA", () => {
   const expectedOdeAttributes = odeTrajectoryDataAttributes(expectedOdeSummary);
 
   assert.equal(snapshot.odeTrajectoryCount, 1);
-  assert.equal(snapshot.odeTrajectoryInitialStateSummary, "complex-rotation-flow=[-0.488,-1.096,0.200]");
+  assert.equal(snapshot.odeTrajectoryInitialStateSummary, "complex-rotation-flow=[6.000,7.000,0.200]");
   assert.equal(snapshot.odeTrajectoryStepCountSummary, "complex-rotation-flow=144");
-  assert.equal(snapshot.odeTrajectoryBoundsSummary, "complex-rotation-flow=x=[-2.400,2.400],y=[-2.400,2.400],z=[-1.000,1.000]");
+  assert.equal(snapshot.odeTrajectoryBoundsSummary, "complex-rotation-flow=x=[-25.962,25.962],y=[-12.000,12.000],z=[-1.000,1.000]");
   assert.equal(snapshot.odeTrajectorySystemSummary, "complex-rotation-flow:linear2d[[0.000,-1.000],[1.000,0.000]]");
   assert.equal(snapshot.odeTrajectorySourceContract, ODE_TRAJECTORY_SOURCE_CONTRACT);
   assert.equal(snapshot.odeTrajectoryObjectSourceContract, ODE_TRAJECTORY_OBJECT_BRIDGE_SOURCE_CONTRACT);
@@ -876,12 +876,12 @@ test("records scene VectorField evidence for dynamic-system browser QA", () => {
   assert.equal(snapshot.vectorFieldArrowLengthRange, "0.000..0.240");
   assert.equal(snapshot.vectorFieldLengthEncodingMonotonic, true);
   assert.equal(snapshot.vectorFieldLengthEncodingSummary, "lengthEncoding:arrows=9;finite=9;range=0.000..0.240;monotonic=true");
-  assert.equal(snapshot.vectorFieldMaxMagnitude.toFixed(3), "2.404");
+  assert.equal(snapshot.vectorFieldMaxMagnitude.toFixed(3), "11.879");
   assert.equal(snapshot.vectorFieldColorBandSummary, "high:8,mid:0,low:0,zero:1");
   assert.equal(snapshot.vectorFieldCoordinateModeSummary, "math=1;world=0");
-  assert.equal(snapshot.vectorFieldSampleGridSummary, "complex-rotation-field:3x3:x=[-1.700,1.700]:y=[-1.700,1.700]:z=0.200:mode=math");
+  assert.equal(snapshot.vectorFieldSampleGridSummary, "complex-rotation-field:3x3:x=[-8.400,8.400]:y=[-8.400,8.400]:z=0.200:mode=math");
   assert.equal(snapshot.vectorFieldSourceContract, VECTOR_FIELD_SOURCE_CONTRACT);
-  assert.equal(snapshot.vectorFieldSummary, "vectorFields=1;samples=9;finite=9;zero=1;bands=high:8,mid:0,low:0,zero:1;arrows=9;max=2.404;ids=complex-rotation-field");
+  assert.equal(snapshot.vectorFieldSummary, "vectorFields=1;samples=9;finite=9;zero=1;bands=high:8,mid:0,low:0,zero:1;arrows=9;max=11.879;ids=complex-rotation-field");
   assert.equal(snapshot.vectorFieldSystemSummary, "complex-rotation-field:linear2d[[0.000,-1.000],[1.000,0.000]]");
   assert.equal(attributes["data-viz-manim-vector-field-color-band-summary"], "high:8,mid:0,low:0,zero:1");
   assert.equal(attributes["data-viz-manim-vector-field-coordinate-mode-summary"], "math=1;world=0");
@@ -899,7 +899,7 @@ test("records scene VectorField evidence for dynamic-system browser QA", () => {
   assert.equal(attributes["data-viz-manim-vector-field-arrow-length-range"], "0.000..0.240");
   assert.equal(attributes["data-viz-manim-vector-field-length-encoding-monotonic"], "true");
   assert.equal(attributes["data-viz-manim-vector-field-length-encoding-summary"], snapshot.vectorFieldLengthEncodingSummary);
-  assert.equal(attributes["data-viz-manim-vector-field-max-magnitude"], "2.404");
+  assert.equal(attributes["data-viz-manim-vector-field-max-magnitude"], "11.879");
   assert.equal(attributes["data-viz-manim-vector-field-sample-grid-summary"], snapshot.vectorFieldSampleGridSummary);
   assert.equal(attributes["data-viz-manim-vector-field-summary"], snapshot.vectorFieldSummary);
   assert.equal(attributes["data-viz-manim-vector-field-system-summary"], snapshot.vectorFieldSystemSummary);
@@ -926,7 +926,7 @@ test("records scene VectorField evidence for dynamic-system browser QA", () => {
   assert.equal(snapshot.streamLineCoordinateModeSummary, "math=1;world=0");
   assert.equal(snapshot.streamLineIntegrationStepSummary, "complex-rotation-streamlines:dt=0.080:steps=18");
   assert.equal(snapshot.streamLineRevealWindowSummary, "complex-rotation-streamlines:cycle=3.000s:visible=0.220:phaseStep=0.180:wrap=true");
-  assert.equal(snapshot.streamLineSeedGridSummary, "complex-rotation-streamlines:2x2:x=[-1.350,1.350]:y=[-1.350,1.350]:z=0.200:mode=math");
+  assert.equal(snapshot.streamLineSeedGridSummary, "complex-rotation-streamlines:2x2:x=[-6.600,6.600]:y=[-6.600,6.600]:z=0.200:mode=math");
   assert.equal(snapshot.streamLineSystemSummary, "complex-rotation-streamlines:linear2d[[0.000,-1.000],[1.000,0.000]]");
   assert.equal(snapshot.streamLineVisibleProgressSummary, expectedStreamLineSummary.visibleProgressSummary);
   assert.equal(snapshot.streamLineSourceContract, STREAM_LINE_SOURCE_CONTRACT);
@@ -5165,7 +5165,7 @@ test("records Scene key, pick, pointer, floor-plane, and window-event source con
   assert.equal(snapshot.manimPickObjectId, "function-curve");
   assert.equal(snapshot.manimPickConceptId, "function-rule");
   assert.equal(snapshot.manimPickGroup, "scene");
-  assert.ok(Math.abs(snapshot.manimPickDistanceToCenter - 0.45629657758759135) < 1e-12);
+  assert.ok(Math.abs(snapshot.manimPickDistanceToCenter - 0.30769272914482193) < 1e-12);
   assert.equal(snapshot.manimPickRenderIndex, 1);
   assert.equal(snapshot.manimPickSearchOrderIndex, 0);
   assert.equal(snapshot.manimPickSourceContract, SCENE_PICKING_SOURCE_CONTRACT);

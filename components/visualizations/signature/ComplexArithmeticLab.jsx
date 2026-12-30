@@ -451,7 +451,7 @@ export default function ComplexArithmeticLab() {
       const a2 = argDeg(S.z);
       ctx.fillStyle = GOLD; ctx.font = '600 13px ui-monospace, Menlo, monospace';
       ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-      ctx.fillText(`θ ≈ ${a2 == null ? '—' : a2.toFixed(1)}°`, px(0) + u * 1.9, py(0) - 14);
+      ctx.fillText(exactAngleDeg(S.z) != null ? `θ = ${exactAngleDeg(S.z)}°` : `θ ≈ ${a2 == null ? '—' : a2.toFixed(1)}°`, px(0) + u * 1.9, py(0) - 14);
     }
 
     // multiply: the product arm

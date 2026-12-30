@@ -149,7 +149,7 @@ const STEPS = [
     title: 'Asymptotes & centres',
     body:
       'You control all four dials now. Look at the carmine dots on the midline: those are the centre ' +
-      'points, where each branch crosses y = k with its steepest slope. Halfway between each pair of ' +
+      'points, where each branch crosses y = k with its gentlest slope. Halfway between each pair of ' +
       'centres stands a dashed asymptote.',
     q: 'For y = a·tan(b(x − h)) + k, where do the vertical asymptotes fall?',
     choices: [
@@ -266,7 +266,7 @@ function tanEquation(a, b, h, k) {
 /* The principal pair of asymptotes bracketing the central branch, plus the spacing. */
 function describeAsymptotes(b, h) {
   const half = PI / (2 * b);
-  return `x = ${trim(h - half)},  ${trim(h + half)}   (repeating every ${(PI / b).toFixed(2)})`;
+  return `x ≈ ${trim(h - half)},  ${trim(h + half)}   (repeating every π/b ≈ ${(PI / b).toFixed(2)})`;
 }
 
 /* ============================================================================

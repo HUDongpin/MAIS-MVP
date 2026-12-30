@@ -1461,24 +1461,24 @@ export default function AssociativeAdditionLab() {
           letter-spacing: 0.01em;
           white-space: nowrap;
         }
-        .equation .t-a {
+        :global(.aalab .equation .t-a) {
           color: var(--addend);
         }
-        .equation .t-b {
+        :global(.aalab .equation .t-b) {
           color: var(--mid);
         }
-        .equation .t-par,
-        .equation .t-first,
-        .equation .t-q {
+        :global(.aalab .equation .t-par),
+        :global(.aalab .equation .t-first),
+        :global(.aalab .equation .t-q) {
           color: var(--curve);
           font-weight: 700;
         }
-        .equation .t-op {
+        :global(.aalab .equation .t-op) {
           color: var(--ink-soft);
         }
         /* Gold text fails contrast on paper, so the total READS in ink and is
            only underlined in gold — the accent without the illegibility. */
-        .equation .t-total {
+        :global(.aalab .equation .t-total) {
           color: var(--ink);
           font-weight: 700;
           border-bottom: 2px solid var(--gold);

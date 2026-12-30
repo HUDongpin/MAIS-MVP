@@ -12,7 +12,7 @@
 
    THE SIGNATURE CENTERPIECE — "THE TURNED TILE."  The step (3, 2) is drawn
    as an arrow with its a × b tile behind it; the quarter turn stands the
-   SAME tile on its side, and the turned arrow (−2, 3) rides its edge.  Two
+   SAME tile on its side, and the turned arrow (−2, 3) is still its diagonal.  Two
    lines grow out of the two arrows, visibly square at the shared point,
    and the carmine product line runs the arithmetic: (2/3) · (−3/2) = −1,
    exactly.  The line bench's slope triangle never turns; this bench is the
@@ -180,13 +180,13 @@ const STEPS = [
     showTurn: true,
     q: 'Why is the turned arrow exactly square to the original?',
     choices: [
-      'Same tile, stood on its side — a rectangle’s corner is square, so edge and stood-up edge meet at a right angle',
+      'Same tile, stood on its side — a rectangle’s corner is square, so the whole tile, diagonal included, has turned by a right angle',
       'Because the numbers 2 and 3 are coprime',
       'It is only approximately square',
     ],
     answer: 0,
     feedback:
-      'The arrow rides the tile’s diagonal-free edge pair: (3, 2) spans the ' +
+      'Each arrow is its tile’s diagonal: (3, 2) spans the ' +
       'lying tile, (−2, 3) spans the standing one, and standing a rectangle on ' +
       'its side is a turn through exactly one corner — 90°, no protractor ' +
       'needed. As a receipt, run the handshake: 3·(−2) + 2·3 = 0.',

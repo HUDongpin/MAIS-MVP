@@ -535,7 +535,7 @@ export default function SymmetryLab() {
     ? `The axis census: surveying a ${fig.label}. ${claimed.length} mirror lines claimed. ${
         declared == null ? 'No count declared yet.' : `Declared ${declared}.`
       } ${calibrated ? 'Calibrated.' : ''}`
-    : `A ${fig.label} with the candidate mirror at ${phi} degrees: ${
+    : `${/^[aeiou]/i.test(fig.label) ? 'An' : 'A'} ${fig.label} with the candidate mirror at ${phi} degrees: ${
         hit ? 'the reflection lands exactly on the figure.' : 'the reflection misses.'
       } ${claimed.length} mirror lines claimed so far.`;
 
@@ -547,7 +547,7 @@ export default function SymmetryLab() {
           A line of symmetry is a <em>test</em> a line passes — fold the figure along it and the
           halves must <em>land on each other</em>. And the lines that pass can be{' '}
           <em>counted</em>: <span className="mono">parallelogram 0 · kite 1 · rectangle 2 ·
-          triangle 3 · square 4</span> — the count belongs to the figure.
+          equilateral triangle 3 · square 4</span> — the count belongs to the figure.
         </p>
       </header>
 
@@ -742,7 +742,7 @@ export default function SymmetryLab() {
 
       <footer className="foot">
         <span className="mono">fold, test, count</span> &nbsp;·&nbsp; a line of symmetry folds a
-        figure onto itself; a figure owns a countable number of them — from the parallelogram’s
+        figure onto itself; each figure here owns a number you can count — from the parallelogram’s
         zero to the regular hexagon’s six (CCSS 4.G.A.3). Same size is not the test; landing is.
       </footer>
 

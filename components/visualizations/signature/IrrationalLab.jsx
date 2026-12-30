@@ -246,7 +246,8 @@ function bracket(spec, L) {
   const w = whole.toString().padStart(L + 1, '0');
   const hiInt = w.slice(0, w.length - L);
   const hiStr = L === 0 ? hiInt : hiInt + '.' + w.slice(w.length - L);
-  return { loStr, hiStr };
+  // Once no digit is left, x sits ON the lower end: √9 = 3, never 3 < √9.
+  return { loStr, hiStr, exact: /^0*$/.test(spec.digits.slice(L)) };
 }
 
 /* A short, honest classification blurb for a specimen. */
@@ -329,7 +330,7 @@ const STEPS = [
     answer: 0,
     feedback:
       '1⁄4 terminates: at 0.25 the squeeze CLOSES on a tick — nothing left to pin down. A repeating ' +
-      'decimal (try 1⁄3) never lands, but sits in the same spot at every zoom.',
+      'decimal never lands: 1⁄3, with its one-digit block, sits in the same spot at every zoom.',
   },
   {
     title: 'A number that is NOT a fraction: √2',
@@ -684,7 +685,7 @@ export default function IrrationalLab() {
     /* ---- the tightening bracket caption, bottom-centre --------------------- */
     {
       const capB = bracket(sp, zz);
-      const cap = `${capB.loStr} < ${sp.sym} < ${capB.hiStr}`;
+      const cap = capB.exact ? `${sp.sym} = ${capB.loStr}` : `${capB.loStr} < ${sp.sym} < ${capB.hiStr}`;
       g.font = '700 12.5px ' + MONO;
       const tw = g.measureText(cap).width;
       const bx = Math.max(8, (W - tw) / 2 - 9);
@@ -804,13 +805,14 @@ export default function IrrationalLab() {
     if (spec.kind === 'rational') {
       parts.push(
         spec.decType === 'terminating'
-          ? `Its decimal is ${spec.intPart}.${spec.digits} and it terminates.`
+          ? `Its decimal is ${spec.intPart}${spec.digits ? `.${spec.digits}` : ''} and it terminates.`
           : `Its decimal repeats with period ${spec.period}.`
       );
     } else {
       parts.push('Its decimal never ends and never repeats.');
     }
-    parts.push(`At this zoom, ${br.loStr} is less than ${spec.sym} which is less than ${br.hiStr}.`);
+    if (br.exact) parts.push(`At this zoom, ${spec.sym} equals ${br.loStr} exactly.`);
+    else parts.push(`At this zoom, ${br.loStr} is less than ${spec.sym} which is less than ${br.hiStr}.`);
     return parts.join(' ');
   })();
 
@@ -820,7 +822,7 @@ export default function IrrationalLab() {
         <h1>Irrational Numbers: The Endless Decimal</h1>
         <p className="lede">
           Some numbers are a tidy <em>ratio</em> of integers — their decimals <em>terminate</em> or{' '}
-          <em>repeat</em>. Others, the <em>irrationals</em>, run on forever with no pattern and match no
+          <em>repeat</em>. Others, the <em>irrationals</em>, run on forever with no repeating block and match no
           fraction at all. Pick a number, then <em>zoom the telescope</em> to watch it get squeezed
           between ever-closer decimals — and see whether the squeeze ever closes.
         </p>
@@ -878,9 +880,9 @@ export default function IrrationalLab() {
               </span>
             </div>
             <div className="fact">
-              <span className="fact-k">Squeezed between</span>
+              <span className="fact-k">{br.exact ? 'Lands exactly on' : 'Squeezed between'}</span>
               <span className="fact-v mono">
-                {br.loStr} … {br.hiStr}
+                {br.exact ? br.loStr : `${br.loStr} … ${br.hiStr}`}
               </span>
             </div>
           </div>

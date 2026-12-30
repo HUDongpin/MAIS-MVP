@@ -175,7 +175,7 @@ for (let i = 0; i < 100; i++) check(makeCase(2) !== 2, 'a new case is genuinely 
 const forbid = [
   [/\blimits?\b|h → 0|shrink(ing)? h|difference quotient/i, 'no derivation of A′ (the derivative bench)'],
   [/\bslats?\b|\btrap\b|odometer|accumulat/i, 'no adding (IntegralLab)'],
-  [/gap gauge|narrowest station|\bfloor\b(?!\()/i, 'no gauge machinery (LineParabolaLab; Math.floor( is API)'],
+  [/gap gauge|(?:narrowest|lowest) station|\bfloor\b(?!\()/i, 'no gauge machinery (LineParabolaLab; Math.floor( is API)'],
   [/completing the square|vertex form/i, 'no square-completion (the parabola bench is cited by name only)'],
   [/related rates|ladder slid/i, 'one job, done fully'],
   [/chain of because|notariz/i, 'no proof machinery (ProofChainLab)'],

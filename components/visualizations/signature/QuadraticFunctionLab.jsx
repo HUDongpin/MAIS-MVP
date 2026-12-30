@@ -178,6 +178,11 @@ function trim(v) {
   return (Object.is(n, -0) ? 0 : n).toString().replace('-', MINUS);
 }
 
+/* “=” only when the shown decimal IS the value; “≈” when it was rounded. */
+function rel(v) {
+  return Math.abs(Number(trim(v).replace(MINUS, '-')) - v) < 1e-9 ? '=' : '≈';
+}
+
 /* EDIT 5 — Equation display. Vertex form, with careful sign handling. */
 function VertexEquation({ a, h, k }) {
   if (Math.abs(a) < 1e-9) {
@@ -229,7 +234,7 @@ function standardForm(a, h, k) {
   let s = 'y = ';
   s += (Math.abs(Math.abs(a) - 1) < 1e-9 ? (a < 0 ? MINUS : '') : trim(a)) + 'x²';
   if (Math.abs(b) > 1e-9) s += ` ${b > 0 ? '+' : MINUS} ${trim(Math.abs(b))}x`;
-  if (Math.abs(c) > 1e-9) s += ` ${c > 0 ? '+' : MINUS} ${trim(Math.abs(c))}`;
+  if (Math.abs(c) > 1e-9) s += ` ${c > 0 ? '+' : MINUS} ${Math.round(Math.abs(c) * 1e4) / 1e4}`; // a·h² reaches four decimals
   return s;
 }
 
@@ -239,7 +244,7 @@ function describeRoots(a, h, k) {
   const disc = -k / a;
   if (disc > 1e-9) {
     const r = Math.sqrt(disc);
-    return `x = ${trim(h - r)}  and  x = ${trim(h + r)}`;
+    return `x ${rel(h - r)} ${trim(h - r)}  and  x ${rel(h + r)} ${trim(h + r)}`;
   }
   if (Math.abs(disc) <= 1e-9) return `x = ${trim(h)}  (one double root)`;
   return `none — the parabola sits entirely ${a > 0 ? 'above' : 'below'} the x-axis`;

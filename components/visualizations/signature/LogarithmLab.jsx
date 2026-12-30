@@ -301,6 +301,11 @@ function trim(v) {
   const n = Math.round(v * 1000) / 1000;
   return (Object.is(n, -0) ? 0 : n).toString().replace('-', MINUS);
 }
+
+/* “=” only when the shown decimal IS the value; “≈” when it was rounded. */
+function rel(v) {
+  return Math.abs(Number(trim(v).replace(MINUS, '-')) - v) < 1e-9 ? '=' : '≈';
+}
 const isE = (b) => Math.abs(b - Math.E) < 1e-9;
 function baseLabel(b) {
   if (isE(b)) return 'e';
@@ -317,6 +322,7 @@ const ptStr = ([x, y]) => `(${trim(x)}, ${trim(y)})`;
 
 /* Inverse (mirror) function as a compact readable string y = h + b^(exponent). */
 function inverseText(q) {
+  if (q.a === 0) return 'none — a = 0 is a flat line';
   const base = baseLabel(q.b);
   const idA = Math.abs(q.a - 1) < 1e-9;
   const idK = q.k === 0;
@@ -586,7 +592,7 @@ export default function LogarithmLab() {
           break;
         }
       }
-      if (lx != null) labelChip('y = bˣ  (inverse)', sx(lx) + 6, sy(WORLD.ymax) + 6, '#356B8A');
+      if (lx != null) labelChip(q.a === 1 && q.h === 0 && q.k === 0 ? 'y = bˣ  (inverse)' : 'inverse', sx(lx) + 6, sy(WORLD.ymax) + 6, '#356B8A');
     }
 
     /* the vertical asymptote — a dashed grey wall at x = h. Label sits partway
@@ -594,7 +600,7 @@ export default function LogarithmLab() {
        the bottom-left "hover" hint chip. */
     if (!S.calib) {
       line(S.h, WORLD.ymin, S.h, WORLD.ymax, 'rgba(91,107,123,0.8)', 1.7, [6, 5]);
-      labelChip(`x = ${trim(S.h)}  (asymptote)`, sx(S.h) + 6, sy(7), '#5B6B7B');
+      labelChip(`x ${rel(S.h)} ${trim(S.h)}  (${S.a === 0 ? 'edge of the domain' : 'asymptote'})`, sx(S.h) + 6, sy(7), '#5B6B7B');
     }
 
     /* target curve (calibration only) — dashed grey, drawn under the accent */
@@ -656,9 +662,9 @@ export default function LogarithmLab() {
         const bl = baseLabel(S.b);
         const yr = py;
         const lines = [
-          `x = ${px.toFixed(2)}`,
-          `log${bl}(x) = ${yr.toFixed(2)}   ← the exponent`,
-          `${bl}^(${yr.toFixed(2)}) = ${px.toFixed(2)}   ✓`,
+          `x ≈ ${px.toFixed(2)}`,
+          `log${bl}(x) ≈ ${yr.toFixed(2)}   ← the exponent`,
+          `${bl}^(${yr.toFixed(2)}) ≈ ${px.toFixed(2)}   ✓`,
           `a log undoes an exponent`,
         ];
         ctx.save();
@@ -828,7 +834,8 @@ export default function LogarithmLab() {
             <LogEquation q={params} />
             {!calib && (
               <p className="equation-sub mono">
-                domain x &gt; {trim(h)} &nbsp;·&nbsp; asymptote x = {trim(h)} &nbsp;·&nbsp; base {baseLabel(b)}
+                domain x &gt; {trim(h)} &nbsp;·&nbsp;{' '}
+                {a === 0 ? 'no asymptote (a = 0)' : `asymptote x ${rel(h)} ${trim(h)}`} &nbsp;·&nbsp; base {baseLabel(b)}
               </p>
             )}
           </div>
@@ -854,7 +861,7 @@ export default function LogarithmLab() {
             </div>
             <div className="fact">
               <span className="fact-k">Range</span>
-              <span className="fact-v mono">all real y</span>
+              <span className="fact-v mono">{a === 0 ? `only y = ${trim(k)} (a = 0)` : 'all real y'}</span>
             </div>
             <div className="fact">
               <span className="fact-k">Behavior</span>
@@ -863,12 +870,12 @@ export default function LogarithmLab() {
             <div className="fact">
               <span className="fact-k">Anchors</span>
               <span className="fact-v mono">
-                {ptStr(anchors(g)[0])} · {ptStr(anchors(g)[1])}
+                {ptStr(anchors(g)[0])} · {anchors(g)[1].every((v) => rel(v) === '=') ? '' : '≈ '}{ptStr(anchors(g)[1])}
               </span>
             </div>
             <div className="fact">
               <span className="fact-k">x-intercept</span>
-              <span className="fact-v mono">{xi == null ? '—' : `x = ${trim(xi)}`}</span>
+              <span className="fact-v mono">{xi == null ? (k === 0 ? `every x > ${trim(h)}` : 'none') : `x ${rel(xi)} ${trim(xi)}`}</span>
             </div>
             <div className="fact wide">
               <span className="fact-k">Inverse (mirror across y = x)</span>

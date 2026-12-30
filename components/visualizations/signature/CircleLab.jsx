@@ -250,6 +250,11 @@ function trim(v) {
   return (Object.is(n, -0) ? 0 : n).toString().replace('-', MINUS);
 }
 
+/* “=” only when the shown decimal IS the value; “≈” when it was rounded. */
+function rel(v) {
+  return Math.abs(Number(trim(v).replace(MINUS, '-')) - v) < 1e-9 ? '=' : '≈';
+}
+
 /* EDIT 5 — Equation display. Center-radius form with careful sign handling. The
    right side is shown as r² (the radius with a visible square), because writing
    “= r” instead of “= r²” is the single most common circle-equation mistake. */
@@ -530,9 +535,7 @@ export default function CircleLab() {
         /* the running Pythagorean readout, top-left — the payoff: it stays r² */
         const dx2 = dx * dx;
         const dy2 = dy * dy;
-        const txt = `(x−h)² + (y−k)² = ${dx2.toFixed(1)} + ${dy2.toFixed(1)} = ${(dx2 + dy2).toFixed(
-          1
-        )} = r²`;
+        const txt = `(x−h)² + (y−k)² ≈ ${dx2.toFixed(1)} + ${dy2.toFixed(1)}, always r² ${rel(dx2 + dy2)} ${trim(dx2 + dy2)}`;
         ctx.save();
         ctx.font = '12px ui-monospace, "SF Mono", Menlo, monospace';
         const tw = ctx.measureText(txt).width;
@@ -740,11 +743,11 @@ export default function CircleLab() {
             </div>
             <div className="fact">
               <span className="fact-k">Radius</span>
-              <span className="fact-v mono">{`r = ${trim(r)}`}</span>
+              <span className="fact-v mono">{`r ${rel(r)} ${trim(r)}`}</span>
             </div>
             <div className="fact">
               <span className="fact-k">Diameter</span>
-              <span className="fact-v mono">{`2r = ${trim(g.diameter)}`}</span>
+              <span className="fact-v mono">{`2r ${rel(g.diameter)} ${trim(g.diameter)}`}</span>
             </div>
             <div className="fact">
               <span className="fact-k">Circumference</span>
@@ -756,7 +759,7 @@ export default function CircleLab() {
             </div>
             <div className="fact">
               <span className="fact-k">Equation constant</span>
-              <span className="fact-v mono">{`r² = ${trim(g.r2)}`}</span>
+              <span className="fact-v mono">{`r² ${rel(g.r2)} ${trim(g.r2)}`}</span>
             </div>
           </div>
 
@@ -993,7 +996,7 @@ export default function CircleLab() {
           margin: 0;
         }
         /* stacked-fraction equation readout (kept generic across the lab family) */
-        .eq {
+        :global(.clab .eq) {
           display: inline-flex;
           align-items: center;
           gap: 8px;
@@ -1002,10 +1005,10 @@ export default function CircleLab() {
           font-size: 17px;
           font-weight: 600;
         }
-        .eq-op {
+        :global(.clab .eq-op) {
           font-weight: 600;
         }
-        .eq sup {
+        :global(.clab .eq sup) {
           font-size: 0.68em;
         }
         .stage {
