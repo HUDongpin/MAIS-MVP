@@ -39,11 +39,13 @@ test("login native select options keep explicit contrast in dark mode dropdowns"
 });
 
 test("a crafted next link cannot send a user off-site after login or a password change", async () => {
-  for (const next of ["/\\evil.example", "/\t/evil.example", "/%2e//evil.example", "//evil.example", "https://evil.example"]) {
+  for (const next of ["/\\evil.example", "/\t/evil.example", "/%2e//evil.example", "/%2e//mais.invalid/x", "//evil.example", "https://evil.example", "dashboard"]) {
     assert.equal(safeWorkspaceTarget(next, "student"), "/dashboard", JSON.stringify(next));
     assert.equal(safeChangePasswordTarget(next, "student"), "/dashboard", JSON.stringify(next));
   }
   assert.equal(safeWorkspaceTarget("/progress?tab=week#top", "student"), "/progress?tab=week#top");
+  assert.equal(safeWorkspaceTarget("/teacher/gradebook", "student"), "/dashboard");
+  assert.equal(safeChangePasswordTarget("/login?next=/progress", "student"), "/dashboard");
 
   // The pages must keep routing `next` through the guards tested above.
   assert.match(await source("app/login/page.tsx"), /const targetPath = safeWorkspaceTarget\(nextPath, result\.role\)/);

@@ -20,8 +20,8 @@ export function sameOriginPath(value: string | null | undefined): string | null 
     if (resolved.origin !== PROBE_ORIGIN) return null;
     const path = `${resolved.pathname}${resolved.search}${resolved.hash}`;
     // The browser parses the returned string again, and `/%2e//evil.example`
-    // normalizes to `//evil.example`, so the result needs the same check.
-    return new URL(path, PROBE_ORIGIN).origin === PROBE_ORIGIN ? path : null;
+    // normalizes to `//evil.example`, which names a host whatever it is.
+    return path.startsWith("//") ? null : path;
   } catch {
     return null;
   }
@@ -37,7 +37,10 @@ function nextPathStartsWith(value: string, root: string) {
   return value === root || value.startsWith(`${root}/`);
 }
 
-/** Where a successful login lands: `next` if this role may open it, else the role's workspace. */
+/**
+ * Where a successful login lands: `next`, unless it belongs to another role's
+ * workspace. This only picks a landing page; the pages enforce their own access.
+ */
 export function safeWorkspaceTarget(value: string | null, role?: LoginRole) {
   const target = sameOriginPath(value);
   if (!target) return workspaceForRole(role);

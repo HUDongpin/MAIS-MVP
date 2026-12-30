@@ -28,7 +28,15 @@ const offOriginTargets = [
 ];
 
 // On-origin as written, but the normalized path is `//evil.example`.
-const normalizedOffOriginTargets = ["/%2e//evil.example", "/%2E//evil.example", "/.//evil.example", "/foo/../..//evil.example"];
+const normalizedOffOriginTargets = [
+  "/%2e//evil.example",
+  "/%2E//evil.example",
+  "/.//evil.example",
+  "/foo/../..//evil.example",
+  // The guard's own placeholder host must not be trusted either.
+  "/%2e//mais.invalid/x",
+  "//mais.invalid//mais.invalid/x"
+];
 
 test("off-origin targets fall back to the role workspace on both pages", () => {
   for (const value of offOriginTargets) {
