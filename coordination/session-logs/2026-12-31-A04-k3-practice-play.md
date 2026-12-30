@@ -4,7 +4,7 @@
 - Owner: repository owner
 - Branch: `claude/k3-practice-play-20261231`
 - Baseline: `187b8b29f` (`origin/main`, the PR346 merge)
-- Target PR: pending
+- Target PR: https://github.com/HUDongpin/MAIS-MVP/pull/349
 - Creation date: 2026-12-31
 - Expected closeout date: 2027-01-07
 - Scope: on `/practice`, the 19 California K–3 topics open on their existing play lab games, then the same five questions. "Just the questions" skips the games at any time. Other grades and curricula are unchanged.
