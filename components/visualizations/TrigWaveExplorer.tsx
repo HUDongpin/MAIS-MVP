@@ -6,6 +6,7 @@ import { MathText } from "@/components/math/MathText";
 import { useSettings } from "@/components/providers/AppProviders";
 import { VisualizationResetButton } from "@/components/visualizations/VisualizationResetButton";
 import { useVisualizationTheme } from "@/components/visualizations/visualizationTheme";
+import { relationAndNumber } from "@/components/visualizations/configuredVisualizationLabModel";
 import { formatNumber } from "@/lib/math";
 
 const width = 640;
@@ -101,7 +102,7 @@ export function TrigWaveExplorer({ topicId = "trigonometry-s5" }: { topicId?: st
             data-viz-amplitude={formatNumber(amplitude, 3)}
             data-viz-period={formatNumber(period, 3)}
             data-viz-phase={formatNumber(phase, 3)}
-            data-viz-equation={`y=${formatNumber(amplitude, 3)}*sin(2*pi*(x-${formatNumber(phase, 3)})/${formatNumber(period, 3)})`}
+            data-viz-equation={`y=${formatNumber(amplitude, 3)}*sin(2*pi*(x${phase < 0 ? "+" : "-"}${formatNumber(Math.abs(phase), 3)})/${formatNumber(period, 3)})`}
             data-viz-x-min={xMin}
             data-viz-x-max={xMax}
             data-viz-y-min={yMin}
@@ -146,7 +147,7 @@ export function TrigWaveExplorer({ topicId = "trigonometry-s5" }: { topicId?: st
             strokeWidth="2"
           />
           <text x={mapX(sampleX) + 12} y={mapY(sampleY) - 10} fill={vizTheme.text} className="text-xs font-bold">
-            y = {formatNumber(sampleY, 2)}
+            y {relationAndNumber(sampleY)}
           </text>
         </svg>
       </div>
@@ -156,7 +157,7 @@ export function TrigWaveExplorer({ topicId = "trigonometry-s5" }: { topicId?: st
           <p className="text-sm font-bold uppercase tracking-[0.2em] text-cyan-500 dark:text-cyan-300">{t({ en: "Sine model", zh: "正弦模型" })}</p>
           <MathText
             as="p"
-            text={String.raw`y = ${formatNumber(amplitude, 1)}\sin\left(\frac{2\pi(x - ${formatNumber(phase, 0)})}{${formatNumber(period, 0)}}\right)`}
+            text={String.raw`y = ${formatNumber(amplitude, 1)}\sin\left(\frac{2\pi(x ${phase < 0 ? "+" : "-"} ${formatNumber(Math.abs(phase), 0)})}{${formatNumber(period, 0)}}\right)`}
             renderBareMath
             className="mt-2 text-lg font-black text-slate-950 dark:text-white"
           />

@@ -1444,7 +1444,7 @@ export default function InequalityLab() {
         .step-line.final .step-eq {
           font-weight: 700;
         }
-        .step-eq .xac {
+        :global(.ineqlab .step-eq .xac) {
           color: var(--curve);
           font-weight: 700;
         }

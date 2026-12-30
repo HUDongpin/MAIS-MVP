@@ -683,7 +683,9 @@ export default function MeanLab() {
     /* ---- the "n × mean" dimension label (on top, so towers never hide it) -- */
     if (S.eff.rect) {
       const yTopBlock = yOf(S.meanVal);
-      const label = 'n × mean = ' + S.n + ' × ' + S.meanText + ' = ' + S.sum + ' cubes';
+      const label = /≈/.test(S.meanText)
+        ? 'n × mean = ' + S.sum + ' cubes (mean ' + S.meanText + ')'
+        : 'n × mean = ' + S.n + ' × ' + S.meanText + ' = ' + S.sum + ' cubes';
       ctx.save();
       ctx.font = '700 11px ui-monospace, "SF Mono", Menlo, monospace';
       const cxL = (padL + (Wd - padR)) / 2;
@@ -937,7 +939,8 @@ export default function MeanLab() {
               {eff.rect ? (
                 <>
                   {' '}
-                  &nbsp;·&nbsp; total = mean × n = <b className="carm">{meanText}</b> × {n} = {sum}
+                  &nbsp;·&nbsp; total = mean × n = {meanFmt.approx ? null : <><b className="carm">{meanText}</b> × {n} = </>}{sum}
+                  {meanFmt.approx ? <> (mean <b className="carm">{meanText}</b>)</> : null}
                 </>
               ) : null}
               {eff.give ? (

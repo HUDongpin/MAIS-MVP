@@ -195,7 +195,7 @@ function decimalString(p, q) {
     }
   }
   if (terminates) return `${whole}.${digits}`;
-  return '≈ ' + (Math.round((p / q) * 1000) / 1000) + '…';
+  return '≈ ' + (p / q).toFixed(3);
 }
 
 /* EDIT 5 — Equation display. The fraction p/q stacked, numerator carmine (the
@@ -896,8 +896,8 @@ export default function FractionLab() {
             <p className="equation-sub mono">
               {reading}
               {improper ? `  ·  ${mixedString(p, q)}` : ''}
-              {'  ·  = '}
-              {decimalString(p, q)}
+              {'  ·  '}
+              {decimalString(p, q).startsWith('≈') ? '' : '= '}{decimalString(p, q)}
             </p>
           </div>
 

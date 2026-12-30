@@ -135,7 +135,7 @@ check(tanEquation(2, 1, -1, -3) === `y = 2 tan(x + 1) ${MINUS} 3`, `equation shi
   const b = 2;
   const h = 0.5;
   const half = PI / (2 * b);
-  const want = `x = ${trim(h - half)},  ${trim(h + half)}   (repeating every ${(PI / b).toFixed(2)})`;
+  const want = `x ≈ ${trim(h - half)},  ${trim(h + half)}   (repeating every π/b ≈ ${(PI / b).toFixed(2)})`;
   check(describeAsymptotes(b, h) === want, `describeAsymptotes: "${describeAsymptotes(b, h)}"`);
   check(Math.abs(Math.cos(b * (h + half - h))) < 1e-12, 'quoted asymptote really has cos = 0');
 }

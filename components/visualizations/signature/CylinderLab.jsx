@@ -243,7 +243,8 @@ function trim(v) {
 }
 // "20π" style coefficient; coef is the number multiplying π
 function piExact(coef) {
-  return `${trim(coef)}π`;
+  // r and h move in halves, so r²h needs three decimals to stay exact
+  return `${Math.round(coef * 1000) / 1000}π`;
 }
 function dec(v) {
   return (Math.round(v * 10) / 10).toFixed(1);
@@ -625,7 +626,7 @@ export default function CylinderLab() {
       ctx.moveTo(br.X, wy - 5);
       ctx.lineTo(br.X, wy + 5);
       ctx.stroke();
-      label(`2πr = ${dec(g.circumference)}`, (bl.X + br.X) / 2, wy + 12, CARMINE);
+      label(`2πr ≈ ${dec(g.circumference)}`, (bl.X + br.X) / 2, wy + 12, CARMINE);
       // height dimension on the left
       const hx = Math.min(bl.X, tl.X) - 16;
       ctx.beginPath();
@@ -638,7 +639,7 @@ export default function CylinderLab() {
       ctx.stroke();
       label(`h = ${trim(hh)}`, hx - 8, (bl.Y + tl.Y) / 2, CARMINE, 'right');
       // area in the middle
-      label(`area = 2πrh = ${dec(g.lateral)}`, (bl.X + br.X) / 2, (bl.Y + tl.Y) / 2, CARMINE);
+      label(`area = 2πrh ≈ ${dec(g.lateral)}`, (bl.X + br.X) / 2, (bl.Y + tl.Y) / 2, CARMINE);
       ctx.restore();
     }
 
@@ -798,8 +799,8 @@ export default function CylinderLab() {
 
   const spoken =
     `Cylinder with radius ${trim(r)} and height ${trim(h)}. ` +
-    `Base area π r squared equals ${dec(g.baseArea)}. Volume π r squared h equals ${dec(g.volume)}. ` +
-    `Lateral surface area 2 π r h equals ${dec(g.lateral)}. Total surface area equals ${dec(g.total)}.`;
+    `Base area π r squared is about ${dec(g.baseArea)}. Volume π r squared h is about ${dec(g.volume)}. ` +
+    `Lateral surface area 2 π r h is about ${dec(g.lateral)}. Total surface area is about ${dec(g.total)}.`;
 
   return (
     <div className="clab">

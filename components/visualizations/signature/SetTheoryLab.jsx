@@ -835,7 +835,7 @@ export default function SetTheoryLab() {
   /* spoken description (accessibility) */
   const parts = [`The universe U holds the numbers 1 to 12.`, `Set A is ${roster(A)}.`];
   if (bLive) parts.push(`Set B is ${roster(B)}.`);
-  if (op !== 'none' && bLive) parts.push(`${info.label} is ${roster(result)}, with ${result.length} elements.`);
+  if (op !== 'none' && bLive) parts.push(`${info.label} is ${roster(result)}, with ${result.length} element${result.length === 1 ? '' : 's'}.`);
   if (bLive) parts.push(rel.text.replace(/\s+\(.*\)/, '') + '.');
   const spoken = parts.join(' ');
 

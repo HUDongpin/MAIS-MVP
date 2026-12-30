@@ -430,7 +430,7 @@ const STEPS = [
       'Turn on the Squares lens. Now every deviation is drawn as a literal SQUARE whose side is that ' +
       'distance from the mean, so its AREA is the deviation squared, (value − mean)². Drag a dot farther ' +
       'from the mean and watch its square grow far faster than the amber distance does: double the ' +
-      'distance and the area quadruples. Every square is positive, so nothing cancels any more.',
+      'distance and the area quadruples. No square is ever negative, so nothing cancels any more.',
     q: 'A value has a deviation of −4. What is the area of its square?',
     choices: ['16 — because (−4)² = 16', '−16 — keep the minus sign', '8 — that is −4 doubled'],
     answer: 0,
@@ -446,11 +446,11 @@ const STEPS = [
       'AVERAGE area is the variance — the mean squared deviation, drawn as one bold carmine square. ' +
       'Because we averaged SQUARED distances, the variance is measured in SQUARED units (if the data are ' +
       'in points, the variance is in points²).',
-    q: 'Three squared deviations are 4, 0, and 8. What is the variance (n = 3)?',
-    choices: ['4 — because (4 + 0 + 8) ÷ 3 = 4', '12 — just add them', '2 — the middle value'],
+    q: 'Three squared deviations are 1, 1, and 4. What is the variance (n = 3)?',
+    choices: ['2 — because (1 + 1 + 4) ÷ 3 = 2', '6 — just add them', '1 — the middle value'],
     answer: 0,
     feedback:
-      'Add the squares: 4 + 0 + 8 = 12, then divide by n = 3 to average them: 12 ÷ 3 = 4. That average ' +
+      'Add the squares: 1 + 1 + 4 = 6, then divide by n = 3 to average them: 6 ÷ 3 = 2. That average ' +
       'square area is the variance. Its side length, √variance, would carry the spread back to the ' +
       'data’s own units — that square root is the standard deviation (the sequel lab).',
   },

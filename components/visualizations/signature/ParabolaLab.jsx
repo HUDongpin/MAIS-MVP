@@ -321,6 +321,11 @@ function trim(v) {
   const n = Math.round(v * 100) / 100;
   return (Object.is(n, -0) ? 0 : n).toString().replace('-', MINUS);
 }
+
+/* “=” only when the shown decimal IS the value; “≈” when it was rounded. */
+function rel(v) {
+  return Math.abs(Number(trim(v).replace(MINUS, '-')) - v) < 1e-9 ? '=' : '≈';
+}
 const ptStr = ([x, y]) => `(${trim(x)}, ${trim(y)})`;
 
 /* A squared binomial, e.g. (x − 2)²  — or just x² when the shift is 0. */
@@ -389,7 +394,7 @@ function StandardEquation({ q }) {
 /* Focus & directrix, as a compact readout beneath the main equation. */
 function focusDirectrixText(q) {
   const g = geom(q);
-  const line = g.directrix.axis === 'y' ? `y = ${trim(g.directrix.at)}` : `x = ${trim(g.directrix.at)}`;
+  const line = g.directrix.axis === 'y' ? `y ${rel(g.directrix.at)} ${trim(g.directrix.at)}` : `x ${rel(g.directrix.at)} ${trim(g.directrix.at)}`;
   return `focus ${ptStr(g.focus)}  ·  directrix ${line}`;
 }
 
@@ -640,8 +645,8 @@ export default function ParabolaLab() {
       const d1 = dist(px, py, gg.focus[0], gg.focus[1]);
       const d2 = dist(px, py, foot[0], foot[1]);
       const lines = [
-        `d(P, focus)     = ${d1.toFixed(2)}`,
-        `d(P, directrix) = ${d2.toFixed(2)}`,
+        `d(P, focus)     ≈ ${d1.toFixed(2)}`,
+        `d(P, directrix) ≈ ${d2.toFixed(2)}`,
         `equal ✓  — the definition`,
       ];
       ctx.save();
@@ -865,7 +870,7 @@ export default function ParabolaLab() {
             <div className="fact">
               <span className="fact-k">Directrix</span>
               <span className="fact-v mono">
-                {g.directrix.axis === 'y' ? `y = ${trim(g.directrix.at)}` : `x = ${trim(g.directrix.at)}`}
+                {g.directrix.axis === 'y' ? `y ${rel(g.directrix.at)} ${trim(g.directrix.at)}` : `x ${rel(g.directrix.at)} ${trim(g.directrix.at)}`}
               </span>
             </div>
             <div className="fact">
@@ -1119,7 +1124,7 @@ export default function ParabolaLab() {
           min-height: 46px;
           margin-bottom: 10px;
         }
-        .equation {
+        :global(.plab .equation) {
           display: flex;
           align-items: center;
           gap: 7px;
@@ -1130,10 +1135,10 @@ export default function ParabolaLab() {
           font-size: 18px;
           font-weight: 600;
         }
-        .equation .op {
+        :global(.plab .equation .op) {
           font-weight: 600;
         }
-        .equation sup {
+        :global(.plab .equation sup) {
           font-size: 0.68em;
         }
         .equation-sub {

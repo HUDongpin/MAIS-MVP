@@ -363,8 +363,8 @@ const STEPS = [
   {
     title: 'Square each deviation',
     body:
-      'The fix is to SQUARE every deviation. Squaring does two jobs at once: it makes every value ' +
-      'positive, so a step left and a step right both count as spread (no more cancelling); and it makes ' +
+      'The fix is to SQUARE every deviation. Squaring does two jobs at once: it leaves no value ' +
+      'negative, so a step left and a step right both count as spread (no more cancelling); and it makes ' +
       'far points count much more — a point twice as far contributes four times as much. Each squared ' +
       'deviation is drawn as a real SQUARE of area dᵢ². Add them: the sum of squares, SS = Σ(xᵢ − μ)².',
     q: 'One point is 3 units from the mean; another is 1 unit from the mean. How do their SQUARED contributions compare?',
@@ -823,7 +823,7 @@ export default function StandardDeviationLab() {
           ctx.font = '700 11px ui-monospace, "SF Mono", Menlo, monospace';
           ctx.textAlign = 'right';
           ctx.textBaseline = 'bottom';
-          ctx.fillText('σ = ' + Sc.sigmaText, Wd - padR, sigmaY - 3);
+          ctx.fillText('σ ' + (Sc.sigmaText.startsWith('≈') ? '' : '= ') + Sc.sigmaText, Wd - padR, sigmaY - 3);
           ctx.restore();
         }
 
@@ -1117,7 +1117,7 @@ export default function StandardDeviationLab() {
             <p className="equation-sub mono">
               {exists ? (
                 <>
-                  σ = √( Σ(x−mean)² ÷ n ) = √<span className="carm">{S.variance}</span>
+                  σ = √( Σ(x−mean)² ÷ n ) {S.varApprox ? '≈' : '='} √<span className="carm">{S.variance}</span>
                   {eff.sd && sigmaVal > 0 ? (
                     <>
                       {' '}

@@ -228,7 +228,7 @@ const STEPS = [
       'The exterior-angle bookkeeping is the entire proof: the angle at O, outside the ' +
       'isosceles triangle, equals the sum of the two equal base angles — twice the angle ' +
       'at P. A general vertex just splits its angle into two such triangles, and the ' +
-      'halves add up. No measuring was consulted: the 2 : 1 is forced by two radii ' +
+      'halves add up (or subtract, when O lies outside the angle). No measuring was consulted: the 2 : 1 is forced by two radii ' +
       'being equal lengths.',
   },
   {

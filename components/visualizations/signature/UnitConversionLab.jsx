@@ -231,7 +231,7 @@ const STEPS = [
     answer: 0,
     feedback:
       '40 ÷ 12 = 3 remainder 4, so 40 in = 3 ft 4 in. The quotient is the big units and the remainder is ' +
-      'the leftover small units — never larger than the factor, or another whole big unit would fit.',
+      'the leftover small units — always smaller than the factor, or another whole big unit would fit.',
   },
   {
     title: 'Build it!',
@@ -729,7 +729,7 @@ export default function UnitConversionLab() {
   const canNext = step < STEPS.length - 1 && (!hasQuestion || answered);
 
   const spoken =
-    `A double number line shows one length two ways. On the top ruler it reads ` +
+    `A double number line shows one amount two ways. On the top ruler it reads ` +
     `${bigReadingWords(whole, part, fam)}. On the bottom ruler it reads ` +
     `${plu(total, fam.smallOne, fam.smallMany)}. ` +
     `The conversion factor is 1 ${fam.bigOne} equals ${fam.F} ${fam.smallMany}. ` +

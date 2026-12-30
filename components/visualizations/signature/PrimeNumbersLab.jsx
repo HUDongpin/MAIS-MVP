@@ -966,7 +966,7 @@ export default function PrimeNumbersLab() {
             )}
             {cols && (
               <span className="lg">
-                <span className="sw dead" /> column can hold no prime
+                <span className="sw dead" /> column holds no prime above {w}
               </span>
             )}
           </div>
@@ -1038,7 +1038,7 @@ export default function PrimeNumbersLab() {
             )}
             {cols && (
               <div className="fact wide">
-                <span className="fact-k">Columns that can hold a prime</span>
+                <span className="fact-k">Columns that can hold a prime above {w}</span>
                 <span className="fact-v mono">
                   {live.length} of {w} — the numbers ≡ {live.join(', ')} (mod {w})
                 </span>

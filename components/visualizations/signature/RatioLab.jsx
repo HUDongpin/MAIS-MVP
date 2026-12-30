@@ -191,7 +191,7 @@ function decimalString(p, q) {
     }
   }
   if (terminates) return `${whole}.${digits}`;
-  return '≈ ' + (Math.round((p / q) * 1000) / 1000) + '…';
+  return '≈ ' + (p / q).toFixed(3);
 }
 
 /* EDIT 5 — Equation display. The ratio a : b with a carmine (quantity A) and b

@@ -1278,7 +1278,7 @@ export default function PlaceValueStrategiesLab() {
           display: flex;
           align-items: center;
         }
-        .vsum {
+        :global(.pvlab .vsum) {
           display: inline-flex;
           flex-direction: column;
           font-family: var(--mono);

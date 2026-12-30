@@ -11,6 +11,7 @@ import {
   evaluateCalculusCubic
 } from "@/components/visualizations/rawCurveGeometry";
 import { isChineseLanguage, simplifyChineseText } from "@/lib/i18n";
+import { relationAndNumber } from "@/components/visualizations/configuredVisualizationLabModel";
 import { clamp, formatNumber } from "@/lib/math";
 
 import { calculusStatsModesForTopic, type CalculusStatsLabMode as LabMode } from "./calculusStatsModes";
@@ -140,6 +141,7 @@ export function CalculusStatsLab({ topicId = "calculus" }: { topicId?: string })
   const tangentVisibleY = clamp(tangentY, yMin, yMax);
   const tangentPointClipped = tangentVisibleY !== tangentY;
   const zScore = (observed - mean) / sd;
+  const latexZ = relationAndNumber(zScore).replace("≈", "\\approx");
   const normalXMin = mean - 4 * sd;
   const normalXMax = mean + 4 * sd;
   const observedX = clamp(observed, normalXMin, normalXMax);
@@ -262,7 +264,7 @@ export function CalculusStatsLab({ topicId = "calculus" }: { topicId?: string })
                 strokeWidth="2"
               />
               <text x="56" y="58" fill={vizTheme.text} className="text-lg font-bold">
-                f'({formatNumber(tangentX, 1)}) = {formatNumber(slope, 2)}
+                f'({formatNumber(tangentX, 1)}) {relationAndNumber(slope)}
               </text>
             </>
           ) : (
@@ -325,7 +327,7 @@ export function CalculusStatsLab({ topicId = "calculus" }: { topicId?: string })
                 strokeDasharray="8 8"
               />
               <text x="56" y="58" fill={vizTheme.text} className="text-base font-bold">
-                z = {formatNumber(zScore, 2)}
+                z {relationAndNumber(zScore)}
               </text>
             </>
           )}
@@ -404,7 +406,7 @@ export function CalculusStatsLab({ topicId = "calculus" }: { topicId?: string })
             ))}
             <MathText
               as="p"
-              text={isChineseLanguage(language) ? simplifyChineseText(String.raw`z = \frac{x - \text{平均數}}{\text{標準差}} = ${formatNumber(zScore, 2)}`, language) : String.raw`z = \frac{x - \text{mean}}{\text{standard deviation}} = ${formatNumber(zScore, 2)}`}
+              text={isChineseLanguage(language) ? simplifyChineseText(String.raw`z = \frac{x - \text{平均數}}{\text{標準差}} ${latexZ}`, language) : String.raw`z = \frac{x - \text{mean}}{\text{standard deviation}} ${latexZ}`}
               renderBareMath
               className="rounded-2xl bg-lime-500/10 p-4 text-sm leading-6 text-lime-700 dark:text-lime-200"
             />

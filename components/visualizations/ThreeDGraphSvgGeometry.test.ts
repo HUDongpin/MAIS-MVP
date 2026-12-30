@@ -38,7 +38,7 @@ test("builds a deterministic dome mesh with background panel columns and axis ev
   assert.equal(scene.axisBoxEdges.length, 12);
   assert.ok(scene.baseGridLines.length >= 12);
   assert.ok(scene.peak.z > 0.95);
-  assert.equal(scene.summary.formula, "z = h(1 - x^2 - y^2)");
+  assert.equal(scene.summary.formula, "z = max(0, h(1 - x^2 - y^2))");
   assert.equal(scene.summary.meshResolution, 17);
 });
 
