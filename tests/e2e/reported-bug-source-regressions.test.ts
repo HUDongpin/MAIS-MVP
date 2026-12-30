@@ -4,6 +4,8 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import test from "node:test";
 
+import { safeChangePasswordTarget, safeWorkspaceTarget } from "@/lib/loginRedirect";
+
 // These assertions pin source text, so a purely cosmetic reflow — Prettier
 // wrapping a long declaration across two lines — used to fail them even though
 // behaviour was identical (see PR #172, where wrapping `const comparisonDisabled`
@@ -34,6 +36,18 @@ test("login native select options keep explicit contrast in dark mode dropdowns"
   assert.match(page, /<option key=\{grade\.id\} value=\{grade\.id\} className=\{loginSelectOptionClassName\}>/);
   assert.match(page, /bg-white text-slate-950/);
   assert.match(page, /dark:bg-slate-950 dark:text-white/);
+});
+
+test("a crafted next link cannot send a user off-site after login or a password change", async () => {
+  for (const next of ["/\\evil.example", "/\t/evil.example", "/%2e//evil.example", "//evil.example", "https://evil.example"]) {
+    assert.equal(safeWorkspaceTarget(next, "student"), "/dashboard", JSON.stringify(next));
+    assert.equal(safeChangePasswordTarget(next, "student"), "/dashboard", JSON.stringify(next));
+  }
+  assert.equal(safeWorkspaceTarget("/progress?tab=week#top", "student"), "/progress?tab=week#top");
+
+  // The pages must keep routing `next` through the guards tested above.
+  assert.match(await source("app/login/page.tsx"), /const targetPath = safeWorkspaceTarget\(nextPath, result\.role\)/);
+  assert.match(await source("app/change-password/page.tsx"), /router\.push\(safeChangePasswordTarget\(nextPath,/);
 });
 
 test("legacy Visualization Lab route still activates the Visualization Lab nav item", async () => {

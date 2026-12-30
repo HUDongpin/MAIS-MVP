@@ -3,61 +3,91 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import test from "node:test";
 
-function loginPageSource() {
-  return readFileSync(path.join(process.cwd(), "app/login/page.tsx"), "utf8");
+import { safeChangePasswordTarget, safeWorkspaceTarget, sameOriginPath, workspaceForRole } from "@/lib/loginRedirect";
+
+const deploymentOrigin = "https://mais.example.com";
+const roles = ["student", "teacher", "parent", "admin", undefined] as const;
+
+function originOf(value: string) {
+  return new URL(value, deploymentOrigin).origin;
 }
 
-function functionBody(source: string, functionName: string) {
-  const start = source.indexOf(`function ${functionName}(`);
-  assert.notEqual(start, -1, `${functionName} should exist`);
+const offOriginTargets = [
+  "//evil.example",
+  "///evil.example",
+  "/\\evil.example",
+  "/\\evil.example/teacher",
+  "/\\evil.example/parent",
+  "/\\\\evil.example",
+  "/\\/evil.example",
+  "/\t/evil.example",
+  "/\n/evil.example",
+  "/\r/evil.example",
+  "https://evil.example",
+  "\\\\evil.example"
+];
 
-  const braceStart = source.indexOf("{", start);
-  assert.notEqual(braceStart, -1, `${functionName} should have a body`);
+// On-origin as written, but the normalized path is `//evil.example`.
+const normalizedOffOriginTargets = ["/%2e//evil.example", "/%2E//evil.example", "/.//evil.example", "/foo/../..//evil.example"];
 
-  let depth = 0;
-  for (let index = braceStart; index < source.length; index += 1) {
-    const character = source[index];
-    if (character === "{") depth += 1;
-    if (character === "}") {
-      depth -= 1;
-      if (depth === 0) return source.slice(braceStart + 1, index);
+test("off-origin targets fall back to the role workspace on both pages", () => {
+  for (const value of offOriginTargets) {
+    assert.equal(originOf(value), "https://evil.example", `${JSON.stringify(value)} should really leave the app`);
+  }
+  for (const value of [...offOriginTargets, ...normalizedOffOriginTargets, "javascript:alert(1)"]) {
+    assert.equal(sameOriginPath(value), null, JSON.stringify(value));
+    for (const role of roles) {
+      assert.equal(safeWorkspaceTarget(value, role), workspaceForRole(role), `${role} <- ${JSON.stringify(value)}`);
+      assert.equal(safeChangePasswordTarget(value, role), workspaceForRole(role), `${role} <- ${JSON.stringify(value)}`);
     }
   }
-
-  throw new Error(`${functionName} body was not closed`);
-}
-
-test("student login defaults to the dashboard workspace, not the lesson entry route", () => {
-  const body = functionBody(loginPageSource(), "workspaceForRole");
-
-  assert.match(body, /return\s+"\/dashboard"/);
-  assert.doesNotMatch(body, /return\s+studentLessonsPath/);
 });
 
-test("successful login uses client-side dashboard routing instead of a full document reload", () => {
-  const source = loginPageSource();
-
-  assert.match(source, /useRouter\(/);
-  assert.match(source, /router\.replace\(/);
-  assert.doesNotMatch(source, /window\.location\.assign\(/);
+test("missing and relative targets fall back to the role workspace", () => {
+  for (const value of [null, "", "dashboard", "./dashboard", "../admin"]) {
+    for (const role of roles) {
+      assert.equal(safeWorkspaceTarget(value, role), workspaceForRole(role));
+      assert.equal(safeChangePasswordTarget(value, role), workspaceForRole(role));
+    }
+  }
 });
 
-test("login page does not prefetch the protected dashboard before authentication", () => {
-  const source = loginPageSource();
-
-  assert.doesNotMatch(source, /router\.prefetch\(currentWorkspaceTarget\)/);
-  assert.doesNotMatch(source, /router\.prefetch\("\/dashboard"\)/);
+test("each role has its own default workspace", () => {
+  assert.equal(workspaceForRole("student"), "/dashboard");
+  assert.equal(workspaceForRole("teacher"), "/teacher/dashboard");
+  assert.equal(workspaceForRole("admin"), "/teacher/dashboard");
+  assert.equal(workspaceForRole("parent"), "/parent");
+  assert.equal(workspaceForRole(), "/dashboard");
 });
 
-test("login next targets are filtered by authenticated role", () => {
-  const body = functionBody(loginPageSource(), "safeWorkspaceTarget");
+test("in-app targets keep their query and fragment", () => {
+  for (const value of ["/", "/progress", "/mistake-book", "/student/lessons/fractions?tab=lab#top", "/%5Cevil.example"]) {
+    assert.equal(originOf(value), deploymentOrigin);
+    assert.equal(safeWorkspaceTarget(value, "student"), value);
+    assert.equal(safeChangePasswordTarget(value, "student"), value);
+  }
+  assert.equal(safeWorkspaceTarget("/teacher/gradebook?classId=c1#top", "teacher"), "/teacher/gradebook?classId=c1#top");
+});
 
-  assert.match(body, /role\s*===\s*"teacher"/);
-  assert.match(body, /role\s*===\s*"admin"/);
-  assert.match(body, /nextPathStartsWith\(value,\s*"\/teacher"\)/);
-  assert.match(body, /role\s*===\s*"parent"/);
-  assert.match(body, /nextPathStartsWith\(value,\s*"\/parent"\)/);
-  assert.match(body, /role\s*===\s*"student"/);
-  assert.match(body, /return\s+value/);
-  assert.doesNotMatch(body, /if\s*\(value\?\.startsWith\("\/"\)\s*&&\s*!value\.startsWith\("\/\/"\)\)\s*return\s+value/);
+test("login targets are filtered by role, after dot segments are resolved", () => {
+  assert.equal(safeWorkspaceTarget("/teacher/gradebook", "admin"), "/teacher/gradebook");
+  assert.equal(safeWorkspaceTarget("/teacher/gradebook", "student"), "/dashboard");
+  assert.equal(safeWorkspaceTarget("/parent/reports", "parent"), "/parent/reports");
+  assert.equal(safeWorkspaceTarget("/parent/reports", "student"), "/dashboard");
+  assert.equal(safeWorkspaceTarget("/progress", "teacher"), "/teacher/dashboard");
+  assert.equal(safeWorkspaceTarget("/teacherly", "teacher"), "/teacher/dashboard");
+  assert.equal(safeWorkspaceTarget("/teacher/../admin", "teacher"), "/teacher/dashboard");
+  assert.equal(safeWorkspaceTarget("/progress/../teacher/gradebook", "student"), "/dashboard");
+});
+
+test("changing a password never returns to the login form", () => {
+  assert.equal(safeChangePasswordTarget("/login?next=/dashboard", "teacher"), "/teacher/dashboard");
+  assert.equal(safeChangePasswordTarget("/dashboard/../login", "parent"), "/parent");
+});
+
+test("login completes with a full document navigation and no prefetch", () => {
+  // Client-side routing here would carry the previous account's cached state.
+  const source = readFileSync(path.join(process.cwd(), "app/login/page.tsx"), "utf8");
+  assert.match(source, /window\.location\.replace\(routeTarget\)/);
+  assert.doesNotMatch(source, /router\.(?:replace|push|prefetch)\(/);
 });
