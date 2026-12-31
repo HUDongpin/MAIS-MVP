@@ -11,3 +11,4 @@
 - local proof, running the step's own command and settings from `ci.yml`: 13/13 pass on the real code. The step fails without the storage setting, without the test database address, with one column left out of the comparison, and with the cached built-in batches used for any content. The unit tests pass with either of the last two faults.
 - related checks: the ten test files that read `ci.yml` or its job list, the type check and the package gate pass.
 - limits: `accountDataPostgresIntegration` and `studentActivityPostgresIntegration` still fail on `main` and are not added. The step uses a small synthetic row, so it does not check memory use.
+- also in this PR: the Dolphin Leap browser test in the `visualization-browser` job, moved from PR 352. See `2026-12-31-A20-dolphin-leap-ci.md`.

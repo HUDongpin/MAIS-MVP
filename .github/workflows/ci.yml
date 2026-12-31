@@ -398,8 +398,10 @@ jobs:
           PLAYWRIGHT_RUN_ID: ci-observability-fixture
         run: npx playwright test tests/e2e/observability.spec.ts --project=desktop-chrome --project=mobile-chrome
 
-      - name: Run visualization DOM-contract spec
-        run: npx playwright test tests/e2e/visualization-contract.spec.ts --project=desktop-chrome
+      # One command, so both specs share one app build. The Dolphin Leap spec checks
+      # that saved Dolphin Leap progress survives a reload.
+      - name: Run visualization DOM-contract and Dolphin Leap specs
+        run: npx playwright test tests/e2e/visualization-contract.spec.ts tests/e2e/dolphin-leap.spec.ts --project=desktop-chrome
 
       - name: Run unpersisted attempt feedback browser gate
         run: npx playwright test tests/e2e/practice-pager.spec.ts --project=desktop-chrome --grep 'unpersisted attempt feedback stays retryable without success side effects'
