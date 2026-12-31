@@ -416,6 +416,12 @@ import {
   type PracticeIslandStarPersistenceRecord
 } from "@/lib/server/userStore/gamificationIslandPersistence";
 import {
+  createDolphinLeapPersistenceStore,
+  normalizeDolphinLeapRecords,
+  type DolphinLeapPersistenceDatabase,
+  type DolphinLeapPersistenceRecord
+} from "@/lib/server/userStore/dolphinLeapPersistence";
+import {
   createGamificationCollectionsPersistenceStore,
   normalizeAdventureRelicRecords,
   normalizeFishingDexRecords,
@@ -1981,6 +1987,7 @@ type Database = {
   practice_island_stars?: PracticeIslandStarPersistenceRecord[];
   fishing_dex?: FishingDexPersistenceRecord[];
   adventure_relics?: AdventureRelicPersistenceRecord[];
+  dolphin_leap_progress?: DolphinLeapPersistenceRecord[];
   reward_campaigns: RewardCampaignRecord[];
   forum_threads: ForumThreadRecord[];
   forum_reports: ForumReportRecord[];
@@ -7870,6 +7877,7 @@ function normalizeDatabase(database: Partial<Database>, lessonContent?: SeedOnly
     practice_island_stars: normalizePracticeIslandStarRecords(database.practice_island_stars, now),
     fishing_dex: normalizeFishingDexRecords(database.fishing_dex, now),
     adventure_relics: normalizeAdventureRelicRecords(database.adventure_relics, now),
+    dolphin_leap_progress: normalizeDolphinLeapRecords(database.dolphin_leap_progress, now),
     reward_campaigns: normalizeRewardCampaignRecordsFromGamificationSeedRecords(
       database.reward_campaigns,
       now,
@@ -12877,6 +12885,17 @@ const gamificationCollectionsPersistenceStore = createGamificationCollectionsPer
   }
 });
 
+const dolphinLeapPersistenceStore = createDolphinLeapPersistenceStore({
+  readDatabase: async () => {
+    const database = await readDatabase();
+    return database as unknown as DolphinLeapPersistenceDatabase;
+  },
+  mutateDatabase: async <T>(mutator: (database: DolphinLeapPersistenceDatabase) => T | Promise<T>) => {
+    const result = await mutateDatabase((database) => mutator(database as unknown as DolphinLeapPersistenceDatabase));
+    return result as T;
+  }
+});
+
 const gamificationIslandPersistenceStore = createGamificationIslandPersistenceStore({
   readDatabase: async () => {
     const database = await readDatabase();
@@ -14965,6 +14984,10 @@ export const completeAdventureIsland = gamificationUserStore.completeAdventureIs
 export const getStudentPracticeIslandStars = gamificationIslandPersistenceStore.getPracticeIslandStars;
 
 export const getStudentGameCollections = gamificationCollectionsPersistenceStore.getGameCollections;
+
+export const getStudentDolphinLeapProgress = dolphinLeapPersistenceStore.getDolphinLeapProgress;
+
+export const recordStudentDolphinLeaps = dolphinLeapPersistenceStore.recordDolphinLeaps;
 
 export const awardStudentPracticeIslandStars = gamificationIslandPersistenceStore.awardPracticeIslandStars;
 
