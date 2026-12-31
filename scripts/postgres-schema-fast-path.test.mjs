@@ -503,13 +503,22 @@ test("partial writers use one opaque CAS capability and full writers validate ex
     "async function readDatabase"
   );
   assert.equal(
-    (fullWriterSource.match(/validateCompletePostgresStorageSnapshot\(writtenState\.payload\)/g) ?? []).length,
+    (fullWriterSource.match(/validateCompletePostgresStorageSnapshot\(JSON\.parse\(serializedPayload\)\)/g) ?? []).length,
     1,
-    "the actual returned snapshot must be normalized/validated once"
+    "the exact stored snapshot must be normalized/validated once"
+  );
+  // The payload is tens of megabytes. Sending it more than once per write, or
+  // reading it back, has exhausted the production database's memory.
+  assert.equal((fullWriterSource.match(/\$\{serializedPayload\}/g) ?? []).length, 1, "the payload is bound once");
+  assert.doesNotMatch(fullWriterSource, /sql\.json\(/u);
+  assert.match(
+    fullWriterSource,
+    /WITH incoming AS MATERIALIZED \(\s+SELECT \$\{serializedPayload\}::pg_catalog\.text::pg_catalog\.jsonb AS payload\s+\)\s+UPDATE public\.app_state AS state/u
   );
   assert.match(
     fullWriterSource,
-    /RETURNING\s+CASE WHEN \$\{lessonContent !== undefined\} THEN NULL::pg_catalog\.jsonb ELSE state\.payload END AS payload,\s+state\.revision/iu
+    /RETURNING\s+state\.revision,\s+state\.ctid::pg_catalog\.text AS row_version,/u,
+    "the write returns a row version, not the payload"
   );
   assert.match(
     fullWriterSource,
@@ -518,17 +527,20 @@ test("partial writers use one opaque CAS capability and full writers validate ex
   );
   assert.match(
     fullWriterSource,
-    /if \(!lessonContent\) validateCompletePostgresStorageSnapshot\(writtenState\.payload\);/u,
-    "generic writers still validate the actual returned snapshot"
+    /writtenState\.payload_matches !== true[\s\S]*?if \(!lessonContent\) validateCompletePostgresStorageSnapshot\(JSON\.parse\(serializedPayload\)\);/u,
+    "generic writers validate the value that Postgres confirmed it stored"
   );
-  for (const stateAlias of ["state", "current_state"]) {
-    assert.ok(
-      fullWriterSource.includes(`        ${stateAlias}.payload = \${expectedPayloadParameter}::pg_catalog.text::pg_catalog.jsonb AS payload_matches`),
-      "both readbacks must compare the full payload with the same immutable expected value"
-    );
-  }
+  assert.ok(
+    fullWriterSource.includes("        state.payload = incoming.payload AS payload_matches,"),
+    "the stored payload must be compared in full with the same immutable value"
+  );
+  assert.match(
+    fullWriterSource,
+    /postgres_storage_full_writer_final_state[\s\S]*?current_state\.ctid::pg_catalog\.text AS row_version[\s\S]*?FOR UPDATE OF current_state/u,
+    "the final read must prove that the compared row version is still current"
+  );
   assert.match(fullWriterSource, /writtenState\.payload_matches !== true/u);
-  assert.match(fullWriterSource, /finalStateRows\[0\]\?\.payload_matches !== true/u);
+  assert.match(fullWriterSource, /finalStateRows\[0\]\?\.row_version !== writtenState\.row_version/u);
   assert.match(fullWriterSource, /advancePostgresStorageReadinessAfterMutation\(/);
   assert.doesNotMatch(fullWriterSource, /attestCompletePostgresStorageSnapshot\(/);
 });

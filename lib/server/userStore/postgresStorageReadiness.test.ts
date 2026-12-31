@@ -1386,7 +1386,7 @@ test("the generic full snapshot path preserves lock order, actual-row defenses, 
   assert.match(section, /stateRows\.length !== 1/u);
   assert.match(section, /writtenState\.state_identity_matches !== true/u);
   assert.match(section, /writtenState\.revision_matches !== true/u);
-  assert.match(section, /validateCompletePostgresStorageSnapshot\(writtenState\.payload\)/u);
+  assert.match(section, /writtenState\.payload_matches !== true[\s\S]*?validateCompletePostgresStorageSnapshot\(JSON\.parse\(serializedPayload\)\)/u);
   assert.match(section, /postgres_storage_full_writer_final_state/u);
   assert.match(section, /finalStateRows\.length !== 1/u);
   assert.match(section, /advancePostgresStorageReadinessAfterMutation\(/u);
