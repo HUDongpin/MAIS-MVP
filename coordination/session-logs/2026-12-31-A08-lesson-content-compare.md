@@ -3,7 +3,7 @@
 - owner: Claude Code session, for the repository owner
 - branch / worktree: `claude/lesson-content-compare-20261231` / `.worktrees/lesson-content-compare`
 - baseline: the PR 351 head `ab8e7e394`. This change must land after PR 351.
-- target PR: pending
+- target PR: https://github.com/HUDongpin/MAIS-MVP/pull/353
 - creation date: 2026-12-31
 - expected closeout date: 2027-01-07
 - problem: before a lesson save writes, it checks that the stored curriculum content still equals the built-in content. It sent all of that content, about 26 MB, to Postgres in one statement. The PR 351 A23 review found that this step can run out of memory (`53200`) before the save itself.
