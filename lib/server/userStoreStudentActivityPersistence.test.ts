@@ -573,7 +573,7 @@ test("untouched lesson placeholders are not stored and come back exactly, withou
   const options = {
     accountCreatedAt: createdAt([{ id: "demo", created_at: joined }, { id: "student", created_at: joined },
       { id: "undated", created_at: "not a time" }, { id: "no-profile", created_at: joined }]),
-    demoUserId: "demo", lessonSlugForTopic, seedTopics
+    demoUserId: "demo", lessonSlugForTopic, seededUserIds: new Set(["demo"]), seedTopics
   };
   const placeholders = (userId: string, now = joined) => empty({ userId, now, lessonSlugForTopic, seedTopics });
   type Progress = ReturnType<typeof placeholders>[number];
