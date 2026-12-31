@@ -3,7 +3,7 @@
 - owner: Claude Code session, for the repository owner
 - branch / worktree: `claude/progress-placeholders-20261231` / `.worktrees/progress-placeholders`
 - baseline: `main` at `74b05aa82` (the PR 354 merge)
-- target PR: pending
+- target PR: https://github.com/HUDongpin/MAIS-MVP/pull/357
 - creation date: 2026-12-31
 - expected closeout date: 2027-01-07
 - problem: every account has one lesson progress record per topic, about 440, and almost all are untouched placeholders. In a state row built by the app with 229 accounts they are 100,927 of 100,989 records and nearly all of its 28 MB. Every save reads and rewrites that row. This replaces PR 355, whose A11 review found the cause.
