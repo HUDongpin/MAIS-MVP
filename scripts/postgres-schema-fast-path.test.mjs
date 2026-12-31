@@ -509,11 +509,22 @@ test("partial writers use one opaque CAS capability and full writers validate ex
   );
   // The payload is tens of megabytes. Sending it more than once per write, or
   // reading it back, has exhausted the production database's memory.
-  assert.equal((fullWriterSource.match(/\$\{serializedPayload\}/g) ?? []).length, 1, "the payload is bound once");
+  assert.equal((fullWriterSource.match(/\$\{sentPayload\}/g) ?? []).length, 1, "the payload is bound once");
+  assert.doesNotMatch(fullWriterSource, /\$\{serializedPayload\}/u);
+  assert.match(fullWriterSource, /const sentPayload = patched \? JSON\.stringify\(lessonPatch\.changes\) : serializedPayload;/u);
   assert.doesNotMatch(fullWriterSource, /sql\.json\(/u);
   assert.match(
     fullWriterSource,
-    /WITH incoming AS MATERIALIZED \(\s+SELECT \$\{serializedPayload\}::pg_catalog\.text::pg_catalog\.jsonb AS payload\s+\)\s+UPDATE public\.app_state AS state/u
+    /FROM \(SELECT \$\{sentPayload\}::pg_catalog\.text::pg_catalog\.jsonb AS payload\) AS sent\s+CROSS JOIN public\.app_state AS prior/u
+  );
+  assert.match(
+    fullWriterSource,
+    /CASE WHEN \$\{patched\}::pg_catalog\.bool THEN prior\.payload \|\| sent\.payload ELSE sent\.payload END AS payload/u
+  );
+  assert.match(
+    fullWriterSource,
+    /AND \(NOT \$\{patched\}::pg_catalog\.bool OR prior\.ctid = \$\{patched \? lessonPatch\.rowVersion as string : null\}::pg_catalog\.tid\)\s+ORDER BY 1\s+\)\s+UPDATE public\.app_state AS state/u,
+    "changed entries may only be merged into the row version they were computed from"
   );
   assert.match(
     fullWriterSource,

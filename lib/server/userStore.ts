@@ -3008,6 +3008,7 @@ type StateRow = {
   tenant_id?: unknown;
   state_kind?: unknown;
   revision?: unknown;
+  row_version?: unknown;
 };
 
 type PostgresExecutor = postgres.Sql | postgres.TransactionSql;
@@ -8557,6 +8558,7 @@ async function selectPostgresStateRows(sql: PostgresExecutor, lockForUpdate = fa
     return sql<StateRow[]>`
       SELECT
         payload,
+        state.ctid::pg_catalog.text AS row_version,
         COALESCE((
           SELECT pg_catalog.jsonb_agg(record ORDER BY created_at, id)
           FROM public.ai_tutor_message_journal
@@ -8596,7 +8598,7 @@ async function selectPostgresStateRows(sql: PostgresExecutor, lockForUpdate = fa
 async function normalizeLockedPostgresState(
   sql: PostgresExecutor,
   deferProjectionSync = false,
-  capturePayload?: (payload: unknown) => void
+  capturePayload?: (payload: unknown, rowVersion: unknown) => void
 ) {
   const rows = await selectPostgresStateRows(sql, true);
   if (
@@ -8609,7 +8611,7 @@ async function normalizeLockedPostgresState(
   if (!hasCoreTables(parsed)) {
     throw new Error("Postgres storage snapshot is incomplete.");
   }
-  capturePayload?.(rows[0].payload);
+  capturePayload?.(rows[0].payload, rows[0].row_version);
   const authorityInstalled = await hasAuthorityInstallation(sql);
   if (authorityInstalled && Object.keys(authorityComponents).some(component => !Array.isArray((parsed as unknown as Record<string, unknown>)[component]))) {
     throw new LearnerAuthorityError("malformed-authority-component");
@@ -8788,11 +8790,15 @@ async function applyPostgresFullWriterPostReturningDriftForIntegrationTest(
   `;
 }
 
+// The top-level entries that a lesson save changed, and the version of the row
+// they were computed from.
+type LessonRowPatch = { changes: Record<string, postgres.JSONValue>; rowVersion: unknown };
+
 async function writePostgresDatabaseWith(
   sql: PostgresExecutor,
   database: Database,
   storageCapability: PostgresStorageMutationCapability,
-  lessonPatch?: Record<string, postgres.JSONValue>,
+  lessonPatch?: LessonRowPatch,
   lessonContent?: SeedOnlyLessonContent,
   lessonSnapshot?: { payload: postgres.JSONValue; serialized: string }
 ) {
@@ -8816,11 +8822,21 @@ async function writePostgresDatabaseWith(
       ? lessonSnapshot!.payload
       : postgresDatabasePayload(database);
     // The payload is tens of megabytes in production, and each extra copy in one
-    // statement can exhaust the database's memory. Serialize it once, bind it
-    // once, and never read it back. The same immutable value is stored, compared
-    // with the stored row by Postgres, and validated here.
+    // statement can exhaust the database's memory. Bind it once and never read it
+    // back. The same immutable value is stored, compared with the stored row by
+    // Postgres, and validated here.
     if (lessonContent) validateCompletePostgresStorageSnapshot(payload, lessonContent);
     const serializedPayload = lessonContent ? lessonSnapshot!.serialized : JSON.stringify(payload);
+    // A lesson save sends only the entries it changed. Postgres merges them into
+    // the exact row version they were computed from, so the result is the payload
+    // validated here. Any other row version updates nothing and fails the save.
+    // Merging unpacks the whole row in memory. ORDER BY makes Postgres finish the
+    // merge and free that memory before the UPDATE and its triggers copy the row.
+    const patched = lessonPatch !== undefined;
+    if (patched && (typeof lessonPatch.rowVersion !== "string" || !lessonPatch.rowVersion)) {
+      throw new Error("Postgres lesson row version is required.");
+    }
+    const sentPayload = patched ? JSON.stringify(lessonPatch.changes) : serializedPayload;
     recordPostgresFullWriterTestStage("update-executing");
     const stateRows = await sql<Array<{
       payload_matches: boolean;
@@ -8830,7 +8846,12 @@ async function writePostgresDatabaseWith(
       state_identity_matches: boolean;
     }>>`
       WITH incoming AS MATERIALIZED (
-        SELECT ${serializedPayload}::pg_catalog.text::pg_catalog.jsonb AS payload
+        SELECT CASE WHEN ${patched}::pg_catalog.bool THEN prior.payload || sent.payload ELSE sent.payload END AS payload
+        FROM (SELECT ${sentPayload}::pg_catalog.text::pg_catalog.jsonb AS payload) AS sent
+        CROSS JOIN public.app_state AS prior
+        WHERE prior.id = ${stateRecordId}
+          AND (NOT ${patched}::pg_catalog.bool OR prior.ctid = ${patched ? lessonPatch.rowVersion as string : null}::pg_catalog.tid)
+        ORDER BY 1
       )
       UPDATE public.app_state AS state
       SET
@@ -9432,7 +9453,7 @@ async function readScopedPostgresLessonContext(sql: PostgresExecutor, input: Stu
   // All fallback decisions above precede the callback. Complete global snapshots
   // alone reach synchronizers; the callback view is never a storage snapshot.
   logLessonPerf("lesson-save(scoped-context-ready)", startedAt);
-  return { original, content, context };
+  return { original, rowVersion: rows[0].row_version, content, context };
 }
 
 function lessonProgressActorIsCurrent(user: UserRecord | undefined, input: StudentActivityUpdateLessonProgressInput) {
@@ -9549,11 +9570,13 @@ async function mutateLessonProgressDatabase(
           const serialized = JSON.stringify(compactSeedOnlyLessonDatabase(database, scoped.content));
           const expected = JSON.parse(serialized) as postgres.JSONValue;
           const patch = scopedPostgresLessonPayloadPatch(scoped.original, expected);
-          await writePostgresDatabaseWith(sql, database, storageCapability, patch, scoped.content, { payload: expected, serialized });
+          await writePostgresDatabaseWith(sql, database, storageCapability, { changes: patch, rowVersion: scoped.rowVersion },
+            scoped.content, { payload: expected, serialized });
           return updated;
         }
-        let original: postgres.JSONValue = null;
-        const database = await normalizeLockedPostgresState(sql, true, payload => {
+        let original: postgres.JSONValue = null, rowVersion: unknown;
+        const database = await normalizeLockedPostgresState(sql, true, (payload, version) => {
+          rowVersion = version;
           // Normalization intentionally retains some array references from raw
           // state. Capture before it can change or the callback can mutate them.
           original = JSON.parse(JSON.stringify(payload)) as postgres.JSONValue;
@@ -9565,7 +9588,7 @@ async function mutateLessonProgressDatabase(
         const canPatch = postgresHotAuthTablesEnabled() && patch !== undefined
           && contentBefore === postgresLessonContentSnapshot(database)
           && await postgresLessonContentProjectionsMatchByRecord(sql, database);
-        await writePostgresDatabaseWith(sql, database, storageCapability, canPatch ? patch : undefined);
+        await writePostgresDatabaseWith(sql, database, storageCapability, canPatch ? { changes: patch, rowVersion } : undefined);
         return updated;
       });
       // Keep admission until commit and cache retirement both settle.

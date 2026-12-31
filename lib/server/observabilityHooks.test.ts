@@ -274,9 +274,11 @@ async function writer(failAt?: string, capture?: Callable, invalid?: "returning"
   const calls: string[] = [];
   const failure = Object.assign(new Error("private SQL payload"), { code: "57014" });
   const step = (name: string) => { calls.push(name); if (name === failAt) throw failure; };
-  const sql = Object.assign(async (strings: TemplateStringsArray) => {
+  const sent: unknown[][] = [];
+  const sql = Object.assign(async (strings: TemplateStringsArray, ...values: unknown[]) => {
     const query = strings.join("?");
     if (/UPDATE public.app_state/.test(query)) {
+      sent.push(values);
       assert.doesNotMatch(query, /INSERT|ON CONFLICT/);
       assert.match(query, /state\.revision = \?/);
       assert.match(query, /state\.tenant_id = \?/);
@@ -300,8 +302,29 @@ async function writer(failAt?: string, capture?: Callable, invalid?: "returning"
       advancePostgresStorageReadinessAfterMutation: async () => step("marker")
     }
   });
-  return { ...boundary, calls, failure, run: () => boundary.api.writePostgresDatabaseWith(sql, {}, { previousRevision: 7 }) };
+  return { ...boundary, calls, failure, sent, run: (database: unknown = {}, patch?: unknown) => (
+    boundary.api.writePostgresDatabaseWith(sql, database, { previousRevision: 7 }, patch)
+  ) };
 }
+
+test("a lesson patch sends only its changes and needs the row version it was computed from", async () => {
+  const database = { unchanged: "not-sent".repeat(100), lesson_progress: [1] };
+  const full = await writer(); await full.run(database);
+  assert.equal(full.sent[0].filter((value) => value === JSON.stringify(database)).length, 1);
+  assert.equal(full.sent[0].includes(true), false);
+
+  const patched = await writer();
+  await patched.run(database, { changes: { lesson_progress: [1] }, rowVersion: "(0,1)" });
+  assert.equal(patched.sent[0].filter((value) => value === '{"lesson_progress":[1]}').length, 1);
+  assert.equal(patched.sent[0].includes("(0,1)"), true);
+  assert.doesNotMatch(JSON.stringify(patched.sent), /not-sent/);
+
+  for (const rowVersion of [undefined, null, "", 1]) {
+    const rejected = await writer();
+    await assert.rejects(rejected.run(database, { changes: {}, rowVersion }), /row version is required/);
+    assert.deepEqual(rejected.sent, []);
+  }
+});
 
 for (const invalid of ["returning", "final"] as const) {
   test(`strict writer ${invalid} attestation failure is preserved and blocks later stages`, async () => {
