@@ -273,6 +273,9 @@ export type StudentActivityLessonProgressNormalizationOptions = {
   demoUserId: string;
   lessonSlugForTopic: (topicId: string) => string;
   seedTopics: StudentActivityLessonProgressSeedTopic[];
+  // Account creation times. A placeholder that is not stored gets this time, as
+  // it does at registration. The current time would count as study today.
+  accountCreatedAt?: ReadonlyMap<string, string>;
 };
 
 export type StudentActivityAdaptiveSkillStateRecord = {
@@ -1001,6 +1004,10 @@ function baselineStudentActivityLessonProgressRecord(
   };
 }
 
+const untouchedLessonProgressFieldCount = Object.keys(baselineStudentActivityLessonProgressRecord(
+  "", { id: "", status: "not-started", mastery: 0 }, "", false, () => ""
+)).length;
+
 type StudentActivityLessonProgressSeedBuilderInput = {
   userId: string;
   now: string;
@@ -1046,7 +1053,7 @@ export function normalizeStudentActivityLessonProgressRecords(
   existingRecords: StudentActivityLessonProgressRecord[] | undefined,
   profiles: Array<Pick<StudentActivityStudentProfileRecord, "user_id">>,
   now: string,
-  { demoUserId, lessonSlugForTopic, seedTopics }: StudentActivityLessonProgressNormalizationOptions
+  { accountCreatedAt, demoUserId, lessonSlugForTopic, seedTopics }: StudentActivityLessonProgressNormalizationOptions
 ) {
   const records: StudentActivityLessonProgressRecord[] = (existingRecords ?? []).map((progress) => ({
     ...progress,
@@ -1065,7 +1072,7 @@ export function normalizeStudentActivityLessonProgressRecords(
         baselineStudentActivityLessonProgressRecord(
           profile.user_id,
           topic,
-          now,
+          profile.user_id === demoUserId ? now : accountCreatedAt?.get(profile.user_id) ?? now,
           profile.user_id === demoUserId,
           lessonSlugForTopic
         )
@@ -1075,6 +1082,54 @@ export function normalizeStudentActivityLessonProgressRecords(
   });
 
   return records;
+}
+
+export function studentActivityAccountCreatedAt(users: Array<{ id: string; created_at?: string }>) {
+  return new Map(users.flatMap((user) => (
+    typeof user.created_at === "string" && Number.isFinite(Date.parse(user.created_at))
+      ? [[user.id, user.created_at] as const]
+      : []
+  )));
+}
+
+// Every student has one record per topic, almost all of them untouched
+// placeholders. Stored, they fill nearly the whole state row. This drops only
+// records that normalizeStudentActivityLessonProgressRecords recreates exactly.
+// The placeholder's own time is not kept: it records no activity.
+export function withoutUntouchedStudentActivityLessonProgressRecords<
+  Record extends StudentActivityLessonProgressRecord
+>(
+  records: Record[],
+  profiles: Array<Pick<StudentActivityStudentProfileRecord, "user_id">>,
+  { accountCreatedAt, demoUserId, lessonSlugForTopic, seedTopics }: StudentActivityLessonProgressNormalizationOptions
+): Record[] {
+  const profileIds = new Set(profiles.map((profile) => profile.user_id));
+  const slugByTopic = new Map(seedTopics.map((topic) => [topic.id, lessonSlugForTopic(topic.id)]));
+  const keyFor = (record: Record) => `${record.user_id}:${record.topic_id}`;
+  const seen = new Set<string>(), repeated = new Set<string>();
+  records.forEach((record) => {
+    const key = keyFor(record);
+    if (seen.has(key)) repeated.add(key);
+    seen.add(key);
+  });
+
+  return records.filter((record) => !(
+    record.status === "not-started"
+    && record.mastery === 0
+    && record.started_at === null
+    && record.completed_at === null
+    && record.duration_seconds === null
+    && slugByTopic.has(record.topic_id)
+    && record.lesson_slug === slugByTopic.get(record.topic_id)
+    && record.checklist_state !== null
+    && typeof record.checklist_state === "object"
+    && Object.keys(record.checklist_state).length === 0
+    && Object.keys(record).length === untouchedLessonProgressFieldCount
+    && record.user_id !== demoUserId
+    && profileIds.has(record.user_id)
+    && accountCreatedAt?.has(record.user_id)
+    && !repeated.has(keyFor(record))
+  ));
 }
 
 export function normalizeAdaptiveSkillStateRecords(

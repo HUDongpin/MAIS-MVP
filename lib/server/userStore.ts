@@ -362,6 +362,7 @@ import {
   normalizeStudentActivityMistakeRecords as normalizeMistakeRecordsFromStudentActivityPersistence,
   studentActivityAdaptiveSkillStateFromRecord as adaptiveSkillStateFromRecordFromStudentActivityPersistence,
   studentActivityAdaptiveSkillStateToRecord as adaptiveSkillStateToRecordFromStudentActivityPersistence,
+  studentActivityAccountCreatedAt,
   studentActivityEmptyLessonProgressRecords as emptyLessonProgressRecordsFromStudentActivityPersistence,
   studentActivityLessonForTopic as lessonForTopicFromStudentActivity,
   studentActivityLessonProgressFor as lessonProgressForFromStudentActivity,
@@ -381,7 +382,8 @@ import {
   studentActivityMediaObjectUrlFromKey as mediaObjectUrlFromKeyFromStudentActivityPersistence,
   studentActivityNormalizeStoredMediaObjectKey as normalizeStoredMediaObjectKeyFromStudentActivityPersistence,
   type StudentActivityPersistenceDatabase,
-  type StudentActivityUpdateLessonProgressInput
+  type StudentActivityUpdateLessonProgressInput,
+  withoutUntouchedStudentActivityLessonProgressRecords
 } from "@/lib/server/userStore/studentActivityPersistence";
 import { createStudentActivityUserStore } from "@/lib/server/userStore/studentActivityStore";
 import {
@@ -7286,9 +7288,19 @@ function removeSeedRecords<T>(records: T[], seedRecords: T[], keyFor: (record: T
   return records.filter((record) => !seedKeys.has(keyFor(record)));
 }
 
+function storedLessonProgressRecords(database: Database) {
+  return withoutUntouchedStudentActivityLessonProgressRecords(database.lesson_progress, database.student_profiles, {
+    accountCreatedAt: studentActivityAccountCreatedAt(database.users),
+    demoUserId,
+    lessonSlugForTopic,
+    seedTopics
+  });
+}
+
 function compactDatabaseForPostgres(database: Database): Database {
   return {
     ...database,
+    lesson_progress: storedLessonProgressRecords(database),
     topics: removeSeedRecords(database.topics, seedTopicRecords(), (topic) => topic.id),
     lessons: removeSeedRecords(database.lessons, seedLessonRecords(), (lesson) => lesson.slug),
     lesson_blocks: removeSeedRecords(database.lesson_blocks, seedLessonBlockRecords(), (block) => block.id),
@@ -7535,7 +7547,8 @@ function compactSeedOnlyLessonDatabase(database: Database, content: SeedOnlyLess
     || database.lessons !== content.lessons || database.lesson_blocks !== content.lesson_blocks) {
     throw new Error("Invalid seed-only lesson context.");
   }
-  return { ...database, topics: [], questions: [], lessons: [], lesson_blocks: [] };
+  return { ...database, lesson_progress: storedLessonProgressRecords(database),
+    topics: [], questions: [], lessons: [], lesson_blocks: [] };
 }
 
 function normalizeDatabase(database: Partial<Database>, lessonContent?: SeedOnlyLessonContent) {
@@ -7784,6 +7797,7 @@ function normalizeDatabase(database: Partial<Database>, lessonContent?: SeedOnly
       studentProfiles,
       now,
       {
+        accountCreatedAt: studentActivityAccountCreatedAt(users),
         demoUserId,
         lessonSlugForTopic,
         seedTopics
