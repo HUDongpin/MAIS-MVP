@@ -192,6 +192,44 @@ test("no card is a safe guess: the right answer moves around in every game", () 
   }
 });
 
+test("no turn has a safe guess: the answer to each round changes from game to game", () => {
+  for (const { topicId, game } of games) {
+    const turns = Array.from({ length: roundsPerGame }, () => new Map<number, number>());
+    for (let seed = 0; seed < 400; seed += 1) {
+      game.make(createRng(seed * 7919 + 1)).forEach((round, index) => {
+        if (round.kind !== "choose") return;
+        const place = round.choices.findIndex((choice) => choice.id === round.answer);
+        turns[index].set(place, (turns[index].get(place) ?? 0) + 1);
+      });
+    }
+    turns.forEach((places, index) => {
+      if (game.id === "round-it" && index === 2) return; // The halfway turn teaches "round up": always the higher ten.
+      const counts = [...places.values()];
+      const share = Math.max(0, ...counts) / Math.max(1, counts.reduce((sum, count) => sum + count, 0));
+      assert.ok(share <= 0.65, `${topicId}/${game.id} round ${index + 1}: one card is right ${Math.round(share * 100)}% of the time`);
+    });
+  }
+});
+
+test("new colours, wrong cards or order do not make a new question", () => {
+  const card = (id: string, visual: Visual): Choice => ({ id, visual });
+  const cone = (tone: number, wrong: "cube" | "sphere"): Round => ({
+    kind: "choose", prompt: { en: "Find the cone!", zh: "", zhHans: "" }, praise: { en: "", zh: "", zhHans: "" }, answer: "yes",
+    choices: [card("no-1", { v: "solid", solid: wrong, tone }), card("yes", { v: "solid", solid: "cone", tone })]
+  });
+  assert.equal(questionKey(cone(1, "cube")), questionKey(cone(3, "sphere")));
+  // Checked without questionKey, so a mistake in it cannot hide a repeat.
+  for (const { topicId, game } of games) for (const seed of seeds) {
+    const shown = game.make(createRng(seed)).flatMap((round) => (round.kind === "choose" && round.visual ? [round.prompt.en + describeVisual(round.visual).en.split(/, | and /).sort()] : []));
+    assert.equal(new Set(shown).size, shown.length, `${topicId}/${game.id} seed ${seed}: the same words and picture twice, in some order`);
+  }
+  const facts = kidPlayGames["us-ca-math-p2-2-oa-fluency-arrays"].find((game) => game.id === "quick-facts")!;
+  for (let seed = 0; seed < 3000; seed += 1) {
+    const asked = facts.make(createRng(seed)).map((round) => round.prompt.en);
+    assert.equal(new Set(asked).size, asked.length, `seed ${seed}: ${asked.join(" ")}`);
+  }
+});
+
 test("a game never asks the same question twice", () => {
   for (const { topicId, game } of games) {
     for (const seed of seeds) {
@@ -229,6 +267,18 @@ test("screen-reader text for a question's picture does not say the answer's name
     assert.ok(!spoken.en.includes(label.en) && !spoken.zh.includes(label.zh), `${where}: ${spoken.en}`);
   });
   assert.ok(checked > 1_000, `only ${checked} pictures checked`);
+  // Totals stay the child's job too, unless the number itself is printed on the picture.
+  everyRound((round, where, game) => {
+    if (round.kind !== "choose" || !round.visual) return;
+    if (game.id !== "ten-and-more" && !(round.visual.v === "beaker" && round.visual.liters % 5 !== 0)) return;
+    const spoken = describeVisual(round.visual);
+    for (const said of [spoken.en, spoken.zh, spoken.zhHans ?? ""]) assert.ok(!said.split(/\D+/).includes(round.answer), `${where}: ${said}`);
+  });
+  assert.equal(describeVisual({ v: "beaker", liters: 7 }).en, "each line is one liter, water 2 lines above the 5");
+  assert.equal(describeVisual({ v: "beaker", liters: 4 }).en, "each line is one liter, water 1 line below the 5");
+  assert.equal(describeVisual({ v: "beaker", liters: 10 }).en, "water up to the line marked 10");
+  assert.equal(describeVisual({ v: "group", sprite: "apple", count: 13, frame: "ten" }).en, "a full frame of 10, 3 apples outside it");
+  assert.equal(describeVisual({ v: "chart", each: 5, rows: [{ sprite: "apple", count: 15 }, { sprite: "duck", count: 5 }] }).en, "each circle is 5, apples: 3 circles, ducks: 1 circle");
   // Looks must also tell the choices apart.
   const looks = [...Object.keys(shapeWords).map((shape) => ({ v: "shape", shape, tone: 0 })), ...Object.keys(solidWords).map((solid) => ({ v: "solid", solid, tone: 0 }))] as Visual[];
   assert.equal(new Set(looks.map((visual) => describeVisual(visual).en)).size, looks.length);

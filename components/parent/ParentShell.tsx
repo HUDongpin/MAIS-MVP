@@ -5,6 +5,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTransition, type MouseEvent, type ReactNode } from "react";
 import { ParentNavIcon, type ParentNavIconName } from "@/components/parent/parentNavIcons";
 import { useSettings } from "@/components/providers/AppProviders";
+import { PageContent } from "@/components/layout/PageContent";
 import { formatGradeLabel, formatLearnerName } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import type { ParentChildSummarySafe, ParentIdentitySafe } from "@/types";
@@ -176,7 +177,7 @@ export function ParentShell({
           : ""}
       </div>
 
-      <div className="mt-2 min-w-0" aria-busy={isNavigating}>{childrenContent}</div>
+      <div className="mt-2 min-w-0" aria-busy={isNavigating}><PageContent>{childrenContent}</PageContent></div>
     </div>
   );
 }

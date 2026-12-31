@@ -289,6 +289,7 @@ export const accountDeletionPlan: AccountDeletionPlan = {
   practice_island_stars: { purgeWhen: subjectOf("student_id"), note: "Practice island star awards." },
   fishing_dex: { purgeWhen: subjectOf("student_id"), note: "Fishing game collection." },
   adventure_relics: { purgeWhen: subjectOf("student_id"), note: "Adventure island collection." },
+  dolphin_leap_progress: { purgeWhen: subjectOf("student_id"), note: "Dolphin Leap rounds and recent leaps." },
   reward_campaigns: {
     purgeWhen: subjectOf("teacher_id"),
     cascadeFrom: [{ table: "teacher_classes", toField: "class_id" }],

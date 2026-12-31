@@ -280,10 +280,10 @@ async function writer(failAt?: string, capture?: Callable, invalid?: "returning"
       assert.doesNotMatch(query, /INSERT|ON CONFLICT/);
       assert.match(query, /state\.revision = \?/);
       assert.match(query, /state\.tenant_id = \?/);
-      step("update"); return invalid === "returning" ? [] : [{ payload: {}, revision: 8, state_identity_matches: true, payload_matches: true, revision_matches: true }];
+      step("update"); return invalid === "returning" ? [] : [{ revision: 8, row_version: "(0,2)", state_identity_matches: true, payload_matches: true, revision_matches: true }];
     }
     assert.match(query, /postgres_storage_full_writer_final_state/);
-    step("reread"); return [{ revision: 8, payload_matches: invalid !== "final" }];
+    step("reread"); return [{ revision: 8, row_version: invalid === "final" ? "(0,3)" : "(0,2)" }];
   }, { json: (value: unknown) => value });
   const boundary = await loadBoundary("lib/server/userStore.ts", {
     names: ["writePostgresDatabaseWith"], capture, globals: {

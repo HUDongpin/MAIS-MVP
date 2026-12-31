@@ -10,6 +10,7 @@ import {
   type PracticeAdventureArenaMode,
   type PracticeUnitMissionStatus
 } from "@/components/practice/PracticeAdventureArenaShell";
+import { DolphinLeapEntry } from "@/components/games/DolphinLeapEntry";
 import { StudentAccommodationsBanner } from "@/components/practice/StudentAccommodationsBanner";
 import { CalculatorLauncher } from "@/components/accommodations/CalculatorLauncher";
 import { useStudentAccommodations } from "@/components/accommodations/useStudentAccommodations";
@@ -2580,6 +2581,8 @@ export default function PracticePage() {
           className="mt-2 scroll-mt-24 sm:scroll-mt-28"
         />
       ) : null}
+
+      <DolphinLeapEntry />
 
       {adaptiveLoadError ? (
         <div className="glass-panel mt-8 border-amber-300/40 bg-amber-400/10 p-5 text-sm font-semibold text-amber-800 dark:text-amber-100">

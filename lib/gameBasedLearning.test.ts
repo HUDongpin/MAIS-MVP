@@ -5,8 +5,10 @@ import {
   completedPracticeRoundStorageKey,
   completedPracticeRoundStoragePrefix,
   findMathMatchQuestMatches,
+  isStudentPracticeGameSlug,
   practiceAdventureRoundStorageKey,
   resolveMathMatchQuestLevelResult,
+  studentPracticeGameHrefs,
   type MathMatchQuestTile
 } from "./gameBasedLearning";
 
@@ -106,6 +108,12 @@ test("resolveMathMatchQuestLevelResult uses target progress, answer accuracy, an
       efficiencyPercent: 11
     }
   );
+});
+
+test("Dolphin Leap has its own open game route", () => {
+  assert.equal(studentPracticeGameHrefs.dolphinLeap, "/student/practice/games/dolphin-leap");
+  assert.equal(isStudentPracticeGameSlug("dolphin-leap"), true);
+  assert.equal(isStudentPracticeGameSlug("not-a-game"), false);
 });
 
 test("practice game storage keys are stable and scoped per user", () => {

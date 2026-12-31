@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { FishingGame } from "@/components/gamification/FishingGame";
+import { DolphinLeapGame } from "@/components/games/DolphinLeapGame";
 import { GamePracticeBackLink } from "@/components/gamification/GamePracticeBackLink";
 import { useSettings } from "@/components/providers/AppProviders";
 import { studentPracticeGameSlugs, type StudentPracticeGameSlug } from "@/lib/gameBasedLearning";
@@ -43,7 +44,9 @@ export function StudentPracticeGameRoute({ gameSlug }: { gameSlug: StudentPracti
       <div className="mb-4 flex items-center justify-between">
         <GamePracticeBackLink />
       </div>
-      {gameSlug === studentPracticeGameSlugs.fishingMaster ? <FishingGame /> : <AdventureIslandGame />}
+      {gameSlug === studentPracticeGameSlugs.dolphinLeap
+        ? <DolphinLeapGame />
+        : gameSlug === studentPracticeGameSlugs.fishingMaster ? <FishingGame /> : <AdventureIslandGame />}
     </div>
   );
 }

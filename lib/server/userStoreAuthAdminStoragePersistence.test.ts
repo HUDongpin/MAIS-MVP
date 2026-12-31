@@ -450,10 +450,10 @@ test("canonical postgres bootstrap is the only metadata DDL path and writes the 
     "async function readDatabase"
   );
   assert.equal(
-    (fullSnapshotWriter.match(/validateCompletePostgresStorageSnapshot\(writtenState\.payload\)/gu) ?? []).length,
+    (fullSnapshotWriter.match(/validateCompletePostgresStorageSnapshot\(JSON\.parse\(serializedPayload\)\)/gu) ?? []).length,
     1
   );
-  assert.match(fullSnapshotWriter, /RETURNING[\s\S]*state\.payload[\s\S]*state\.revision[\s\S]*payload_matches/iu);
+  assert.match(fullSnapshotWriter, /RETURNING[\s\S]*state\.revision[\s\S]*state\.payload = incoming\.payload AS payload_matches/iu);
   assert.match(fullSnapshotWriter, /advancePostgresStorageReadinessAfterMutation\(/u);
   assert.doesNotMatch(fullSnapshotWriter, /attestCompletePostgresStorageSnapshot/u);
 });
