@@ -3,7 +3,7 @@
 - owner: Claude Code session, for the repository owner
 - branch / worktree: `claude/progress-placeholders-drop-20270101` / `.worktrees/progress-placeholders-drop`
 - baseline: `main` at `8bbf7de76` (the PR 357 merge)
-- target PR: pending
+- target PR: https://github.com/HUDongpin/MAIS-MVP/pull/358
 - creation date: 2027-01-01
 - expected closeout date: 2027-01-08
 - problem: every account has one lesson progress record per topic, about 440, and almost all are untouched placeholders. In a state row built by the app with 229 accounts they are nearly all of its 28 MB, and every save reads and rewrites that row.
