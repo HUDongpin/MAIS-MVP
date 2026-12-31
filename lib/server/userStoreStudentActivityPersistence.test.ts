@@ -562,50 +562,28 @@ test("student activity persistence owns adaptive skill state record conversion",
   assert.doesNotMatch(rootSource, /function adaptiveSkillStateToRecord\b/);
 });
 
-test("untouched lesson placeholders are not stored and come back exactly, without counting as study today", () => {
+test("a missing lesson placeholder comes back with the account's creation time", () => {
   const { normalizeStudentActivityLessonProgressRecords: normalize, studentActivityAccountCreatedAt: createdAt,
-    studentActivityEmptyLessonProgressRecords: empty, withoutUntouchedStudentActivityLessonProgressRecords: compact
-  } = studentActivityPersistence;
-  const seedTopics = ["one", "two", "three"].map((id) => ({ id, status: "completed" as const, mastery: 90 }));
+    studentActivityEmptyLessonProgressRecords: empty } = studentActivityPersistence;
+  const seedTopics = ["one", "two"].map((id) => ({ id, status: "completed" as const, mastery: 90 }));
   const lessonSlugForTopic = (topicId: string) => `lesson-${topicId}`;
   const joined = "2026-01-02T03:04:05.000Z", today = "2026-06-21T08:00:00.000Z";
-  const profiles = ["demo", "student", "undated"].map((user_id) => ({ user_id }));
-  const options = {
-    accountCreatedAt: createdAt([{ id: "demo", created_at: joined }, { id: "student", created_at: joined },
-      { id: "undated", created_at: "not a time" }, { id: "no-profile", created_at: joined }]),
-    demoUserId: "demo", lessonSlugForTopic, seededUserIds: new Set(["demo"]), seedTopics
-  };
-  const placeholders = (userId: string, now = joined) => empty({ userId, now, lessonSlugForTopic, seedTopics });
-  type Progress = ReturnType<typeof placeholders>[number];
-  const byKey = (records: Progress[]) => [...records].sort((left, right) => (
-    `${left.user_id}:${left.topic_id}`.localeCompare(`${right.user_id}:${right.topic_id}`)
-  ));
+  const accountCreatedAt = createdAt([{ id: "demo", created_at: joined }, { id: "student", created_at: joined },
+    { id: "undated", created_at: "not a time" }, { id: "missing-time" }]);
+  const options = { accountCreatedAt, demoUserId: "demo", lessonSlugForTopic, seedTopics };
+  const placeholders = (userId: string, now: string) => empty({ userId, now, lessonSlugForTopic, seedTopics });
 
-  assert.deepEqual(compact(placeholders("student"), profiles, options), []);
-  assert.deepEqual(normalize([], [{ user_id: "student" }], today, options), placeholders("student"));
-  // The placeholder's own time does not matter: an older app version writes the current time.
-  assert.deepEqual(compact(placeholders("student", today), profiles, options), []);
-
-  // Anything that is not exactly a recreated placeholder is kept.
-  const touched: Array<Partial<Progress>> = [
-    { status: "in-progress", started_at: joined }, { status: "completed", started_at: joined }, { mastery: 1 }, { started_at: joined }, { completed_at: joined },
-    { duration_seconds: 0 }, { duration_seconds: 30 }, { checklist_state: { step: false } }, { lesson_slug: "other" },
-    { topic_id: "retired" }, { extra: true } as Partial<Progress>
-  ];
-  for (const change of touched) {
-    const records = placeholders("student"); records[1] = { ...records[1], ...change };
-    assert.deepEqual(compact(records, profiles, options), [records[1]], JSON.stringify(change));
-    if (!("topic_id" in change) && !("lesson_slug" in change)) {
-      assert.deepEqual(byKey(normalize(compact(records, profiles, options), [{ user_id: "student" }], today, options)), byKey(records));
-    }
+  // Exactly what registration writes.
+  assert.deepEqual(normalize([], [{ user_id: "student" }], today, options), placeholders("student", joined));
+  // Without a usable creation time, and for the demo student, the current time is used as before.
+  for (const user_id of ["undated", "missing-time", "unknown"]) {
+    assert.deepEqual(normalize([], [{ user_id }], today, options), placeholders(user_id, today), user_id);
   }
-  const { duration_seconds: _omitted, ...incomplete } = placeholders("student")[0];
-  assert.deepEqual(compact([incomplete as Progress], profiles, options), [incomplete]);
-  for (const kept of ["demo", "undated", "no-profile"]) {
-    assert.deepEqual(compact(placeholders(kept), profiles, options), placeholders(kept), kept);
-  }
-  const repeated = [placeholders("student")[0], { ...placeholders("student")[0], mastery: 40 }];
-  assert.deepEqual(compact(repeated, profiles, options), repeated);
+  assert.deepEqual([...new Set(normalize([], [{ user_id: "demo" }], today, options).map((record) => record.updated_at))], [today]);
+  // A stored record keeps its own time and values. Only the missing one is added.
+  const [first, second] = placeholders("student", joined);
+  const stored = { ...first, status: "completed" as const, mastery: 100, started_at: today, updated_at: today };
+  assert.deepEqual(normalize([stored], [{ user_id: "student" }], today, options), [stored, second]);
 });
 
 test("student activity persistence owns lesson progress normalization", async () => {
