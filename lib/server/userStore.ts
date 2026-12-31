@@ -7291,8 +7291,8 @@ function removeSeedRecords<T>(records: T[], seedRecords: T[], keyFor: (record: T
 function storedLessonProgressRecords(database: Database) {
   return withoutUntouchedStudentActivityLessonProgressRecords(database.lesson_progress, database.student_profiles, {
     accountCreatedAt: studentActivityAccountCreatedAt(database.users),
-    demoUserId,
     lessonSlugForTopic,
+    seededUserIds: demoSeedRecordIdentity().userIds,
     seedTopics
   });
 }

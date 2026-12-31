@@ -1096,12 +1096,16 @@ export function studentActivityAccountCreatedAt(users: Array<{ id: string; creat
 // placeholders. Stored, they fill nearly the whole state row. This drops only
 // records that normalizeStudentActivityLessonProgressRecords recreates exactly.
 // The placeholder's own time is not kept: it records no activity.
+// Records of seeded accounts are always kept: a deployment without demo backfill
+// treats any of their records that are not stored as removed.
 export function withoutUntouchedStudentActivityLessonProgressRecords<
   Record extends StudentActivityLessonProgressRecord
 >(
   records: Record[],
   profiles: Array<Pick<StudentActivityStudentProfileRecord, "user_id">>,
-  { accountCreatedAt, demoUserId, lessonSlugForTopic, seedTopics }: StudentActivityLessonProgressNormalizationOptions
+  { accountCreatedAt, lessonSlugForTopic, seededUserIds, seedTopics }:
+    Pick<StudentActivityLessonProgressNormalizationOptions, "accountCreatedAt" | "lessonSlugForTopic" | "seedTopics">
+    & { seededUserIds: ReadonlySet<string> }
 ): Record[] {
   const profileIds = new Set(profiles.map((profile) => profile.user_id));
   const slugByTopic = new Map(seedTopics.map((topic) => [topic.id, lessonSlugForTopic(topic.id)]));
@@ -1125,7 +1129,7 @@ export function withoutUntouchedStudentActivityLessonProgressRecords<
     && typeof record.checklist_state === "object"
     && Object.keys(record.checklist_state).length === 0
     && Object.keys(record).length === untouchedLessonProgressFieldCount
-    && record.user_id !== demoUserId
+    && !seededUserIds.has(record.user_id)
     && profileIds.has(record.user_id)
     && accountCreatedAt?.has(record.user_id)
     && !repeated.has(keyFor(record))
