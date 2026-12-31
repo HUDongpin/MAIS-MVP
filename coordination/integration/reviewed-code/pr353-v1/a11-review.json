@@ -1,0 +1,17 @@
+{
+  "schemaVersion": "pr353-review.v1",
+  "role": "A11",
+  "reviewerIdentity": "claude-code-subagent/a11_pr353",
+  "reviewedAt": "2026-12-31T09:00:00.148Z",
+  "reviewedSource": "7c91a4d51fb3bff9e0d3df60276406d2f5143723",
+  "reviewedTooling": "1860e8edd6fe685f7c52c8e45b13552c9d66567c",
+  "toolingInventoryDigest": "642871b88f5efba2a864d32ebb43f6d876ba8ae7976d222c8029112debc20baa",
+  "sourceInventoryDigest": "be2e18461ac77e0c815ce0c24195ef665b54d5168fd72b9c9e64518c683171fe",
+  "checksRawSha256": "140afd0c25034c8cc2109f2dba57f6f1e600a5fcf246d5918bb2acee6644d65f",
+  "result": "approved-for-exact-pr353-required-check",
+  "report": {
+    "path": "coordination/integration/reviewed-code/pr353-v1/a11-review.md",
+    "rawSha256": "0bbd2925ceee8be48c25fc6d7431ab4db6f90f44db2fc406edc96d781aefe8de"
+  },
+  "liveAllowed": false
+}
