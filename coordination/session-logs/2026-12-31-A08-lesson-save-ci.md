@@ -3,7 +3,7 @@
 - owner: Claude Code session, for the repository owner
 - branch / worktree: `claude/lesson-save-ci-20261231` / `.worktrees/lesson-save-ci`
 - baseline: `main` at `15f9395f1` (the PR 353 merge)
-- target PR: pending
+- target PR: https://github.com/HUDongpin/MAIS-MVP/pull/354
 - creation date: 2026-12-31
 - expected closeout date: 2027-01-07
 - problem: CI did not run `scopedLessonPostgresIntegration.test.mjs`. The PR 353 A11 review found two faults in the lesson content comparison that only this file catches.
