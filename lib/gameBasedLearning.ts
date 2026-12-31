@@ -10,14 +10,16 @@ export function completedPracticeRoundStorageKey(userId: string | null | undefin
 
 export const studentPracticeGameSlugs = {
   adventureIsland: "adventure-island",
-  fishingMaster: "fishing-master"
+  fishingMaster: "fishing-master",
+  dolphinLeap: "dolphin-leap"
 } as const;
 
 export type StudentPracticeGameSlug = typeof studentPracticeGameSlugs[keyof typeof studentPracticeGameSlugs];
 
 export const studentPracticeGameHrefs = {
   adventureIsland: `${studentPracticeGamesPath}/${studentPracticeGameSlugs.adventureIsland}`,
-  fishingMaster: `${studentPracticeGamesPath}/${studentPracticeGameSlugs.fishingMaster}`
+  fishingMaster: `${studentPracticeGamesPath}/${studentPracticeGameSlugs.fishingMaster}`,
+  dolphinLeap: `${studentPracticeGamesPath}/${studentPracticeGameSlugs.dolphinLeap}`
 } as const;
 
 const studentPracticeGameSlugSet = new Set<string>(Object.values(studentPracticeGameSlugs));
