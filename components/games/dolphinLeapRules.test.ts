@@ -7,7 +7,7 @@ import {
   dolphinLeapRounds,
   isDolphinLeapLeap,
   isDolphinLeapRoundComplete
-} from "./dolphinLeap";
+} from "@/lib/dolphinLeap";
 
 test("every possible leap is judged by where it lands", () => {
   dolphinLeapRounds.forEach(({ target: [top, bottom], wholes }, round) => {

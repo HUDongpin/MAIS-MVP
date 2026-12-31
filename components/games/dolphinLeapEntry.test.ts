@@ -25,3 +25,13 @@ test("every line is written in all three languages with the same blanks", () => 
     assert.deepEqual(blanks(line.zhHans ?? ""), blanks(line.en), line.en);
   }
 });
+
+test("the closing question matches the number line: two pairs are the same distance from 1", () => {
+  const spots = dolphinLeapRounds.map(({ target: [top, bottom] }) => ({ top, bottom }));
+  const pairs = spots.flatMap((a, index) => spots.slice(index + 1).filter((b) =>
+    Math.abs(a.top - a.bottom) * b.bottom === Math.abs(b.top - b.bottom) * a.bottom));
+  assert.equal(pairs.length, 2);
+  assert.match(dolphinLeapCopy.finale.en, /Two pairs/);
+  assert.match(dolphinLeapCopy.finale.zh, /兩對/);
+  assert.match(dolphinLeapCopy.finale.zhHans ?? "", /两对/);
+});

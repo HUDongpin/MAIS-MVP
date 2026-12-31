@@ -1,6 +1,6 @@
 import { dolphinLeapMaxLeapsPerSave, type DolphinLeapLeap } from "@/lib/dolphinLeap";
 
-export type DolphinLeapSaveState = "saving" | "saved" | "failed";
+export type DolphinLeapSaveState = "saving" | "saved" | "failed" | "refused";
 /** "retry" is for problems that may pass, such as a lost connection. */
 export type DolphinLeapSendResult = "saved" | "retry" | "refused";
 
@@ -35,7 +35,7 @@ export function createDolphinLeapQueue({ send, onState, retryMilliseconds = 8000
     }
     sending = false;
     if (closed) return;
-    onState(result === "saved" ? "saved" : "failed");
+    onState(result === "retry" ? "failed" : result);
     if (result === "retry") retry = setTimeout(() => void save(), retryMilliseconds);
   }
 

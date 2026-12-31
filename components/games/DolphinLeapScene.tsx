@@ -202,8 +202,10 @@ export const DolphinLeapScene = forwardRef<DolphinLeapSceneHandle, SceneProps>(f
 
   const eaten = fishLeft === 0;
   const landedX = landing ? xOf(landing.jumps / landing.parts) : 0;
-  const crowded = Math.abs(landedX - targetX) < 24;
-  const onWhole = Boolean(landing && landing.jumps % landing.parts === 0);
+  // Close to the fish, the label sits beside it instead of over it.
+  const landedLabelX = Math.abs(landedX - targetX) < 42 ? targetX + (landedX < targetX ? -42 : 42) : landedX;
+  // Beside a whole number the label would read as a mixed number, so it goes below.
+  const besideWhole = Array.from({ length: wholes + 1 }, (_, whole) => xOf(whole)).some((x) => Math.abs(x - landedLabelX) < 40);
 
   return (
     <svg
@@ -270,8 +272,8 @@ export const DolphinLeapScene = forwardRef<DolphinLeapSceneHandle, SceneProps>(f
       </g>
       {landing && !finale && landing.outcome !== "hit" ? (
         <SceneFraction
-          x={landedX + (crowded ? (landedX < targetX ? -22 : 22) : 0)}
-          y={lineY + (onWhole ? 56 : 32)}
+          x={landedLabelX}
+          y={lineY + (besideWhole ? 56 : 32)}
           value={[landing.jumps, landing.parts]}
           size={18}
         />

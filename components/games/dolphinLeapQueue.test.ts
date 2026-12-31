@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { dolphinLeapMaxLeapsPerSave, type DolphinLeapLeap } from "./dolphinLeap";
-import { createDolphinLeapQueue, type DolphinLeapSaveState, type DolphinLeapSendResult } from "./dolphinLeapQueue";
+import { dolphinLeapMaxLeapsPerSave, type DolphinLeapLeap } from "@/lib/dolphinLeap";
+import { createDolphinLeapQueue, type DolphinLeapSaveState, type DolphinLeapSendResult } from "@/lib/dolphinLeapQueue";
 
 const leap = (jumps: number): DolphinLeapLeap => ({ round: 5, jumps, parts: 12 });
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
@@ -76,13 +76,15 @@ test("a failed save keeps its order and is tried again", async () => {
 
 test("a refused save waits for the child's next win, and a closed game stops trying", async () => {
   for (const result of ["refused", "retry"] as const) {
-    const { answers, queue, sent } = setup();
+    const { answers, queue, sent, states } = setup();
     queue.add(leap(1));
     void queue.save();
     if (result === "retry") queue.close();
     answers[0](result);
     await new Promise((resolve) => setTimeout(resolve, 30));
     assert.equal(sent.length, 1);
+    // A refusal, such as another child signing in, must not promise a retry.
+    assert.deepEqual(states, result === "refused" ? ["saving", "refused"] : ["saving"]);
   }
 });
 

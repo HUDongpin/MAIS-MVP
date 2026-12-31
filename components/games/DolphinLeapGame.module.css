@@ -59,3 +59,8 @@
   .stepper b { font-size: 32px; }
   .sea { height: 310px; }
 }
+/* Two-digit numbers need their own row on the narrowest phones. */
+@media (max-width: 359px) {
+  .stepper { flex-wrap: wrap; }
+  .stepper b { order: -1; flex-basis: 100%; }
+}
