@@ -306,6 +306,21 @@ jobs:
           --health-interval 5s
           --health-timeout 5s
           --health-retries 20
+      # The lesson-save suite needs its own fresh database. Its test file accepts
+      # only this address, user and database name, without a password.
+      postgres-lesson-save:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: mais_scoped_lesson_tests
+          POSTGRES_HOST_AUTH_METHOD: trust
+          POSTGRES_USER: mais_priority_test
+        ports:
+          - 127.0.0.1:55437:5432
+        options: >-
+          --health-cmd "pg_isready -U mais_priority_test -d mais_scoped_lesson_tests"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
     steps:
       - name: Check out repository
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -340,6 +355,18 @@ jobs:
             lib/server/practiceAttemptStore.test.ts \
             app/api/attempts/routeFastPath.test.ts
 
+      - name: Run real PostgreSQL 16 lesson-save gates
+        env:
+          HK_MATH_ENABLE_DEMO_USER: "true"
+          HK_MATH_POSTGRES_HOT_AUTH_TABLES: "true"
+          HK_MATH_STORAGE_PROVIDER: postgres
+          MAIS_SCOPED_LESSON_POSTGRES_TEST_URL: postgres://mais_priority_test@127.0.0.1:55437/mais_scoped_lesson_tests
+          NODE_ENV: test
+          POSTGRES_URL: postgres://mais_priority_test@127.0.0.1:55437/mais_scoped_lesson_tests
+        run: |
+          test -n "$MAIS_SCOPED_LESSON_POSTGRES_TEST_URL"
+          node --import tsx --test lib/server/userStore/scopedLessonPostgresIntegration.test.mjs
+
   visualization-browser:
     # Browser half of the visualization QA gate (transfer-doc F4 / Q1 -> Playwright).
     # Runs on the same complete release event matrix as the server-side gates.
@@ -371,8 +398,10 @@ jobs:
           PLAYWRIGHT_RUN_ID: ci-observability-fixture
         run: npx playwright test tests/e2e/observability.spec.ts --project=desktop-chrome --project=mobile-chrome
 
-      - name: Run visualization DOM-contract spec
-        run: npx playwright test tests/e2e/visualization-contract.spec.ts --project=desktop-chrome
+      # One command, so both specs share one app build. The Dolphin Leap spec checks
+      # that saved Dolphin Leap progress survives a reload.
+      - name: Run visualization DOM-contract and Dolphin Leap specs
+        run: npx playwright test tests/e2e/visualization-contract.spec.ts tests/e2e/dolphin-leap.spec.ts --project=desktop-chrome
 
       - name: Run unpersisted attempt feedback browser gate
         run: npx playwright test tests/e2e/practice-pager.spec.ts --project=desktop-chrome --grep 'unpersisted attempt feedback stays retryable without success side effects'
