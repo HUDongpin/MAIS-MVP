@@ -8815,40 +8815,42 @@ async function writePostgresDatabaseWith(
     const payload = lessonContent
       ? lessonSnapshot!.payload
       : postgresDatabasePayload(database);
-    // The scoped caller captures this exact JSON once, before any asynchronous
-    // write. Validate that snapshot locally; both database readbacks still
-    // compare every payload field against the same immutable serialized value.
-    // Generic/legacy full writers retain their complete RETURNING validation.
+    // The payload is tens of megabytes in production, and each extra copy in one
+    // statement can exhaust the database's memory. Serialize it once, bind it
+    // once, and never read it back. The same immutable value is stored, compared
+    // with the stored row by Postgres, and validated here.
     if (lessonContent) validateCompletePostgresStorageSnapshot(payload, lessonContent);
-    const expectedPayloadParameter = lessonContent ? lessonSnapshot!.serialized : sql.json(payload);
+    const serializedPayload = lessonContent ? lessonSnapshot!.serialized : JSON.stringify(payload);
     recordPostgresFullWriterTestStage("update-executing");
     const stateRows = await sql<Array<{
-      payload: unknown;
       payload_matches: boolean;
       revision: unknown;
       revision_matches: boolean;
+      row_version: string;
       state_identity_matches: boolean;
     }>>`
+      WITH incoming AS MATERIALIZED (
+        SELECT ${serializedPayload}::pg_catalog.text::pg_catalog.jsonb AS payload
+      )
       UPDATE public.app_state AS state
       SET
         revision = state.revision + 1,
-        payload = CASE WHEN ${lessonPatch !== undefined}
-          THEN state.payload || ${sql.json(lessonPatch ?? {})}::pg_catalog.jsonb
-          ELSE ${sql.json(lessonPatch ? {} : payload)}::pg_catalog.jsonb END,
+        payload = incoming.payload,
         updated_at = ${new Date().toISOString()}
+      FROM incoming
       WHERE state.id = ${stateRecordId}
         AND state.tenant_id = ${stateTenantId}
         AND state.state_kind = ${stateKind}
         AND state.schema_version = ${schemaVersion}
         AND state.revision = ${storageCapability.previousRevision}
       RETURNING
-        CASE WHEN ${lessonContent !== undefined} THEN NULL::pg_catalog.jsonb ELSE state.payload END AS payload,
         state.revision,
+        state.ctid::pg_catalog.text AS row_version,
         state.id = ${stateRecordId}
           AND state.tenant_id = ${stateTenantId}
           AND state.state_kind = ${stateKind}
           AND state.schema_version = ${schemaVersion} AS state_identity_matches,
-        state.payload = ${expectedPayloadParameter}::pg_catalog.text::pg_catalog.jsonb AS payload_matches,
+        state.payload = incoming.payload AS payload_matches,
         state.revision = ${storageCapability.previousRevision + 1} AS revision_matches
     `;
     recordPostgresFullWriterTestStage("returning-received");
@@ -8861,10 +8863,13 @@ async function writePostgresDatabaseWith(
       || writtenState.state_identity_matches !== true
       || writtenState.payload_matches !== true
       || writtenState.revision_matches !== true
+      || !writtenState.row_version
     ) {
       throw new Error("Postgres storage readiness is unavailable.");
     }
-    if (!lessonContent) validateCompletePostgresStorageSnapshot(writtenState.payload);
+    // Postgres confirmed that the stored row equals this value, so validating it
+    // validates the stored row.
+    if (!lessonContent) validateCompletePostgresStorageSnapshot(JSON.parse(serializedPayload));
     recordPostgresFullWriterTestStage("returning-validated");
     await applyPostgresFullWriterPostReturningDriftForIntegrationTest(sql);
     await syncPostgresHotAuthTablesWith(sql, database);
@@ -8876,14 +8881,17 @@ async function writePostgresDatabaseWith(
       sql as unknown as PostgresReadinessTransaction, storageCapability, revision, database, authorityBaseline
     );
     recordPostgresFullWriterTestStage("final-reread-executing");
+    // Every UPDATE of a row writes a new physical version. This transaction holds
+    // the row lock and cannot reuse the versions it replaces, so after any later
+    // UPDATE here the ctid differs from the row whose payload was compared above.
     const finalStateRows = await sql<Array<{
-      payload_matches: boolean;
       revision: unknown;
+      row_version: string;
     }>>`
       /* postgres_storage_full_writer_final_state */
       SELECT
         current_state.revision,
-        current_state.payload = ${expectedPayloadParameter}::pg_catalog.text::pg_catalog.jsonb AS payload_matches
+        current_state.ctid::pg_catalog.text AS row_version
       FROM public.app_state AS current_state
       WHERE current_state.id = ${stateRecordId}
         AND current_state.tenant_id = ${stateTenantId}
@@ -8896,7 +8904,7 @@ async function writePostgresDatabaseWith(
     if (
       finalStateRows.length !== 1
       || safePostgresRevision(finalStateRows[0]?.revision) !== revision
-      || finalStateRows[0]?.payload_matches !== true
+      || finalStateRows[0]?.row_version !== writtenState.row_version
     ) {
       throw new Error("Postgres storage readiness is unavailable.");
     }

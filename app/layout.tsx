@@ -10,6 +10,7 @@ import { GuestLoginPromptGate } from "@/components/layout/GuestLoginPromptGate";
 import { DiagnosticPlacementGate } from "@/components/layout/DiagnosticPlacementGate";
 import { LearnerStartSetupGate } from "@/components/layout/LearnerStartSetupGate";
 import { Navbar } from "@/components/layout/Navbar";
+import { PageContent } from "@/components/layout/PageContent";
 import { StudentBackToTopButton } from "@/components/layout/StudentBackToTopButton";
 import { StudentGuidedTour } from "@/components/onboarding/StudentGuidedTour";
 import { ClientErrorReporter } from "@/components/observability/ClientErrorReporter";
@@ -52,7 +53,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
             <AnimatedMathBackground />
             <div className="relative z-10 flex min-h-screen flex-col">
               <Navbar />
-              <main className="flex-1 pb-20 sm:pb-0">{children}</main>
+              <main className="flex-1 pb-20 sm:pb-0"><PageContent>{children}</PageContent></main>
               <Footer />
             </div>
             <StudentBackToTopButton />
