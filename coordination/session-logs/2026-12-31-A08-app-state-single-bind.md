@@ -3,7 +3,7 @@
 - owner: Claude Code session, for the repository owner
 - branch / worktree: `claude/app-state-single-bind-20261231` / `.worktrees/app-state-single-bind`
 - baseline: `main` at `187b8b29f`
-- target PR: pending
+- target PR: https://github.com/HUDongpin/MAIS-MVP/pull/351
 - creation date: 2026-12-31
 - expected closeout date: 2027-01-07
 - problem: in production, `POST /api/lesson-progress` fails with Postgres `53200` (out of memory) in the `UPDATE public.app_state` of `writePostgresDatabaseWith`. The payload is about 27 MB.
