@@ -3,7 +3,7 @@
 - owner: Claude Code session, for the repository owner
 - branch / worktree: `claude/lesson-row-patch-20261231` / `.worktrees/lesson-row-patch`
 - baseline: `main` at `15f9395f1` (the PR 353 merge)
-- target PR: pending
+- target PR: https://github.com/HUDongpin/MAIS-MVP/pull/355
 - creation date: 2026-12-31
 - expected closeout date: 2027-01-07
 - problem: after PR 351 and PR 353, the `UPDATE public.app_state` is the memory peak of a lesson save. It sends the whole row, about 27 MB in production, although a lesson save changes only a few top-level entries.
