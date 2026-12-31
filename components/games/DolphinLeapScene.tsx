@@ -41,11 +41,11 @@ export function FishShape() {
   );
 }
 
-function SceneFraction({ x, y, value: [top, bottom], size = 20 }: { x: number; y: number; value: DolphinLeapFraction; size?: number }) {
+function SceneFraction({ x, y, value: [top, bottom], size = 20, color = "#fff" }: { x: number; y: number; value: DolphinLeapFraction; size?: number; color?: string }) {
   return (
-    <g fill="#fff" fontWeight="800" fontSize={size} textAnchor="middle">
+    <g fill={color} fontWeight="800" fontSize={size} textAnchor="middle">
       <text x={x} y={y}>{top}</text>
-      <path d={`M${x - size * 0.62} ${y + size * 0.24}h${size * 1.24}`} stroke="#fff" strokeWidth="2.5" />
+      <path d={`M${x - size * 0.62} ${y + size * 0.24}h${size * 1.24}`} stroke={color} strokeWidth="2.5" />
       <text x={x} y={y + size * 1.13}>{bottom}</text>
     </g>
   );
@@ -201,11 +201,8 @@ export const DolphinLeapScene = forwardRef<DolphinLeapSceneHandle, SceneProps>(f
   useEffect(() => () => { runRef.current += 1; }, []);
 
   const eaten = fishLeft === 0;
-  const landedX = landing ? xOf(landing.jumps / landing.parts) : 0;
-  // Close to the fish, the label sits beside it instead of over it.
-  const landedLabelX = Math.abs(landedX - targetX) < 42 ? targetX + (landedX < targetX ? -42 : 42) : landedX;
-  // Beside a whole number the label would read as a mixed number, so it goes below.
-  const besideWhole = Array.from({ length: wholes + 1 }, (_, whole) => xOf(whole)).some((x) => Math.abs(x - landedLabelX) < 40);
+  const missedAt = landing && !finale && landing.outcome !== "hit" ? xOf(landing.jumps / landing.parts) : null;
+  const dolphinTop = lineY - 12 - 38 * (narrow ? 0.72 : 1);
 
   return (
     <svg
@@ -270,14 +267,6 @@ export const DolphinLeapScene = forwardRef<DolphinLeapSceneHandle, SceneProps>(f
         {landing && !finale ? Array.from({ length: landing.jumps }, (_, hop) => <path key={hop} d={arcPath(hop, landing.parts)} />) : null}
         <g ref={trailRef} />
       </g>
-      {landing && !finale && landing.outcome !== "hit" ? (
-        <SceneFraction
-          x={landedLabelX}
-          y={lineY + (besideWhole ? 56 : 32)}
-          value={[landing.jumps, landing.parts]}
-          size={18}
-        />
-      ) : null}
       <g ref={splashRef} />
       <g ref={mealRef} />
       <g ref={dolphinRef} data-testid="dolphin-leap-dolphin">
@@ -289,6 +278,13 @@ export const DolphinLeapScene = forwardRef<DolphinLeapSceneHandle, SceneProps>(f
         <circle cx="27" cy="-6" r="3.2" fill="#0b2237" />
         <circle cx="28" cy="-7" r="1.1" fill="#fff" />
       </g>
+      {/* A bubble over the dolphin stays at the true landing spot, clear of the fish and the whole numbers. */}
+      {landing && missedAt !== null ? (
+        <g data-testid="dolphin-leap-landing" transform={`translate(${missedAt} ${dolphinTop})`}>
+          <path d="M-12-56h24q8 0 8 8v32q0 8-8 8h-6l-6 7-6-7h-6q-8 0-8-8v-32q0-8 8-8Z" fill="var(--card)" stroke="var(--ink)" strokeWidth="1.5" />
+          <SceneFraction x={0} y={-36} value={[landing.jumps, landing.parts]} size={18} color="var(--ink)" />
+        </g>
+      ) : null}
       <path d={`M0 ${lineY + 9}q${width / 8} -7 ${width / 4} 0t${width / 4} 0t${width / 4} 0t${width / 4} 0v7H0Z`} fill="var(--sea)" opacity=".5" pointerEvents="none" />
     </svg>
   );

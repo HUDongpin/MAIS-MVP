@@ -49,8 +49,8 @@ export const dolphinLeapCopy = {
   finaleGoal: text("Six spots found, and one very full dolphin!", "找到六個位置，海豚吃得飽飽的！", "找到六个位置，海豚吃得饱饱的！"),
   finale: text(
     "Look how they line up on one number line. Two pairs of spots are the same distance from 1. Can you find both pairs?",
-    "看看它們在同一條數線上的位置。有兩對位置，每對和 1 的距離都一樣。你能找出這兩對嗎？",
-    "看看它们在同一条数线上的位置。有两对位置，每对和 1 的距离都一样。你能找出这两对吗？"
+    "看看它們在同一條數線上的位置。有兩對位置，每一對的兩個位置離 1 一樣遠。你能找出這兩對嗎？",
+    "看看它们在同一条数线上的位置。有两对位置，每一对的两个位置离 1 一样远。你能找出这两对吗？"
   ),
   landedOne: text("1 jump of {size} lands on {landed}.", "跳 1 次、每次 {size}，會到 {landed}。", "跳 1 次、每次 {size}，会到 {landed}。"),
   landedMany: text("{jumps} jumps of {size} land on {landed}.", "跳 {jumps} 次、每次 {size}，會到 {landed}。", "跳 {jumps} 次、每次 {size}，会到 {landed}。"),
@@ -71,6 +71,7 @@ export const dolphinLeapCopy = {
   on: text("on", "開", "开"),
   off: text("off", "關", "关"),
   saved: text("Progress saved", "進度已儲存", "进度已保存"),
+  loading: text("Getting your fish ready…", "正在載入你的進度…", "正在载入你的进度…"),
   saving: text("Saving…", "儲存中…", "保存中…"),
   saveFailed: text("Not saved yet. Keep playing and we will try again.", "尚未儲存。繼續玩，我們會再試。", "尚未保存。继续玩，我们会再试。"),
   saveRefused: text("Not saved. Please reload the page and sign in again.", "未能儲存。請重新載入頁面並再次登入。", "未能保存。请重新加载页面并再次登录。"),

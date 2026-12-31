@@ -60,6 +60,13 @@ test("a student opens Dolphin Leap from Practice, eats every fish and keeps the 
       await expect(game).toHaveAttribute("data-round", "3");
       await expect(page.getByTestId("dolphin-leap-scene")).toHaveAttribute("data-fish-left", "1");
     }
+    if (round === 5) {
+      // 5/4 is close to both 1 and the fish: its label must stay where the dolphin landed.
+      await leap(page, 4, 5);
+      const place = async (id: string) => Number((await page.getByTestId(id).getAttribute("transform"))?.match(/translate\(([\d.]+)/)?.[1]);
+      expect(await place("dolphin-leap-landing")).toBeGreaterThan(0);
+      expect(await place("dolphin-leap-landing")).toBeCloseTo(await place("dolphin-leap-dolphin"), 1);
+    }
     for (const [index, [parts, jumps]] of leaps.entries()) {
       await leap(page, parts, jumps);
       await expect(page.getByTestId("dolphin-leap-scene")).toHaveAttribute("data-fish-left", String(leaps.length - index - 1));

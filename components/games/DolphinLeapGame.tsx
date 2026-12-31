@@ -296,11 +296,12 @@ function DolphinLeapBoard({ studentId }: { studentId: string | null }) {
         : fillText(t(copy.sceneFish), { spot, count: fishLeft })
   ].join(" ");
   const status = !studentId ? t(copy.signIn)
-    : saveState === "saving" ? t(copy.saving)
-      : saveState === "saved" ? t(copy.saved)
-        : saveState === "failed" ? t(copy.saveFailed)
-          : saveState === "refused" ? t(copy.saveRefused)
-          : saveState === "load-failed" ? t(copy.loadFailed) : "";
+    : !ready ? t(copy.loading)
+      : saveState === "saving" ? t(copy.saving)
+        : saveState === "saved" ? t(copy.saved)
+          : saveState === "failed" ? t(copy.saveFailed)
+            : saveState === "refused" ? t(copy.saveRefused)
+              : saveState === "load-failed" ? t(copy.loadFailed) : "";
 
   const stepper = (field: "parts" | "jumps", value: number, max: number, before: LocalizedText, after: LocalizedText, fewer: LocalizedText, more: LocalizedText) => (
     <div className={styles.box} role="group" aria-label={t(before)}>
