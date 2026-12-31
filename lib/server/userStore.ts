@@ -8882,8 +8882,8 @@ async function writePostgresDatabaseWith(
     );
     recordPostgresFullWriterTestStage("final-reread-executing");
     // Every UPDATE of a row writes a new physical version. This transaction holds
-    // the row lock and cannot reuse its own versions, so an unchanged ctid proves
-    // that the payload compared above is still the current one.
+    // the row lock and cannot reuse the versions it replaces, so after any later
+    // UPDATE here the ctid differs from the row whose payload was compared above.
     const finalStateRows = await sql<Array<{
       revision: unknown;
       row_version: string;

@@ -541,6 +541,10 @@ test("partial writers use one opaque CAS capability and full writers validate ex
   );
   assert.match(fullWriterSource, /writtenState\.payload_matches !== true/u);
   assert.match(fullWriterSource, /finalStateRows\[0\]\?\.row_version !== writtenState\.row_version/u);
+  // A missing version on both sides must not count as an unchanged row.
+  assert.match(fullWriterSource, /\|\| !writtenState\.row_version\s+\) \{\s+throw new Error/u);
+  // The stored value must be the compared value, never the previous payload.
+  assert.match(fullWriterSource, /SET\s+revision = state\.revision \+ 1,\s+payload = incoming\.payload,\s+updated_at = /u);
   assert.match(fullWriterSource, /advancePostgresStorageReadinessAfterMutation\(/);
   assert.doesNotMatch(fullWriterSource, /attestCompletePostgresStorageSnapshot\(/);
 });
