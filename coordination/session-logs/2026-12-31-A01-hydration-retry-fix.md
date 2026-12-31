@@ -4,7 +4,7 @@
 - Owner: repository owner
 - Branch: `claude/hydration-retry-fix-20261231`
 - Baseline: `187b8b29f` (`origin/main`, the PR346 merge)
-- Target PR: pending
+- Target PR: https://github.com/HUDongpin/MAIS-MVP/pull/350
 - Creation date: 2026-12-31
 - Expected closeout date: 2027-01-07
 - Problem: some page loads on both live sites logged React error #418 and drew the whole page twice. It is not tied to the K–3 labs: `/about` does it too, and the layout, error page and Next version are unchanged since the release before.
