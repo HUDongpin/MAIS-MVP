@@ -12,3 +12,4 @@
 - related checks: the ten test files that read `ci.yml` or its job list, the type check and the package gate pass.
 - limits: `accountDataPostgresIntegration` and `studentActivityPostgresIntegration` still fail on `main` and are not added. The step uses a small synthetic row, so it does not check memory use.
 - also in this PR: the Dolphin Leap browser test in the `visualization-browser` job, moved from PR 352. See `2026-12-31-A20-dolphin-leap-ci.md`.
+- time limit: the first GitHub run passed 13/13 but took 104 s of the file's 120 s limit (about 16 s locally), so the limit is now 360 s. The job limit stays 30 minutes; the whole job took 9 min 8 s.
