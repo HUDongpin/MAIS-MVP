@@ -88,10 +88,10 @@ test("unapproved California K-5 textbook lessons and 492-question package remain
   );
 
   assert.equal(knowledgePointPracticeQuestions.length, 0);
-  // The separately hand-checked CCSS bank remains live: 810 total questions,
-  // with 336 on K-G5 topics and the remainder on G6-G12 chapter topics.
-  assert.equal(californiaCcssTextbookPracticeQuestionCount, 810);
-  assert.equal(ccssTextbookPracticeQuestions.length, 336);
+  // The CCSS bank is live: 810 hand-checked questions, 336 of them on K-G5 topics
+  // and the rest on G6-G12 chapter topics, plus 21 MAIS-authored Kindergarten ones.
+  assert.equal(californiaCcssTextbookPracticeQuestionCount, 831);
+  assert.equal(ccssTextbookPracticeQuestions.length, 357);
   assert.equal(californiaK5PracticeQuestions.length, ccssTextbookPracticeQuestions.length);
   assert.ok(ccssTextbookPracticeQuestions.every((question) => californiaK5Grades.has(question.grade)));
 });

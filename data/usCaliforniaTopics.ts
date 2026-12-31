@@ -16,7 +16,8 @@ type GeneratedCaliforniaManualQaStatus =
   | "accepted-auto-sample"
   | "accepted-auto-s18-standard-sample"
   | "accepted-two-round-internal-qa"
-  | "accepted-ccss-textbook-hand-check";
+  | "accepted-ccss-textbook-hand-check"
+  | "pending-owner-curriculum-review";
 
 type GeneratedCaliforniaSourceDistanceStatus =
   | "passed-auto-source-scan"

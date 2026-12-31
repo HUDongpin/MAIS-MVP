@@ -6,12 +6,12 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 /**
- * Independent explanation-quality gate for the 336 K-P5 CCSS textbook items.
+ * Independent explanation-quality gate for the 357 K-P5 CCSS textbook items.
  *
  * The ordering is deliberate:
  * 1. Build an independent expected answer and key reasoning from a sanitized
  *    view of prompt.en, English options, and the student-visible diagram.
- * 2. Only after all 336 independent reviews exist, read explanation.en and
+ * 2. Only after all independent reviews exist, read explanation.en and
  *    compare it with the human-reviewed explanation ledger.
  *
  * The pack's answer and independent* fields are never read by this audit.
@@ -33,14 +33,14 @@ const REVIEW_PATH = resolve(
 const TARGET_GRADES = ["K", "P1", "P2", "P3", "P4", "P5"];
 const TARGET_GRADE_SET = new Set(TARGET_GRADES);
 const EXPECTED_GRADE_COUNTS = new Map([
-  ["K", 30],
+  ["K", 51],
   ["P1", 45],
   ["P2", 63],
   ["P3", 60],
   ["P4", 78],
   ["P5", 60],
 ]);
-const EXPECTED_TOTAL = 336;
+const EXPECTED_TOTAL = 357;
 const EXPECTED_DIAGRAM_ITEMS = 9;
 
 function readJson(path) {
@@ -212,7 +212,7 @@ if (
 ) {
   inventoryIssues.push({
     id: "<review>",
-    reason: "review scope must be exactly K-P5 with 336 questions",
+    reason: `review scope must be exactly K-P5 with ${EXPECTED_TOTAL} questions`,
   });
 }
 if (scopedQuestions.length !== EXPECTED_TOTAL) {
@@ -457,6 +457,6 @@ if (blockerCount > 0) {
   process.exitCode = 1;
 } else {
   console.log(
-    "\nPASS: all 336 explanations contain reviewed, contradiction-free support for independently derived answers.",
+    `\nPASS: all ${EXPECTED_TOTAL} explanations contain reviewed, contradiction-free support for independently derived answers.`,
   );
 }

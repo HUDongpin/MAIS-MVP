@@ -10,9 +10,9 @@
       "P4",
       "P5"
     ],
-    "expectedQuestionCount": 336
+    "expectedQuestionCount": 357
   },
-  "policy": "Expectations were independently derived from each item's English prompt and choices. Each expectation is bound to the reviewed prompt, English choices, and student-visible diagram by SHA-256. Stored answer, explanation, independentAnswer, and independentSolution fields are not review sources.",
+  "policy": "Expectations were independently derived from each item's English prompt and choices. Each expectation is bound to the reviewed prompt, English choices, and student-visible diagram by SHA-256. Stored answer, explanation, independentAnswer, and independentSolution fields are not review sources. The 21 MAIS-authored Kindergarten additions (count-to-100, number-bonds and teen-numbers, q04 to q10) were derived from the same visible fields by scripts/kindergarten-additions-solvers.mjs, not by a second reader.",
   "visibleInputSha256ById": {
     "ccss-textbook-practice-v1-counting-ten-frame-q01": "c79dc8f51149dde996bbbaf45e7909d9ee9fe95874847283e54d5ec0df6970a1",
     "ccss-textbook-practice-v1-counting-ten-frame-q02": "30cb73582707632dfebc158a38a98e5be23fdcc37897718351d0bf0aa9713119",
@@ -20,15 +20,36 @@
     "ccss-textbook-practice-v1-count-to-100-q01": "d85a7b1e92d909e1ad9c4ecf62281cdc3b10ee9681f69aaa00e96f2792fb4881",
     "ccss-textbook-practice-v1-count-to-100-q02": "90f87bb1dd7cad494bb48d338b548688416ed3d0fcabf6ded1e53881ca392f1f",
     "ccss-textbook-practice-v1-count-to-100-q03": "0c37cac21f967d43bcae2a46133411c588eb5e4d98b8a2308f2f3d2ded49ddfc",
+    "ccss-textbook-practice-v1-count-to-100-q04": "e0e8a6268110123f71938694e06e2ae05e31ba71f4a3bf10a9f7fee2d824f257",
+    "ccss-textbook-practice-v1-count-to-100-q05": "02529b2077281bdd3be093ad180b1c01d09f9f7c31c93d6a1b79af7bf649a59f",
+    "ccss-textbook-practice-v1-count-to-100-q06": "5b08aea86e3b0a16d2741f0b831f15183a2f8426b373f947739ea473d3c2f41f",
+    "ccss-textbook-practice-v1-count-to-100-q07": "88e72d1eb2a3d6f90a890a78bba435729aea42c5041dc3b6c86c56f8c5eac538",
+    "ccss-textbook-practice-v1-count-to-100-q08": "ac3ae96e2f3b467776b741bd9879fb258b4e6aaa6e4f2c1a3869c4a3edc094e3",
+    "ccss-textbook-practice-v1-count-to-100-q09": "7093ed5044c99f1dec86dbfd5262108024c438f4b30b0a576f8ce3f52e721510",
+    "ccss-textbook-practice-v1-count-to-100-q10": "5f9803a51c2667e759e6908694fa612a9b3e2dcc42885e2c1cf389308698acda",
     "ccss-textbook-practice-v1-compare-groups-q01": "49bd18b727242748f29895cfd02cd1d6fee1d617e62cea9d7f13c704b95321b4",
     "ccss-textbook-practice-v1-compare-groups-q02": "18de4ead2ddc6f42a390b345fbb7d22d2bf803b7d4c2f254a05c83d9bd9e4a66",
     "ccss-textbook-practice-v1-compare-groups-q03": "b6d29d08cc4728d2832242a3cfabca7710e920410216313280f13d5367ea2e51",
     "ccss-textbook-practice-v1-number-bonds-q01": "a6c3ffc6a5ca598a7a2abeba47cb5a3ab6c55ac3ff3fbd80425e18ec68d8807c",
     "ccss-textbook-practice-v1-number-bonds-q02": "44377a27aa79c279e71e855d930acf61922436a2cf4ab671489d84b4cf0c192e",
     "ccss-textbook-practice-v1-number-bonds-q03": "675a819866023ce0b7be643c5d2038813928c223c6b4d9c7ee49bb1eb872f4af",
+    "ccss-textbook-practice-v1-number-bonds-q04": "2ee66a8093345ee9874e42abc27d90f99abfcc5929eea3d615052368bb368402",
+    "ccss-textbook-practice-v1-number-bonds-q05": "90fbfefd767b2de427da760954cbfcc4d97e0dcd817bc89c2a45abeee0fc2a8b",
+    "ccss-textbook-practice-v1-number-bonds-q06": "8b76881dba5b79b699406646d410d6a22fda38aef77ea00320f4637cbd3d11d4",
+    "ccss-textbook-practice-v1-number-bonds-q07": "d815f46902adeea9141174de8a206d6c7018db324655b944f553d16ef9952752",
+    "ccss-textbook-practice-v1-number-bonds-q08": "7444f8e25fe285b4d9034d0bc8864776c56ac5f483bc7a2c7ef68086f6fe6b36",
+    "ccss-textbook-practice-v1-number-bonds-q09": "6835d2f9a15b1644ef0d8e21abf9a50d5f20e3d0b10e28e518f4dd4c398c7141",
+    "ccss-textbook-practice-v1-number-bonds-q10": "1a209f8efafa21e10ee0c0c09b12719140a58e857c66e108e682f9918bb8cb2a",
     "ccss-textbook-practice-v1-teen-numbers-q01": "6751dfaf67b827c037d9c51fbce1be8887fc539a52cd0c02edba162da05c2749",
     "ccss-textbook-practice-v1-teen-numbers-q02": "da6ec85b1997927439314d921dda02278a0d0b0ac89d34e11e5759a3d71749a6",
     "ccss-textbook-practice-v1-teen-numbers-q03": "c68389481fb314164d1644fa25a0a1a5472aae1c3ca3c6e5d5b89eed96a68947",
+    "ccss-textbook-practice-v1-teen-numbers-q04": "48512e7e6904b28cae869394fd7e0ce4c7eff72a024ea6eab38780840be7f506",
+    "ccss-textbook-practice-v1-teen-numbers-q05": "c927e65fe1d41f7cca6cf0563aa49af9713e952f56f6d7bef89c2324b131a06f",
+    "ccss-textbook-practice-v1-teen-numbers-q06": "386c04f5f33cbf9ae87baa2049ec1b11c9610e7b19b3f1482896317ad233298c",
+    "ccss-textbook-practice-v1-teen-numbers-q07": "e774acb0ec4693bc81df26e037811d868a3877b83a511e27162e0af0630da90c",
+    "ccss-textbook-practice-v1-teen-numbers-q08": "248fa8dbb37115af812e1d903ba41119e801755b7071811c3999a42de6ac89af",
+    "ccss-textbook-practice-v1-teen-numbers-q09": "dce58485d91d2a0e74033d690a1e99fd70e4afb481861a8983c781faf0a7f3a5",
+    "ccss-textbook-practice-v1-teen-numbers-q10": "591ee53bfce0c0489ec751747c9c9260eb3344d26c54946dcf2d976ba5bd768c",
     "ccss-textbook-practice-v1-compare-length-q01": "7995d0e5990206c2015ce462fa69459da7f76df13c744b07dcf48ed4cdb9ca4d",
     "ccss-textbook-practice-v1-compare-length-q02": "6073b8159f54797174dbdf4c7ac0f40f2b21b7ab74a383c31dc1f474b7ae47ad",
     "ccss-textbook-practice-v1-compare-length-q03": "e2f764d2bf2c9a19627b0bd9adff5a5c385e22a5d90b3768836993732353563d",
@@ -378,6 +399,34 @@
       {
         "expected": "10",
         "reason": "10, 20, 30, 40, 50, 60, 70, 80, 90, 100 is 10 numbers."
+      },
+      {
+        "expected": "10",
+        "reason": "The successor of 9 is 10."
+      },
+      {
+        "expected": "17",
+        "reason": "The successor of 16 is 17."
+      },
+      {
+        "expected": "40",
+        "reason": "The successor of 39 is 40."
+      },
+      {
+        "expected": "80",
+        "reason": "Only 80 is one of 10, 20, ..., 100."
+      },
+      {
+        "expected": "71",
+        "reason": "71 is the one number missing between 68 and 72."
+      },
+      {
+        "expected": "48",
+        "reason": "The three numbers after 45 are 46, 47 and 48."
+      },
+      {
+        "expected": "100",
+        "reason": "The successor of 99 is 100."
       }
     ],
     "compare-groups": [
@@ -406,6 +455,34 @@
       {
         "expected": "5",
         "reason": "Three apples plus two apples is five."
+      },
+      {
+        "expected": "3",
+        "reason": "Four minus one is three."
+      },
+      {
+        "expected": "4",
+        "reason": "Six minus two is four."
+      },
+      {
+        "expected": "3 and 4",
+        "reason": "Only 3 and 4 add to 7."
+      },
+      {
+        "expected": "2",
+        "reason": "Ten minus eight is two."
+      },
+      {
+        "expected": "3 + 4 = 7",
+        "reason": "Only 3 + 4 = 7 joins the 3 red cars and the 4 blue cars."
+      },
+      {
+        "expected": "5",
+        "reason": "Eight minus three is five."
+      },
+      {
+        "expected": "4 and 2",
+        "reason": "Only 4 and 2 add to 6."
       }
     ],
     "teen-numbers": [
@@ -420,6 +497,34 @@
       {
         "expected": "18",
         "reason": "Ten plus eight is eighteen."
+      },
+      {
+        "expected": "13",
+        "reason": "Ten plus three is thirteen."
+      },
+      {
+        "expected": "5",
+        "reason": "Fifteen minus ten is five."
+      },
+      {
+        "expected": "11",
+        "reason": "Ten plus one is eleven."
+      },
+      {
+        "expected": "6",
+        "reason": "Sixteen minus ten is six."
+      },
+      {
+        "expected": "10 and 9",
+        "reason": "Only 10 and 9 add to 19."
+      },
+      {
+        "expected": "12",
+        "reason": "Ten plus two is twelve."
+      },
+      {
+        "expected": "17 = 10 + 7",
+        "reason": "Only 10 + 7 equals 17."
       }
     ],
     "compare-length": [

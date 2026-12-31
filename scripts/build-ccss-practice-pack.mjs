@@ -12,6 +12,10 @@
  *    loudly on any uncurated non-numeric question, so coverage can't rot).
  *  - `numeric` → "fill-in" with acceptedAnswers covering the exact value plus
  *    curated spelled-out / fraction variants for the few decimal answers.
+ *  - A question's own `diagram` and `independentSolution` are carried through.
+ *  - kindergarten-additions.json holds MAIS-authored questions that follow the
+ *    upstream ones in their lesson. They name one standard and a difficulty each,
+ *    and stay marked as pending until the owner's curriculum review.
  *  - Each question's home topic is where its lesson is `primary` in
  *    ccssLessonAssignments (falling back to the first topic listing it), so
  *    practice always lands beside the lesson body it belongs to.
@@ -26,6 +30,7 @@ import { fileURLToPath } from "node:url";
 const maisRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const sourceDir = path.join(maisRoot, "data", "generated-content", "ccss-textbook-source-v1");
 const snapshot = JSON.parse(readFileSync(path.join(sourceDir, "source.json"), "utf8"));
+const additions = JSON.parse(readFileSync(path.join(sourceDir, "kindergarten-additions.json"), "utf8"));
 const { assignments } = JSON.parse(readFileSync(path.join(sourceDir, "assignments.json"), "utf8"));
 const topicPack = JSON.parse(
   readFileSync(path.join(maisRoot, "data", "generated-content", "us-ca-math-k-g5-textbooks-v1", "lessons.json"), "utf8")
@@ -198,8 +203,13 @@ function L(en) {
 const questions = [];
 const problems = [];
 
+for (const slug of Object.keys(additions.practiceBySlug)) {
+  if (!upstreamSlugs.has(slug)) problems.push(`${slug}: additions name an unknown lesson`);
+}
+
 for (const lesson of snapshot.lessons) {
   const upstream = snapshot.practiceBySlug[lesson.slug] ?? [];
+  const added = additions.practiceBySlug[lesson.slug] ?? [];
   const topicId = homeBySlug.get(lesson.slug);
   if (!topicId) {
     problems.push(`${lesson.slug}: no home topic in assignments.json`);
@@ -212,13 +222,15 @@ for (const lesson of snapshot.lessons) {
   }
   const grade = topicMeta.grade;
 
-  upstream.forEach((question, index) => {
+  [...upstream, ...added].forEach((question, index) => {
+    const isAddition = index >= upstream.length;
+    const standardIds = isAddition ? [question.standardId] : lesson.standardIds;
     const key = `${lesson.slug}#${index}`;
     const base = {
       id: `ccss-textbook-practice-v1-${lesson.slug}-q${String(index + 1).padStart(2, "0")}`,
       batch: "ccss-textbook-practice-v1",
       packageId: "ccss-textbook-practice-v1",
-      sourcePackageId: "ccss-math-textbook",
+      sourcePackageId: isAddition ? additions.packageId : "ccss-math-textbook",
       sourceLessonSlug: lesson.slug,
       sourceLessonTitle: lesson.title,
       curriculumTrack: "US_CA_MATH",
@@ -226,16 +238,18 @@ for (const lesson of snapshot.lessons) {
       grade,
       usGradeLabel: topicMeta.usGradeLabel ?? usGradeLabels[grade],
       topicId,
-      standardIds: lesson.standardIds,
+      standardIds,
       domainTags: [topicMeta.domainTitle],
-      conceptIds: [lesson.slug, ...lesson.standardIds.map((id) => id.toLowerCase())],
-      difficulty: lowGrades.has(grade) ? "Low" : highGrades.has(grade) ? "High" : "Medium",
+      conceptIds: [lesson.slug, ...standardIds.map((id) => id.toLowerCase())],
+      difficulty: isAddition ? question.difficulty : lowGrades.has(grade) ? "Low" : highGrades.has(grade) ? "High" : "Medium",
       evidenceCardIds: [],
-      sourceIds: ["ccss-math-textbook-app"],
+      sourceIds: [isAddition ? "mais-authored" : "ccss-math-textbook-app"],
       sourceDistanceStatus: "passed-original-authored",
-      mathQaStatus: "passed-ccss-textbook-hand-check",
-      manualQaStatus: "accepted-ccss-textbook-hand-check"
+      mathQaStatus: isAddition ? "passed-deterministic-solvability" : "passed-ccss-textbook-hand-check",
+      manualQaStatus: isAddition ? additions.reviewStatus : "accepted-ccss-textbook-hand-check"
     };
+    const figure = question.diagram ? { diagram: question.diagram } : {};
+    const independentSolution = question.independentSolution ?? question.explanation;
 
     if (question.kind === "mc") {
       const answerText = String(question.choices[question.answer]);
@@ -264,11 +278,12 @@ for (const lesson of snapshot.lessons) {
         type: "multiple-choice",
         prompt: L(question.prompt),
         options: options.map(L),
+        ...figure,
         answer: answerText,
         acceptedAnswers: [answerText],
         explanation: L(question.explanation),
         independentAnswer: answerText,
-        independentSolution: question.explanation
+        independentSolution
       });
       return;
     }
@@ -280,11 +295,12 @@ for (const lesson of snapshot.lessons) {
       ...base,
       type: "fill-in",
       prompt: L(question.prompt),
+      ...figure,
       answer: answerText,
       acceptedAnswers: accepted,
       explanation: L(question.explanation),
       independentAnswer: answerText,
-      independentSolution: question.explanation
+      independentSolution
     });
   });
 }
@@ -318,6 +334,11 @@ const pack = {
     "en-first (owner decision 2026-07-19: US California track ships English lesson bodies; zh/zhHans mirror en until the localization workstream)",
   packageStatus: "live",
   reviewStatus: "upstream-hand-checked",
+  additions: {
+    packageId: additions.packageId,
+    reviewStatus: additions.reviewStatus,
+    questions: questions.filter((question) => question.sourcePackageId === additions.packageId).length
+  },
   integrationStatus: "phase-1",
   counts: { questions: questions.length },
   questions

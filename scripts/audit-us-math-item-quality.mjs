@@ -18,6 +18,9 @@
 //        (inferred)     the same solvers matched by prompt shape; an item is only
 //                       judged when every matching solver agrees, and a
 //                       disagreement with the key is P1 (review), not P0.
+//        (authored)     the MAIS-authored Kindergarten additions are re-solved from
+//                       their visible prompt and options; exactly one option may
+//                       be correct and it must be the key.
 //        (mathfact)     mathFact.expression is evaluated and must equal
 //                       mathFact.expected, mathFact.actual, and the answer key.
 //   PASS C (all packs)  arithmetic claims inside explanations ("a op b = c")
@@ -35,6 +38,7 @@ import { createRequire } from "node:module";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { correctedArkansasIds, numericCorrectionAnswer, solveArkansasCorrection } from "./arkansas-correctness-solvers.mjs";
 import { numericCorrectionAuditAlias } from "./correction-audit-alias.mjs";
+import { kindergartenAdditionsPackageId, solveKindergartenAddition } from "./kindergarten-additions-solvers.mjs";
 
 const require = createRequire(import.meta.url);
 
@@ -1028,6 +1032,20 @@ function auditInferred(question, stats) {
   }
 }
 
+function auditKindergartenAddition(question) {
+  const options = question.options.map((option) => option.en);
+  const correct = solveKindergartenAddition(question.prompt.en, options);
+  if (correct === null) {
+    flag(question, "B", "P1", "unparsed-prompt", `no Kindergarten rule reads prompt: "${question.prompt.en}"`);
+  } else if (correct.length !== 1) {
+    flag(question, "B", "P0", "not-one-correct-option", `prompt makes [${correct.join(" | ")}] correct`);
+  } else if (correct[0] !== question.answer) {
+    flag(question, "B", "P0", "wrong-answer", `independent solve gives "${correct[0]}", stored answer "${question.answer}"`);
+  } else {
+    independentlyVerifiedIds.add(question.id);
+  }
+}
+
 function auditMathFact(question) {
   const fact = question.mathFact;
   if (!fact?.expression) {
@@ -1098,6 +1116,7 @@ for (const { name, mode, pack, questions } of packs) {
     if (mode === "templated") auditTemplated(question);
     else if (mode === "inferred") auditInferred(question, inferStats[name]);
     else if (mode === "mathfact") auditMathFact(question);
+    else if (question.sourcePackageId === kindergartenAdditionsPackageId) auditKindergartenAddition(question);
   }
 }
 for (const id of correctedArkansasIds) {

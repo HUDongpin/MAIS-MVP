@@ -25,7 +25,7 @@ export type CaliforniaQuestionGenerationMetadata = {
   sourceIds: string[];
   sourceDistanceStatus: "passed-auto-source-scan";
   mathQaStatus: "pass";
-  manualQaStatus: "approved" | "auto-accepted-clean";
+  manualQaStatus: "approved" | "auto-accepted-clean" | "pending-owner-curriculum-review";
   independentAnswer: string;
   independentSolution: string;
   reviewNotes?: string;
@@ -74,6 +74,7 @@ function independentSolutionText(question: GeneratedCaliforniaQuestion) {
 }
 
 function manualQaStatusFor(question: GeneratedCaliforniaQuestion): CaliforniaQuestionGenerationMetadata["manualQaStatus"] {
+  if (question.manualQaStatus === "pending-owner-curriculum-review") return question.manualQaStatus;
   return question.manualQaStatus === "accepted-s18-manual-review" ||
     question.manualQaStatus === "accepted-two-round-internal-qa"
     ? "approved"

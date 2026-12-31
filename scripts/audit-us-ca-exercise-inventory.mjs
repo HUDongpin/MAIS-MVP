@@ -39,7 +39,7 @@ const PACKS = Object.freeze([
   },
   {
     packageId: "ccss-textbook-practice-v1",
-    expectedCount: 810,
+    expectedCount: 831,
     expectedGradeSpan: EXPECTED_CCSS_GRADE_SPAN,
     url: new URL(
       "../data/generated-content/ccss-textbook-practice-v1/question-pack.json",
@@ -56,7 +56,7 @@ const PACKS = Object.freeze([
   }
 ]);
 
-const EXPECTED_TOTAL = 2802;
+const EXPECTED_TOTAL = 2823;
 const EXPECTED_CURRICULUM_TRACK = "US_CA_MATH";
 const EXPECTED_STATE = "CA";
 const LEGAL_GRADES = new Set([
@@ -655,7 +655,7 @@ function main() {
       errors,
       "<all-ca-live-packs>",
       "TOTAL_COUNT_MISMATCH",
-      `found ${stats.questions}; expected 492 + 810 + 1500 = ${EXPECTED_TOTAL}`,
+      `found ${stats.questions}; expected 492 + 831 + 1500 = ${EXPECTED_TOTAL}`,
       "all"
     );
   }
@@ -702,7 +702,7 @@ function main() {
   }
 
   console.log(
-    "PASS: all 2,802 live California exercises satisfy inventory, option, accepted-answer, and visible-data requirements."
+    "PASS: all 2,823 live California exercises satisfy inventory, option, accepted-answer, and visible-data requirements."
   );
 }
 

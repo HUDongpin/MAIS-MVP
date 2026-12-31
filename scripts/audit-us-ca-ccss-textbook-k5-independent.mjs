@@ -35,14 +35,14 @@ const REVIEW_PATH = resolve(
 const TARGET_GRADES = ["K", "P1", "P2", "P3", "P4", "P5"];
 const TARGET_GRADE_SET = new Set(TARGET_GRADES);
 const EXPECTED_GRADE_COUNTS = new Map([
-  ["K", 30],
+  ["K", 51],
   ["P1", 45],
   ["P2", 63],
   ["P3", 60],
   ["P4", 78],
   ["P5", 60],
 ]);
-const EXPECTED_TOTAL = 336;
+const EXPECTED_TOTAL = 357;
 const ID_PATTERN = /^ccss-textbook-practice-v1-(.+)-q(\d{2})$/;
 
 function readJson(path) {
@@ -357,18 +357,18 @@ function buildIndependentReviews(reviewInputs, reviewLedger) {
   const unreviewed = [];
   const ambiguous = [];
   const optionIssues = [];
-  const sourceLessons = new Set();
+  const itemsPerLesson = new Map();
   const sourceIds = new Set();
 
   for (const input of reviewInputs) {
     sourceIds.add(input.id);
     const parsedId = parseQuestionId(input.id);
-    if (!parsedId || parsedId.questionNumber < 1 || parsedId.questionNumber > 3) {
-      unreviewed.push({ id: input.id, reason: "ID does not identify q01, q02, or q03." });
+    if (!parsedId || parsedId.questionNumber < 1) {
+      unreviewed.push({ id: input.id, reason: "ID does not identify a lesson question." });
       continue;
     }
 
-    sourceLessons.add(parsedId.lesson);
+    itemsPerLesson.set(parsedId.lesson, (itemsPerLesson.get(parsedId.lesson) ?? 0) + 1);
     const lessonEntries = reviewLedger.lessons?.[parsedId.lesson];
     const entry = Array.isArray(lessonEntries)
       ? lessonEntries[parsedId.questionNumber - 1]
@@ -475,11 +475,11 @@ function buildIndependentReviews(reviewInputs, reviewLedger) {
   const ledgerLessons = Object.keys(reviewLedger.lessons ?? {});
   for (const lesson of ledgerLessons) {
     const entries = reviewLedger.lessons[lesson];
-    if (!sourceLessons.has(lesson)) {
+    if (!itemsPerLesson.has(lesson)) {
       unreviewed.push({ id: `review:${lesson}`, reason: "Stale review lesson is not in K-P5 source." });
     }
-    if (!Array.isArray(entries) || entries.length !== 3) {
-      unreviewed.push({ id: `review:${lesson}`, reason: "Each lesson must review exactly three items." });
+    if (!Array.isArray(entries) || entries.length !== itemsPerLesson.get(lesson)) {
+      unreviewed.push({ id: `review:${lesson}`, reason: "Each lesson must review every one of its items." });
     }
   }
   for (const id of Object.keys(reviewLedger.visibleInputSha256ById ?? {})) {
@@ -511,8 +511,6 @@ function runSelfTests() {
     lessons: {
       "counting-ten-frame": [
         { expected: "10", reason: "A full ten-frame has ten cells." },
-        { expected: "3", reason: "Unused self-test row." },
-        { expected: "5", reason: "Unused self-test row." },
       ],
     },
   };
@@ -665,5 +663,5 @@ if (blockers > 0) {
   console.error(`\nFAIL: ${blockers} blocking issue(s).`);
   process.exitCode = 1;
 } else {
-  console.log("\nPASS: all 336 items have unique independent expectations matching stored answers.");
+  console.log(`\nPASS: all ${EXPECTED_TOTAL} items have unique independent expectations matching stored answers.`);
 }

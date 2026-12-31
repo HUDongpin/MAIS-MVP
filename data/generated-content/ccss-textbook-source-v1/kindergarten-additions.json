@@ -1,0 +1,203 @@
+{
+  "packageId": "mais-kindergarten-practice-additions-v1",
+  "authoredAt": "2026-12-31",
+  "reviewStatus": "pending-owner-curriculum-review",
+  "note": "MAIS-authored questions, not part of the upstream snapshot in source.json. build-ccss-practice-pack.mjs appends them after each lesson's upstream questions. Each topic needs at least five Low and five Medium questions: the foundation round draws on Low first and the fluency round on Medium only.",
+  "practiceBySlug": {
+    "count-to-100": [
+      {
+        "kind": "mc",
+        "standardId": "K.CC.A.1",
+        "difficulty": "Low",
+        "prompt": "Count by ones: 6, 7, 8, 9. What number comes next?",
+        "choices": ["11", "10", "8", "20"],
+        "answer": 1,
+        "explanation": "Count one more: 6, 7, 8, 9, 10."
+      },
+      {
+        "kind": "mc",
+        "standardId": "K.CC.A.2",
+        "difficulty": "Low",
+        "prompt": "Start at 14 and count on: 14, 15, 16. What number comes next?",
+        "choices": ["18", "15", "13", "17"],
+        "answer": 3,
+        "explanation": "One more than 16 is 17."
+      },
+      {
+        "kind": "mc",
+        "standardId": "K.CC.A.1",
+        "difficulty": "Medium",
+        "prompt": "Count by ones: 37, 38, 39. What number comes next?",
+        "choices": ["30", "41", "40", "50"],
+        "answer": 2,
+        "explanation": "39 is the last number in the thirties. One more than 39 is 40."
+      },
+      {
+        "kind": "mc",
+        "standardId": "K.CC.A.1",
+        "difficulty": "Medium",
+        "prompt": "You count by tens from 10 to 100. Which of these numbers do you say?",
+        "choices": ["80", "18", "85", "8"],
+        "answer": 0,
+        "explanation": "You say 10, 20, 30, 40, 50, 60, 70, 80, 90, 100. The number 80 is one of them."
+      },
+      {
+        "kind": "mc",
+        "standardId": "K.CC.A.2",
+        "difficulty": "Medium",
+        "prompt": "Sam counts 68, 69, 70, 72. Which number did Sam skip?",
+        "choices": ["73", "69", "17", "71"],
+        "answer": 3,
+        "explanation": "After 70 comes 71, and then 72. Sam skipped 71."
+      },
+      {
+        "kind": "mc",
+        "standardId": "K.CC.A.2",
+        "difficulty": "Medium",
+        "prompt": "You say 45. Then you say the next 3 numbers. What is the last number you say?",
+        "choices": ["47", "48", "49", "46"],
+        "answer": 1,
+        "explanation": "After 45 you say 46, 47, 48. The last number is 48."
+      },
+      {
+        "kind": "mc",
+        "standardId": "K.CC.A.1",
+        "difficulty": "Medium",
+        "prompt": "You count by ones all the way to 99. What number comes next?",
+        "choices": ["101", "98", "100", "90"],
+        "answer": 2,
+        "explanation": "One more than 99 is 100."
+      }
+    ],
+    "number-bonds": [
+      {
+        "kind": "mc",
+        "standardId": "K.OA.A.5",
+        "difficulty": "Low",
+        "prompt": "What is 4 take away 1?",
+        "choices": ["5", "2", "3", "4"],
+        "answer": 2,
+        "explanation": "Start with 4 and take away 1: 4 − 1 = 3."
+      },
+      {
+        "kind": "mc",
+        "standardId": "K.OA.A.2",
+        "difficulty": "Low",
+        "prompt": "6 ducks are in a pond. 2 ducks swim away. How many ducks are left?",
+        "choices": ["4", "8", "2", "6"],
+        "answer": 0,
+        "explanation": "2 ducks go away, so take away 2: 6 − 2 = 4."
+      },
+      {
+        "kind": "mc",
+        "standardId": "K.OA.A.3",
+        "difficulty": "Medium",
+        "prompt": "Which two numbers make 7 when you put them together?",
+        "choices": ["3 and 5", "3 and 4", "2 and 4", "7 and 1"],
+        "answer": 1,
+        "explanation": "Put 3 and 4 together: 3 + 4 = 7."
+      },
+      {
+        "kind": "mc",
+        "standardId": "K.OA.A.4",
+        "difficulty": "Medium",
+        "prompt": "Mia holds up 8 fingers. How many more fingers make 10?",
+        "choices": ["3", "1", "8", "2"],
+        "answer": 3,
+        "explanation": "Count on from 8: 9, 10. That is 2 more, so 8 + 2 = 10."
+      },
+      {
+        "kind": "mc",
+        "standardId": "K.OA.A.1",
+        "difficulty": "Medium",
+        "prompt": "There are 3 red cars and 4 blue cars. Which number sentence tells how many cars there are in all?",
+        "choices": ["3 + 1 = 4", "3 + 3 = 6", "3 + 4 = 7", "4 + 4 = 8"],
+        "answer": 2,
+        "explanation": "Put the 3 red cars and the 4 blue cars together: 3 + 4 = 7."
+      },
+      {
+        "kind": "mc",
+        "standardId": "K.OA.A.2",
+        "difficulty": "Medium",
+        "prompt": "8 children are on a bus. 3 children get off. How many children are still on the bus?",
+        "choices": ["5", "11", "6", "3"],
+        "answer": 0,
+        "explanation": "3 children go away, so take away 3: 8 − 3 = 5."
+      },
+      {
+        "kind": "mc",
+        "standardId": "K.OA.A.3",
+        "difficulty": "Medium",
+        "prompt": "5 and 1 make 6. Which is another way to make 6?",
+        "choices": ["4 and 1", "4 and 2", "3 and 2", "6 and 1"],
+        "answer": 1,
+        "explanation": "4 and 2 make 6 too: 4 + 2 = 6."
+      }
+    ],
+    "teen-numbers": [
+      {
+        "kind": "mc",
+        "standardId": "K.NBT.A.1",
+        "difficulty": "Low",
+        "prompt": "You have 10 blocks. You get 3 more blocks. How many blocks do you have now?",
+        "choices": ["12", "30", "103", "13"],
+        "answer": 3,
+        "explanation": "10 and 3 more make 13: 10 + 3 = 13."
+      },
+      {
+        "kind": "mc",
+        "standardId": "K.NBT.A.1",
+        "difficulty": "Low",
+        "prompt": "15 is 10 and how many more?",
+        "choices": ["1", "5", "6", "15"],
+        "answer": 1,
+        "explanation": "10 and 5 more make 15: 15 = 10 + 5."
+      },
+      {
+        "kind": "mc",
+        "standardId": "K.NBT.A.1",
+        "difficulty": "Medium",
+        "prompt": "Which number is 10 and 1 more?",
+        "choices": ["101", "12", "11", "2"],
+        "answer": 2,
+        "explanation": "10 and 1 more make 11: 10 + 1 = 11."
+      },
+      {
+        "kind": "mc",
+        "standardId": "K.NBT.A.1",
+        "difficulty": "Medium",
+        "prompt": "An egg box holds 10 eggs. You have 16 eggs and you fill the box. How many eggs do not fit in the box?",
+        "choices": ["6", "7", "10", "16"],
+        "answer": 0,
+        "explanation": "10 eggs fill the box and 6 eggs are left: 16 = 10 + 6."
+      },
+      {
+        "kind": "mc",
+        "standardId": "K.NBT.A.1",
+        "difficulty": "Medium",
+        "prompt": "Which two numbers make 19 when you put them together?",
+        "choices": ["1 and 9", "9 and 9", "10 and 19", "10 and 9"],
+        "answer": 3,
+        "explanation": "Put 10 and 9 together: 10 + 9 = 19."
+      },
+      {
+        "kind": "mc",
+        "standardId": "K.NBT.A.1",
+        "difficulty": "Medium",
+        "prompt": "A full ten-frame has 10 counters. There are 2 more counters next to it. How many counters are there in all?",
+        "choices": ["11", "12", "20", "102"],
+        "answer": 1,
+        "explanation": "10 and 2 more make 12: 10 + 2 = 12."
+      },
+      {
+        "kind": "mc",
+        "standardId": "K.NBT.A.1",
+        "difficulty": "Medium",
+        "prompt": "Which number sentence is true?",
+        "choices": ["17 = 10 + 7", "17 = 1 + 7", "17 = 7 + 7", "17 = 10 + 17"],
+        "answer": 0,
+        "explanation": "17 is 10 and 7 more: 17 = 10 + 7."
+      }
+    ]
+  }
+}

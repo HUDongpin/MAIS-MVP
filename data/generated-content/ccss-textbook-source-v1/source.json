@@ -3424,20 +3424,102 @@
     "picture-graph": [
       {
         "kind": "numeric",
-        "prompt": "The graph shows 6 dogs, 4 cats, and 8 fish. How many pets in all?",
+        "prompt": "The picture graph shows the pets in our class. How many pets are there in all?",
         "answer": 18,
-        "explanation": "6 + 4 + 8 = 18."
+        "explanation": "The graph shows 6 dogs, 4 cats, and 8 fish. 6 + 4 + 8 = 18.",
+        "diagram": {
+          "kind": "data-display",
+          "display": "picture-graph",
+          "title": {
+            "en": "Pets We Have",
+            "zh": "Pets We Have",
+            "zhHans": "Pets We Have"
+          },
+          "unit": {
+            "en": "pet",
+            "zh": "pet",
+            "zhHans": "pet"
+          },
+          "scale": 1,
+          "categories": [
+            {
+              "label": {
+                "en": "Dogs",
+                "zh": "Dogs",
+                "zhHans": "Dogs"
+              },
+              "value": 6
+            },
+            {
+              "label": {
+                "en": "Cats",
+                "zh": "Cats",
+                "zhHans": "Cats"
+              },
+              "value": 4
+            },
+            {
+              "label": {
+                "en": "Fish",
+                "zh": "Fish",
+                "zhHans": "Fish"
+              },
+              "value": 8
+            }
+          ]
+        }
       },
       {
         "kind": "mc",
-        "prompt": "There are 6 dogs and 4 cats. How many more dogs than cats?",
+        "prompt": "Use the picture graph. How many more dogs than cats are there?",
         "choices": [
           "2",
           "10",
           "4"
         ],
         "answer": 0,
-        "explanation": "6 − 4 = 2."
+        "explanation": "The graph shows 6 dogs and 4 cats. 6 − 4 = 2.",
+        "diagram": {
+          "kind": "data-display",
+          "display": "picture-graph",
+          "title": {
+            "en": "Pets We Have",
+            "zh": "Pets We Have",
+            "zhHans": "Pets We Have"
+          },
+          "unit": {
+            "en": "pet",
+            "zh": "pet",
+            "zhHans": "pet"
+          },
+          "scale": 1,
+          "categories": [
+            {
+              "label": {
+                "en": "Dogs",
+                "zh": "Dogs",
+                "zhHans": "Dogs"
+              },
+              "value": 6
+            },
+            {
+              "label": {
+                "en": "Cats",
+                "zh": "Cats",
+                "zhHans": "Cats"
+              },
+              "value": 4
+            },
+            {
+              "label": {
+                "en": "Fish",
+                "zh": "Fish",
+                "zhHans": "Fish"
+              },
+              "value": 8
+            }
+          ]
+        }
       },
       {
         "kind": "mc",
@@ -3992,15 +4074,111 @@
     "bar-graph": [
       {
         "kind": "numeric",
-        "prompt": "Apple got 6 votes, banana got 9. How many more votes for banana?",
+        "prompt": "The bar graph shows the fruit votes. How many more votes did bananas get than apples?",
         "answer": 3,
-        "explanation": "9 − 6 = 3."
+        "explanation": "The bars show 9 votes for bananas and 6 for apples. 9 − 6 = 3.",
+        "diagram": {
+          "kind": "data-display",
+          "display": "bar-graph",
+          "title": {
+            "en": "Favorite Fruit Votes",
+            "zh": "Favorite Fruit Votes",
+            "zhHans": "Favorite Fruit Votes"
+          },
+          "unit": {
+            "en": "votes",
+            "zh": "votes",
+            "zhHans": "votes"
+          },
+          "categories": [
+            {
+              "label": {
+                "en": "Apples",
+                "zh": "Apples",
+                "zhHans": "Apples"
+              },
+              "value": 6
+            },
+            {
+              "label": {
+                "en": "Bananas",
+                "zh": "Bananas",
+                "zhHans": "Bananas"
+              },
+              "value": 9
+            },
+            {
+              "label": {
+                "en": "Grapes",
+                "zh": "Grapes",
+                "zhHans": "Grapes"
+              },
+              "value": 3
+            },
+            {
+              "label": {
+                "en": "Oranges",
+                "zh": "Oranges",
+                "zhHans": "Oranges"
+              },
+              "value": 5
+            }
+          ]
+        }
       },
       {
         "kind": "numeric",
-        "prompt": "Bars show 6, 9, 3, and 5. What is the total?",
+        "prompt": "Use the bar graph of fruit votes. How many votes were counted in all?",
         "answer": 23,
-        "explanation": "6 + 9 + 3 + 5 = 23."
+        "explanation": "The bars show 6, 9, 3, and 5 votes. 6 + 9 + 3 + 5 = 23.",
+        "diagram": {
+          "kind": "data-display",
+          "display": "bar-graph",
+          "title": {
+            "en": "Favorite Fruit Votes",
+            "zh": "Favorite Fruit Votes",
+            "zhHans": "Favorite Fruit Votes"
+          },
+          "unit": {
+            "en": "votes",
+            "zh": "votes",
+            "zhHans": "votes"
+          },
+          "categories": [
+            {
+              "label": {
+                "en": "Apples",
+                "zh": "Apples",
+                "zhHans": "Apples"
+              },
+              "value": 6
+            },
+            {
+              "label": {
+                "en": "Bananas",
+                "zh": "Bananas",
+                "zhHans": "Bananas"
+              },
+              "value": 9
+            },
+            {
+              "label": {
+                "en": "Grapes",
+                "zh": "Grapes",
+                "zhHans": "Grapes"
+              },
+              "value": 3
+            },
+            {
+              "label": {
+                "en": "Oranges",
+                "zh": "Oranges",
+                "zhHans": "Oranges"
+              },
+              "value": 5
+            }
+          ]
+        }
       },
       {
         "kind": "mc",
@@ -4427,20 +4605,74 @@
     "measure-line-plot": [
       {
         "kind": "mc",
-        "prompt": "Halfway between 1 inch and 2 inches is…",
+        "prompt": "The line plot shows ribbon lengths in inches. Which length appears exactly twice?",
         "choices": [
           "1½",
           "1¼",
           "1¾"
         ],
         "answer": 0,
-        "explanation": "The half-inch mark."
+        "explanation": "Two X marks stand above 1½. 1¼ and 1¾ have one X each, and 2½ has none.",
+        "diagram": {
+          "kind": "data-display",
+          "display": "line-plot",
+          "title": {
+            "en": "Ribbon Lengths",
+            "zh": "Ribbon Lengths",
+            "zhHans": "Ribbon Lengths"
+          },
+          "unit": {
+            "en": "inches",
+            "zh": "inches",
+            "zhHans": "inches"
+          },
+          "values": [
+            1,
+            1.25,
+            1.5,
+            1.5,
+            1.75,
+            2
+          ],
+          "range": [
+            1,
+            2
+          ],
+          "tickInterval": 0.25
+        }
       },
       {
         "kind": "numeric",
-        "prompt": "How many quarter-inches make one whole inch?",
+        "prompt": "Use the ribbon line plot. How many ribbons are longer than 1¼ inches?",
         "answer": 4,
-        "explanation": "Four quarters = 1."
+        "explanation": "The X marks at 1½, 1½, 1¾, and 2 are longer than 1¼ inches: 4 ribbons.",
+        "diagram": {
+          "kind": "data-display",
+          "display": "line-plot",
+          "title": {
+            "en": "Ribbon Lengths",
+            "zh": "Ribbon Lengths",
+            "zhHans": "Ribbon Lengths"
+          },
+          "unit": {
+            "en": "inches",
+            "zh": "inches",
+            "zhHans": "inches"
+          },
+          "values": [
+            1,
+            1.25,
+            1.5,
+            1.5,
+            1.75,
+            2
+          ],
+          "range": [
+            1,
+            2
+          ],
+          "tickInterval": 0.25
+        }
       },
       {
         "kind": "mc",
@@ -5689,27 +5921,103 @@
     "line-plot-operations": [
       {
         "kind": "numeric",
-        "prompt": "Beakers hold 1/4, 1/4, and 1/2 cup. What is the total, in cups?",
+        "prompt": "The line plot shows the cups of water in each beaker. How many cups are there in all?",
         "answer": 1,
-        "explanation": "1/4 + 1/4 + 2/4 = 4/4 = 1."
+        "explanation": "The X marks show 1/4, 1/4, and 1/2 cup. 1/4 + 1/4 + 2/4 = 4/4 = 1.",
+        "diagram": {
+          "kind": "data-display",
+          "display": "line-plot",
+          "title": {
+            "en": "Water in Beakers",
+            "zh": "Water in Beakers",
+            "zhHans": "Water in Beakers"
+          },
+          "unit": {
+            "en": "cups",
+            "zh": "cups",
+            "zhHans": "cups"
+          },
+          "values": [
+            0.25,
+            0.25,
+            0.5
+          ],
+          "range": [
+            0,
+            1
+          ],
+          "tickInterval": 0.25
+        }
       },
       {
         "kind": "mc",
-        "prompt": "To share a total equally among the beakers, you…",
+        "prompt": "The line plot shows the cups of water in three beakers. If the total were shared equally among the beakers, how much would each beaker hold?",
         "choices": [
-          "divide",
-          "multiply",
-          "add again"
+          "1/3 cup",
+          "1/4 cup",
+          "1/2 cup",
+          "1 cup"
         ],
         "answer": 0,
-        "explanation": "Divide the total by the number of beakers."
+        "explanation": "The total is 1/4 + 1/4 + 1/2 = 1 cup. 1 ÷ 3 = 1/3 cup each.",
+        "independentSolution": "1/4 + 1/4 + 1/2 = 1 cup; 1 cup ÷ 3 beakers = 1/3 cup each.",
+        "diagram": {
+          "kind": "data-display",
+          "display": "line-plot",
+          "title": {
+            "en": "Water in Beakers",
+            "zh": "Water in Beakers",
+            "zhHans": "Water in Beakers"
+          },
+          "unit": {
+            "en": "cups",
+            "zh": "cups",
+            "zhHans": "cups"
+          },
+          "values": [
+            0.25,
+            0.25,
+            0.5
+          ],
+          "range": [
+            0,
+            1
+          ],
+          "tickInterval": 0.25
+        }
       },
       {
         "kind": "numeric",
-        "prompt": "6 cups shared equally among 4 beakers = ? cups each",
+        "prompt": "The line plot shows the cups of juice in four beakers. If the total were shared equally, how many cups would each beaker get?",
         "answer": 1.5,
         "tolerance": 0.01,
-        "explanation": "6 ÷ 4 = 1.5."
+        "explanation": "The X marks show 1 + 1½ + 1½ + 2 = 6 cups. 6 ÷ 4 = 1.5.",
+        "independentSolution": "1 + 1.5 + 1.5 + 2 = 6 cups; 6 ÷ 4 = 1.5.",
+        "diagram": {
+          "kind": "data-display",
+          "display": "line-plot",
+          "title": {
+            "en": "Juice in Beakers",
+            "zh": "Juice in Beakers",
+            "zhHans": "Juice in Beakers"
+          },
+          "unit": {
+            "en": "cups",
+            "zh": "cups",
+            "zhHans": "cups"
+          },
+          "values": [
+            1,
+            1.5,
+            1.5,
+            2
+          ],
+          "range": [
+            0,
+            2
+          ],
+          "tickInterval": 0.5
+        }
       }
     ],
     "shape-hierarchy": [

@@ -787,7 +787,7 @@ test("only promoted US practice packages are live while candidate packages stay 
   // de-reached. California K-G5 therefore exposes only the independently
   // promoted CCSS textbook practice package.
   const expectedCaliforniaPracticeCounts: Record<(typeof californiaBetaGrades)[number], number> = {
-    K: 30,
+    K: 51,
     P1: 45,
     P2: 63,
     P3: 60,

@@ -13,7 +13,8 @@ import { fileURLToPath } from "node:url";
  * - curated accepted-answer aliases.
  *
  * Required exact source parity:
- * - one generated q01/q02/q03 per sourceLessonSlug;
+ * - one generated q01/q02/q03 per sourceLessonSlug, then one per question that
+ *   kindergarten-additions.json adds to that lesson;
  * - prompt.en;
  * - every source MC choice and the source-selected main answer;
  * - numeric main-answer string;
@@ -28,6 +29,10 @@ const SOURCE_PATH = resolve(
   ROOT_DIR,
   "data/generated-content/ccss-textbook-source-v1/source.json",
 );
+const ADDITIONS_PATH = resolve(
+  ROOT_DIR,
+  "data/generated-content/ccss-textbook-source-v1/kindergarten-additions.json",
+);
 const PACK_PATH = resolve(
   ROOT_DIR,
   "data/generated-content/ccss-textbook-practice-v1/question-pack.json",
@@ -35,7 +40,8 @@ const PACK_PATH = resolve(
 
 const EXPECTED_SLUGS = 270;
 const QUESTIONS_PER_SLUG = 3;
-const EXPECTED_QUESTIONS = EXPECTED_SLUGS * QUESTIONS_PER_SLUG;
+const EXPECTED_ADDITIONS = 21;
+const EXPECTED_QUESTIONS = EXPECTED_SLUGS * QUESTIONS_PER_SLUG + EXPECTED_ADDITIONS;
 const PACK_ID = "ccss-textbook-practice-v1";
 const EXPECTED_GRADE_SPAN = [
   "K", "P1", "P2", "P3", "P4", "P5", "P6",
@@ -99,6 +105,7 @@ function duplicateStrings(values) {
 }
 
 const source = readJson(SOURCE_PATH);
+const addedBySlug = readJson(ADDITIONS_PATH).practiceBySlug;
 const pack = readJson(PACK_PATH);
 
 const sourceLessons = Array.isArray(source.lessons) ? source.lessons : [];
@@ -184,18 +191,19 @@ for (const slug of practiceSlugSet) {
 
 const sourceByKey = new Map();
 let sourceQuestionCount = 0;
-for (const [slug, sourceQuestions] of Object.entries(practiceBySlug)) {
-  if (!Array.isArray(sourceQuestions)) {
+for (const [slug, upstreamQuestions] of Object.entries(practiceBySlug)) {
+  if (!Array.isArray(upstreamQuestions)) {
     report("inventory", `source:${slug}`, "questions", "practice entry must be an array");
     continue;
   }
+  const sourceQuestions = [...upstreamQuestions, ...(addedBySlug[slug] ?? [])];
   sourceQuestionCount += sourceQuestions.length;
-  if (sourceQuestions.length !== QUESTIONS_PER_SLUG) {
+  if (upstreamQuestions.length !== QUESTIONS_PER_SLUG) {
     report(
       "inventory",
       `source:${slug}`,
       "questions",
-      `expected ${QUESTIONS_PER_SLUG} questions, found ${sourceQuestions.length}`,
+      `expected ${QUESTIONS_PER_SLUG} questions, found ${upstreamQuestions.length}`,
     );
   }
 
@@ -226,9 +234,6 @@ for (const [slug, sourceQuestions] of Object.entries(practiceBySlug)) {
       questionLabel,
       question: sourceQuestions[index],
     });
-    if (index >= QUESTIONS_PER_SLUG) {
-      report("extra", id, "source question", "only q01 through q03 are allowed");
-    }
   }
 }
 if (sourceQuestionCount !== EXPECTED_QUESTIONS) {
@@ -256,9 +261,6 @@ for (let index = 0; index < generatedQuestions.length; index += 1) {
   const questionLabel = idMatch[2];
   const sourceLessonSlug = text(question?.sourceLessonSlug);
 
-  if (!/^q0[1-3]$/.test(questionLabel)) {
-    report("extra", id, "question label", "only q01 through q03 are allowed");
-  }
   if (!sourceLessonSlug) {
     report("mapping", id, "sourceLessonSlug", "missing source lesson slug");
     continue;
@@ -497,6 +499,6 @@ if (issues.length > 0) {
   process.exitCode = 1;
 } else {
   console.log(
-    "\nPASS: 270 source slugs × 3 questions map one-to-one to 810 generated questions with core-field parity.",
+    `\nPASS: ${EXPECTED_SLUGS} source slugs × ${QUESTIONS_PER_SLUG} questions and ${EXPECTED_ADDITIONS} Kindergarten additions map one-to-one to ${EXPECTED_QUESTIONS} generated questions with core-field parity.`,
   );
 }
