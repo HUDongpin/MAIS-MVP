@@ -144,6 +144,7 @@ function authFailureKind(error: unknown) {
 const observedAuthRoutes = new Map([
   ["auth-me", "/api/me"],
   ["auth-password-change", "/api/auth/password-change"],
+  ["auth-google-start", "/api/auth/google/start"],
   ["auth-login", "/api/auth/login"],
   ["auth-logout-all", "/api/auth/logout-all"],
   ["auth-password-reset-request", "/api/auth/password-reset/request"],

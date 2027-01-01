@@ -9,9 +9,8 @@ import { currentConsentPolicyVersion } from "@/lib/legal/policyVersion";
 import type { ParentalConsentRecord } from "@/types";
 
 // A new child account requires guardian consent (see accountDeletionPersistence
-// siblings and app/api/auth/register/route.ts). Google sign-in cannot collect it
-// during the redirect, so these tests pass it explicitly where an account is
-// expected to be created.
+// siblings and app/api/auth/register/route.ts). These tests pass it explicitly
+// where an account is expected to be created.
 const testParentalConsent: ParentalConsentRecord = {
   grantedAt: "2026-08-18T00:00:00.000Z",
   guardianName: "Test Guardian",

@@ -1,5 +1,5 @@
 import { createHmac, randomBytes as nodeRandomBytes, timingSafeEqual } from "node:crypto";
-import type { CurriculumProfile, GradeId, Language, ThemeMode } from "@/types";
+import type { CurriculumProfile, GradeId, Language, ParentalConsentRecord, ThemeMode } from "@/types";
 
 export const GOOGLE_OAUTH_STATE_COOKIE = "mais_google_oauth_state";
 export const GOOGLE_OAUTH_STATE_MAX_AGE_SECONDS = 10 * 60;
@@ -17,6 +17,8 @@ type GoogleOAuthStatePayload = {
   curriculumProfile?: CurriculumProfile;
   language?: Language;
   theme?: ThemeMode;
+  /** Validated guardian consent. Travels only in the signed, HttpOnly cookie, never in a URL. */
+  parentalConsent?: ParentalConsentRecord;
   exp: number;
 };
 
@@ -153,6 +155,7 @@ export async function buildGoogleOAuthAuthorization({
     curriculumProfile?: CurriculumProfile;
     language?: Language;
     theme?: ThemeMode;
+    parentalConsent?: ParentalConsentRecord;
   };
   now?: number;
   randomBytes?: (size: number) => Uint8Array;
@@ -172,6 +175,7 @@ export async function buildGoogleOAuthAuthorization({
     curriculumProfile: input.curriculumProfile,
     language: input.language,
     theme: input.theme,
+    parentalConsent: normalizeRole(input.role) === "student" ? input.parentalConsent : undefined,
     exp: now + GOOGLE_OAUTH_STATE_MAX_AGE_SECONDS * 1000
   };
   const authorizationUrl = new URL("https://accounts.google.com/o/oauth2/v2/auth");

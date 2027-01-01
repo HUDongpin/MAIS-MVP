@@ -15223,11 +15223,10 @@ export async function authenticateGoogleIdentityForLogin({
   curriculumProfile?: CurriculumProfile;
   language?: Language;
   /**
-   * Guardian consent for a *new* student account. The OAuth redirect cannot
-   * carry it today (it would put a guardian's name and email in a URL), so this
-   * is currently only supplied by non-redirect callers; without it, new student
-   * provisioning is refused rather than silently creating an unconsented child
-   * account. Existing accounts logging in or linking are unaffected.
+   * Guardian consent for a *new* student account, carried across the OAuth
+   * redirect in the signed state cookie. Without it, new student provisioning is
+   * refused rather than silently creating an unconsented child account.
+   * Existing accounts logging in or linking are unaffected.
    */
   parentalConsent?: ParentalConsentRecord;
   theme?: ThemeMode;

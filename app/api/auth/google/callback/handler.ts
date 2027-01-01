@@ -16,7 +16,7 @@ import {
   setSessionCookie as defaultSetSessionCookie
 } from "@/lib/server/sessionCookie";
 import { authenticateGoogleIdentityForLogin as defaultAuthenticateGoogleIdentityForLogin } from "@/lib/server/userStore";
-import type { CurriculumProfile, GradeId, Language, ThemeMode } from "@/types";
+import type { CurriculumProfile, GradeId, Language, ParentalConsentRecord, ThemeMode } from "@/types";
 
 type GoogleCallbackAuthenticatedSession = {
   user: {
@@ -41,6 +41,7 @@ export type GoogleCallbackDependencies = {
       curriculumProfile?: CurriculumProfile;
       language?: Language;
       theme?: ThemeMode;
+      parentalConsent?: ParentalConsentRecord;
     };
   }>;
   getGoogleOAuthConfig: () => GoogleOAuthConfig | null;
@@ -65,6 +66,7 @@ export type GoogleCallbackDependencies = {
     curriculumProfile?: CurriculumProfile;
     language?: Language;
     theme?: ThemeMode;
+    parentalConsent?: ParentalConsentRecord;
   }) => Promise<
     | { status: "teacher-invite-required" }
     | { status: "parental-consent-required" }
@@ -106,9 +108,10 @@ function readCookie(header: string | null, name: string) {
   }
 }
 
-function redirectToLogin(request: Request, error: string) {
+function redirectToLogin(request: Request, error: string, next?: string) {
   const loginUrl = new URL("/login", request.url);
   loginUrl.searchParams.set("googleError", error);
+  if (next && next !== "/dashboard") loginUrl.searchParams.set("next", next);
   return NextResponse.redirect(loginUrl);
 }
 
@@ -184,16 +187,17 @@ export async function handleGoogleOAuthCallback(
     grade: pendingState.payload.grade,
     curriculumProfile: pendingState.payload.curriculumProfile,
     language: pendingState.payload.language,
-    theme: pendingState.payload.theme
+    theme: pendingState.payload.theme,
+    parentalConsent: pendingState.payload.parentalConsent
   });
 
   if (authenticated.status === "teacher-invite-required") {
     return redirectToLogin(request, "teacher_invite_required");
   }
-  // A new child account cannot be created from a bare Google sign-in: guardian
-  // consent is captured on the registration form, so send them there.
+  // A new child account cannot be created from a bare Google sign-in. The login
+  // page opens its guardian consent form for this error and starts Google again.
   if (authenticated.status === "parental-consent-required") {
-    return redirectToLogin(request, "parental_consent_required");
+    return redirectToLogin(request, "parental_consent_required", pendingState.payload.next);
   }
   if (authenticated.status === "invalid") return redirectToLogin(request, "account_invalid");
 
