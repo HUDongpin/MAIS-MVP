@@ -1,10 +1,16 @@
+import { GamePracticeBackLink } from "@/components/gamification/GamePracticeBackLink";
 import { MathMatchQuestGame } from "@/components/games/MathMatchQuestGame";
 
 export const metadata = {
   title: "Math Match Quest | MAIS Draft Game",
-  description: "Internal draft of a math-powered match-three quest game."
+  description: "Link touching tiles that make the target by adding or multiplying."
 };
 
 export default function MathMatchQuestPage() {
-  return <MathMatchQuestGame />;
+  return (
+    <div className="page-container min-h-dvh py-4 sm:py-12">
+      <div className="mb-4"><GamePracticeBackLink /></div>
+      <MathMatchQuestGame />
+    </div>
+  );
 }

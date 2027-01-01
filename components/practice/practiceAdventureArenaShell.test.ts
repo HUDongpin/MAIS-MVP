@@ -128,11 +128,10 @@ test("quest cards keep the star economy and stay clickable into practice", () =>
   ok(shellSource.includes("regionQuestActionLabel"), "Cards need a status-aware call to action");
 });
 
-test("surfaces both practice games on the map with locked and unlocked states", () => {
+test("surfaces both practice games on the map, open to everyone", () => {
   ok(shellSource.includes("studentPracticeGameHrefs.adventureIsland"), "Adventure Island marker must link to the real game route");
   ok(shellSource.includes("studentPracticeGameHrefs.fishingMaster"), "Fishing Master marker must link to the real game route");
   ok(shellSource.includes('data-testid={`island-game-${marker.id}`}'), "Map markers need stable test ids");
   ok(shellSource.includes('data-testid={`island-game-chip-${marker.id}`}'), "Chip-row game entries need stable test ids");
-  ok(shellSource.includes("islandGameLockedHint"), "Locked games must explain the 4-of-5 unlock rule");
-  ok(shellSource.includes("games[marker.unlockedKey]"), "Marker state must come from the games prop, not be hardcoded");
+  ok(!/islandGameLockedHint|unlockedKey|4 of 5/.test(shellSource), "No score may unlock a game");
 });
