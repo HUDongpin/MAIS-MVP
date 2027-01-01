@@ -1005,6 +1005,10 @@ function baselineStudentActivityLessonProgressRecord(
   };
 }
 
+const untouchedLessonProgressFieldCount = Object.keys(baselineStudentActivityLessonProgressRecord(
+  "", { id: "", status: "not-started", mastery: 0 }, "", false, () => ""
+)).length;
+
 type StudentActivityLessonProgressSeedBuilderInput = {
   userId: string;
   now: string;
@@ -1087,6 +1091,52 @@ export function studentActivityAccountCreatedAt(users: Array<{ id: string; creat
       ? [[user.id, user.created_at] as const]
       : []
   )));
+}
+
+// Every student has one record per topic, almost all of them untouched
+// placeholders. Stored, they fill nearly the whole state row. This drops only
+// records that normalizeStudentActivityLessonProgressRecords recreates exactly.
+// The placeholder's own time is not kept: it records no activity.
+// Records of seeded accounts are always kept: a deployment without demo backfill
+// treats any of their records that are not stored as removed.
+export function withoutUntouchedStudentActivityLessonProgressRecords<
+  Record extends StudentActivityLessonProgressRecord
+>(
+  records: Record[],
+  profiles: Array<Pick<StudentActivityStudentProfileRecord, "user_id">>,
+  { accountCreatedAt, lessonSlugForTopic, seededUserIds, seedTopics }:
+    Pick<StudentActivityLessonProgressNormalizationOptions, "accountCreatedAt" | "lessonSlugForTopic" | "seedTopics">
+    & { seededUserIds: ReadonlySet<string> }
+): Record[] {
+  const profileIds = new Set(profiles.map((profile) => profile.user_id));
+  const slugByTopic = new Map(seedTopics.map((topic) => [topic.id, lessonSlugForTopic(topic.id)]));
+  const keyFor = (record: Record) => `${record.user_id}:${record.topic_id}`;
+  const seen = new Set<string>(), repeated = new Set<string>();
+  records.forEach((record) => {
+    const key = keyFor(record);
+    if (seen.has(key)) repeated.add(key);
+    seen.add(key);
+  });
+
+  return records.filter((record) => !(
+    record.status === "not-started"
+    && record.mastery === 0
+    && record.started_at === null
+    && record.completed_at === null
+    && record.duration_seconds === null
+    && slugByTopic.has(record.topic_id)
+    && record.lesson_slug === slugByTopic.get(record.topic_id)
+    && record.checklist_state !== null
+    && typeof record.checklist_state === "object"
+    && !Array.isArray(record.checklist_state)
+    && Object.keys(record.checklist_state).length === 0
+    && Object.hasOwn(record, "updated_at")
+    && Object.keys(record).length === untouchedLessonProgressFieldCount
+    && !seededUserIds.has(record.user_id)
+    && profileIds.has(record.user_id)
+    && accountCreatedAt?.has(record.user_id)
+    && !repeated.has(keyFor(record))
+  ));
 }
 
 export function normalizeAdaptiveSkillStateRecords(
