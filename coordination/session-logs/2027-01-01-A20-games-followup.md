@@ -4,7 +4,7 @@
 - Owner: repository owner
 - Branch: `claude/games-followup-20270102` (worktree `.worktrees/games-followup`)
 - Baseline: `eaf605ea6` (`origin/main`, the PR 359 merge)
-- Target PR: pending
+- Target PR: https://github.com/HUDongpin/MAIS-MVP/pull/361
 - Creation date: 2027-01-01
 - Expected closeout date: 2027-01-08
 - Scope: two findings from the PR 359 reviews.
