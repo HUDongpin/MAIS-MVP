@@ -14,3 +14,12 @@ test("Practice Arena question cards omit item metadata badges", () => {
     ok(!cardSource.includes(metadataExpression), `Expected PracticeQuestionCard to omit ${metadataExpression}`);
   }
 });
+
+test("guests get a login link that returns them to the page, not a disabled check button", () => {
+  ok(cardSource.includes("const loginHref = `/login?next=${encodeURIComponent(returnPath)}`;"));
+  ok(!cardSource.includes('href="/login"'), "Every login link on the card must bring the learner back.");
+  ok(
+    /\) : \(\s*<Link\s+href=\{loginHref\}[\s\S]{0,300}\{t\(dictionary\.practice\.loginAction\)\}\s*<\/Link>/.test(cardSource),
+    "The guest action must be a link, so it works before an answer is chosen."
+  );
+});
