@@ -3,7 +3,7 @@
 - owner: Claude Code session, for the repository owner
 - branch / worktree: `claude/login-session-screen-20270101` / `.worktrees/login-session-screen`
 - baseline: `main` at `40aafadc3`
-- target PR: pending
+- target PR: https://github.com/HUDongpin/MAIS-MVP/pull/366
 - creation date: 2027-01-01
 - expected closeout date: 2027-01-08
 - scope: signing in, registering and resetting a password showed the account-change screen ("Refreshing your session"). Its "Try again" button, or switching tabs while the next page loaded, reloaded `/login` and cancelled the navigation. Sign-in now has its own screen, offers a retry only after 10 seconds, and the retry continues to the chosen page. Real account changes keep the existing screen and checks.
