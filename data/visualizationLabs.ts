@@ -1,4 +1,5 @@
 import { gradeIds, grades } from "./grades";
+import { californiaLabDescriptions } from "./californiaLabDescriptions";
 import { hasSignatureLab } from "./signatureLabAssignments";
 import { topics } from "./topics";
 import {
@@ -2490,12 +2491,15 @@ function labTitleForTopic(topic: Topic, track: VisualizationCurriculumTrack): Lo
 }
 
 function labDescriptionForTopic(topic: Topic, templateId: VisualizationTemplateId, track: VisualizationCurriculumTrack): LocalizedText {
+  const authored = californiaLabDescriptions[topic.id];
+  if (authored) return authored;
+
   const template = templateMetadata[templateId];
   const mainland = track !== "HK" && track !== "US" && track !== "CAPSTONE";
   const title = displayTitleForTopic(topic);
 
   return {
-    en: `Use a focused ${template.category.en.toLowerCase()} model to explore ${title.en.toLowerCase()} with sliders, diagrams, and live feedback.`,
+    en: `Use a focused ${template.category.en.toLowerCase()} model to explore ${title.en} with sliders, diagrams, and live feedback.`,
     zh: mainland
       ? `通过${simplifiedCatalogText(template.category)}模型，用滑块、图形和即时反馈探索${simplifiedCatalogText(title)}。`
       : `透過${template.category.zh}模型，用滑桿、圖形和即時回饋探索${title.zh}。`,

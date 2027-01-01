@@ -3243,37 +3243,35 @@ function VisualizationLabPageContent({
       : null;
 
   const activeKidPlayLab = activeDirectoryLab ? getKidPlayLab(activeDirectoryLab.topicId) : null;
-  const shareTools = (
+  // A lab that still needs approval cannot be shared, so it offers no share
+  // buttons at all. The copy handlers keep their own check as well.
+  const shareTools = activeLabCanDistribute ? (
     <>
       <button
         type="button"
         onClick={copyActiveLabLink}
-        disabled={!isHydrated || !activeLabCanDistribute}
-        aria-disabled={!isHydrated || !activeLabCanDistribute}
+        disabled={!isHydrated}
+        aria-disabled={!isHydrated}
         data-viz-copy-lab-link
         data-viz-copy-lab-link-state={shareState}
         data-viz-copy-lab-link-safeguard-status={activeLabSafeguardStatus}
         className="focus-ring inline-flex min-h-11 items-center justify-center rounded-lg border border-cyan-200 bg-cyan-50 px-4 py-2 text-sm font-black text-cyan-800 shadow-sm transition hover:-translate-y-0.5 hover:bg-cyan-100 disabled:cursor-not-allowed disabled:border-slate-300 disabled:bg-slate-100 disabled:text-slate-700"
       >
-        {!activeLabCanDistribute || shareState === "blocked"
-          ? t({ en: "Approval required", zh: "需要批准", zhHans: "需要批准" })
-          : shareState === "copied"
+        {shareState === "copied"
           ? t({ en: "Link copied", zh: "連結已複製", zhHans: "链接已复制" })
           : t({ en: "Copy lab link", zh: "複製實驗連結", zhHans: "复制实验链接" })}
       </button>
       <button
         type="button"
         onClick={copyActiveLabSnapshot}
-        disabled={!isHydrated || !activeLabCanDistribute}
-        aria-disabled={!isHydrated || !activeLabCanDistribute}
+        disabled={!isHydrated}
+        aria-disabled={!isHydrated}
         data-viz-copy-lab-snapshot
         data-viz-snapshot-state={snapshotState}
         data-viz-snapshot-safeguard-status={activeLabSafeguardStatus}
         className="focus-ring inline-flex min-h-11 items-center justify-center rounded-lg border border-violet-200 bg-violet-50 px-4 py-2 text-sm font-black text-violet-800 shadow-sm transition hover:-translate-y-0.5 hover:bg-violet-100 disabled:cursor-not-allowed disabled:border-slate-300 disabled:bg-slate-100 disabled:text-slate-700"
       >
-        {!activeLabCanDistribute || snapshotState === "blocked"
-          ? t({ en: "Approval required", zh: "需要批准", zhHans: "需要批准" })
-          : snapshotState === "copied"
+        {snapshotState === "copied"
           ? t({ en: "Snapshot copied", zh: "快照已複製", zhHans: "快照已复制" })
           : t({ en: "Copy snapshot", zh: "複製快照", zhHans: "复制快照" })}
       </button>
@@ -3288,7 +3286,7 @@ function VisualizationLabPageContent({
         </span>
       ) : null}
     </>
-  );
+  ) : null;
 
   return (
     <div className="min-h-full overflow-hidden bg-transparent text-slate-950">
