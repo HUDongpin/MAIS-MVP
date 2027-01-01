@@ -422,6 +422,7 @@ import {
   type DolphinLeapPersistenceDatabase,
   type DolphinLeapPersistenceRecord
 } from "@/lib/server/userStore/dolphinLeapPersistence";
+import { createPracticeGameRewardsStore } from "@/lib/server/userStore/practiceGameRewardsPersistence";
 import {
   createGamificationCollectionsPersistenceStore,
   normalizeAdventureRelicRecords,
@@ -12924,6 +12925,17 @@ const gamificationCollectionsPersistenceStore = createGamificationCollectionsPer
   }
 });
 
+const practiceGameRewardsStore = createPracticeGameRewardsStore({
+  readDatabase: async () => {
+    const database = await readDatabase();
+    return database as GamificationGamePersistenceDatabase;
+  },
+  mutateDatabase: async <T>(mutator: (database: GamificationGamePersistenceDatabase) => T | Promise<T>) => {
+    const result = await mutateDatabase((database) => mutator(database as GamificationGamePersistenceDatabase));
+    return result as T;
+  }
+});
+
 const dolphinLeapPersistenceStore = createDolphinLeapPersistenceStore({
   readDatabase: async () => {
     const database = await readDatabase();
@@ -15023,6 +15035,10 @@ export const completeAdventureIsland = gamificationUserStore.completeAdventureIs
 export const getStudentPracticeIslandStars = gamificationIslandPersistenceStore.getPracticeIslandStars;
 
 export const getStudentGameCollections = gamificationCollectionsPersistenceStore.getGameCollections;
+
+export const getStudentPracticeGameCollection = practiceGameRewardsStore.getPracticeGameCollection;
+
+export const claimStudentPracticeGameRewards = practiceGameRewardsStore.claimPracticeGameRewards;
 
 export const getStudentDolphinLeapProgress = dolphinLeapPersistenceStore.getDolphinLeapProgress;
 

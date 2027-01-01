@@ -17,11 +17,6 @@ export type PracticeIslandRegionStatus = {
   locked: boolean;
 };
 
-export type PracticeIslandGamesStatus = {
-  adventureIslandUnlocked: boolean;
-  fishingMasterUnlocked: boolean;
-};
-
 export type PracticeAdventureArenaMode = "unit" | "explore";
 export type PracticeUnitMissionStatus = "loading" | "ready" | "unavailable";
 
@@ -32,7 +27,6 @@ type PracticeAdventureArenaShellProps = {
   progressValue: number;
   progressTotal: number;
   regions: PracticeIslandRegionStatus[];
-  games: PracticeIslandGamesStatus;
   pulseRegionId?: PracticeIslandRegionId | null;
   regionNotice?: string | null;
   onStartMission: () => void;
@@ -46,34 +40,25 @@ const islandGameMarkers = [
     id: "adventure-island",
     href: studentPracticeGameHrefs.adventureIsland,
     label: { en: "Adventure Island", zh: "探險島", zhHans: "探险岛" },
-    pinClassName: "left-[88%] top-[38%]",
-    unlockedKey: "adventureIslandUnlocked"
+    pinClassName: "left-[88%] top-[38%]"
   },
   {
     id: "fishing-master",
     href: studentPracticeGameHrefs.fishingMaster,
     label: { en: "Fishing Master", zh: "捕魚達人", zhHans: "捕鱼达人" },
-    pinClassName: "left-[9%] top-[82%]",
-    unlockedKey: "fishingMasterUnlocked"
+    pinClassName: "left-[9%] top-[82%]"
   }
 ] as const satisfies ReadonlyArray<{
   id: string;
   href: string;
   label: LocalizedText;
   pinClassName: string;
-  unlockedKey: keyof PracticeIslandGamesStatus;
 }>;
 
-const islandGameUnlockedText: LocalizedText = {
-  en: "Unlocked — tap to play!",
-  zh: "已解鎖－立即遊玩！",
-  zhHans: "已解锁－立即游玩！"
-};
-
-const islandGameLockedHint: LocalizedText = {
-  en: "Score 4 of 5 in a single-topic mission to unlock",
-  zh: "在單一課題任務答對 4/5 即可解鎖",
-  zhHans: "在单一课题任务答对 4/5 即可解锁"
+const islandGameOpenText: LocalizedText = {
+  en: "Tap to play",
+  zh: "點按即玩",
+  zhHans: "点按即玩"
 };
 
 function UnitExerciseIcon({ className = "size-5" }: { className?: string }) {
@@ -197,10 +182,9 @@ function regionButtonLabel(t: PracticeAdventureArenaShellProps["t"], status: Pra
 
 function islandGameMarkerLabel(
   t: PracticeAdventureArenaShellProps["t"],
-  marker: (typeof islandGameMarkers)[number],
-  unlocked: boolean
+  marker: (typeof islandGameMarkers)[number]
 ) {
-  return `${t(marker.label)} · ${t(unlocked ? islandGameUnlockedText : islandGameLockedHint)}`;
+  return `${t(marker.label)} · ${t(islandGameOpenText)}`;
 }
 
 export function PracticeAdventureArenaShell({
@@ -210,7 +194,6 @@ export function PracticeAdventureArenaShell({
   progressValue,
   progressTotal,
   regions,
-  games,
   pulseRegionId = null,
   regionNotice,
   onStartMission,
@@ -310,37 +293,20 @@ export function PracticeAdventureArenaShell({
               </span>
             </button>
           ))}
-          {islandGameMarkers.map((marker) => {
-            const unlocked = games[marker.unlockedKey];
-            return unlocked ? (
-              <a
-                key={marker.id}
-                href={marker.href}
-                aria-label={islandGameMarkerLabel(t, marker, true)}
-                data-testid={`island-game-${marker.id}`}
-                className={cn(
-                  "focus-ring absolute hidden -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-emerald-200 bg-emerald-600 px-4 py-2 text-sm font-black text-white shadow-lg transition hover:scale-105 lg:block",
-                  marker.pinClassName
-                )}
-              >
-                <span className="flex items-center gap-1.5"><PlayIcon className="size-4" />{t(marker.label)}</span>
-              </a>
-            ) : (
-              <div
-                key={marker.id}
-                role="img"
-                aria-label={islandGameMarkerLabel(t, marker, false)}
-                title={t(islandGameLockedHint)}
-                data-testid={`island-game-${marker.id}`}
-                className={cn(
-                  "absolute hidden -translate-x-1/2 -translate-y-1/2 rounded-full border border-slate-300/80 bg-white/80 px-4 py-2 text-sm font-black text-slate-500 shadow-md backdrop-blur-sm lg:block",
-                  marker.pinClassName
-                )}
-              >
-                <span className="flex items-center gap-1.5"><LockIcon className="size-4" />{t(marker.label)}</span>
-              </div>
-            );
-          })}
+          {islandGameMarkers.map((marker) => (
+            <a
+              key={marker.id}
+              href={marker.href}
+              aria-label={islandGameMarkerLabel(t, marker)}
+              data-testid={`island-game-${marker.id}`}
+              className={cn(
+                "focus-ring absolute hidden -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-emerald-200 bg-emerald-600 px-4 py-2 text-sm font-black text-white shadow-lg transition hover:scale-105 lg:block",
+                marker.pinClassName
+              )}
+            >
+              <span className="flex items-center gap-1.5"><PlayIcon className="size-4" />{t(marker.label)}</span>
+            </a>
+          ))}
           <div className="absolute bottom-5 right-5 rounded-2xl border border-sky-200 bg-white/95 px-5 py-4 shadow-xl backdrop-blur sm:px-6">
             <p className="text-sm font-black text-blue-950">{t({ en: "Island Progress", zh: "島嶼進度", zhHans: "岛屿进度" })}</p>
             <div className="mt-2 flex items-center gap-4">
@@ -455,33 +421,18 @@ export function PracticeAdventureArenaShell({
           })}
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-2">
-          {islandGameMarkers.map((marker) => {
-            const unlocked = games[marker.unlockedKey];
-            return unlocked ? (
-              <a
-                key={marker.id}
-                href={marker.href}
-                aria-label={islandGameMarkerLabel(t, marker, true)}
-                data-testid={`island-game-chip-${marker.id}`}
-                className="focus-ring flex min-h-11 items-center gap-2 rounded-full border border-emerald-200 bg-emerald-600 px-4 py-2 text-sm font-black text-white shadow-sm transition hover:-translate-y-0.5"
-              >
-                <PlayIcon className="size-4" />
-                {t(marker.label)}
-              </a>
-            ) : (
-              <span
-                key={marker.id}
-                role="img"
-                aria-label={islandGameMarkerLabel(t, marker, false)}
-                title={t(islandGameLockedHint)}
-                data-testid={`island-game-chip-${marker.id}`}
-                className="flex min-h-11 items-center gap-2 rounded-full border border-slate-200 bg-white/80 px-4 py-2 text-sm font-black text-slate-500 shadow-sm"
-              >
-                <LockIcon className="size-4" />
-                {t(marker.label)}
-              </span>
-            );
-          })}
+          {islandGameMarkers.map((marker) => (
+            <a
+              key={marker.id}
+              href={marker.href}
+              aria-label={islandGameMarkerLabel(t, marker)}
+              data-testid={`island-game-chip-${marker.id}`}
+              className="focus-ring flex min-h-11 items-center gap-2 rounded-full border border-emerald-200 bg-emerald-600 px-4 py-2 text-sm font-black text-white shadow-sm transition hover:-translate-y-0.5"
+            >
+              <PlayIcon className="size-4" />
+              {t(marker.label)}
+            </a>
+          ))}
         </div>
         <p aria-live="polite" className={cn("text-sm font-bold text-blue-950/85", regionNotice ? "mt-3" : "sr-only")}>
           {regionNotice ?? ""}

@@ -1,10 +1,16 @@
+import { GamePracticeBackLink } from "@/components/gamification/GamePracticeBackLink";
 import { MightyTankBattleGame } from "@/components/games/MightyTankBattleGame";
 
 export const metadata = {
   title: "Mighty Tank Battle | MAIS Draft Game",
-  description: "Internal draft of 威猛坦克大战, a math-powered top-down tank battle game."
+  description: "Turn a paint tank through the right angle."
 };
 
 export default function MightyTankBattlePage() {
-  return <MightyTankBattleGame />;
+  return (
+    <div className="page-container min-h-dvh py-4 sm:py-12">
+      <div className="mb-4"><GamePracticeBackLink /></div>
+      <MightyTankBattleGame />
+    </div>
+  );
 }

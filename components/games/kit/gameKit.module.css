@@ -1,0 +1,141 @@
+/* The Dolphin Leap look, shared. Each game sets its own colors below. */
+.game {
+  overflow: hidden;
+  border-radius: 28px;
+  background: var(--panel);
+  color: var(--ink);
+  font: 500 17px/1.45 ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", Nunito, "Trebuchet MS", system-ui, sans-serif;
+}
+.game * { min-width: 0; }
+
+.fishing {
+  --head: #bfe9ff; --panel: #ffe9c2; --fold: #f8d797; --card: #fffaf0; --ink: #0d3350; --dial: #0b5f8a;
+  --go: #c8401c; --go-shade: #8c2a10; --go-ink: #fff;
+  --sky2: #eefaff; --sea: #1c9fcb; --sea2: #07466e; --rope: #fff3d1; --fish: #ff8a3d; --hull: #b5472b; --hull2: #7c2c1a;
+}
+.match {
+  --head: #c9b8ff; --panel: #efe7ff; --fold: #d9ccff; --card: #ffffff; --ink: #2c1a5c; --dial: #5a36b8;
+  --go: #c42a72; --go-shade: #861a4d; --go-ink: #fff;
+  --sky2: #8f7cf0; --whale: #3b4fc4; --whale2: #2a3796; --belly: #dfe7ff;
+}
+.tank {
+  --head: #d5eba6; --panel: #f4efd0; --fold: #e2dca6; --card: #fffdf0; --ink: #26361a; --dial: #3f6b2a;
+  --go: #c2431a; --go-shade: #86290c; --go-ink: #fff;
+  --field: #a9d16c; --field2: #8dbb52; --line: #33521f; --paint: #d6336c; --tank: #2f7f74; --tank2: #1d5750;
+}
+.island {
+  --head: #8fe0d2; --panel: #ffe7b5; --fold: #f6cf86; --card: #fff9ea; --ink: #33291a; --dial: #0f766e;
+  --go: #c73d22; --go-shade: #8b2712; --go-ink: #fff;
+  --water: #3cb9bd; --water2: #1d8f9c; --sand: #ffe3a1; --grass: #9fd07a; --line: #7a5a2a; --trail: #b3361d;
+}
+.virus {
+  --head: #b9f0d4; --panel: #e4f8ec; --fold: #c2ebd3; --card: #ffffff; --ink: #0f3a34; --dial: #0e7463;
+  --go: #7a36c9; --go-shade: #512088; --go-ink: #fff;
+  --wall: #d9f7e6; --bench: #8fcfb4; --bench2: #5ba88b; --germ: #8fce3a; --germ2: #5c9420; --bot: #ffffff; --bot2: #3d6fd1;
+}
+:global(.dark) .fishing {
+  --head: #17305c; --panel: #2b2c49; --fold: #393b62; --card: #40426f; --ink: #f3f7ff; --dial: #0b6f9e;
+  --go: #ff8f63; --go-shade: #b55b38; --go-ink: #33130a;
+  --sky2: #33598a; --sea: #0f5d85; --sea2: #06273f; --hull: #c95f40; --hull2: #8b3a25;
+}
+:global(.dark) .match {
+  --head: #2c2160; --panel: #251d46; --fold: #352a62; --card: #43367a; --ink: #f5f0ff; --dial: #7a57dd;
+  --go: #ff8fbe; --go-shade: #b5557f; --go-ink: #3b0a20;
+  --sky2: #3b2f86; --whale: #5468e0; --whale2: #3a4bb5;
+}
+:global(.dark) .tank {
+  --head: #243a24; --panel: #262b20; --fold: #363d2c; --card: #444d37; --ink: #f5f8e8; --dial: #5c8c40;
+  --go: #ff9468; --go-shade: #b35d3b; --go-ink: #33140a;
+  --field: #34522b; --field2: #2a4523; --line: #dff0c4; --paint: #ff7aa8; --tank: #4fb3a5; --tank2: #2f7f74;
+}
+:global(.dark) .island {
+  --head: #143f4a; --panel: #33291f; --fold: #47382a; --card: #574634; --ink: #fff6e3; --dial: #16877d;
+  --go: #ff9370; --go-shade: #b35b3e; --go-ink: #361208;
+  --water: #14525f; --water2: #0c3743; --sand: #8a7146; --grass: #51743c; --line: #fff0cd; --trail: #ffd0bd;
+}
+:global(.dark) .virus {
+  --head: #113d3a; --panel: #172b2a; --fold: #23403d; --card: #2f5450; --ink: #eafff6; --dial: #16907b;
+  --go: #c9a2ff; --go-shade: #8760bd; --go-ink: #230b42;
+  --wall: #16413d; --bench: #2b6a5d; --bench2: #1e4c43; --bot: #e9f1ff;
+}
+
+.header { background: var(--head); padding: 14px clamp(16px, 4%, 40px) 10px; }
+.top { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; justify-content: space-between; }
+.title { font-size: clamp(26px, 4vw, 34px); line-height: 1.05; font-weight: 800; }
+.goal { margin-top: 8px; min-height: 2.3em; font-size: clamp(20px, 3.2vw, 28px); line-height: 1.15; font-weight: 700; }
+.rounds { display: flex; gap: 2px; }
+.game button { min-height: 44px; touch-action: manipulation; }
+.game button:focus-visible, .game summary:focus-visible, .game input:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.rounds button { width: 44px; border-radius: 14px; }
+.rounds button[aria-current] { background: var(--card); }
+.rounds svg { display: block; width: 32px; margin: auto; fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.rounds button[data-done="true"] svg { fill: var(--go); stroke: var(--go); }
+.scene { display: block; width: 100%; height: clamp(330px, 46vh, 430px); }
+.scene text { font-weight: 800; }
+.panelBody { padding: 0 clamp(16px, 4%, 40px) 24px; }
+.say { max-width: 62ch; min-height: 3.9em; margin-bottom: 10px; padding-top: 10px; font-size: 19px; line-height: 1.3; }
+.controls { display: flex; flex-wrap: wrap; gap: 14px; }
+.controls > * { flex: 1 1 210px; }
+.box { display: grid; grid-template-rows: 1fr auto auto; align-items: center; border-radius: 22px; background: var(--card); padding: 10px 14px 14px; text-align: center; }
+.stepper { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 4px; }
+.stepper b { font-size: 38px; line-height: 1; font-weight: 800; white-space: nowrap; }
+.stepper button { flex: none; width: 54px; height: 54px; border-radius: 50%; background: var(--dial); color: #fff; font-size: 32px; line-height: 1; font-weight: 700; }
+.game button:disabled { opacity: .35; }
+.slider { width: 100%; height: 44px; accent-color: var(--dial); cursor: pointer; }
+/* On a wide slider box the track sits under the number. */
+.wide .stepper { justify-content: space-around; }
+.choices { display: flex; gap: 6px; margin-top: 4px; }
+.choices button { flex: 1; border-radius: 14px; border: 2px solid var(--dial); font-size: 20px; line-height: 1.1; font-weight: 800; }
+.choices button[aria-pressed="true"] { background: var(--dial); color: #fff; }
+.go { min-height: 76px !important; border-radius: 22px; background: var(--go); color: var(--go-ink); padding: 10px; font-size: 26px; line-height: 1.15; font-weight: 800; box-shadow: 0 5px 0 var(--go-shade); }
+.go small { display: block; font-size: 17px; font-weight: 700; }
+.go:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--go-shade); }
+.go[aria-disabled="true"] { opacity: .5; cursor: default; }
+.fraction { display: inline-flex; flex-direction: column; margin: 0 .12em; vertical-align: middle; text-align: center; font-size: .86em; line-height: 1; font-weight: 800; }
+.fraction span { padding: 0 .2em; }
+.fraction span + span { border-top: 2px solid; padding-top: 2px; }
+.way { display: inline-grid; place-items: center; min-width: 44px; height: 44px; margin: 2px 0 2px 8px; padding: 0 10px; border-radius: 12px; background: var(--card); vertical-align: middle; font-size: 18px; white-space: nowrap; }
+.wayMissing { background: none; border: 2px dashed; }
+.shelf { margin-top: 20px; border-radius: 18px; background: var(--card); padding: 10px 16px; font-size: 16px; }
+.shelfTop { display: flex; flex-wrap: wrap; gap: 2px 14px; justify-content: space-between; }
+.shelf ul { display: flex; gap: 6px; margin: 6px 0 0; padding: 0; list-style: none; }
+.shelf li { flex: 1 1 0; max-width: 84px; }
+.shelf svg { display: block; width: 100%; max-height: 52px; }
+.shelf li[data-have="false"] svg { filter: grayscale(1) brightness(.75); opacity: .22; }
+.shelf p { min-height: 1.45em; font-weight: 700; }
+.footer { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 22px; font-size: 16px; }
+.footer button { border-radius: 14px; background: var(--card); padding: 4px 16px; font-weight: 700; }
+.status { flex: 1 1 14rem; font-weight: 700; }
+.grownUps { margin-top: 14px; border-radius: 18px; background: var(--fold); padding: 4px 16px; font-size: 16px; }
+.grownUps summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; font-weight: 700; }
+.grownUps p { max-width: 68ch; margin-bottom: 12px; }
+.grownUps ol { max-height: 16rem; overflow: auto; margin-bottom: 12px; padding-left: 1.6em; list-style: decimal; }
+.glide { transition: transform .45s ease, opacity .45s ease; }
+
+/* Math Match Quest: real buttons on the whale's tummy. */
+.sea { position: relative; display: grid; justify-items: center; background: linear-gradient(var(--head), var(--sky2)); padding: 0 12px 20px; }
+.whale { display: block; width: min(100%, 470px); height: 74px; margin-bottom: -14px; }
+.tiles { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; width: min(100%, 470px); border-radius: 34px 34px 64px 64px; background: var(--whale); padding: 18px 22px 30px; }
+.tile { position: relative; display: grid; place-items: center; height: 62px; border-radius: 18px; background: var(--tile); color: #1d1440; font-size: 27px; line-height: 1; font-weight: 800; box-shadow: inset 0 -5px 0 rgb(0 0 0 / .14); transition: transform .15s; }
+.tile[aria-pressed="true"] { outline: 4px solid #fff; outline-offset: -1px; transform: scale(1.07); z-index: 1; }
+.tile.popping { transform: scale(0); opacity: 0; transition: transform .28s, opacity .28s; }
+.tile.fresh { animation: fall .36s ease-out; }
+@keyframes fall { from { transform: translateY(-50px); opacity: 0; } }
+.order { position: absolute; top: -5px; right: -5px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #2c1a5c; color: #fff; font-size: 13px; }
+.chain { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px; min-height: 52px; font-size: 26px; line-height: 1.1; font-weight: 800; }
+
+@media (max-width: 620px) {
+  .controls { gap: 10px; }
+  .controls > * { flex-basis: 136px; }
+  .controls > .go, .controls > .wide { flex-basis: 100%; }
+  .box { padding: 8px 8px 12px; }
+  .stepper button { width: 46px; height: 46px; }
+  .stepper b { font-size: 30px; }
+  .scene { height: 310px; }
+  .tiles { padding: 14px 14px 24px; gap: 6px; }
+  .tile { height: 54px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .glide, .tile, .tile.popping { transition: none; }
+  .tile.fresh { animation: none; }
+}
