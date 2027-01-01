@@ -8,9 +8,7 @@ import type { LocalizedText } from "@/types";
 
 // Shared visual language for the practice "quest pager": the Practice Arena and
 // the lesson-practice pager render the same star-reward chip and mission trail
-// from here. `themed` opts into dark-mode variants — the lesson page supports
-// dark theme, while the arena keeps its always-light kid look, so the dark
-// classes must never leak into the arena.
+// from here. `themed` opts into dark-mode variants; both pages use it.
 
 export function PagerStarIcon({ className = "size-5" }: { className?: string }) {
   return (

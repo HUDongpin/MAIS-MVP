@@ -47,12 +47,12 @@ export function PracticeGameEntries() {
           href={entry.href}
           prefetch={false}
           data-testid={`${entry.id}-entry`}
-          className="focus-ring flex items-center gap-4 rounded-[20px] border border-white/70 bg-white/95 p-4 text-slate-900 shadow-[0_14px_30px_rgba(8,47,73,0.14)] transition hover:-translate-y-0.5"
+          className="focus-ring flex items-center gap-4 rounded-[20px] border border-white/70 bg-white/95 p-4 text-slate-900 shadow-[0_14px_30px_rgba(8,47,73,0.14)] dark:border-white/10 dark:bg-slate-900/80 dark:text-white dark:shadow-none transition hover:-translate-y-0.5"
         >
           <svg aria-hidden="true" viewBox="-32 -28 64 56" className="w-16 shrink-0">{entry.picture}</svg>
           <span className="min-w-0 flex-1">
-            <span className="block text-lg font-black leading-tight text-blue-950">{t(entry.title)}</span>
-            <span className="mt-1 block text-sm font-semibold leading-5 text-slate-600">{t(entry.body)}</span>
+            <span className="block text-lg font-black leading-tight text-blue-950 dark:text-white">{t(entry.title)}</span>
+            <span className="mt-1 block text-sm font-semibold leading-5 text-slate-600 dark:text-slate-300">{t(entry.body)}</span>
           </span>
           <span aria-hidden="true" className="shrink-0 rounded-full bg-[#d9431e] px-5 py-3 text-sm font-black text-white">{t(copy.play)}</span>
         </Link>
