@@ -3577,7 +3577,7 @@ test("P0 package delta and default release gates are self-contained in Git objec
   assert.equal(packageLock.packages["node_modules/postcss"].version, "8.5.26");
   assert.equal(packageLock.packages["node_modules/three"].version, "0.184.0");
   assert.equal(packageLock.packages["node_modules/three-stdlib"].version, "2.36.1");
-  assert.equal(packageLock.packages["node_modules/ws"].version, "8.21.1");
+  assert.equal(packageLock.packages["node_modules/ws"].version, "8.23.4");
   assert.deepEqual(packageLock.packages["node_modules/xmlchars"], {
     version: "2.2.0",
     resolved: "https://registry.npmjs.org/xmlchars/-/xmlchars-2.2.0.tgz",
