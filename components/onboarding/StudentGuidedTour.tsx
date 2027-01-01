@@ -53,9 +53,9 @@ const practiceNavStep: GuidedTourStep = {
   anchor: "student-practice",
   title: { en: "Practice and play", zh: "練習和遊戲", zhHans: "练习和游戏" },
   body: {
-    en: "Practice is where you train what you just learned. Finish a set to earn stars, and a strong score unlocks a game.",
-    zh: "「練習」讓你把剛學到的練熟。完成一組題可以賺星星，成績好還能解鎖遊戲。",
-    zhHans: "“练习”让你把刚学到的练熟。完成一组题可以赚星星，成绩好还能解锁游戏。"
+    en: "Practice is where you train what you just learned. Finish a set to earn stars, or play a math game any time.",
+    zh: "「練習」讓你把剛學到的練熟。完成一組題可以賺星星，也可以隨時玩數學遊戲。",
+    zhHans: "“练习”让你把刚学到的练熟。完成一组题可以赚星星，也可以随时玩数学游戏。"
   }
 };
 

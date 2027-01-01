@@ -395,11 +395,6 @@ test("Practice Arena syncs island stars with the gamification server for student
     "Guests must stay localStorage-only."
   );
   assert.match(practicePageSource, /method: "POST",\s*\n\s*headers: \{ "Content-Type": "application\/json" \},\s*\n\s*body: JSON\.stringify\(\{ regionId, stars/);
-  assert.match(
-    practicePageSource,
-    /games=\{\{ adventureIslandUnlocked: hasAdventureIslandUnlock, fishingMasterUnlocked: hasFishingGameUnlock \}\}/,
-    "The map must receive live game unlock state."
-  );
 });
 
 test("Practice Arena claims guest-earned stars for the logged-in student", () => {
@@ -450,7 +445,12 @@ test("Practice Arena sound effects default off and persist per user", () => {
   assert.match(practicePageSource, /playPracticeSound\(isRoundNowComplete \? "complete" : feedback\.correct \? "correct" : "wrong"\)/);
 });
 
-test("Practice Arena stores completed round questions with the Adventure Island unlock payload", () => {
+test("Practice Arena opens its games to everyone, with no score to unlock them", () => {
+  assert.match(practicePageSource, /\n {6}<PracticeGameEntries \/>\n/);
+  assert.doesNotMatch(practicePageSource, /canStartAdventure|canStartFishing|[Gg]ame unlock|遊戲解鎖|游戏解锁/);
+});
+
+test("Practice Arena remembers the questions of a completed strong round", () => {
   assert.match(practicePageSource, /roundQuestions\?: PublicQuestion\[\]/);
   assert.match(
     practicePageSource,

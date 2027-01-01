@@ -1,22 +1,48 @@
-// Every note, splash and squeak in Dolphin Leap is made in the browser.
-// There are no recordings to load or license.
+// Every note, splash and squeak in Dolphin Leap and the games built on its kit
+// is made in the browser. There are no recordings to load or license.
 
 export type DolphinLeapSoundSettings = { music: boolean; sound: boolean };
 
 const storageKey = "mais-dolphin-leap-sound";
-const root = 60;
-const halfBeat = 60 / 104 / 2;
 const musicVolume = 0.34;
 const penta = [0, 2, 4, 7, 9];
-const noteNumbers: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
-const chords = "C G Am F C G F C Am F C G Am F G G".split(" ").map((name) => {
-  const minor = name.endsWith("m");
-  const base = noteNumbers[name[0]];
-  return [base, base + (minor ? 3 : 4), base + 7];
-});
-const melody = `G4 . C5 E5 . G5 E5 .|D5 . B4 D5 . G5 D5 .|C5 . E5 A5 . G5 E5 .|F5 E5 C5 . A4 . C5 .|E5 . G5 E5 . C5 G4 .|B4 . D5 G5 . F5 D5 .|A5 . G5 F5 . E5 D5 .|C5 . . G4 C5 . . .|E5 . . . C5 . . .|A4 . . C5 . . F5 .|E5 . . . G5 . . .|D5 . . . . . B4 .|C5 . . E5 . . A5 .|A5 . G5 . F5 . C5 .|B4 . D5 . G5 . . .|G5 . F5 . D5 . B4 .`
-  .split("|")
-  .map((bar) => bar.split(" ").map((note) => (note === "." ? null : noteNumbers[note[0]] + 12 * (Number(note[1]) + 1))));
+const noteNumbers: Record<string, number> = { C: 0, "C#": 1, D: 2, Eb: 3, E: 4, F: 5, "F#": 6, G: 7, Ab: 8, A: 9, Bb: 10, B: 11 };
+
+export type GameSongName = "sea" | "street" | "stroll";
+type Song = { beatsPerMinute: number; root: number; lead: "steelPan" | "marimba" | "whistle"; chords: string; melody: string };
+
+/** The tunes from the Dolphin Leap, Taco Truck Rush and Pip's Oops prototypes. */
+const songs: Record<GameSongName, Song> = {
+  sea: {
+    beatsPerMinute: 104, root: 60, lead: "steelPan",
+    chords: "C G Am F C G F C Am F C G Am F G G",
+    melody: `G4 . C5 E5 . G5 E5 .|D5 . B4 D5 . G5 D5 .|C5 . E5 A5 . G5 E5 .|F5 E5 C5 . A4 . C5 .|E5 . G5 E5 . C5 G4 .|B4 . D5 G5 . F5 D5 .|A5 . G5 F5 . E5 D5 .|C5 . . G4 C5 . . .|E5 . . . C5 . . .|A4 . . C5 . . F5 .|E5 . . . G5 . . .|D5 . . . . . B4 .|C5 . . E5 . . A5 .|A5 . G5 . F5 . C5 .|B4 . D5 . G5 . . .|G5 . F5 . D5 . B4 .`
+  },
+  street: {
+    beatsPerMinute: 118, root: 67, lead: "marimba",
+    chords: "G C D G G C D G Em C G D Em C D D",
+    melody: `B4 D5 . G5 . D5 B4 .|C5 E5 . G5 . E5 C5 .|A4 D5 . F#5 . A5 F#5 .|G5 . D5 . B4 . . .|G5 G5 . F#5 . D5 B4 .|E5 E5 . D5 . C5 A4 .|F#5 . E5 D5 . C5 A4 .|G4 . B4 D5 G5 . . .|E5 . . G5 . . E5 .|E5 . . C5 . . G4 .|D5 . . B4 . . D5 .|A4 . . D5 . . . .|B4 . . E5 . . G5 .|E5 . G5 . E5 . C5 .|F#5 . A5 . F#5 . D5 .|A5 . . . . . . .`
+  },
+  stroll: {
+    beatsPerMinute: 100, root: 65, lead: "whistle",
+    chords: "F Dm Bb C F Dm C F Bb F Gm C Bb F C C",
+    melody: `F4 . A4 . C5 . A4 .|D5 . . C5 A4 . . .|Bb4 . D5 . F5 . D5 .|E5 . C5 . G4 . . .|A4 . C5 . F5 . C5 .|F5 . E5 D5 . A4 . .|G4 Bb4 C5 . E5 . G5 .|F5 . . C5 F4 . . .|D5 . . . F5 . . .|C5 . . . A4 . . .|Bb4 . D5 . G5 . . .|E5 . . . C5 . . .|D5 . F5 . D5 . Bb4 .|C5 . . A4 . . F4 .|G4 . C5 . E5 . . .|G5 . E5 . C5 . . .`
+  }
+};
+
+function readSong({ beatsPerMinute, chords, melody, ...song }: Song) {
+  return {
+    ...song,
+    halfBeat: 60 / beatsPerMinute / 2,
+    chords: chords.split(" ").map((name) => {
+      const minor = name.endsWith("m");
+      const base = noteNumbers[minor ? name.slice(0, -1) : name];
+      return [base, base + (minor ? 3 : 4), base + 7];
+    }),
+    melody: melody.split("|").map((bar) => bar.split(" ").map((note) =>
+      (note === "." ? null : noteNumbers[note.slice(0, -1)] + 12 * (Number(note.slice(-1)) + 1))))
+  };
+}
 
 const hz = (midi: number) => 440 * 2 ** ((midi - 69) / 12);
 const pentaNote = (step: number) => 12 * Math.floor(step / 5) + penta[((step % 5) + 5) % 5];
@@ -27,7 +53,7 @@ type ToneOptions = {
 };
 type HissOptions = { to?: number; q?: number; volume?: number; attack?: number; decay?: number; out?: AudioNode };
 
-function createKit(context: AudioContext) {
+function createKit(context: AudioContext, { root, lead, chords, melody }: ReturnType<typeof readSong>) {
   const gain = (value: number, to: AudioNode) => {
     const node = context.createGain();
     node.gain.value = value;
@@ -141,6 +167,12 @@ function createKit(context: AudioContext) {
     tone(at, pitch * 5.4, { volume: volume * 0.16, decay: 0.18, out });
   };
 
+  const whistle = (at: number, midi: number, volume = 0.3, out: AudioNode = effects) => {
+    const pitch = hz(midi + 12);
+    tone(at, [pitch * 0.94, pitch, pitch], { volume: volume * 0.62, attack: 0.03, decay: 0.26, out, wobble: pitch * 0.012, wobbleRate: 6 });
+    hiss(at, pitch, { q: 9, volume: volume * 0.16, attack: 0.02, decay: 0.2, out });
+  };
+
   const strings = new Map<number, AudioBuffer>();
   const pluck = (at: number, midi: number, volume = 0.3, out: AudioNode = effects) => {
     let buffer = strings.get(midi);
@@ -169,7 +201,7 @@ function createKit(context: AudioContext) {
     const beat = step & 7;
     const chord = chords[bar];
     const note = melody[bar][beat];
-    if (note !== null) steelPan(at, note, 0.3, band);
+    if (note !== null) ({ steelPan, marimba, whistle })[lead](at, note, 0.3, band);
     if (beat === 0 || beat === 4) tone(at, hz(36 + (chord[beat ? 2 : 0] % 12)), { type: "triangle", volume: 0.42, decay: 0.3, out: band, lowpass: 500 });
     if (beat === 2 || beat >= 6) chord.forEach((midi, index) => pluck(at + index * 0.012, 60 + (midi % 12), beat === 7 ? 0.16 : 0.3, band));
     if (level > 0) hiss(at, 6500, { q: 0.8, volume: beat % 2 ? 0.1 : 0.05, decay: 0.05, out: band });
@@ -241,6 +273,28 @@ function createKit(context: AudioContext) {
     happy(at: number) {
       marimba(at, root + 7, 0.3);
       marimba(at + 0.13, root + 12, 0.3);
+    },
+    /** One more thing counted or caught: each one sounds a step higher. */
+    count(at: number, index: number) {
+      marimba(at, root + pentaNote(Math.min(14, index)), 0.34);
+      tone(at, [340, 900], { volume: 0.1, decay: 0.05 });
+    },
+    whoosh(at: number) {
+      hiss(at, 500, { to: 2400, q: 1.2, volume: 0.55, attack: 0.12, decay: 0.3 });
+      tone(at, [420, 1150], { volume: 0.08, attack: 0.08, decay: 0.3 });
+    },
+    dig(at: number) {
+      [0, 0.13].forEach((delay) => {
+        hiss(at + delay, 900, { to: 420, q: 0.8, volume: 0.6, decay: 0.1 });
+        tone(at + delay, [150, 80], { volume: 0.3, decay: 0.09 });
+      });
+    },
+    beam(at: number) {
+      tone(at, [1300, 520], { type: "triangle", volume: 0.2, decay: 0.26, wobble: 40, wobbleRate: 24 });
+      hiss(at, 3200, { to: 1200, volume: 0.14, decay: 0.2 });
+    },
+    bounce(at: number) {
+      tone(at, [170, 420, 260], { type: "triangle", volume: 0.34, decay: 0.34, wobble: 40, wobbleRate: 17 });
     }
   };
 
@@ -261,7 +315,8 @@ export function readDolphinLeapSoundSettings(): DolphinLeapSoundSettings {
 }
 
 /** Silent until `wake` runs inside a tap or key press, as browsers require. */
-export function createDolphinLeapSound(initial: DolphinLeapSoundSettings) {
+export function createDolphinLeapSound(initial: DolphinLeapSoundSettings, songName: GameSongName = "sea") {
+  const song = readSong(songs[songName]);
   let settings = initial;
   let context: AudioContext | null = null;
   let kit: Kit | null = null;
@@ -277,7 +332,7 @@ export function createDolphinLeapSound(initial: DolphinLeapSoundSettings) {
     while (nextStepAt < context.currentTime + 0.25) {
       kit.playStep(step, nextStepAt, level);
       step += 1;
-      nextStepAt += halfBeat;
+      nextStepAt += song.halfBeat;
     }
   };
 
@@ -296,7 +351,7 @@ export function createDolphinLeapSound(initial: DolphinLeapSoundSettings) {
             ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
           if (!AudioContextClass) return;
           context = new AudioContextClass();
-          kit = createKit(context);
+          kit = createKit(context, song);
           kit.band.gain.value = settings.music ? musicVolume : 0;
           timer = window.setInterval(scheduleMusic, 60);
         }
