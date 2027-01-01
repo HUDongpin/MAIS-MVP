@@ -7,7 +7,11 @@ import { dolphinLeapCopy, dolphinLeapRoundGoals, dolphinLeapRoundIntros } from "
 const read = (file: string) => readFileSync(file, "utf8");
 
 test("the practice page always shows the game, with no score to unlock it", () => {
-  assert.match(read("app/practice/page.tsx"), /\n {6}<DolphinLeapEntry \/>\n/);
+  // The card may wait for the page to settle, but never for a score.
+  const gate = /const showGameCards =([\s\S]*?);/.exec(read("app/practice/page.tsx"))?.[1] ?? "";
+  assert.match(read("app/practice/page.tsx"), /\{showGameCards \? \(\s*<>\s*<DolphinLeapEntry \/>/);
+  assert.match(gate, /unitMissionStatus/);
+  assert.doesNotMatch(gate, /score|accuracy|correct|star|unlock/i);
   const entry = read("components/games/DolphinLeapEntry.tsx");
   assert.match(entry, /studentPracticeGameHrefs\.dolphinLeap/);
   for (const file of ["DolphinLeapEntry.tsx", "DolphinLeapGame.tsx"]) {

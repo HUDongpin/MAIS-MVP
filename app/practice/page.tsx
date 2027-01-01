@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "@/components/ui/Motion";
 import { PracticeArenaBackToTopButton } from "@/app/practice/PracticeArenaBackToTopButton";
 import {
@@ -153,10 +153,17 @@ type LazyPracticeQuestionCardProps = {
   initialFeedback?: AttemptFeedback | null;
   initialSelectedAnswer?: string;
   onAnswered?: (question: PublicQuestion, feedback: AttemptFeedback, selectedAnswer: string) => void;
+  /** Called once the real card has replaced its loading placeholder. */
+  onReady?: () => void;
 };
 
 const PracticeQuestionCard = dynamic<LazyPracticeQuestionCardProps>(
-  () => import("@/components/practice/PracticeQuestionCard").then((module) => module.PracticeQuestionCard),
+  () => import("@/components/practice/PracticeQuestionCard").then(({ PracticeQuestionCard: Card }) => (
+    function LoadedPracticeQuestionCard({ onReady, ...props }: LazyPracticeQuestionCardProps) {
+      useLayoutEffect(() => onReady?.(), [onReady]);
+      return <Card {...props} />;
+    }
+  )),
   {
     loading: () => (
       <div className="glass-panel min-h-72 animate-pulse p-5" aria-hidden="true">
@@ -821,6 +828,7 @@ type QuestionPagerProps = {
   answerResults: Record<string, PracticeAnswerResult>;
   onAnswered?: (result: PracticePagerAnswerResult) => void;
   onQuestionStarted?: (question: PublicQuestion) => void;
+  onReady?: () => void;
   interactionEnabled?: boolean;
 };
 
@@ -829,6 +837,7 @@ function QuestionPager({
   answerResults,
   onAnswered,
   onQuestionStarted,
+  onReady,
   interactionEnabled = true
 }: QuestionPagerProps) {
   const { currentUser, language, t: settingsT } = useSettings();
@@ -1148,6 +1157,7 @@ function QuestionPager({
                 initialFeedback={result?.feedback ?? null}
                 initialSelectedAnswer={result?.selectedAnswer ?? ""}
                 onAnswered={handleAnswered}
+                onReady={onReady}
               />
             </div>
           );
@@ -1174,6 +1184,8 @@ export default function PracticePage() {
   const adaptiveAnswerRefreshInFlightRef = useRef(false);
   const adaptiveAnswerRefreshQueuedRef = useRef(false);
   const [practiceArenaMode, setPracticeArenaMode] = useState<PracticeAdventureArenaMode>("unit");
+  const [questionCardSettled, setQuestionCardSettled] = useState(false);
+  const handleQuestionCardReady = useCallback(() => setQuestionCardSettled(true), []);
   const [gradeFilter, setGradeFilter] = useState<GradeFilter>(selectedGrade);
   const [difficultyFilter, setDifficultyFilter] = useState<DifficultyFilter>("all");
   const [questionTypeFilter, setQuestionTypeFilter] = useState<QuestionTypeFilter>("all");
@@ -2343,6 +2355,11 @@ export default function PracticePage() {
     // The picker disappears with the message, so keep keyboard focus on the card.
     document.getElementById("unit-exercise-mission-title")?.focus({ preventScroll: true });
   };
+  // Game cards sit below the questions, so they wait until nothing above can push them down mid-tap.
+  const showGameCards =
+    practiceArenaMode === "explore" ||
+    unitMissionStatus === "unavailable" ||
+    (unitMissionStatus === "ready" && questionCardSettled);
   const unitMissionQuestionCount = adaptivePlan
     ? adaptiveRoundQuestions.length
     : freeSelectionRoundQuestions.length;
@@ -2483,6 +2500,7 @@ export default function PracticePage() {
             answerResults={adaptiveQuestionResults}
             onAnswered={handleAdaptiveAnswered}
             onQuestionStarted={handleAdaptiveQuestionStarted}
+            onReady={handleQuestionCardReady}
             interactionEnabled={practiceArenaMode === "unit"}
           />
         </div>
@@ -2688,6 +2706,7 @@ export default function PracticePage() {
             questions={freeSelectionRoundQuestions}
             answerResults={freeSelectionQuestionResults}
             onAnswered={handleFreeSelectionAnswered}
+            onReady={handleQuestionCardReady}
             interactionEnabled={practiceArenaMode === "unit"}
           />
         </div>
@@ -2771,8 +2790,12 @@ export default function PracticePage() {
       ) : null}
 
       {/* Games come after the questions, so a phone opens on the question. */}
-      <DolphinLeapEntry />
-      <PracticeGameEntries />
+      {showGameCards ? (
+        <>
+          <DolphinLeapEntry />
+          <PracticeGameEntries />
+        </>
+      ) : null}
 
       <AnimatePresence>
         {practiceSummaryOpen && activePracticeSummary ? (

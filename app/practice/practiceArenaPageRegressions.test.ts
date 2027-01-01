@@ -447,7 +447,7 @@ test("Practice Arena sound effects default off and persist per user", () => {
 });
 
 test("Practice Arena opens its games to everyone, with no score to unlock them", () => {
-  assert.match(practicePageSource, /\n {6}<PracticeGameEntries \/>\n/);
+  assert.match(practicePageSource, /\{showGameCards \? \(\s*<>\s*<DolphinLeapEntry \/>\s*<PracticeGameEntries \/>\s*<\/>\s*\) : null\}/);
   assert.doesNotMatch(practicePageSource, /canStartAdventure|canStartFishing|[Gg]ame unlock|遊戲解鎖|游戏解锁/);
 });
 
@@ -552,6 +552,18 @@ test("Practice Arena never shows learners a note about adding question records",
 test("Practice questions come before the game cards", () => {
   const games = practicePageSource.indexOf("<DolphinLeapEntry />");
   assert.ok(games > practicePageSource.lastIndexOf("<QuestionPager"), "Games must not push the question down the page.");
+});
+
+test("Game cards wait until the content above them has settled", () => {
+  assert.match(
+    practicePageSource,
+    /practiceArenaMode === "explore" \|\|\s*unitMissionStatus === "unavailable" \|\|\s*\(unitMissionStatus === "ready" && questionCardSettled\);/
+  );
+  assert.equal(
+    (practicePageSource.match(/onReady=\{handleQuestionCardReady\}/g) ?? []).length,
+    2,
+    "Both Unit Exercise pagers must report when the question card is on screen, or the games never appear."
+  );
 });
 
 test("Practice Arena follows the dark theme as a whole", () => {
