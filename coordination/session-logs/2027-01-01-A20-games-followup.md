@@ -3,7 +3,7 @@
 - Lane: A20 (Game-based learning)
 - Owner: repository owner
 - Branch: `claude/games-followup-20270102` (worktree `.worktrees/games-followup`)
-- Baseline: `e504440fd`, the head of PR 359. It is not pushed until PR 359 merges.
+- Baseline: `eaf605ea6` (`origin/main`, the PR 359 merge)
 - Target PR: pending
 - Creation date: 2027-01-01
 - Expected closeout date: 2027-01-08
