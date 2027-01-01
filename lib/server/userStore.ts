@@ -362,6 +362,7 @@ import {
   normalizeStudentActivityMistakeRecords as normalizeMistakeRecordsFromStudentActivityPersistence,
   studentActivityAdaptiveSkillStateFromRecord as adaptiveSkillStateFromRecordFromStudentActivityPersistence,
   studentActivityAdaptiveSkillStateToRecord as adaptiveSkillStateToRecordFromStudentActivityPersistence,
+  studentActivityAccountCreatedAt,
   studentActivityEmptyLessonProgressRecords as emptyLessonProgressRecordsFromStudentActivityPersistence,
   studentActivityLessonForTopic as lessonForTopicFromStudentActivity,
   studentActivityLessonProgressFor as lessonProgressForFromStudentActivity,
@@ -7784,6 +7785,7 @@ function normalizeDatabase(database: Partial<Database>, lessonContent?: SeedOnly
       studentProfiles,
       now,
       {
+        accountCreatedAt: studentActivityAccountCreatedAt(users),
         demoUserId,
         lessonSlugForTopic,
         seedTopics

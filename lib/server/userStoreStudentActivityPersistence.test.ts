@@ -562,6 +562,30 @@ test("student activity persistence owns adaptive skill state record conversion",
   assert.doesNotMatch(rootSource, /function adaptiveSkillStateToRecord\b/);
 });
 
+test("a missing lesson placeholder comes back with the account's creation time", () => {
+  const { normalizeStudentActivityLessonProgressRecords: normalize, studentActivityAccountCreatedAt: createdAt,
+    studentActivityEmptyLessonProgressRecords: empty } = studentActivityPersistence;
+  const seedTopics = ["one", "two"].map((id) => ({ id, status: "completed" as const, mastery: 90 }));
+  const lessonSlugForTopic = (topicId: string) => `lesson-${topicId}`;
+  const joined = "2026-01-02T03:04:05.000Z", today = "2026-06-21T08:00:00.000Z";
+  const accountCreatedAt = createdAt([{ id: "demo", created_at: joined }, { id: "student", created_at: joined },
+    { id: "undated", created_at: "not a time" }, { id: "missing-time" }]);
+  const options = { accountCreatedAt, demoUserId: "demo", lessonSlugForTopic, seedTopics };
+  const placeholders = (userId: string, now: string) => empty({ userId, now, lessonSlugForTopic, seedTopics });
+
+  // Exactly what registration writes.
+  assert.deepEqual(normalize([], [{ user_id: "student" }], today, options), placeholders("student", joined));
+  // Without a usable creation time, and for the demo student, the current time is used as before.
+  for (const user_id of ["undated", "missing-time", "unknown"]) {
+    assert.deepEqual(normalize([], [{ user_id }], today, options), placeholders(user_id, today), user_id);
+  }
+  assert.deepEqual([...new Set(normalize([], [{ user_id: "demo" }], today, options).map((record) => record.updated_at))], [today]);
+  // A stored record keeps its own time and values. Only the missing one is added.
+  const [first, second] = placeholders("student", joined);
+  const stored = { ...first, status: "completed" as const, mastery: 100, started_at: today, updated_at: today };
+  assert.deepEqual(normalize([stored], [{ user_id: "student" }], today, options), [stored, second]);
+});
+
 test("student activity persistence owns lesson progress normalization", async () => {
   const persistenceExports = studentActivityPersistence as Record<string, unknown>;
   assert.equal(typeof persistenceExports.normalizeStudentActivityLessonProgressRecords, "function");
