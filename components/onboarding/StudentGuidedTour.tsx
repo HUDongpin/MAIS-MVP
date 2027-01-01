@@ -86,9 +86,9 @@ const dashboardSteps: GuidedTourStep[] = [
     anchor: "student-assignments",
     title: { en: "Work from your teacher", zh: "老師派給你的功課", zhHans: "老师派给你的功课" },
     body: {
-      en: "Anything your teacher sends you shows up here with the day it is due. Start here first.",
-      zh: "老師派給你的任務會顯示在這裡，還會寫上截止日期。先從這裡開始。",
-      zhHans: "老师派给你的任务会显示在这里，还会写上截止日期。先从这里开始。"
+      en: "Anything your teacher sends you shows up here with the day it is due. If your teacher made you a step-by-step plan, it sits just below. Start here first.",
+      zh: "老師派給你的任務會顯示在這裡，還會寫上截止日期。如果老師為你排了學習計劃，就在下方。先從這裡開始。",
+      zhHans: "老师派给你的任务会显示在这里，还会写上截止日期。如果老师为你排了学习计划，就在下方。先从这里开始。"
     }
   },
   lessonNavStep,
@@ -189,6 +189,16 @@ const roadmapSteps: GuidedTourStep[] = [
       zhHans: "这是你整年的学习路线。完成的站会填满颜色，下一站正在等你。"
     }
   },
+  {
+    id: "galaxy",
+    anchor: "student-galaxy",
+    title: { en: "Your skills as stars", zh: "你的技能星圖", zhHans: "你的技能星图" },
+    body: {
+      en: "Every star is something you are learning. Bright ones you already know, dim ones are next. MAIS picks your next star from what you have done.",
+      zh: "每一顆星都是你正在學的東西。亮的是你已經會的，暗的是接下來要學的。MAIS 會按你做過的內容挑下一顆星。",
+      zhHans: "每一颗星都是你正在学的东西。亮的是你已经会的，暗的是接下来要学的。MAIS 会按你做过的内容挑下一颗星。"
+    }
+  },
   tutorStep
 ];
 
@@ -227,30 +237,6 @@ const assessmentSteps: GuidedTourStep[] = [
       en: "Your score so far is on the left. When you are ready, tap Submit assessment and your teacher gets it.",
       zh: "左邊是你目前的分數。準備好就按「提交測驗」，老師就會收到。",
       zhHans: "左边是你目前的分数。准备好就按“提交测验”，老师就会收到。"
-    }
-  },
-  tutorStep
-];
-
-const personalizedLearningSteps: GuidedTourStep[] = [
-  {
-    id: "learning-paths",
-    anchor: "student-learning-paths",
-    title: { en: "Your teacher's plan", zh: "老師為你排的計劃", zhHans: "老师为你排的计划" },
-    body: {
-      en: "Your teacher can lay out steps for you to do in order. Finish one and the next one opens up.",
-      zh: "老師可以為你排好一步步的學習，完成一步就會打開下一步。",
-      zhHans: "老师可以为你排好一步步的学习，完成一步就会打开下一步。"
-    }
-  },
-  {
-    id: "galaxy",
-    anchor: "student-galaxy",
-    title: { en: "Your skills as stars", zh: "你的技能星圖", zhHans: "你的技能星图" },
-    body: {
-      en: "Every star is something you are learning. Bright ones you already know, dim ones are next. MAIS picks your next star from what you have done.",
-      zh: "每一顆星都是你正在學的東西。亮的是你已經會的，暗的是接下來要學的。MAIS 會按你做過的內容挑下一顆星。",
-      zhHans: "每一颗星都是你正在学的东西。亮的是你已经会的，暗的是接下来要学的。MAIS 会按你做过的内容挑下一颗星。"
     }
   },
   tutorStep
@@ -301,7 +287,6 @@ const tourSurfaces: Array<{ match: (pathname: string) => boolean; steps: GuidedT
   { match: (pathname) => pathname.startsWith("/student/roadmap/"), steps: networkMapSteps },
   { match: (pathname) => pathname === "/student/roadmap", steps: roadmapSteps },
   { match: (pathname) => pathname.startsWith("/student/assessments/"), steps: assessmentSteps },
-  { match: (pathname) => pathname === "/personalized-learning", steps: personalizedLearningSteps },
   // Order matters: an open lab is matched before the catalogue it was opened from.
   {
     match: (pathname) =>

@@ -125,7 +125,7 @@ export function StudentLearningPathsView() {
   if (paths === null || paths.length === 0) return null;
 
   return (
-    <section data-tour="student-learning-paths" className="mx-auto grid w-full max-w-5xl gap-4 px-4 pt-8 sm:px-6">
+    <section className="mt-6 grid w-full gap-4">
       <div>
         <h2 className="text-2xl font-black text-slate-950 dark:text-white">{t({ en: "Your learning paths", zh: "你的學習路徑", zhHans: "你的学习路径" })}</h2>
         <p className="mt-1 text-sm font-semibold text-slate-500 dark:text-slate-400">{t({ en: "Follow each step in order — finish one to unlock the next.", zh: "按順序完成每個步驟，完成一步即可解鎖下一步。", zhHans: "按顺序完成每个步骤，完成一步即可解锁下一步。" })}</p>

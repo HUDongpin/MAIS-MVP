@@ -9,7 +9,7 @@ type ConsoleRoute = {
 
 const studentRoutes: ConsoleRoute[] = [
   { path: "/dashboard", heading: /Welcome back,\s*HK Student Peter/i, label: "student dashboard" },
-  { path: "/personalized-learning", heading: /Knowledge galaxy/i, label: "personalized learning" },
+  { path: "/student/roadmap", heading: /Knowledge galaxy/i, label: "knowledge galaxy" },
   { path: "/progress", heading: /^Progress$/i, label: "progress" },
   { path: "/student/roadmap", heading: /Learning Path/i, label: "learning path" },
   { path: "/student/roadmap/primary", heading: /Primary Math Subway Map/i, label: "primary roadmap" },
@@ -63,7 +63,7 @@ test.describe.serial("console readonly audit", () => {
 
     await loginAsDemoStudent(page);
     await expect(page.getByRole("navigation", { name: /Main navigation/i })).toContainText(/Lesson/);
-    await expect(page.getByRole("navigation", { name: /Main navigation/i })).toContainText(/Personalized Learning/);
+    await expect(page.getByRole("navigation", { name: /Main navigation/i })).toContainText(/Learning Roadmap/);
     await expect(page.getByRole("navigation", { name: /Main navigation/i })).toContainText(/Visualization Lab/);
     await expect(page.getByRole("navigation", { name: /Main navigation/i })).toContainText(/Practice Arena/);
 

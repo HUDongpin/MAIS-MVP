@@ -297,11 +297,13 @@ test.describe("California student, practice, adaptive, dashboard, and assignment
     expect(adaptivePayload.decision?.questions?.length ?? 0).toBeGreaterThan(0);
     expect(adaptivePayload.decision?.questions?.every((question) => question.curriculumTrack === "US_CA_MATH")).toBe(true);
 
-    await page.goto("/personalized-learning");
+    await page.goto("/student/roadmap");
     const galaxy = page.locator('section[aria-label="Adaptive knowledge galaxy"]');
     await expect(galaxy).toBeVisible();
     await expect(galaxy).toContainText(/California/i);
     await expect(galaxy).not.toContainText(/This curriculum is not open in MAIS yet/i);
+
+    await page.goto("/dashboard");
     await expect(page.getByRole("heading", { name: /Teacher-assigned work/i })).toBeVisible();
     await expect(page.getByRole("link", { name: new RegExp(escapeRegex(assignmentTitle), "i") })).toBeVisible();
 

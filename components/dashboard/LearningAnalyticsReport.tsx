@@ -672,7 +672,7 @@ export function LearningAnalyticsReport({ focusTopic }: { focusTopic?: Topic }) 
   const focusLabel = focusTopic ? text(focusTopic.title) : selectedGradeLabel;
   const accuracy = summary.answerStats.accuracy;
   const averageDuration = summary.duration.averageSeconds;
-  const interactionPattern = !summary.hasActivity
+  const interactionPattern = !summary.hasActivity || summary.counts.keyboardEvents + summary.counts.mouseClicks === 0
     ? copy.noActivity
     : summary.counts.keyboardEvents > summary.counts.mouseClicks * 0.45
       ? copy.keyboardPattern
@@ -932,7 +932,7 @@ export function LearningAnalyticsReport({ focusTopic }: { focusTopic?: Topic }) 
           <div className="mt-6 border-t border-cyan-300/35 pt-5 dark:border-cyan-200/20">
             <p className="text-sm font-black text-cyan-700 dark:text-cyan-200">{copy.recommendations}</p>
             <div className="mt-3 space-y-3 text-sm font-semibold leading-6 text-slate-700 dark:text-cyan-50/90">
-              <p>{copy.recommendationReview}</p>
+              {activeReviewCount ? <p>{copy.recommendationReview}</p> : null}
               <p>{copy.recommendationVisual}</p>
               <p>{copy.recommendationPace}</p>
             </div>

@@ -1669,7 +1669,7 @@ test.describe("mathematical diagram boundary integrity", () => {
       await context.addInitScript(({ language, theme }) => {
         window.localStorage.setItem("hk-math-language", language);
         window.localStorage.setItem("hk-math-theme", theme);
-        for (const key of ["lesson", "practice", "personalized-learning", "visualization"]) {
+        for (const key of ["lesson", "practice", "roadmap", "visualization"]) {
           window.sessionStorage.setItem(`mais-guest-login-prompt-dismissed:${key}`, "true");
         }
       }, matrix);

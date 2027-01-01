@@ -118,6 +118,7 @@ test("student sees sequential unlock and completes steps in order", async () => 
   assert.equal(initial?.[0]?.steps[1]?.status, "locked");
   assert.equal(initial?.[0]?.currentStepId, step0.id);
   assert.equal(initial?.[0]?.steps[0]?.href, "/student/lessons/frac-basics");
+  assert.equal(initial?.[0]?.steps[1]?.href, "/practice?topicId=frac-topic");
 
   // Cannot skip ahead
   const skip = await store.markStudentLearningPathStepComplete({ studentId: "student-1", pathId: created.path.id, stepId: step1.id });

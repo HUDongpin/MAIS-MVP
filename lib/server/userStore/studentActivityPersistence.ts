@@ -1,3 +1,4 @@
+import { learningActivitySourceLabels, learningActivityTypeLabels } from "@/lib/learningActivityLabels";
 import { questionAnswerMatches as embeddedQuestionAnswerMatches } from "@/lib/server/answerMatching";
 import { assertMatchingPracticeSubmission, practiceSubmissionAttemptId } from "@/lib/server/practiceSubmissionIdentity";
 import { assessmentAllowsStudent } from "@/lib/server/assessmentAudience";
@@ -2708,8 +2709,8 @@ function buildRecentActivityItems({
         id: `event-${event.id}`,
         title: topic
           ? localizedTopicTitleForRecord(topic)
-          : { en: `${event.source} activity`, zh: `${event.source} 學習活動` },
-        detail: { en: `${event.type} from ${event.source}`, zh: `${event.source} 的 ${event.type} 紀錄` },
+          : learningActivitySourceLabels[event.source],
+        detail: learningActivityTypeLabels[event.type],
         timestamp: event.created_at
       });
     });

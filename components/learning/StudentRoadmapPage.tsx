@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { LearningPathBackToTopButton } from "@/components/learning/LearningPathBackToTopButton";
 import { LearningRoadmap } from "@/components/learning/LearningRoadmap";
+import { RoadmapKnowledgeGalaxy } from "@/components/learning/RoadmapKnowledgeGalaxy";
 import { dictionary, useSettings } from "@/components/providers/AppProviders";
 import { isMainlandHjbRoadmapProfile } from "@/data/mainlandHjbRoadmapPresentation";
 import { isMainlandPepRoadmapProfile } from "@/data/mainlandPepRoadmapPresentation";
@@ -87,6 +88,7 @@ export function StudentRoadmapPage() {
       <div data-tour="student-roadmap-path">
         <LearningRoadmap mode="student" />
       </div>
+      <RoadmapKnowledgeGalaxy />
       <LearningPathBackToTopButton />
     </div>
   );

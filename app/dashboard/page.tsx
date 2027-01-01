@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { DashboardGradeSelectorGrid } from "@/components/dashboard/DashboardGradeSelectorGrid";
 import { DashboardNextStepPanel } from "@/components/dashboard/DashboardNextStepPanel";
+import { StudentLearningPathsView } from "@/components/dashboard/StudentLearningPathsView";
 import { StudentProfilePanel } from "@/components/dashboard/StudentProfilePanel";
 import { StudentRewardsPanel } from "@/components/dashboard/StudentRewardsPanel";
 import { StudentMotivationHub } from "@/components/gamification/StudentMotivationHub";
@@ -12,6 +13,7 @@ import { dictionary, useSettings } from "@/components/providers/AppProviders";
 import { curriculumProfileLabel } from "@/lib/curriculumProfile";
 import { formatGradeLabelForCurriculum, formatLearnerName, formatUnitedStatesGradeLabel, isChineseLanguage, simplifyChineseText } from "@/lib/i18n";
 import { studentLessonsPath } from "@/lib/lessonLinks";
+import { studentKnowledgeGalaxyPath, studentRoadmapPath } from "@/lib/roadmapRoutes";
 import { studentAssignmentHref, studentAssignmentsPath } from "@/lib/studentAssignmentRoutes";
 import { studentResourcesPath } from "@/lib/studentResourceRoutes";
 import type { DashboardData, LocalizedText, StudentAssignmentItem, SubmissionStatus } from "@/types";
@@ -257,11 +259,10 @@ function DashboardShortcutsMenu({
   t: ReturnType<typeof useSettings>["t"];
 }) {
   const shortcuts = [
-    { href: "/personalized-learning", label: t({ en: "Personalized Learning", zh: "個人化學習", zhHans: "个性化学习" }) },
     { href: "/progress", label: t({ en: "Progress Report", zh: "學習報告", zhHans: "学习报告" }) },
     { href: lessonHref, label: t({ en: "Lessons", zh: "課時", zhHans: "课时" }) },
     { href: "/practice", label: t({ en: "Practice Arena", zh: "練習場", zhHans: "练习场" }) },
-    { href: "/student/roadmap", label: t({ en: "Learning Roadmap", zh: "學習路線圖", zhHans: "学习路线图" }) },
+    { href: studentRoadmapPath, label: t({ en: "Learning Roadmap", zh: "學習路線圖", zhHans: "学习路线图" }) },
     { href: "/student/tools/visualizations", label: t({ en: "Visualization Lab", zh: "可視化實驗室", zhHans: "可视化实验室" }) },
     { href: "/mistake-book", label: t({ en: "Mistake Book", zh: "錯題簿", zhHans: "错题簿" }) },
     { href: studentAssignmentsPath, label: t({ en: "Assignments", zh: "作業", zhHans: "作业" }) },
@@ -769,6 +770,8 @@ export default function DashboardPage() {
         )}
       </section>
 
+      {currentUser ? <StudentLearningPathsView /> : null}
+
       {loadSecondaryPanels ? (
         <>
           <StudentMotivationHub />
@@ -799,7 +802,7 @@ export default function DashboardPage() {
                     zh: "以星圖檢視你的技能，並看到建議所依循的航線。",
                     zhHans: "以星图查看你的技能，并看到建议所依循的航线。"
                   }),
-                  href: "/personalized-learning",
+                  href: studentKnowledgeGalaxyPath,
                   label: t({ en: "Open galaxy", zh: "開啟知識星圖", zhHans: "打开知识星图" }),
                   title: t({ en: "Knowledge galaxy", zh: "知識星圖", zhHans: "知识星图" })
                 }

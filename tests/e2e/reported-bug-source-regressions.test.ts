@@ -196,12 +196,17 @@ test("known routes affected by the hidden-segment race carry no segment-level lo
   }
 });
 
-test("personalized learning eagerly prepares the assignments route before the All assignments CTA is used", async () => {
-  const adaptive = await source("components/dashboard/AdaptiveLearningContent.tsx");
-
-  assert.match(adaptive, /router\.prefetch\(studentAssignmentsPath\)/);
-  assert.match(adaptive, /fetch\(studentAssignmentsPath,\s*\{[\s\S]*method: "GET"[\s\S]*\}/);
-  assert.match(adaptive, /<Link[\s\S]*href=\{studentAssignmentsPath\}[\s\S]*prefetch=\{true\}/);
+test("the retired personalized learning routes land on the learning roadmap", async () => {
+  for (const route of ["personalized-learning", "adaptive-learning"]) {
+    assert.match(await source(`app/${route}/page.tsx`), /permanentRedirect\(studentRoadmapPath\)/);
+  }
+  const dashboard = await source("app/dashboard/page.tsx");
+  const progress = await source("app/progress/page.tsx");
+  const roadmap = await source("components/learning/StudentRoadmapPage.tsx");
+  assert.match(dashboard, /<StudentLearningPathsView \/>/);
+  assert.match(progress, /<LearningAnalyticsReport/);
+  assert.match(progress, /<DashboardProgressDetails/);
+  assert.match(roadmap, /<RoadmapKnowledgeGalaxy \/>/);
 });
 
 test("teacher add-student mutation returns refreshed detail for immediate count updates", async () => {

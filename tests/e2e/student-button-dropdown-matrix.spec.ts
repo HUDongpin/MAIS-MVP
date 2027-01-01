@@ -335,11 +335,8 @@ async function expectPracticeQuestionOne(page: Page) {
   await expect(page.getByRole("region", { name: /Practice questions/i }).getByText(/Question 1 of/i)).toBeVisible({ timeout: 20_000 });
 }
 
-async function openLearningAnalyticsBay(page: Page) {
-  const signalBay = page.locator("details").filter({ hasText: /Signal bay/i }).first();
-  await signalBay.locator("summary").click();
-  await expect(signalBay.getByText(/Personalized learning analytics report/i)).toBeVisible();
-  return signalBay;
+async function expectLearningAnalyticsReport(page: Page) {
+  await expect(page.getByText(/Personalized learning analytics report/i)).toBeVisible();
 }
 
 async function mockTutorReply(page: Page, reply: string) {
@@ -608,7 +605,7 @@ test.describe.serial("student button and dropdown matrix", () => {
     await expect(page.getByRole("heading", { name: /Welcome back, HK Student Peter/i })).toBeVisible();
 
     await clickCurrentLessonNav(page);
-    await clickMainNav(page, "/personalized-learning", /\/personalized-learning$/, /Knowledge|Personalized/i);
+    await clickMainNav(page, "/student/roadmap", /\/student\/roadmap$/, /Learning Path/i);
     await clickMainNav(page, "/student/tools/visualizations", /\/student\/tools\/visualizations$/, /Visualization Lab/i);
     await clickMainNav(page, "/practice", /\/practice$/, /Practice Arena/i);
 
@@ -627,8 +624,8 @@ test.describe.serial("student button and dropdown matrix", () => {
     await page.getByRole("button", { name: /Save profile/i }).click();
     await expect(page.getByText(/^Saved$/i)).toBeVisible();
 
-    await page.goto("/personalized-learning");
-    await openLearningAnalyticsBay(page);
+    await page.goto("/progress");
+    await expectLearningAnalyticsReport(page);
     await expectDownloadFrom(page, () => page.getByRole("button", { name: /Export Excel/i }).click(), /learning-analytics-S3\.xlsx/);
     await page.getByRole("button", { name: /Request data deletion/i }).click();
     await expect(page.getByText(/Data deletion request sent to your teacher/i)).toBeVisible();

@@ -1,11 +1,6 @@
-import { AdaptiveLearningContent } from "@/components/dashboard/AdaptiveLearningContent";
-import { StudentLearningPathsView } from "@/components/dashboard/StudentLearningPathsView";
+import { permanentRedirect } from "next/navigation";
+import { studentRoadmapPath } from "@/lib/roadmapRoutes";
 
-export default function PersonalizedLearningPage() {
-  return (
-    <>
-      <StudentLearningPathsView />
-      <AdaptiveLearningContent />
-    </>
-  );
+export default function LegacyPersonalizedLearningPage() {
+  permanentRedirect(studentRoadmapPath);
 }
