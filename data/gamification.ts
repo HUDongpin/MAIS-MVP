@@ -96,7 +96,7 @@ export const badgeDefinitions: BadgeDefinition[] = [
   {
     id: "adventure-island-clear",
     name: { en: "Practice Quest Clear", zh: "練習勇者" },
-    description: { en: "Cleared the grade-level Adventure Island game.", zh: "完成年级探险岛。" },
+    description: { en: "Found every treasure on Adventure Island.", zh: "在探險島找到所有寶藏。", zhHans: "在探险岛找到所有宝藏。" },
     icon: "Gamepad2",
     category: "practice",
     criteria: { kind: "adventure-island-complete", target: 1 },

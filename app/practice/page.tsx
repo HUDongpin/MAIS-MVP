@@ -10,6 +10,8 @@ import {
   type PracticeAdventureArenaMode,
   type PracticeUnitMissionStatus
 } from "@/components/practice/PracticeAdventureArenaShell";
+import { DolphinLeapEntry } from "@/components/games/DolphinLeapEntry";
+import { PracticeGameEntries } from "@/components/games/PracticeGameEntries";
 import { StudentAccommodationsBanner } from "@/components/practice/StudentAccommodationsBanner";
 import { CalculatorLauncher } from "@/components/accommodations/CalculatorLauncher";
 import { useStudentAccommodations } from "@/components/accommodations/useStudentAccommodations";
@@ -52,9 +54,7 @@ import { visibleDifficultiesForSelection } from "@/lib/difficulty";
 import { formatDifficultyLabel, formatGradeLabelForCurriculum } from "@/lib/i18n";
 import { lessonHrefForSlug } from "@/lib/lessonLinks";
 import {
-  completedPracticeRoundStorageKey,
-  practiceAdventureRoundStorageKey,
-  studentPracticeGameHrefs
+  completedPracticeRoundStorageKey
 } from "@/lib/gameBasedLearning";
 import { dedupePracticeQuestions } from "@/lib/practiceQuestionDeduping";
 import {
@@ -142,24 +142,6 @@ type PracticeGameRoundPayload = {
   accuracyPercent: number;
   roundKey: string;
 };
-type PracticeGameUnlockStatus = {
-  roundKey: string;
-  loading: boolean;
-  canStartAdventure: boolean;
-  canStartFishing: boolean;
-  reason: string;
-};
-type AdventureIslandEligibility = {
-  eligible: boolean;
-  reason: "ready" | "need-round-context" | "need-attempts" | "need-accuracy" | "mixed-topic" | "already-completed" | "invalid-round";
-  alreadyCompleted: boolean;
-  postAdventurePracticeEligible: boolean;
-  topicId: string | null;
-  roundKey: string;
-  attemptCount: number;
-  correctCount: number;
-  accuracyPercent: number;
-};
 type PracticePagerAnswerResult = {
   question: PublicQuestion;
   feedback: AttemptFeedback;
@@ -198,8 +180,6 @@ const autoAdvanceDelayMs = 1200;
 const adaptiveUnlockStoragePrefix = "hk-math-practice-free-selection-unlocked";
 const adaptiveStrongResultStoragePrefix = "hk-math-practice-strong-result";
 const lastLessonStoragePrefix = "hk-math-practice-last-lesson";
-const adventureRoundStorageKey = practiceAdventureRoundStorageKey;
-const fishingRoundStorageKey = "hk-math-practice-fishing-round";
 const practiceCelebrationColors = ["#06b6d4", "#8b5cf6", "#22c55e", "#f59e0b", "#ec4899", "#38bdf8"];
 const practiceCelebrationPieces = Array.from({ length: 36 }, (_, index) => {
   const angle = ((index * 137.5) % 360) * (Math.PI / 180);
@@ -455,32 +435,6 @@ function readPracticeGameRoundPayload(value: string | null): PracticeGameRoundPa
   } catch {
     return null;
   }
-}
-
-function practiceGameRoundSearchParams(payload: PracticeGameRoundPayload) {
-  const params = new URLSearchParams({
-    topicId: payload.topicId,
-    roundKey: payload.roundKey
-  });
-  payload.roundQuestionIds.forEach((questionId) => params.append("roundQuestionIds", questionId));
-  payload.correctRoundQuestionIds.forEach((questionId) => params.append("correctRoundQuestionIds", questionId));
-  return params;
-}
-
-function readAdventureEligibility(value: unknown): AdventureIslandEligibility | null {
-  const payload = value as Partial<AdventureIslandEligibility> | null;
-  if (
-    typeof payload?.eligible !== "boolean" ||
-    typeof payload.reason !== "string" ||
-    typeof payload.alreadyCompleted !== "boolean" ||
-    typeof payload.postAdventurePracticeEligible !== "boolean" ||
-    typeof payload.attemptCount !== "number" ||
-    typeof payload.correctCount !== "number" ||
-    typeof payload.accuracyPercent !== "number"
-  ) {
-    return null;
-  }
-  return payload as AdventureIslandEligibility;
 }
 
 function practiceRoundKeyFor({
@@ -803,9 +757,9 @@ function PracticeMissionSummary({
                     zhHans: "目前没有完整的五题单元回合。请稍后再试。"
                   })
                 : t({
-                    en: "Complete all 5 questions from one topic to open the summary. The next game step depends on Adventure Island status.",
-                    zh: "完成同一課題全部 5 題後會顯示摘要；下一個遊戲步驟取決於探險島通關狀態。",
-                    zhHans: "完成同一课题全部 5 题后会显示摘要；下一个游戏步骤取决于探险岛通关状态。"
+                    en: "Complete all 5 questions from one topic to open the summary.",
+                    zh: "完成同一課題全部 5 題後會顯示摘要。",
+                    zhHans: "完成同一课题全部 5 题后会显示摘要。"
                   })}
           </p>
         </div>
@@ -1210,7 +1164,6 @@ export default function PracticePage() {
   const [freeSelectionSummaryAutoOpenedRoundKey, setFreeSelectionSummaryAutoOpenedRoundKey] = useState<string | null>(null);
   const [practiceSummaryAdaptiveDecision, setPracticeSummaryAdaptiveDecision] = useState<AdaptiveLearningDecision | null>(null);
   const [practiceSummaryRefreshing, setPracticeSummaryRefreshing] = useState(false);
-  const [practiceGameUnlockStatus, setPracticeGameUnlockStatus] = useState<PracticeGameUnlockStatus | null>(null);
   const [rememberedGameRoundPayload, setRememberedGameRoundPayload] = useState<PracticeGameRoundPayload | null>(null);
   const [showPracticeCelebration, setShowPracticeCelebration] = useState(false);
   const [islandStars, setIslandStars] = useState<PracticeIslandStarRecord>({});
@@ -1645,18 +1598,6 @@ export default function PracticePage() {
   const activePracticeSummaryToneClassName = activePracticeSummary
     ? practiceSummaryToneClassNameFor(activePracticeSummary.accuracyPercent)
     : "text-amber-600 dark:text-amber-200";
-  const activeUnlockStatusMatchesRound = Boolean(
-    activeGameRoundPayload &&
-    practiceGameUnlockStatus?.roundKey === activeGameRoundPayload.roundKey
-  );
-  const hasAdventureIslandUnlock = Boolean(activeUnlockStatusMatchesRound && practiceGameUnlockStatus?.canStartAdventure);
-  const hasFishingGameUnlock = Boolean(activeUnlockStatusMatchesRound && practiceGameUnlockStatus?.canStartFishing);
-  const adaptiveHasAdventureIslandUnlock = Boolean(
-    adaptiveGameRoundPayload &&
-    practiceGameUnlockStatus?.roundKey === adaptiveGameRoundPayload.roundKey &&
-    practiceGameUnlockStatus.canStartAdventure
-  );
-
   const refreshAdaptiveRecommendation = useCallback(async ({
     apply = true,
     signal
@@ -1855,138 +1796,20 @@ export default function PracticePage() {
     );
   }, [awardIslandStars, rememberedGameRoundPayload]);
 
+  // A strong round is remembered, so its island stars survive a refresh.
   useEffect(() => {
-    if (!activePracticeSummary?.isComplete && !activeGameRoundPayload) {
-      setPracticeGameUnlockStatus(null);
-      return;
-    }
-
-    const localLockedStatus = (reason: string) => {
-      setPracticeGameUnlockStatus({
-        roundKey: activePracticeSummary?.roundKey ?? activeGameRoundPayload?.roundKey ?? "practice-game-round",
-        loading: false,
-        canStartAdventure: false,
-        canStartFishing: false,
-        reason
-      });
-      window.sessionStorage.removeItem(adventureRoundStorageKey);
-      window.sessionStorage.removeItem(fishingRoundStorageKey);
-    };
-
-    if (!currentUser) {
-      localLockedStatus(t({ en: "Log in before starting the game unlock chain.", zh: "請先登入，才可開始遊戲解鎖鏈。", zhHans: "请先登录，才可开始游戏解锁链。" }));
-      return;
-    }
-
-    if (activePracticeSummary?.isComplete && (!activePracticeSummary.isSingleTopicRound || !activePracticeSummary.topicId)) {
-      localLockedStatus(t({
-        en: "This round mixes topics. Choose one topic and complete a full 5-question round to unlock games.",
-        zh: "本回合混合了不同課題。請選定同一課題並完成完整 5 題回合，才可解鎖遊戲。",
-        zhHans: "本回合混合了不同课题。请选择同一课题并完成完整 5 题回合，才可解锁游戏。"
-      }));
-      return;
-    }
-
-    if (!activeGameRoundPayload) {
-      localLockedStatus((activePracticeSummary?.accuracyPercent ?? 0) < 80
-        ? t({ en: "Game unlock requires at least 4 correct answers in a complete 5-question topic round.", zh: "遊戲解鎖需要同一課題完整 5 題中至少答對 4 題。", zhHans: "游戏解锁需要同一课题完整 5 题中至少答对 4 题。" })
-        : t({ en: "Game unlock requires exactly one complete 5-question topic round.", zh: "遊戲解鎖需要同一課題的完整 5 題回合。", zhHans: "游戏解锁需要同一课题的完整 5 题回合。" }));
-      return;
-    }
+    if (!currentUser || !activeGameRoundPayload) return;
 
     const gameRoundPayload = activeGameRoundPayload;
-    let cancelled = false;
-    window.sessionStorage.setItem(adventureRoundStorageKey, JSON.stringify(gameRoundPayload));
     try {
       window.localStorage.setItem(completedPracticeRoundStorageKey(currentUser?.id), JSON.stringify(gameRoundPayload));
-      setRememberedGameRoundPayload((currentPayload) =>
-        samePracticeGameRoundPayload(currentPayload, gameRoundPayload) ? currentPayload : gameRoundPayload
-      );
     } catch {
-      setRememberedGameRoundPayload((currentPayload) =>
-        samePracticeGameRoundPayload(currentPayload, gameRoundPayload) ? currentPayload : gameRoundPayload
-      );
+      // The stars still count until the page closes.
     }
-    window.sessionStorage.removeItem(fishingRoundStorageKey);
-    setPracticeGameUnlockStatus({
-      roundKey: gameRoundPayload.roundKey,
-      loading: true,
-      canStartAdventure: true,
-      canStartFishing: false,
-      reason: t({
-        en: "This round qualifies for Adventure Island. MAIS is checking the next game step in the background.",
-        zh: "本回合已符合探险岛資格。MAIS 正在背景檢查下一個遊戲步驟。",
-        zhHans: "本回合已符合探险岛资格。MAIS 正在后台检查下一个游戏步骤。"
-      })
-    });
-
-    async function refreshGameUnlockStatus() {
-      try {
-        const params = practiceGameRoundSearchParams(gameRoundPayload);
-        const response = await fetch(`/api/gamification/adventure-island?${params.toString()}`, { cache: "no-store" });
-        const eligibility = readAdventureEligibility(await response.json().catch(() => null));
-        if (!response.ok || !eligibility) throw new Error("Could not verify game unlock.");
-        if (cancelled) return;
-
-        const canStartFishing = eligibility.alreadyCompleted && eligibility.postAdventurePracticeEligible;
-        const canStartAdventure =
-          !canStartFishing &&
-          !eligibility.alreadyCompleted &&
-          (eligibility.eligible || ["need-attempts", "need-round-context", "need-accuracy"].includes(eligibility.reason));
-        const reason = canStartFishing
-          ? t({ en: "Adventure Island is complete for this topic and this post-adventure round qualifies for Fishing Master.", zh: "本課題已通關探险岛，且本次通關後練習達標，可開始捕魚達人。", zhHans: "本课题已通关探险岛，且本次通关后练习达标，可开始捕鱼达人。" })
-          : canStartAdventure
-            ? t({ en: "This 5-question topic round qualifies for Adventure Island.", zh: "這個同課題 5 題回合已符合探险岛資格。", zhHans: "这个同课题 5 题回合已符合探险岛资格。" })
-            : eligibility.alreadyCompleted
-              ? t({ en: "Adventure Island is complete for this topic. Finish another same-topic 5-question round at 80%+ to unlock Fishing Master.", zh: "本課題已通關探险岛。請再完成一次同課題 5 題 80%+ 回合以解鎖捕魚達人。", zhHans: "本课题已通关探险岛。请再完成一次同课题 5 题 80%+ 回合以解锁捕鱼达人。" })
-              : eligibility.reason === "need-accuracy"
-                ? t({ en: "Game unlock requires at least 4 correct answers out of 5.", zh: "遊戲解鎖需要 5 題中至少答對 4 題。", zhHans: "游戏解锁需要 5 题中至少答对 4 题。" })
-                : eligibility.reason === "mixed-topic"
-                  ? t({ en: "All 5 questions must belong to the same Practice Arena topic.", zh: "5 題必須全部屬於同一個練習場課題。", zhHans: "5 题必须全部属于同一个练习场课题。" })
-                  : t({ en: "Complete a full 5-question same-topic Practice Arena round first.", zh: "請先完成同一課題的完整 5 題練習場回合。", zhHans: "请先完成同一课题的完整 5 题练习场回合。" });
-
-        setPracticeGameUnlockStatus({
-          roundKey: gameRoundPayload.roundKey,
-          loading: false,
-          canStartAdventure,
-          canStartFishing,
-          reason
-        });
-
-        if (canStartAdventure) {
-          window.sessionStorage.setItem(adventureRoundStorageKey, JSON.stringify(gameRoundPayload));
-          window.sessionStorage.removeItem(fishingRoundStorageKey);
-        } else if (canStartFishing) {
-          window.sessionStorage.setItem(fishingRoundStorageKey, JSON.stringify(gameRoundPayload));
-          window.sessionStorage.removeItem(adventureRoundStorageKey);
-        } else {
-          window.sessionStorage.removeItem(adventureRoundStorageKey);
-          window.sessionStorage.removeItem(fishingRoundStorageKey);
-        }
-      } catch {
-        if (cancelled) return;
-        setPracticeGameUnlockStatus({
-          roundKey: gameRoundPayload.roundKey,
-          loading: false,
-          canStartAdventure: true,
-          canStartFishing: false,
-          reason: t({
-            en: "This round qualifies locally. Adventure Island will verify the same topic evidence again before play.",
-            zh: "本回合在本機已符合資格。探险岛開始前會再次驗證同課題證據。",
-            zhHans: "本回合在本机已符合资格。探险岛开始前会再次验证同课题证据。"
-          })
-        });
-        window.sessionStorage.setItem(adventureRoundStorageKey, JSON.stringify(gameRoundPayload));
-        window.sessionStorage.removeItem(fishingRoundStorageKey);
-      }
-    }
-
-    void refreshGameUnlockStatus();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [activeGameRoundPayload, activePracticeSummary, currentUser, t]);
+    setRememberedGameRoundPayload((currentPayload) =>
+      samePracticeGameRoundPayload(currentPayload, gameRoundPayload) ? currentPayload : gameRoundPayload
+    );
+  }, [activeGameRoundPayload, currentUser]);
 
   useEffect(() => {
     const nextContext = routeContextFromWindow();
@@ -2584,7 +2407,6 @@ export default function PracticePage() {
         progressValue={adventureProgressValue}
         progressTotal={adventureProgressTotal}
         regions={islandRegionStatuses}
-        games={{ adventureIslandUnlocked: hasAdventureIslandUnlock, fishingMasterUnlocked: hasFishingGameUnlock }}
         pulseRegionId={pulseRegionId}
         regionNotice={islandRegionNotice ? t(islandRegionNotice) : null}
         onStartMission={handleAdventureStartMission}
@@ -2612,6 +2434,9 @@ export default function PracticePage() {
           className="mt-2 scroll-mt-24 sm:scroll-mt-28"
         />
       ) : null}
+
+      <DolphinLeapEntry />
+      <PracticeGameEntries />
 
       {adaptiveLoadError ? (
         <div className="glass-panel mt-8 border-amber-300/40 bg-amber-400/10 p-5 text-sm font-semibold text-amber-800 dark:text-amber-100">
@@ -2651,14 +2476,6 @@ export default function PracticePage() {
             </div>
             {adaptivePracticeSummary?.isComplete ? (
               <div className="flex flex-col gap-2 sm:flex-row">
-                {adaptiveHasAdventureIslandUnlock ? (
-                  <a
-                    href={studentPracticeGameHrefs.adventureIsland}
-                    className="focus-ring inline-flex justify-center rounded-full bg-emerald-600 px-5 py-3 text-sm font-black text-white transition hover:-translate-y-0.5 dark:bg-emerald-300 dark:text-emerald-950"
-                  >
-                    {t({ en: "Start Adventure Island", zh: "開始探险岛", zhHans: "开始探险岛" })}
-                  </a>
-                ) : null}
                 <button
                   type="button"
                   onClick={() => {
@@ -2859,9 +2676,9 @@ export default function PracticePage() {
                 </p>
                 <p className="mt-2 text-base font-semibold leading-7 text-slate-600 sm:text-lg sm:leading-8">
                   {t({
-                    en: "Complete all 5 questions from one topic to open the summary. The next game step depends on Adventure Island status.",
-                    zh: "完成同一課題全部 5 題後會顯示摘要；下一個遊戲步驟取決於探险岛通關狀態。",
-                    zhHans: "完成同一课题全部 5 题后会显示摘要；下一个游戏步骤取决于探险岛通关状态。"
+                    en: "Complete all 5 questions from one topic to open the summary.",
+                    zh: "完成同一課題全部 5 題後會顯示摘要。",
+                    zhHans: "完成同一课题全部 5 题后会显示摘要。"
                   })}
                 </p>
               </div>
@@ -2913,9 +2730,9 @@ export default function PracticePage() {
           </p>
           <p className="mt-2 text-slate-600 dark:text-slate-300">
             {t({
-              en: `Only ${displayedQuestions.length} matching question${displayedQuestions.length === 1 ? "" : "s"} found. Game unlocks require a full 5-question same-topic summary.`,
-              zh: `目前只有 ${displayedQuestions.length} 道符合條件的題目。遊戲解鎖需要同一課題完整 5 題摘要。`,
-              zhHans: `目前只有 ${displayedQuestions.length} 道符合条件的题目。游戏解锁需要同一课题完整 5 题摘要。`
+              en: `Only ${displayedQuestions.length} matching question${displayedQuestions.length === 1 ? "" : "s"} found. A round needs 5 questions.`,
+              zh: `目前只有 ${displayedQuestions.length} 道符合條件的題目。一個回合需要 5 題。`,
+              zhHans: `目前只有 ${displayedQuestions.length} 道符合条件的题目。一个回合需要 5 题。`
             })}
           </p>
         </div>
@@ -3045,8 +2862,8 @@ export default function PracticePage() {
                     <p className="mt-3 text-sm font-semibold leading-6 text-slate-600 dark:text-slate-300">
                       {practiceSummaryMode === "free-selection"
                         ? practiceArenaMode === "unit"
-                          ? t({ en: "Everything in this round was correct. Follow the topic game path for the next challenge.", zh: "本輪全部答對。可按本課題遊戲路線進入下一個挑戰。", zhHans: "本轮全部答对。可按本课题游戏路线进入下一个挑战。" })
-                          : t({ en: "Everything checked in this free-selection round was correct. Follow the topic game path for the next challenge.", zh: "本輪自由選題全部答對。可按本課題遊戲路線進入下一個挑戰。" })
+                          ? t({ en: "Everything in this round was correct. Try another mission, or play a game.", zh: "本輪全部答對。可以再做一個任務，或者玩個遊戲。", zhHans: "本轮全部答对。可以再做一个任务，或者玩个游戏。" })
+                          : t({ en: "Everything checked in this free-selection round was correct. Try another mission, or play a game.", zh: "本輪自由選題全部答對。可以再做一個任務，或者玩個遊戲。" })
                         : t({ en: "Everything checked in this personalized round was correct. Use the next path for stretch and spaced retrieval.", zh: "本輪適性練習全部答對。可按下一步路徑進行延伸和間隔提取。" })}
                     </p>
                   )}
@@ -3057,11 +2874,7 @@ export default function PracticePage() {
                     <div>
                       <h3 className="text-base font-black text-slate-950 dark:text-white">{t({ en: "Personalized next path", zh: "個人化下一步路徑" })}</h3>
                       <p className="mt-1 text-xs font-black uppercase tracking-[0.16em] text-cyan-700 dark:text-cyan-200">
-                        {activeGameRoundPayload
-                          ? t({ en: "Game unlock chain", zh: "遊戲解鎖鏈", zhHans: "游戏解锁链" })
-                          : practiceSummaryMode === "free-selection"
-                            ? t({ en: "Game eligibility", zh: "遊戲資格", zhHans: "游戏资格" })
-                            : summaryNextDecision
+                        {practiceSummaryMode === "adaptive" && summaryNextDecision
                             ? text(adaptiveActionLabels[summaryNextDecision.action])
                             : t({ en: "Personalized recommendation", zh: "適性推薦" })}
                       </p>
@@ -3073,13 +2886,7 @@ export default function PracticePage() {
                     ) : null}
                   </div>
 
-                  {activePracticeSummary ? (
-                    <p className="mt-3 text-sm font-semibold leading-6 text-slate-600 dark:text-slate-300">
-                      {practiceGameUnlockStatus?.roundKey === activePracticeSummary.roundKey
-                        ? practiceGameUnlockStatus.reason
-                        : t({ en: "Complete a same-topic 5-question round at 80%+ to unlock the topic game path.", zh: "完成同一課題 5 題 80%+ 回合，即可解鎖本課題遊戲路線。", zhHans: "完成同一课题 5 题 80%+ 回合，即可解锁本课题游戏路线。" })}
-                    </p>
-                  ) : summaryNextDecision ? (
+                  {practiceSummaryMode === "adaptive" && summaryNextDecision ? (
                     <p className="mt-3 text-sm font-semibold leading-6 text-slate-600 dark:text-slate-300">
                       {practiceText(summaryNextDecision.explanation)}
                     </p>
@@ -3157,22 +2964,6 @@ export default function PracticePage() {
                   ) : null}
 
                   <div className="mt-4 flex flex-col gap-3 sm:flex-row lg:flex-col">
-                    {hasFishingGameUnlock ? (
-                      <a
-                        href={studentPracticeGameHrefs.fishingMaster}
-                        className="focus-ring inline-flex justify-center rounded-full bg-emerald-600 px-5 py-3 text-sm font-black text-white transition hover:-translate-y-0.5 dark:bg-emerald-300 dark:text-emerald-950"
-                      >
-                        {t({ en: "Start Fishing Master", zh: "開始捕魚達人", zhHans: "开始捕鱼达人" })}
-                      </a>
-                    ) : null}
-                    {hasAdventureIslandUnlock ? (
-                      <a
-                        href={studentPracticeGameHrefs.adventureIsland}
-                        className="focus-ring inline-flex justify-center rounded-full bg-emerald-600 px-5 py-3 text-sm font-black text-white transition hover:-translate-y-0.5 dark:bg-emerald-300 dark:text-emerald-950"
-                      >
-                        {t({ en: "Start Adventure Island", zh: "開始探险岛", zhHans: "开始探险岛" })}
-                      </a>
-                    ) : null}
                     {practiceSummaryMode === "adaptive" && summaryNextLesson ? (
                       <Link
                         href={lessonHrefForSlug(summaryNextLesson.slug)}

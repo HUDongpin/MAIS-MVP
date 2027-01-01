@@ -362,6 +362,7 @@ import {
   normalizeStudentActivityMistakeRecords as normalizeMistakeRecordsFromStudentActivityPersistence,
   studentActivityAdaptiveSkillStateFromRecord as adaptiveSkillStateFromRecordFromStudentActivityPersistence,
   studentActivityAdaptiveSkillStateToRecord as adaptiveSkillStateToRecordFromStudentActivityPersistence,
+  studentActivityAccountCreatedAt,
   studentActivityEmptyLessonProgressRecords as emptyLessonProgressRecordsFromStudentActivityPersistence,
   studentActivityLessonForTopic as lessonForTopicFromStudentActivity,
   studentActivityLessonProgressFor as lessonProgressForFromStudentActivity,
@@ -415,6 +416,13 @@ import {
   type PracticeIslandPersistenceDatabase,
   type PracticeIslandStarPersistenceRecord
 } from "@/lib/server/userStore/gamificationIslandPersistence";
+import {
+  createDolphinLeapPersistenceStore,
+  normalizeDolphinLeapRecords,
+  type DolphinLeapPersistenceDatabase,
+  type DolphinLeapPersistenceRecord
+} from "@/lib/server/userStore/dolphinLeapPersistence";
+import { createPracticeGameRewardsStore } from "@/lib/server/userStore/practiceGameRewardsPersistence";
 import {
   createGamificationCollectionsPersistenceStore,
   normalizeAdventureRelicRecords,
@@ -1981,6 +1989,7 @@ type Database = {
   practice_island_stars?: PracticeIslandStarPersistenceRecord[];
   fishing_dex?: FishingDexPersistenceRecord[];
   adventure_relics?: AdventureRelicPersistenceRecord[];
+  dolphin_leap_progress?: DolphinLeapPersistenceRecord[];
   reward_campaigns: RewardCampaignRecord[];
   forum_threads: ForumThreadRecord[];
   forum_reports: ForumReportRecord[];
@@ -7777,6 +7786,7 @@ function normalizeDatabase(database: Partial<Database>, lessonContent?: SeedOnly
       studentProfiles,
       now,
       {
+        accountCreatedAt: studentActivityAccountCreatedAt(users),
         demoUserId,
         lessonSlugForTopic,
         seedTopics
@@ -7870,6 +7880,7 @@ function normalizeDatabase(database: Partial<Database>, lessonContent?: SeedOnly
     practice_island_stars: normalizePracticeIslandStarRecords(database.practice_island_stars, now),
     fishing_dex: normalizeFishingDexRecords(database.fishing_dex, now),
     adventure_relics: normalizeAdventureRelicRecords(database.adventure_relics, now),
+    dolphin_leap_progress: normalizeDolphinLeapRecords(database.dolphin_leap_progress, now),
     reward_campaigns: normalizeRewardCampaignRecordsFromGamificationSeedRecords(
       database.reward_campaigns,
       now,
@@ -8807,40 +8818,42 @@ async function writePostgresDatabaseWith(
     const payload = lessonContent
       ? lessonSnapshot!.payload
       : postgresDatabasePayload(database);
-    // The scoped caller captures this exact JSON once, before any asynchronous
-    // write. Validate that snapshot locally; both database readbacks still
-    // compare every payload field against the same immutable serialized value.
-    // Generic/legacy full writers retain their complete RETURNING validation.
+    // The payload is tens of megabytes in production, and each extra copy in one
+    // statement can exhaust the database's memory. Serialize it once, bind it
+    // once, and never read it back. The same immutable value is stored, compared
+    // with the stored row by Postgres, and validated here.
     if (lessonContent) validateCompletePostgresStorageSnapshot(payload, lessonContent);
-    const expectedPayloadParameter = lessonContent ? lessonSnapshot!.serialized : sql.json(payload);
+    const serializedPayload = lessonContent ? lessonSnapshot!.serialized : JSON.stringify(payload);
     recordPostgresFullWriterTestStage("update-executing");
     const stateRows = await sql<Array<{
-      payload: unknown;
       payload_matches: boolean;
       revision: unknown;
       revision_matches: boolean;
+      row_version: string;
       state_identity_matches: boolean;
     }>>`
+      WITH incoming AS MATERIALIZED (
+        SELECT ${serializedPayload}::pg_catalog.text::pg_catalog.jsonb AS payload
+      )
       UPDATE public.app_state AS state
       SET
         revision = state.revision + 1,
-        payload = CASE WHEN ${lessonPatch !== undefined}
-          THEN state.payload || ${sql.json(lessonPatch ?? {})}::pg_catalog.jsonb
-          ELSE ${sql.json(lessonPatch ? {} : payload)}::pg_catalog.jsonb END,
+        payload = incoming.payload,
         updated_at = ${new Date().toISOString()}
+      FROM incoming
       WHERE state.id = ${stateRecordId}
         AND state.tenant_id = ${stateTenantId}
         AND state.state_kind = ${stateKind}
         AND state.schema_version = ${schemaVersion}
         AND state.revision = ${storageCapability.previousRevision}
       RETURNING
-        CASE WHEN ${lessonContent !== undefined} THEN NULL::pg_catalog.jsonb ELSE state.payload END AS payload,
         state.revision,
+        state.ctid::pg_catalog.text AS row_version,
         state.id = ${stateRecordId}
           AND state.tenant_id = ${stateTenantId}
           AND state.state_kind = ${stateKind}
           AND state.schema_version = ${schemaVersion} AS state_identity_matches,
-        state.payload = ${expectedPayloadParameter}::pg_catalog.text::pg_catalog.jsonb AS payload_matches,
+        state.payload = incoming.payload AS payload_matches,
         state.revision = ${storageCapability.previousRevision + 1} AS revision_matches
     `;
     recordPostgresFullWriterTestStage("returning-received");
@@ -8853,10 +8866,13 @@ async function writePostgresDatabaseWith(
       || writtenState.state_identity_matches !== true
       || writtenState.payload_matches !== true
       || writtenState.revision_matches !== true
+      || !writtenState.row_version
     ) {
       throw new Error("Postgres storage readiness is unavailable.");
     }
-    if (!lessonContent) validateCompletePostgresStorageSnapshot(writtenState.payload);
+    // Postgres confirmed that the stored row equals this value, so validating it
+    // validates the stored row.
+    if (!lessonContent) validateCompletePostgresStorageSnapshot(JSON.parse(serializedPayload));
     recordPostgresFullWriterTestStage("returning-validated");
     await applyPostgresFullWriterPostReturningDriftForIntegrationTest(sql);
     await syncPostgresHotAuthTablesWith(sql, database);
@@ -8868,14 +8884,17 @@ async function writePostgresDatabaseWith(
       sql as unknown as PostgresReadinessTransaction, storageCapability, revision, database, authorityBaseline
     );
     recordPostgresFullWriterTestStage("final-reread-executing");
+    // Every UPDATE of a row writes a new physical version. This transaction holds
+    // the row lock and cannot reuse the versions it replaces, so after any later
+    // UPDATE here the ctid differs from the row whose payload was compared above.
     const finalStateRows = await sql<Array<{
-      payload_matches: boolean;
       revision: unknown;
+      row_version: string;
     }>>`
       /* postgres_storage_full_writer_final_state */
       SELECT
         current_state.revision,
-        current_state.payload = ${expectedPayloadParameter}::pg_catalog.text::pg_catalog.jsonb AS payload_matches
+        current_state.ctid::pg_catalog.text AS row_version
       FROM public.app_state AS current_state
       WHERE current_state.id = ${stateRecordId}
         AND current_state.tenant_id = ${stateTenantId}
@@ -8888,7 +8907,7 @@ async function writePostgresDatabaseWith(
     if (
       finalStateRows.length !== 1
       || safePostgresRevision(finalStateRows[0]?.revision) !== revision
-      || finalStateRows[0]?.payload_matches !== true
+      || finalStateRows[0]?.row_version !== writtenState.row_version
     ) {
       throw new Error("Postgres storage readiness is unavailable.");
     }
@@ -9105,6 +9124,8 @@ function postgresLessonContentSnapshot(database: Database) {
   return JSON.stringify([database.topics, database.questions, database.lessons, database.lesson_blocks]);
 }
 
+// Reference for the integration tests of the batched comparison below. It sends
+// and aggregates the whole content at once, so requests must not use it.
 async function postgresLessonContentProjectionsMatch(sql: PostgresExecutor, database: Database) {
   if (new Set(database.topics.map(record => record.id)).size !== database.topics.length
     || new Set(database.questions.map(record => record.id)).size !== database.questions.length) return false;
@@ -9133,26 +9154,54 @@ async function postgresLessonContentProjectionsMatch(sql: PostgresExecutor, data
   return rows.length === 1 && rows[0]?.topics_match === true && rows[0]?.questions_match === true;
 }
 
-let seedOnlyLessonProjectionRecords: { topics: string; questions: string } | undefined;
+// The curriculum content is tens of megabytes. Comparing it in one statement can
+// exhaust the database's memory, so no statement receives much more than this.
+const lessonProjectionBatchCharacters = 2_000_000;
 
+function lessonProjectionBatches(records: Array<{ id: string }>) {
+  const batches: string[] = [];
+  let entries: string[] = [], size = 0;
+  for (const record of records) {
+    const entry = `${JSON.stringify(record.id)}:${JSON.stringify(record)}`;
+    if (entries.length && size + entry.length > lessonProjectionBatchCharacters) {
+      batches.push(`{${entries.join(",")}}`);
+      entries = []; size = 0;
+    }
+    entries.push(entry); size += entry.length;
+  }
+  if (entries.length) batches.push(`{${entries.join(",")}}`);
+  return batches;
+}
+
+let seedOnlyLessonProjectionBatches: { topics: string[]; questions: string[] } | undefined;
+
+// Equal row counts, unique expected IDs and an exact match for every expected
+// record together prove that both tables hold exactly the expected content.
+// Callers hold the exclusive app_state locks that every content writer takes
+// first, so the tables cannot change between batches.
 async function postgresLessonContentProjectionsMatchByRecord(sql: PostgresExecutor, database: Database) {
   if (new Set(database.topics.map(record => record.id)).size !== database.topics.length
     || new Set(database.questions.map(record => record.id)).size !== database.questions.length) return false;
+  const counts = await sql<Array<{ counts_match: boolean }>>`
+    /* postgres_lesson_current_content_record_counts */
+    SELECT (SELECT pg_catalog.count(*) = ${database.topics.length} FROM public.projection_topics)
+      AND (SELECT pg_catalog.count(*) = ${database.questions.length} FROM public.projection_questions) AS counts_match
+  `;
+  if (counts.length !== 1 || counts[0]?.counts_match !== true) return false;
   const sourceOnly = seedOnlyLessonContent && database.topics === seedOnlyLessonContent.topics
     && database.questions === seedOnlyLessonContent.questions;
-  const expected = sourceOnly && seedOnlyLessonProjectionRecords ? seedOnlyLessonProjectionRecords : {
-    topics: JSON.stringify(Object.fromEntries(database.topics.map(record => [record.id, record]))),
-    questions: JSON.stringify(Object.fromEntries(database.questions.map(record => [record.id, record])))
+  const expected = sourceOnly && seedOnlyLessonProjectionBatches ? seedOnlyLessonProjectionBatches : {
+    topics: lessonProjectionBatches(database.topics),
+    questions: lessonProjectionBatches(database.questions)
   };
-  if (sourceOnly) seedOnlyLessonProjectionRecords = expected;
+  if (sourceOnly) seedOnlyLessonProjectionBatches = expected;
   // The ordinary equality permits primary-key lookups; the C equality still
   // requires exact IDs even when the column collation treats variants as equal.
-  const rows = await sql<Array<{ topics_match: boolean; questions_match: boolean }>>`
-    /* postgres_lesson_current_content_record_comparison */
-    SELECT
-      (SELECT pg_catalog.count(*) = ${database.topics.length} FROM public.projection_topics)
-      AND NOT EXISTS (
-        SELECT 1 FROM pg_catalog.jsonb_each(${expected.topics}::pg_catalog.text::pg_catalog.jsonb) AS expected(id, record)
+  for (const batch of expected.topics) {
+    const rows = await sql<Array<{ records_match: boolean }>>`
+      /* postgres_lesson_current_content_record_comparison */
+      SELECT NOT EXISTS (
+        SELECT 1 FROM pg_catalog.jsonb_each(${batch}::pg_catalog.text::pg_catalog.jsonb) AS expected(id, record)
         LEFT JOIN public.projection_topics AS actual
           ON actual.id = expected.id
           AND actual.id COLLATE pg_catalog."C" = expected.id COLLATE pg_catalog."C"
@@ -9162,10 +9211,15 @@ async function postgresLessonContentProjectionsMatchByRecord(sql: PostgresExecut
           OR COALESCE(pg_catalog.to_jsonb(actual.curriculum_region), 'null'::pg_catalog.jsonb) IS DISTINCT FROM COALESCE(expected.record->'curriculum_region', 'null'::pg_catalog.jsonb)
           OR COALESCE(pg_catalog.to_jsonb(actual.textbook_publisher), 'null'::pg_catalog.jsonb) IS DISTINCT FROM COALESCE(expected.record->'textbook_publisher', 'null'::pg_catalog.jsonb)
           OR COALESCE(pg_catalog.to_jsonb(actual.sort_order), 'null'::pg_catalog.jsonb) IS DISTINCT FROM COALESCE(expected.record->'sort_order', 'null'::pg_catalog.jsonb)
-      ) AS topics_match,
-      (SELECT pg_catalog.count(*) = ${database.questions.length} FROM public.projection_questions)
-      AND NOT EXISTS (
-        SELECT 1 FROM pg_catalog.jsonb_each(${expected.questions}::pg_catalog.text::pg_catalog.jsonb) AS expected(id, record)
+      ) AS records_match
+    `;
+    if (rows.length !== 1 || rows[0]?.records_match !== true) return false;
+  }
+  for (const batch of expected.questions) {
+    const rows = await sql<Array<{ records_match: boolean }>>`
+      /* postgres_lesson_current_content_record_comparison */
+      SELECT NOT EXISTS (
+        SELECT 1 FROM pg_catalog.jsonb_each(${batch}::pg_catalog.text::pg_catalog.jsonb) AS expected(id, record)
         LEFT JOIN public.projection_questions AS actual
           ON actual.id = expected.id
           AND actual.id COLLATE pg_catalog."C" = expected.id COLLATE pg_catalog."C"
@@ -9175,9 +9229,11 @@ async function postgresLessonContentProjectionsMatchByRecord(sql: PostgresExecut
           OR COALESCE(pg_catalog.to_jsonb(actual.curriculum_track), 'null'::pg_catalog.jsonb) IS DISTINCT FROM COALESCE(expected.record->'curriculum_track', 'null'::pg_catalog.jsonb)
           OR COALESCE(pg_catalog.to_jsonb(actual.curriculum_region), 'null'::pg_catalog.jsonb) IS DISTINCT FROM COALESCE(expected.record->'curriculum_region', 'null'::pg_catalog.jsonb)
           OR COALESCE(pg_catalog.to_jsonb(actual.textbook_publisher), 'null'::pg_catalog.jsonb) IS DISTINCT FROM COALESCE(expected.record->'textbook_publisher', 'null'::pg_catalog.jsonb)
-      ) AS questions_match
-  `;
-  return rows.length === 1 && rows[0]?.topics_match === true && rows[0]?.questions_match === true;
+      ) AS records_match
+    `;
+    if (rows.length !== 1 || rows[0]?.records_match !== true) return false;
+  }
+  return true;
 }
 
 type ScopedLessonContext = {
@@ -9511,7 +9567,7 @@ async function mutateLessonProgressDatabase(
         const patch = postgresLessonPayloadPatch(original, expected);
         const canPatch = postgresHotAuthTablesEnabled() && patch !== undefined
           && contentBefore === postgresLessonContentSnapshot(database)
-          && await postgresLessonContentProjectionsMatch(sql, database);
+          && await postgresLessonContentProjectionsMatchByRecord(sql, database);
         await writePostgresDatabaseWith(sql, database, storageCapability, canPatch ? patch : undefined);
         return updated;
       });
@@ -12869,6 +12925,28 @@ const gamificationCollectionsPersistenceStore = createGamificationCollectionsPer
   }
 });
 
+const practiceGameRewardsStore = createPracticeGameRewardsStore({
+  readDatabase: async () => {
+    const database = await readDatabase();
+    return database as GamificationGamePersistenceDatabase;
+  },
+  mutateDatabase: async <T>(mutator: (database: GamificationGamePersistenceDatabase) => T | Promise<T>) => {
+    const result = await mutateDatabase((database) => mutator(database as GamificationGamePersistenceDatabase));
+    return result as T;
+  }
+});
+
+const dolphinLeapPersistenceStore = createDolphinLeapPersistenceStore({
+  readDatabase: async () => {
+    const database = await readDatabase();
+    return database as unknown as DolphinLeapPersistenceDatabase;
+  },
+  mutateDatabase: async <T>(mutator: (database: DolphinLeapPersistenceDatabase) => T | Promise<T>) => {
+    const result = await mutateDatabase((database) => mutator(database as unknown as DolphinLeapPersistenceDatabase));
+    return result as T;
+  }
+});
+
 const gamificationIslandPersistenceStore = createGamificationIslandPersistenceStore({
   readDatabase: async () => {
     const database = await readDatabase();
@@ -14957,6 +15035,14 @@ export const completeAdventureIsland = gamificationUserStore.completeAdventureIs
 export const getStudentPracticeIslandStars = gamificationIslandPersistenceStore.getPracticeIslandStars;
 
 export const getStudentGameCollections = gamificationCollectionsPersistenceStore.getGameCollections;
+
+export const getStudentPracticeGameCollection = practiceGameRewardsStore.getPracticeGameCollection;
+
+export const claimStudentPracticeGameRewards = practiceGameRewardsStore.claimPracticeGameRewards;
+
+export const getStudentDolphinLeapProgress = dolphinLeapPersistenceStore.getDolphinLeapProgress;
+
+export const recordStudentDolphinLeaps = dolphinLeapPersistenceStore.recordDolphinLeaps;
 
 export const awardStudentPracticeIslandStars = gamificationIslandPersistenceStore.awardPracticeIslandStars;
 

@@ -273,6 +273,10 @@ export type StudentActivityLessonProgressNormalizationOptions = {
   demoUserId: string;
   lessonSlugForTopic: (topicId: string) => string;
   seedTopics: StudentActivityLessonProgressSeedTopic[];
+  // Account creation times. A missing placeholder gets this time, as it does at
+  // registration. The current time would count as study today, and would make
+  // teacher analytics ignore earlier practice on that topic.
+  accountCreatedAt?: ReadonlyMap<string, string>;
 };
 
 export type StudentActivityAdaptiveSkillStateRecord = {
@@ -1046,7 +1050,7 @@ export function normalizeStudentActivityLessonProgressRecords(
   existingRecords: StudentActivityLessonProgressRecord[] | undefined,
   profiles: Array<Pick<StudentActivityStudentProfileRecord, "user_id">>,
   now: string,
-  { demoUserId, lessonSlugForTopic, seedTopics }: StudentActivityLessonProgressNormalizationOptions
+  { accountCreatedAt, demoUserId, lessonSlugForTopic, seedTopics }: StudentActivityLessonProgressNormalizationOptions
 ) {
   const records: StudentActivityLessonProgressRecord[] = (existingRecords ?? []).map((progress) => ({
     ...progress,
@@ -1065,7 +1069,7 @@ export function normalizeStudentActivityLessonProgressRecords(
         baselineStudentActivityLessonProgressRecord(
           profile.user_id,
           topic,
-          now,
+          profile.user_id === demoUserId ? now : accountCreatedAt?.get(profile.user_id) ?? now,
           profile.user_id === demoUserId,
           lessonSlugForTopic
         )
@@ -1075,6 +1079,14 @@ export function normalizeStudentActivityLessonProgressRecords(
   });
 
   return records;
+}
+
+export function studentActivityAccountCreatedAt(users: Array<{ id: string; created_at?: string }>) {
+  return new Map(users.flatMap((user) => (
+    typeof user.created_at === "string" && Number.isFinite(Date.parse(user.created_at))
+      ? [[user.id, user.created_at] as const]
+      : []
+  )));
 }
 
 export function normalizeAdaptiveSkillStateRecords(
