@@ -9610,9 +9610,9 @@
     "canonicalTopicId": "us-ca-math-p4-4-g-lines-shapes",
     "grade": "P4",
     "title": {
-      "en": "4-E.1 Grade 4 Geometry: Lines Shapes",
-      "zh": "4-E.1 Grade 4 Geometry: Lines Shapes",
-      "zhHans": "4-E.1 Grade 4 Geometry: Lines Shapes"
+      "en": "4-E.1 Lines, Angles, and Shapes",
+      "zh": "4-E.1 Lines, Angles, and Shapes",
+      "zhHans": "4-E.1 Lines, Angles, and Shapes"
     },
     "description": {
       "en": "California Math Practice Beta Interactive Lesson strand for Geometry, with MAIS-authored standards-aligned practice questions.",
@@ -9636,9 +9636,9 @@
     "canonicalTopicId": "us-ca-math-p4-4-md-conversion-angles",
     "grade": "P4",
     "title": {
-      "en": "4-D.1 Grade 4 Measurement and Data: Conversion Angles",
-      "zh": "4-D.1 Grade 4 Measurement and Data: Conversion Angles",
-      "zhHans": "4-D.1 Grade 4 Measurement and Data: Conversion Angles"
+      "en": "4-D.1 Unit Conversion and Angles",
+      "zh": "4-D.1 Unit Conversion and Angles",
+      "zhHans": "4-D.1 Unit Conversion and Angles"
     },
     "description": {
       "en": "California Math Practice Beta Interactive Lesson strand for Measurement And Data, with MAIS-authored standards-aligned practice questions.",
@@ -9662,9 +9662,9 @@
     "canonicalTopicId": "us-ca-math-p4-4-nbt-multi-digit",
     "grade": "P4",
     "title": {
-      "en": "4-B.1 Grade 4 Number and Operations in Base Ten: Multi Digit",
-      "zh": "4-B.1 Grade 4 Number and Operations in Base Ten: Multi Digit",
-      "zhHans": "4-B.1 Grade 4 Number and Operations in Base Ten: Multi Digit"
+      "en": "4-B.1 Multi-Digit Numbers",
+      "zh": "4-B.1 Multi-Digit Numbers",
+      "zhHans": "4-B.1 Multi-Digit Numbers"
     },
     "description": {
       "en": "California Math Practice Beta Interactive Lesson strand for Number And Operations In Base Ten, with MAIS-authored standards-aligned practice questions.",
@@ -9688,9 +9688,9 @@
     "canonicalTopicId": "us-ca-math-p4-4-nf-fraction-decimal",
     "grade": "P4",
     "title": {
-      "en": "4-C.1 Grade 4 Number and Operations - Fractions: Fraction Decimal",
-      "zh": "4-C.1 Grade 4 Number and Operations - Fractions: Fraction Decimal",
-      "zhHans": "4-C.1 Grade 4 Number and Operations - Fractions: Fraction Decimal"
+      "en": "4-C.1 Fractions and Decimals",
+      "zh": "4-C.1 Fractions and Decimals",
+      "zhHans": "4-C.1 Fractions and Decimals"
     },
     "description": {
       "en": "California Math Practice Beta Interactive Lesson strand for Number And Operations Fractions, with MAIS-authored standards-aligned practice questions.",
@@ -9714,9 +9714,9 @@
     "canonicalTopicId": "us-ca-math-p4-4-oa-factors-patterns",
     "grade": "P4",
     "title": {
-      "en": "4-A.1 Grade 4 Operations and Algebraic Thinking: Factors Patterns",
-      "zh": "4-A.1 Grade 4 Operations and Algebraic Thinking: Factors Patterns",
-      "zhHans": "4-A.1 Grade 4 Operations and Algebraic Thinking: Factors Patterns"
+      "en": "4-A.1 Factors and Patterns",
+      "zh": "4-A.1 Factors and Patterns",
+      "zhHans": "4-A.1 Factors and Patterns"
     },
     "description": {
       "en": "California Math Practice Beta Interactive Lesson strand for Operations And Algebraic Thinking, with MAIS-authored standards-aligned practice questions.",
@@ -9740,9 +9740,9 @@
     "canonicalTopicId": "us-ca-math-p5-5-g-coordinate-shapes",
     "grade": "P5",
     "title": {
-      "en": "5-E.1 Grade 5 Geometry: Coordinate Shapes",
-      "zh": "5-E.1 Grade 5 Geometry: Coordinate Shapes",
-      "zhHans": "5-E.1 Grade 5 Geometry: Coordinate Shapes"
+      "en": "5-E.1 Coordinates and Shapes",
+      "zh": "5-E.1 Coordinates and Shapes",
+      "zhHans": "5-E.1 Coordinates and Shapes"
     },
     "description": {
       "en": "California Math Practice Beta Interactive Lesson strand for Geometry, with MAIS-authored standards-aligned practice questions.",
@@ -9766,9 +9766,9 @@
     "canonicalTopicId": "us-ca-math-p5-5-md-volume-data",
     "grade": "P5",
     "title": {
-      "en": "5-D.1 Grade 5 Measurement and Data: Volume Data",
-      "zh": "5-D.1 Grade 5 Measurement and Data: Volume Data",
-      "zhHans": "5-D.1 Grade 5 Measurement and Data: Volume Data"
+      "en": "5-D.1 Volume and Measurement Data",
+      "zh": "5-D.1 Volume and Measurement Data",
+      "zhHans": "5-D.1 Volume and Measurement Data"
     },
     "description": {
       "en": "California Math Practice Beta Interactive Lesson strand for Measurement And Data, with MAIS-authored standards-aligned practice questions.",
@@ -9792,9 +9792,9 @@
     "canonicalTopicId": "us-ca-math-p5-5-nbt-decimals",
     "grade": "P5",
     "title": {
-      "en": "5-B.1 Grade 5 Number and Operations in Base Ten: Decimals",
-      "zh": "5-B.1 Grade 5 Number and Operations in Base Ten: Decimals",
-      "zhHans": "5-B.1 Grade 5 Number and Operations in Base Ten: Decimals"
+      "en": "5-B.1 Decimals and Place Value",
+      "zh": "5-B.1 Decimals and Place Value",
+      "zhHans": "5-B.1 Decimals and Place Value"
     },
     "description": {
       "en": "California Math Practice Beta Interactive Lesson strand for Number And Operations In Base Ten, with MAIS-authored standards-aligned practice questions.",
@@ -9818,9 +9818,9 @@
     "canonicalTopicId": "us-ca-math-p5-5-nf-operations",
     "grade": "P5",
     "title": {
-      "en": "5-C.1 Grade 5 Number and Operations - Fractions: Operations",
-      "zh": "5-C.1 Grade 5 Number and Operations - Fractions: Operations",
-      "zhHans": "5-C.1 Grade 5 Number and Operations - Fractions: Operations"
+      "en": "5-C.1 Fraction Operations",
+      "zh": "5-C.1 Fraction Operations",
+      "zhHans": "5-C.1 Fraction Operations"
     },
     "description": {
       "en": "California Math Practice Beta Interactive Lesson strand for Number And Operations Fractions, with MAIS-authored standards-aligned practice questions.",
@@ -9844,9 +9844,9 @@
     "canonicalTopicId": "us-ca-math-p5-5-oa-expressions-patterns",
     "grade": "P5",
     "title": {
-      "en": "5-A.1 Grade 5 Operations and Algebraic Thinking: Expressions Patterns",
-      "zh": "5-A.1 Grade 5 Operations and Algebraic Thinking: Expressions Patterns",
-      "zhHans": "5-A.1 Grade 5 Operations and Algebraic Thinking: Expressions Patterns"
+      "en": "5-A.1 Expressions and Patterns",
+      "zh": "5-A.1 Expressions and Patterns",
+      "zhHans": "5-A.1 Expressions and Patterns"
     },
     "description": {
       "en": "California Math Practice Beta Interactive Lesson strand for Operations And Algebraic Thinking, with MAIS-authored standards-aligned practice questions.",
