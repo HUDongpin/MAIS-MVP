@@ -29,6 +29,8 @@ export const rewardCopy = {
   badge: text("You earned the Practice Quest Clear badge!", "你獲得了「練習勇者」徽章！", "你获得了“练习勇者”徽章！"),
   waiting: text("You reached today’s XP limit. Come back another day and the XP will be added.", "你今天的經驗值已達上限。改天再來玩，就會補上。", "你今天的经验值已达上限。改天再来玩，就会补上。"),
   retry: text("Your reward is safe on this device. We will try again soon.", "獎勵已安全保存在這部裝置，我們稍後會再試。", "奖励已安全保存在这台设备，我们稍后会再试。"),
+  unsaved: text("Your reward has not been saved yet. Keep this page open and we will try again.", "獎勵還沒有儲存。請不要關閉這個頁面，我們會再試。", "奖励还没有保存。请不要关闭这个页面，我们会再试。"),
+  unsavedSignedOut: text("Your reward has not been saved. Please sign in again, then win this round once more.", "獎勵沒有儲存。請再次登入，然後重玩這一關。", "奖励没有保存。请再次登录，然后重玩这一关。"),
   signedOut: text("Your reward is safe on this device. Please reload the page and sign in again.", "獎勵已安全保存在這部裝置。請重新載入頁面並再次登入。", "奖励已安全保存在这台设备。请重新加载页面并再次登录。"),
   /** Chinese needs no space after a full stop. */
   gap: text(" ", "\u200b", "\u200b"),

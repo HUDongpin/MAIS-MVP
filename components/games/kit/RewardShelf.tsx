@@ -58,7 +58,7 @@ export function RewardShelf({ rewards }: { rewards: Rewards }) {
         })}
       </ul>
       <p role="status" data-testid="game-reward-news">
-        {rewards.problem === "retry" ? t(copy.retry) : rewards.problem === "signed-out" ? t(copy.signedOut) : rewards.awards.map(news).join(t(copy.gap))}
+        {rewards.problem === "retry" ? t(rewards.safe ? copy.retry : copy.unsaved) : rewards.problem === "signed-out" ? t(rewards.safe ? copy.signedOut : copy.unsavedSignedOut) : rewards.awards.map(news).join(t(copy.gap))}
       </p>
     </div>
   );

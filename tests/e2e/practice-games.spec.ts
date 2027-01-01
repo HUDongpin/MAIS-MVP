@@ -297,3 +297,45 @@ test("students earn rewards once, for real moves only", async ({ page, playwrigh
   expect((await guest.post(url, { headers, data: { game: "fishing-master", moves: [{ round: 0, move: { rows: 3, columns: 4 } }] } })).status()).toBe(401);
   await guest.dispose();
 });
+
+test("two tabs that win while the connection is down both keep their rewards", async ({ page, context }, testInfo) => {
+  const registered = await page.request.post("/api/auth/register", {
+    data: {
+      name: "Two Tabs", username: `tabs-${uniqueSuffix(testInfo)}@example.test`, password: "start12345", grade: "P4", curriculumTrack: "HK",
+      parentalConsent: { acknowledged: true, guardianName: "E2E Guardian", relationship: "parent" }, language: "en", theme: "light"
+    }
+  });
+  expect(registered.ok(), await registered.text()).toBeTruthy();
+  const rewards = "**/api/gamification/practice-games";
+  await context.route(rewards, (route) => (route.request().method() === "POST" ? route.abort() : route.continue()));
+
+  const open = async (tab: Page) => {
+    await tab.emulateMedia({ reducedMotion: "reduce" });
+    await tab.goto("/student/practice/games/fishing-master");
+    await expect(tab.getByTestId("game-reward-count")).toHaveText("0 of 7");
+  };
+  const win = async (tab: Page, round: number, rows: number, columns: number) => {
+    await tab.bringToFront();
+    await tab.locator("nav button[data-done]").nth(round - 1).click();
+    await expect(tab.getByTestId("game-fishing-master")).toHaveAttribute("data-round", String(round));
+    await setNumber(tab, "rows", rows, 1, ["Fewer rows", "More rows"]);
+    await setNumber(tab, "columns", columns, 1, ["Fewer holes", "More holes"]);
+    await move(tab);
+    await expect(tab.getByTestId("game-reward-news")).toContainText("safe on this device");
+  };
+  // Both tabs must load before either one wins, and neither may reload afterwards.
+  const second = await context.newPage();
+  await open(page);
+  await open(second);
+  await win(page, 5, 6, 6);
+  await win(second, 4, 1, 11);
+  await page.close();
+  await second.close();
+
+  await context.unroute(rewards);
+  const later = await context.newPage();
+  await later.goto("/student/practice/games/fishing-master");
+  await expect(later.getByTestId("game-reward-count")).toHaveText("2 of 7");
+  await expect(later.getByTestId("game-reward-news")).toContainText("Stingray");
+  await expect(later.getByTestId("game-reward-news")).toContainText("Shark");
+});

@@ -247,6 +247,34 @@ const rewardEarnRules: RewardEarnRule[] = [
   }
 ];
 
+// What students read about the two open games. It is kept apart from the rules
+// above because the PostgreSQL learner authority compares those, word for word,
+// with the copy it last published, and refuses to start on a difference.
+const openGameEarnRules: Partial<Record<RewardEarnRule["id"], Pick<RewardEarnRule, "label" | "detail" | "points">>> = {
+  "adventure-island-complete": {
+    label: { en: "Find every treasure on Adventure Island", zh: "在探險島找到所有寶藏", zhHans: "在探险岛找到所有宝藏" },
+    detail: {
+      en: "The game is open to everyone. The reward is paid once, when you have all seven treasures.",
+      zh: "遊戲對所有人開放。集齊七個寶藏時可獲得一次獎勵。",
+      zhHans: "游戏对所有人开放。集齐七个宝藏时可获得一次奖励。"
+    },
+    points: 35
+  },
+  "fishing-game-complete": {
+    label: { en: "Catch every sea creature in Fishing Master", zh: "在捕魚達人捉到所有海洋生物", zhHans: "在捕鱼达人捉到所有海洋生物" },
+    detail: {
+      en: "The game is open to everyone. Each of the seven creatures pays 3 to 5 points, once.",
+      zh: "遊戲對所有人開放。七種海洋生物，每種可獲得一次 3 至 5 分。",
+      zhHans: "游戏对所有人开放。七种海洋生物，每种可获得一次 3 至 5 分。"
+    },
+    points: 28
+  }
+};
+
+export function studentRewardEarnRules(): RewardEarnRule[] {
+  return rewardEarnRules.map((rule) => ({ ...rule, ...openGameEarnRules[rule.id] }));
+}
+
 export function automaticRewardAuthorityRules() {
   return structuredClone(rewardEarnRules);
 }
@@ -719,7 +747,7 @@ function buildStudentRewardsData(
 ): StudentRewardsData {
   return {
     summary: rewardSummaryForStudent(database, studentId),
-    earnRules: rewardEarnRules,
+    earnRules: studentRewardEarnRules(),
     catalog: rewardCatalogFor(database).map(toRewardCatalogItem),
     ledger: database.reward_point_ledger
       .filter((entry) => entry.student_id === studentId)

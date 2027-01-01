@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { RewardAward, RewardGame, RewardMove, RewardResult } from "@/lib/practiceGames/rewards";
-import { createRewardQueue } from "./rewardQueue";
+import { createRewardQueue, deviceShelf } from "./rewardQueue";
 
 const rewardsUrl = "/api/gamification/practice-games";
 
@@ -13,23 +13,17 @@ export function useRewards(game: RewardGame, studentId: string | null) {
   const [collection, setCollection] = useState<string[]>([]);
   const [awards, setAwards] = useState<RewardAward[]>([]);
   const [problem, setProblem] = useState<"none" | "retry" | "signed-out">("none");
+  /** False while a waiting win could not be written to the device. */
+  const [safe, setSafe] = useState(true);
   const queue = useRef<ReturnType<typeof createRewardQueue> | null>(null);
 
   useEffect(() => {
     if (!studentId) return;
-    const storageKey = `mais-practice-game-rewards:${game}:${studentId}`;
     const headers = { "Content-Type": "application/json", "X-MAIS-Expected-User-Id": studentId };
     const addToCollection = (finds: string[]) => setCollection((current) => [...new Set([...current, ...finds])]);
-    let memory: string | null = null;
     const player = createRewardQueue({
       game,
-      load: () => {
-        try { return window.localStorage.getItem(storageKey); } catch { return null; }
-      },
-      store: (pending) => {
-        memory = pending;
-        try { window.localStorage.setItem(storageKey, memory); } catch { /* Kept in memory until the page closes. */ }
-      },
+      shelf: deviceShelf(game, studentId, () => window.localStorage),
       send: async (moves) => {
         const response = await fetch(rewardsUrl, { method: "POST", headers, body: JSON.stringify({ game, moves }), keepalive: true });
         if (response.ok) return await response.json() as RewardResult;
@@ -37,6 +31,7 @@ export function useRewards(game: RewardGame, studentId: string | null) {
       },
       onState: (state) => {
         setProblem(state.problem);
+        setSafe(state.safe);
         if (state.collection) addToCollection(state.collection);
         const news = state.awards?.filter((award) => award.isNew || award.xp > 0 || award.waiting);
         if (news?.length) setAwards(news);
@@ -66,6 +61,7 @@ export function useRewards(game: RewardGame, studentId: string | null) {
     collection,
     awards,
     problem,
+    safe,
     claim(move: RewardMove) { queue.current?.claim(move); },
     clearNews() { setAwards([]); }
   };
