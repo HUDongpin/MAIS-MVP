@@ -9,7 +9,7 @@ import path from "node:path";
 import os from "node:os";
 import { parseArgs, promisify } from "node:util";
 import postgres from "postgres";
-import { LOAD_DATABASE, assertLoadDatabaseUrl } from "./config.mjs";
+import { LOAD_DATABASE, assertLoadDatabaseUrl, assertWarmSeatAccounts, loadDatabaseName, parseLoadMatrix, quoteLoadDatabaseIdent } from "./config.mjs";
 import { PROFILES, runClass } from "./load.mjs";
 
 const run = promisify(execFile);
@@ -22,9 +22,8 @@ const url = assertLoadDatabaseUrl(process.env.POSTGRES_URL);
 if (!values.container || !values.out) throw new Error("--container and --out are required.");
 if (!PROFILES.includes(values.profile)) throw new Error(`--profile must be one of ${PROFILES.join(", ")}.`);
 if (!process.env.NEXT_DIST_DIR) throw new Error("NEXT_DIST_DIR must name the isolated production build.");
-const instances = Number(values.instances);
-const sizes = values.students.split(",").map(Number);
-if (!(instances >= 1 && instances <= 4) || !sizes.every((size) => size >= 1 && size <= 60)) throw new Error("Use 1 to 4 instances and 1 to 60 students.");
+const { instances, sizes } = parseLoadMatrix(values.instances, values.students);
+const targetDatabase = loadDatabaseName(url);
 const nextBin = createRequire(import.meta.url).resolve("next/dist/bin/next");
 const adminUrl = new URL(url);
 adminUrl.pathname = "/postgres";
@@ -32,9 +31,9 @@ adminUrl.pathname = "/postgres";
 async function resetDatabase() {
   const admin = postgres(adminUrl.toString(), { max: 1, prepare: false });
   try {
-    await admin`SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = ${LOAD_DATABASE} AND pid <> pg_backend_pid()`;
-    await admin.unsafe(`DROP DATABASE IF EXISTS ${LOAD_DATABASE}`);
-    await admin`CREATE DATABASE ${admin(LOAD_DATABASE)} TEMPLATE ${admin(values.template)}`;
+    await admin`SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = ${targetDatabase} AND pid <> pg_backend_pid()`;
+    await admin.unsafe(`DROP DATABASE IF EXISTS ${quoteLoadDatabaseIdent(targetDatabase)}`);
+    await admin`CREATE DATABASE ${admin(targetDatabase)} TEMPLATE ${admin(values.template)}`;
   } finally { await admin.end({ timeout: 2 }); }
 }
 
@@ -105,12 +104,14 @@ for (let repeat = 1; repeat <= Number(values.repeats); repeat += 1) {
     const logs = path.join(path.dirname(values.out), "logs", `${values.profile}-${instances}i-${students}s-r${repeat}`);
     await fs.mkdir(logs, { recursive: true });
     const sql = postgres(url, { max: 1, prepare: false });
-    const before = await measure(sql);
-    const [{ accounts }] = await sql`SELECT count(*)::int AS accounts FROM public.auth_users WHERE id LIKE 'load-student-%'`;
-    const solo = Number(values.solo);
-    if (solo) await sql`SELECT pg_stat_statements_reset()`;
-    const apps = await startApps(logs);
+    let apps = [];
     try {
+      const before = await measure(sql);
+      const [{ accounts }] = await sql`SELECT count(*)::int AS accounts FROM public.auth_users WHERE id LIKE 'load-student-%'`;
+      assertWarmSeatAccounts(accounts, sizes);
+      const solo = Number(values.solo);
+      if (solo) await sql`SELECT pg_stat_statements_reset()`;
+      apps = await startApps(logs);
       const result = await runClass({ baseUrls: apps.map((app) => app.origin), students, warmSeat: accounts, soloSaves: solo, profile: values.profile, seed: repeat * 1000 + students, durationMs: Number(values.seconds) * 1000 });
       const entry = { profile: values.profile, instances, students, repeat, accounts, hostLoad: os.loadavg()[0], startedAt: result.startedAt, drainMs: result.drainMs, warmLessonMs: result.warmLessonMs,
         results: result.results, serverErrors: await serverErrors(result.startedAt), rowBefore: before, rowAfter: await measure(sql), ...(solo ? { template: values.template, statements: await topStatements(sql) } : {}) };

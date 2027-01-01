@@ -38,8 +38,8 @@ export function studentTimetable(profile, durationMs, random) {
   const plan = [];
   for (let at = random() * 15_000; at < durationMs; at += 10_000 + random() * 10_000) plan.push({ at, kind: "answer" });
   if (profile === "burst") {
-    plan.push({ at: random() * 10_000, kind: "lesson", action: "start" });
-    plan.push({ at: durationMs - random() * 15_000, kind: "lesson", action: "complete" });
+    plan.push({ at: random() * Math.min(10_000, durationMs), kind: "lesson", action: "start" });
+    plan.push({ at: durationMs - random() * Math.min(15_000, durationMs), kind: "lesson", action: "complete" });
   } else if (profile === "steady" && random() < durationMs / 150_000) {
     plan.push({ at: random() * durationMs, kind: "lesson", action: random() < 0.5 ? "start" : "complete" });
   }
@@ -57,7 +57,8 @@ export function saveOutcome(kind, response) {
   const body = parse(response.text);
   if (kind === "answer") return body?.persisted === true ? "saved" : "not-persisted";
   if (kind === "lesson") return body?.lesson ? "saved" : "not-persisted";
-  return Number.isInteger(body?.accepted) ? "saved" : "not-persisted";
+  // /api/learning-events answers 202 { accepted: 0, ignored: true } when it drops the batch.
+  return body?.ignored !== true && Number.isInteger(body?.accepted) && body.accepted > 0 ? "saved" : "not-persisted";
 }
 
 export function summarizeSaves(saves) {

@@ -1,15 +1,32 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { assertLoadDatabaseUrl, studentUsername } from "./config.mjs";
+import { assertLoadDatabaseUrl, assertWarmSeatAccounts, loadDatabaseName, parseLoadMatrix, quoteLoadDatabaseIdent, studentUsername } from "./config.mjs";
 import { assertLoopback, runClass, saveOutcome, seededRandom, studentTimetable, summarizeSaves } from "./load.mjs";
 
 test("only the disposable loopback database is accepted", () => {
   assert.ok(assertLoadDatabaseUrl("postgres://mais_load@127.0.0.1:55471/mais_classroom_load"));
   assert.ok(assertLoadDatabaseUrl("postgres://mais_load@127.0.0.1:55471/mais_classroom_load_a0"));
+  assert.equal(loadDatabaseName("postgres://mais_load@127.0.0.1:55471/mais_classroom_load"), "mais_classroom_load");
+  assert.equal(loadDatabaseName("postgres://mais_load@127.0.0.1:55471/mais_classroom_load_a0"), "mais_classroom_load_a0");
+  assert.equal(quoteLoadDatabaseIdent("mais_classroom_load_a0"), "\"mais_classroom_load_a0\"");
   for (const url of [undefined, "", "postgres://u@db.example/mais_classroom_load", "postgres://u@127.0.0.1:5432/postgres",
     "postgres://u@127.0.0.1:5432/mais_classroom_load?host=db.example", "postgres://u@localhost.example/mais_classroom_load"]) {
     assert.throws(() => assertLoadDatabaseUrl(url), /classroom save load/u);
+    assert.throws(() => loadDatabaseName(url), /classroom save load/u);
   }
+  for (const name of ["postgres", "mais_classroom_load;drop", "mais_classroom_load-a0", "Mais_classroom_load"]) {
+    assert.throws(() => quoteLoadDatabaseIdent(name), /classroom save load/u);
+  }
+});
+
+test("the load matrix uses positive integers and keeps the warm-up seat outside the class", () => {
+  assert.deepEqual(parseLoadMatrix("3", "10,30,60"), { instances: 3, sizes: [10, 30, 60] });
+  for (const [instances, students] of [["3.5", "10"], ["0", "10"], ["5", "10"], ["3", "10.5"], ["3", "0"], ["3", "61"], ["3", ""], ["3", "10,"]]) {
+    assert.throws(() => parseLoadMatrix(instances, students), /1 to 4 instances and 1 to 60 students/u);
+  }
+  assert.equal(assertWarmSeatAccounts(230, [10, 30, 60]), 230);
+  assert.throws(() => assertWarmSeatAccounts(60, [10, 30, 60]), /warm-up seat/u);
+  assert.throws(() => assertWarmSeatAccounts(60.5, [10, 30]), /warm-up seat/u);
 });
 
 test("only loopback app instances are accepted, and nothing is sent otherwise", async () => {
@@ -23,12 +40,16 @@ test("only loopback app instances are accepted, and nothing is sent otherwise", 
 });
 
 test("an answer that was graded but not stored counts as a failed save", () => {
-  const response = (status, body) => ({ ok: status === 200, status, text: JSON.stringify(body) });
+  const response = (status, body) => ({ ok: status >= 200 && status < 300, status, text: JSON.stringify(body) });
   assert.equal(saveOutcome("answer", response(200, { correct: true, persisted: true })), "saved");
   assert.equal(saveOutcome("answer", response(200, { correct: true, persisted: false })), "not-persisted");
   assert.equal(saveOutcome("lesson", response(200, { lesson: { slug: "a" } })), "saved");
   assert.equal(saveOutcome("lesson", response(500, {})), "http-500");
-  assert.equal(saveOutcome("event", response(200, { accepted: 0 })), "saved");
+  assert.equal(saveOutcome("event", response(200, { accepted: 1 })), "saved");
+  assert.equal(saveOutcome("event", response(200, { accepted: 0 })), "not-persisted");
+  assert.equal(saveOutcome("event", response(202, { accepted: 0, ignored: true })), "not-persisted");
+  assert.equal(saveOutcome("event", response(200, { accepted: 1, ignored: true })), "not-persisted");
+  assert.equal(saveOutcome("event", response(200, { accepted: 1.5 })), "not-persisted");
   assert.equal(saveOutcome("event", { ok: false, status: 0, text: "" }), "no-response");
 });
 
@@ -44,6 +65,8 @@ test("timetables repeat for a seed and match their profile", () => {
   assert.equal(lessons("answers"), 0);
   assert.ok(lessons("steady") > 50 && lessons("steady") < 110, "about 0.4 lesson saves per student a minute");
   for (const step of build("burst", 7).flat()) assert.ok(step.at >= 0 && step.at <= 60_000);
+  const shortBurst = Array.from({ length: 50 }, () => studentTimetable("burst", 10_000, seededRandom(3))).flat();
+  for (const step of shortBurst) assert.ok(step.at >= 0 && step.at <= 10_000);
   assert.throws(() => studentTimetable("other", 60_000, Math.random), /Unknown profile/u);
 });
 
