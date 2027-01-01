@@ -4,6 +4,7 @@ import {
   fetchGoogleJwks as defaultFetchGoogleJwks,
   getGoogleOAuthConfig as defaultGetGoogleOAuthConfig,
   GOOGLE_OAUTH_STATE_COOKIE,
+  googleRedirectUriForRequest,
   safeGoogleOAuthNextPath,
   verifyGoogleIdToken as defaultVerifyGoogleIdToken,
   verifyGoogleOAuthState as defaultVerifyGoogleOAuthState,
@@ -164,7 +165,11 @@ export async function handleGoogleOAuthCallback(
   const config = dependencies.getGoogleOAuthConfig();
   if (!config) return redirectToLogin(request, "setup");
 
-  const token = await dependencies.exchangeGoogleAuthorizationCode({ code, config });
+  const token = await dependencies.exchangeGoogleAuthorizationCode({
+    code,
+    // Google requires the same callback address that started this sign-in.
+    config: { ...config, redirectUri: googleRedirectUriForRequest(config.redirectUri, request.url) }
+  });
   if (token.status !== "ok") return redirectToLogin(request, "provider_token_invalid");
 
   const jwks = await dependencies.fetchGoogleJwks();

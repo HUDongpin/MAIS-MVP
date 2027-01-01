@@ -61,6 +61,27 @@ function readGoogleOAuthConfig(env?: GoogleOAuthEnv): GoogleOAuthConfig | null {
   return { clientId, clientSecret, redirectUri };
 }
 
+// Every address the production site is served from. Each one needs its own
+// callback registered on the Google client.
+const productionOrigins = new Set(["https://www.mais.ac", "https://mais.ac", "https://www.mais.hk", "https://mais.hk"]);
+
+/**
+ * The state cookie belongs to the host that set it, so Google must return people
+ * to the production address they started from. Any other host keeps the
+ * configured callback, so a forged Host header cannot redirect a sign-in.
+ */
+export function googleRedirectUriForRequest(configuredUri: string, requestUrl: string) {
+  try {
+    const configured = new URL(configuredUri);
+    const { origin } = new URL(requestUrl);
+    return productionOrigins.has(configured.origin) && productionOrigins.has(origin)
+      ? origin + configured.pathname
+      : configuredUri;
+  } catch {
+    return configuredUri;
+  }
+}
+
 function readStateSecret(env?: GoogleOAuthEnv) {
   return (
     envValue(env, "GOOGLE_OAUTH_STATE_SECRET") ??
@@ -180,7 +201,7 @@ export async function buildGoogleOAuthAuthorization({
   };
   const authorizationUrl = new URL("https://accounts.google.com/o/oauth2/v2/auth");
   authorizationUrl.searchParams.set("client_id", config.clientId);
-  authorizationUrl.searchParams.set("redirect_uri", config.redirectUri);
+  authorizationUrl.searchParams.set("redirect_uri", googleRedirectUriForRequest(config.redirectUri, requestUrl));
   authorizationUrl.searchParams.set("response_type", "code");
   authorizationUrl.searchParams.set("scope", "openid email profile");
   authorizationUrl.searchParams.set("state", state);
