@@ -2373,9 +2373,10 @@ export function LessonView({ gradeLessons = [], slug, initialLesson, visualizati
     visualizationBlock,
     visualizationContent
   ]);
+  // Number the headings from the same list the menu renders, so they cannot disagree.
   const activeLessonUnitIndex = Math.max(
     0,
-    gradeLessons.findIndex((module) => module.slug === slug || module.slug === lesson?.slug)
+    lessonModules.findIndex((module) => module.slug === slug || module.slug === lesson?.slug)
   );
   const lessonPartDisplayByTargetId = useMemo(() => new Map<string, LessonPartDisplay>(
     lessonGalaxyItems.map((item, itemIndex) => [

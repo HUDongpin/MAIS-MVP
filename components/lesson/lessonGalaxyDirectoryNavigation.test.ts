@@ -422,7 +422,7 @@ test("world unit stops replace numeric lesson emoji through deterministic theme 
   }
 });
 
-test("world unit stops layer current, completed, and not-learned indicators without hard-locking navigation", () => {
+test("world unit stops layer current, completed, and upcoming states without showing locks", () => {
   assert.match(
     worldMenuSource,
     /import \{[\s\S]{0,140}lessonWorldStopStatusDescription,[\s\S]{0,80}resolveLessonWorldStopVisualState[\s\S]{0,80}\} from "@\/components\/lesson\/worlds\/worldStopState";/,
@@ -430,16 +430,17 @@ test("world unit stops layer current, completed, and not-learned indicators with
   );
   assert.match(worldStopStateSource, /if \(isCurrent\) return "current";/);
   assert.match(worldStopStateSource, /if \(isCompleted\) return "completed";/);
-  assert.match(worldStopStateSource, /return "locked";/);
+  assert.match(worldStopStateSource, /return "upcoming";/);
+  assert.equal(worldMenuSource.includes("🔒"), false, "Every unit is open, so no stop may show a padlock.");
   assert.match(
     worldMenuSource,
     /data-lesson-unit-stop-state=\{visualState\}/,
-    "Every stop must expose its resolved current, completed, or locked display state."
+    "Every stop must expose its resolved current, completed, or upcoming display state."
   );
   assert.match(
     worldMenuSource,
     /data-lesson-unit-stop-adornment=\{visualState\}/,
-    "The decorative star or lock must expose a stable geometry hook."
+    "The decorative star must expose a stable geometry hook."
   );
   assert.match(
     worldMenuSource,
@@ -452,7 +453,7 @@ test("world unit stops layer current, completed, and not-learned indicators with
     "Status artwork must remain decorative instead of changing the link name."
   );
   assert.match(worldMenuSource, /pointer-events-none/);
-  assert.equal(worldMenuSource.includes("aria-disabled"), false, "A not-learned lock must never disable its lesson link.");
+  assert.equal(worldMenuSource.includes("aria-disabled"), false, "An upcoming unit must never disable its lesson link.");
   assert.match(worldMenuSource, /href=\{lessonHrefForSlug\(module\.slug\)\}/);
   assert.match(worldStopStateSource, /next stop, not learned yet/);
   assert.match(worldStopStateSource, /下一站，尚未學習/);
@@ -721,6 +722,14 @@ test("lesson menu unit cards omit grade and status metadata", () => {
   );
 });
 
+test("California lesson menus name grades the US way", () => {
+  assert.match(worldMenuSource, /const gradeLabel = formatUnitedStatesGradeLabel\(lesson\.grade, language\);/);
+  assert.match(
+    directorySource,
+    /const gradeLabel = isCaliforniaCourse\s*\? formatUnitedStatesGradeLabel\(activeModule\.grade, language\)\s*: formatGradeLabel\(activeModule\.grade, language, true\);/
+  );
+});
+
 test("lesson menu item cards prefix every part with unit and part numbers", () => {
   assert.match(
     directorySource,
@@ -765,6 +774,12 @@ test("right-side target headings share the menu display model without changing r
     /lessonGalaxyItems\.map\(\(item, itemIndex\) => \[\s*item\.targetId,\s*formatLessonPartDisplay\(\{\s*itemIndex,\s*title: item\.title,\s*unitIndex: activeLessonUnitIndex\s*\}\)\s*\]\)/,
     "Right headings must derive their ordinals and base titles from the same ordered menu items."
   );
+  assert.match(
+    lessonViewSource,
+    /const activeLessonUnitIndex = Math\.max\(\s*0,\s*lessonModules\.findIndex\(/,
+    "Heading unit numbers must come from the list the menu renders, not the public server list."
+  );
+  assert.match(lessonViewSource, /modules=\{lessonModules\}/);
   assert.match(
     lessonViewSource,
     /const blockDisplayTitle = lessonPartDisplayByTargetId\.get\(lessonBlockSectionId\(block\.id\)\)\?\.contentTitle \?\? blockTitle;/,

@@ -7723,7 +7723,8 @@ function normalizeDatabase(database: Partial<Database>, lessonContent?: SeedOnly
           ? profileForRecord(topic).publisher
           : topic.textbook_publisher,
         canonical_topic_id: topic.canonical_topic_id ?? topic.id,
-        sort_order: typeof topic.sort_order === "number" ? topic.sort_order : index
+        // Saved topics must not pin an outdated unit order once the catalog changes.
+        sort_order: canonical?.sort_order ?? (typeof topic.sort_order === "number" ? topic.sort_order : index)
       };
     });
 

@@ -17,7 +17,7 @@ import { MathText } from "@/components/math/MathText";
 import { PagerStarIcon } from "@/components/practice/PracticeQuestPager";
 import { useSettings } from "@/components/providers/AppProviders";
 import { ccssLessonMetasForTopic } from "@/data/ccssLessonAssignments";
-import { formatGradeLabel } from "@/lib/i18n";
+import { formatUnitedStatesGradeLabel } from "@/lib/i18n";
 import { lessonHrefForSlug } from "@/lib/lessonLinks";
 import type { LessonDetail, LessonSummary, LocalizedText } from "@/types";
 
@@ -135,7 +135,8 @@ export function WorldMenu({ currentSlug, items, lesson, modules, onHide, onSelec
     (module, index) => index !== activeIndex && module.status !== "completed"
   );
   const nextModule = nextIndex >= 0 ? visibleModules[nextIndex] : null;
-  const gradeLabel = formatGradeLabel(lesson.grade, language, true);
+  // Worlds only ship with the California course, so grades use US names.
+  const gradeLabel = formatUnitedStatesGradeLabel(lesson.grade, language);
   const courseTitle = californiaCourseTitleForGrade(lesson.grade);
   const stopNoun = t(theme.stopNoun);
   const firstName = currentUser?.name?.trim().split(/\s+/u).pop() ?? "";
@@ -172,9 +173,7 @@ export function WorldMenu({ currentSlug, items, lesson, modules, onHide, onSelec
     const sizeClassName = size === "ribbon" ? "h-12 w-12 border-[3px] text-2xl" : "h-16 w-16 border-4 text-3xl";
     const adornmentClassName = visualState === "current"
       ? "left-1/2 top-1 h-4 w-4 -translate-x-1/2 text-amber-400 drop-shadow-[0_1px_1px_rgba(120,53,15,0.65)]"
-      : visualState === "completed"
-        ? "left-1/2 top-1/2 h-7 w-7 -translate-x-1/2 -translate-y-1/2 text-amber-400 drop-shadow-[0_2px_2px_rgba(120,53,15,0.55)]"
-        : "left-1/2 top-1/2 h-6 w-6 -translate-x-1/2 -translate-y-1/2 text-base drop-shadow-[0_2px_2px_rgba(15,23,42,0.45)]";
+      : "left-1/2 top-1/2 h-7 w-7 -translate-x-1/2 -translate-y-1/2 text-amber-400 drop-shadow-[0_2px_2px_rgba(120,53,15,0.55)]";
     return (
       <Link
         href={lessonHrefForSlug(module.slug)}
@@ -190,19 +189,19 @@ export function WorldMenu({ currentSlug, items, lesson, modules, onHide, onSelec
         <span
           aria-hidden="true"
           data-lesson-unit-stop-marker="true"
-          className={visualState === "current" ? "relative" : "relative opacity-25"}
+          className={visualState === "completed" ? "relative opacity-25" : "relative"}
         >
           {stopEmojiForTopic(module.topicId, theme!)}
         </span>
-        <span
-          aria-hidden="true"
-          data-lesson-unit-stop-adornment={visualState}
-          className={`pointer-events-none absolute z-10 grid place-items-center ${adornmentClassName}`}
-        >
-          {visualState === "locked"
-            ? <span className="leading-none">🔒</span>
-            : <PagerStarIcon className="h-full w-full" />}
-        </span>
+        {visualState === "upcoming" ? null : (
+          <span
+            aria-hidden="true"
+            data-lesson-unit-stop-adornment={visualState}
+            className={`pointer-events-none absolute z-10 grid place-items-center ${adornmentClassName}`}
+          >
+            <PagerStarIcon className="h-full w-full" />
+          </span>
+        )}
       </Link>
     );
   };

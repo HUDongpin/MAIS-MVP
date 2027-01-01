@@ -6,7 +6,7 @@ import { MathText } from "@/components/math/MathText";
 import { californiaCourseTitleForGrade, cleanLessonDisplayTitle, cleanLessonUnitTitle } from "@/components/lesson/lessonContentText";
 import { formatLessonPartDisplay } from "@/components/lesson/lessonPartDisplay";
 import { useSettings } from "@/components/providers/AppProviders";
-import { formatGradeLabel } from "@/lib/i18n";
+import { formatGradeLabel, formatUnitedStatesGradeLabel } from "@/lib/i18n";
 import { lessonHrefForSlug } from "@/lib/lessonLinks";
 import type { LessonDetail, LessonSummary } from "@/types";
 
@@ -107,7 +107,9 @@ export function LessonGalaxyDirectory({
   const californiaCourseTitle = isCaliforniaCourse ? californiaCourseTitleForGrade(activeModule.grade) : null;
   const courseTitle = californiaCourseTitle ? t(californiaCourseTitle) : cleanLessonDisplayTitle(text(lesson.topic.title));
   const isCaliforniaK5LessonBeta = isCaliforniaCourse && californiaK5LessonBetaGrades.has(activeModule.grade);
-  const gradeLabel = formatGradeLabel(activeModule.grade, language, true);
+  const gradeLabel = isCaliforniaCourse
+    ? formatUnitedStatesGradeLabel(activeModule.grade, language)
+    : formatGradeLabel(activeModule.grade, language, true);
   const courseLabel = isCaliforniaK5LessonBeta
     ? t({
         en: `${gradeLabel} Mathematics beta`,

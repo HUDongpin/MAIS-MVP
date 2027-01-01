@@ -1,6 +1,6 @@
 import type { LocalizedText } from "@/types";
 
-export type LessonWorldStopVisualState = "completed" | "current" | "locked";
+export type LessonWorldStopVisualState = "completed" | "current" | "upcoming";
 
 type LessonWorldStopStateInput = {
   isCompleted: boolean;
@@ -21,12 +21,12 @@ export function resolveLessonWorldStopVisualState({
 }: LessonWorldStopStateInput): LessonWorldStopVisualState {
   if (isCurrent) return "current";
   if (isCompleted) return "completed";
-  return "locked";
+  return "upcoming";
 }
 
 /**
- * Locks are decorative wayfinding, not authorization. Screen readers describe
- * unfinished units as "not learned yet" while retaining the next-stop cue.
+ * Every unit is open, so unfinished ones carry no lock. Screen readers describe
+ * them as "not learned yet" while retaining the next-stop cue.
  */
 export function lessonWorldStopStatusDescription({
   isCompleted,

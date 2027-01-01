@@ -223,12 +223,17 @@ async function visibleUnitStopMarker(stop: Locator) {
   return (await marker.textContent())?.trim() ?? "";
 }
 
-type LessonUnitStopVisualState = "completed" | "current" | "locked";
+type LessonUnitStopVisualState = "completed" | "current" | "upcoming";
 
 async function expectUnitStopVisualState(stop: Locator, expectedState: LessonUnitStopVisualState) {
   await expect(stop).toHaveAttribute("data-lesson-unit-stop-state", expectedState);
   await expect(stop).not.toHaveAttribute("aria-disabled", /.+/);
   const markerText = await visibleUnitStopMarker(stop);
+  if (expectedState === "upcoming") {
+    await expect(stop.locator("[data-lesson-unit-stop-adornment]")).toHaveCount(0);
+    await expect(stop).not.toContainText("🔒");
+    return markerText;
+  }
   const adornment = stop.locator(`[data-lesson-unit-stop-adornment="${expectedState}"]`);
   await expect(adornment).toHaveCount(1);
   await expect(adornment).toHaveAttribute("aria-hidden", "true");
@@ -371,6 +376,7 @@ async function registerCaliforniaStudent(
       grade,
       curriculumTrack: "US_CA_MATH",
       curriculumProfile: { region: "US", publisher: "US_CA_MATH" },
+      parentalConsent: { acknowledged: true, guardianName: "E2E Guardian", relationship: "parent" },
       language,
       theme: "light"
     }
@@ -902,7 +908,7 @@ test.describe("Learning Worlds lesson menu", () => {
     const quickJumpMap = world.locator("ol:visible");
     const unitLinks = quickJumpMap.getByRole("link");
     const currentUnit = quickJumpMap.locator('a[aria-current="page"]');
-    await expect(unitLinks).toHaveCount(16);
+    await expect(unitLinks).toHaveCount(4);
     await expect(currentUnit).toHaveCount(1);
     await expect(currentUnit).toHaveAttribute("href", gradeOnePlaceValueTopicPath);
     await expect(currentUnit).toHaveAccessibleName(/^Unit 2 clearing: .+ \(you are here\)$/);
@@ -932,12 +938,13 @@ test.describe("Learning Worlds lesson menu", () => {
     expectNoPageErrors(errors);
   });
 
-  test("personalized unit stops show current stars, completed stars, and navigable not-learned locks", async ({ page }, testInfo) => {
+  test("personalized unit stops show current stars, completed stars, and navigable upcoming units", async ({ page }, testInfo) => {
     const errors = collectPageErrors(page);
     await keepLessonWorldMenuOpen(page);
-    await registerCaliforniaStudent(page, testInfo);
+    const studentId = await registerCaliforniaStudent(page, testInfo);
 
     const firstCompletion = await page.request.post("/api/lesson-progress", {
+      headers: { "X-MAIS-Expected-User-Id": studentId },
       data: { slug: gradeOneAddSubtractTopicPath.split("/").at(-1), action: "complete", checklistState: {} }
     });
     const firstCompletionText = await firstCompletion.text();
@@ -959,7 +966,7 @@ test.describe("Learning Worlds lesson menu", () => {
     const rightPane = page.locator("[data-lesson-content-pane]:visible");
     await expect(world).toBeVisible({ timeout: 30_000 });
     await expect(rightPane).toBeVisible({ timeout: 30_000 });
-    await expect(world.locator("[data-world-progress]")).toContainText(/1 of 16 clearings/i, { timeout: 10_000 });
+    await expect(world.locator("[data-world-progress]")).toContainText(/1 of 4 clearings/i, { timeout: 10_000 });
 
     const isMobile = Boolean(testInfo.project.use.isMobile);
     const stateSnapshot = async (surface: Locator) => {
@@ -974,8 +981,8 @@ test.describe("Learning Worlds lesson menu", () => {
       return {
         one: await expectUnitStopVisualState(unitOne, "completed"),
         two: await expectUnitStopVisualState(unitTwo, "current"),
-        three: await expectUnitStopVisualState(unitThree, "locked"),
-        four: await expectUnitStopVisualState(unitFour, "locked")
+        three: await expectUnitStopVisualState(unitThree, "upcoming"),
+        four: await expectUnitStopVisualState(unitFour, "upcoming")
       };
     };
 
@@ -1028,7 +1035,7 @@ test.describe("Learning Worlds lesson menu", () => {
       status: "completed"
     });
     await expect(checklist.getByRole("button", { name: /^(Lesson complete|課節已完成|课时已完成)$/i })).toBeVisible();
-    await expect(world.locator("[data-world-progress]")).toContainText(/2 of 16 clearings/i);
+    await expect(world.locator("[data-world-progress]")).toContainText(/2 of 4 clearings/i);
 
     const currentAfterCompletion = mapSurface.locator('a[aria-current="page"]');
     await expect(currentAfterCompletion).toHaveAccessibleName(/^Unit 2 clearing: .+ \(completed, you are here\)$/);
@@ -1041,34 +1048,34 @@ test.describe("Learning Worlds lesson menu", () => {
       );
     }
 
-    const lockedNextUnit = mapSurface.getByRole("link", {
+    const upcomingNextUnit = mapSurface.getByRole("link", {
       name: /^Unit 3 clearing: .+ \(next stop, not learned yet\)$/
     });
-    const nextHref = await lockedNextUnit.getAttribute("href");
+    const nextHref = await upcomingNextUnit.getAttribute("href");
     expect(nextHref).toBeTruthy();
     const nextRoadmapResponse = page.waitForResponse((response) => {
       const url = new URL(response.url());
       return response.request().method() === "GET" && url.pathname === "/api/roadmap" && url.searchParams.get("grade") === "P1";
     });
-    await lockedNextUnit.click();
+    await upcomingNextUnit.click();
     await expect.poll(() => new URL(page.url()).pathname, { timeout: 30_000 }).toBe(nextHref!);
     expect((await nextRoadmapResponse).status()).toBe(200);
 
     const movedWorld = page.locator('[data-lesson-world="sprout-meadow"]');
-    await expect(movedWorld.locator("[data-world-progress]")).toContainText(/2 of 16 clearings/i, { timeout: 10_000 });
+    await expect(movedWorld.locator("[data-world-progress]")).toContainText(/2 of 4 clearings/i, { timeout: 10_000 });
     if (isMobile && await movedWorld.locator("ol:visible").count() === 0) {
       await movedWorld.getByRole("button", { name: /open the full map/i }).click();
     }
     const movedMap = movedWorld.locator("ol:visible");
     const completedUnitTwo = movedMap.getByRole("link", { name: /^Unit 2 clearing: .+ \(completed\)$/ });
     const currentUnitThree = movedMap.getByRole("link", { name: /^Unit 3 clearing: .+ \(you are here\)$/ });
-    const lockedUnitFour = movedMap.getByRole("link", {
+    const upcomingUnitFour = movedMap.getByRole("link", {
       name: /^Unit 4 clearing: .+ \(next stop, not learned yet\)$/
     });
     await expect(movedMap.locator('a[aria-current="page"]')).toHaveCount(1);
     await expectUnitStopVisualState(completedUnitTwo, "completed");
     await expectUnitStopVisualState(currentUnitThree, "current");
-    await expectUnitStopVisualState(lockedUnitFour, "locked");
+    await expectUnitStopVisualState(upcomingUnitFour, "upcoming");
 
     if (isMobile) {
       const movedRibbon = movedWorld.locator("[data-world-ribbon]");
@@ -1082,8 +1089,8 @@ test.describe("Learning Worlds lesson menu", () => {
       )).toBe(await visibleUnitStopMarker(currentUnitThree));
       expect(await expectUnitStopVisualState(
         movedRibbon.getByRole("link", { name: /^Unit 4 clearing: .+ \(next stop, not learned yet\)$/ }),
-        "locked"
-      )).toBe(await visibleUnitStopMarker(lockedUnitFour));
+        "upcoming"
+      )).toBe(await visibleUnitStopMarker(upcomingUnitFour));
     }
 
     expect(await page.evaluate(
@@ -2921,7 +2928,7 @@ test.describe("Learning Worlds lesson menu", () => {
 
     await expect(leftPane).toBeVisible({ timeout: 30_000 });
     await expect(rightPane).toBeVisible({ timeout: 30_000 });
-    await expect(unitLinks).toHaveCount(16);
+    await expect(unitLinks).toHaveCount(4);
     await expect(currentUnit).toHaveCount(1);
     await expect(practice).toBeAttached();
 
