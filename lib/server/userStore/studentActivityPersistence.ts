@@ -1128,7 +1128,9 @@ export function withoutUntouchedStudentActivityLessonProgressRecords<
     && record.lesson_slug === slugByTopic.get(record.topic_id)
     && record.checklist_state !== null
     && typeof record.checklist_state === "object"
+    && !Array.isArray(record.checklist_state)
     && Object.keys(record.checklist_state).length === 0
+    && Object.hasOwn(record, "updated_at")
     && Object.keys(record).length === untouchedLessonProgressFieldCount
     && !seededUserIds.has(record.user_id)
     && profileIds.has(record.user_id)

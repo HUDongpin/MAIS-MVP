@@ -601,12 +601,16 @@ test("untouched lesson placeholders are not stored and come back exactly, withou
   }
   // Reading these back would also fill in a start time or a checklist.
   for (const change of [{ status: "in-progress" }, { topic_id: "retired", lesson_slug: undefined },
-    { checklist_state: null }, { checklist_state: "" }]) {
+    { checklist_state: null }, { checklist_state: "" }, { checklist_state: [] }]) {
     const record = { ...placeholders("student")[0], ...change } as unknown as Progress;
     assert.deepEqual(compact([record], profiles, options), [record], JSON.stringify(change));
   }
   const { duration_seconds: _omitted, ...incomplete } = placeholders("student")[0];
   assert.deepEqual(compact([incomplete as Progress], profiles, options), [incomplete]);
+  // The field count alone would miss an unknown field standing in for the time.
+  const { updated_at: _time, ...untimed } = placeholders("student")[0];
+  const swapped = { ...untimed, extra: true } as unknown as Progress;
+  assert.deepEqual(compact([swapped], profiles, options), [swapped]);
   for (const kept of ["demo", "undated", "no-profile"]) {
     assert.deepEqual(compact(placeholders(kept), profiles, options), placeholders(kept), kept);
   }
