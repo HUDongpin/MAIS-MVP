@@ -103,6 +103,7 @@ type SettingsContextValue = {
   completePasswordReset: (token: string, password: string) => Promise<AuthActionResult>;
   changePassword: (currentPassword: string, password: string) => Promise<AuthActionResult>;
   updateProfile: (input: ProfileUpdateInput) => Promise<AuthActionResult>;
+  rememberSignInDestination: (href: string) => void;
   logout: () => Promise<void>;
   revalidateSession: () => Promise<void>;
   mistakeRecords: MistakeRecord[];
@@ -559,7 +560,15 @@ type SessionSyncIdentity =
   | { valid: true; userId: string; userRole: AppShellUserSafe["role"] }
   | { valid: false; userId: null; userRole: null };
 
-type SessionVerificationMode = "none" | "initial" | "identity";
+type SessionVerificationMode = "none" | "initial" | "identity" | "signing-in";
+
+// A sign-in normally opens its destination well before this. Only a stalled
+// navigation offers a retry.
+const signInStallMs = 10_000;
+
+// After one recheck confirms the account, further 401/403 answers inside this
+// window are about the request, not the identity, and must not gate again.
+const rejectedRequestRecheckMs = 60_000;
 type SessionVerificationTarget = AppShellIdentity;
 
 function readSessionSyncIdentity(value: string | null): SessionSyncIdentity {
@@ -610,6 +619,9 @@ export function AppProviders({
   const sessionVerificationPendingRef = useRef(initialSessionVerificationPending);
   const sessionVerificationModeRef = useRef<SessionVerificationMode>(initialSessionVerificationMode);
   const sessionVerificationTargetRef = useRef<SessionVerificationTarget | null>(null);
+  const signInDestinationRef = useRef<string | null>(null);
+  const lastRejectedRequestRecheckRef = useRef(Number.NEGATIVE_INFINITY);
+  const revalidateSessionRef = useRef<(() => Promise<void>) | null>(null);
   const acceptedBootstrapIdentityRef = useRef<SessionVerificationTarget>(
     appShellIdentityFromBootstrap(initialBootstrap)
   );
@@ -704,7 +716,7 @@ export function AppProviders({
     lessonEntryReadAbortRef.current = null;
     lessonEntryRequestKeyRef.current = null;
   }, []);
-  const quarantineForSessionCheck = useCallback(() => {
+  const quarantineForSessionCheck = useCallback((mode: Exclude<SessionVerificationMode, "none"> = "identity") => {
     const previousUser = currentUserRef.current ?? quarantinedUserRef.current;
     if (previousUser) quarantinedUserRef.current = previousUser;
 
@@ -718,14 +730,27 @@ export function AppProviders({
     if (previousMode !== "identity") {
       sessionVerificationTargetRef.current = null;
     }
-    sessionVerificationModeRef.current = "identity";
-    setSessionVerificationMode("identity");
+    // A routine check never relabels a gate that already has a specific reason.
+    const nextMode = mode === "initial" && previousMode !== "none" ? previousMode : mode;
+    sessionVerificationModeRef.current = nextMode;
+    setSessionVerificationMode(nextMode);
     setSessionVerificationRetryVisible(false);
     abortPerUserReads();
     setMistakeRecords([]);
     analyticsFlushGenerationRef.current += 1;
     return previousUser;
   }, [abortPerUserReads]);
+
+  // The server refused an account-bound request. Hide the account, then ask the
+  // session endpoint who is signed in; no RSC refresh may clear the gate.
+  const recheckAfterRejectedRequest = useCallback((status: number) => {
+    if (sessionVerificationPendingRef.current) return;
+    const now = Date.now();
+    if (status !== 409 && now - lastRejectedRequestRecheckRef.current < rejectedRequestRecheckMs) return;
+    lastRejectedRequestRecheckRef.current = now;
+    quarantineForSessionCheck(status === 409 ? "identity" : "initial");
+    void revalidateSessionRef.current?.();
+  }, [quarantineForSessionCheck]);
   const appendLearningEventsToQueues = useCallback((events: LearningAnalyticsEvent[]) => {
     if (events.length === 0) return;
     const coalescedEvents = coalesceLearningAnalyticsEvents(events);
@@ -798,8 +823,7 @@ export function AppProviders({
         signal: controller.signal
       });
       if (response.status === 401 || response.status === 403 || response.status === 409) {
-        quarantineForSessionCheck();
-        router.refresh();
+        recheckAfterRejectedRequest(response.status);
         return;
       }
       if (!response.ok) return;
@@ -819,7 +843,7 @@ export function AppProviders({
     } finally {
       if (mistakeReadAbortRef.current === controller) mistakeReadAbortRef.current = null;
     }
-  }, [currentUser?.id, currentUser?.role, quarantineForSessionCheck, router]);
+  }, [currentUser?.id, currentUser?.role, recheckAfterRejectedRequest]);
   const refreshLessonEntryTarget = useCallback(async (grade?: GradeId) => {
     if (accountWorkBlockedRef.current || !currentUser || currentUser.role !== "student") {
       lessonEntryReadGenerationRef.current += 1;
@@ -849,8 +873,7 @@ export function AppProviders({
         signal: controller.signal
       });
       if (response.status === 401 || response.status === 403 || response.status === 409) {
-        quarantineForSessionCheck();
-        router.refresh();
+        recheckAfterRejectedRequest(response.status);
         return;
       }
       const body = (await response.json()) as { lessonEntryTarget?: unknown };
@@ -881,7 +904,7 @@ export function AppProviders({
         lessonEntryRequestKeyRef.current = null;
       }
     }
-  }, [currentUser, quarantineForSessionCheck, router, selectedGrade]);
+  }, [currentUser, recheckAfterRejectedRequest, selectedGrade]);
 
   useLayoutEffect(() => {
     if (!bootstrapBoundaryMismatch || bootstrapMismatchReloadStartedRef.current) return;
@@ -1153,8 +1176,7 @@ export function AppProviders({
               settingsRetryAttemptRef.current = 0;
               clearSettingsRetryHandle();
               persistedSettingsKeyRef.current = null;
-              quarantineForSessionCheck();
-              router.refresh();
+              recheckAfterRejectedRequest(response.status);
               return;
             }
             if (!response.ok) throw new Error("Settings persistence failed.");
@@ -1218,8 +1240,7 @@ export function AppProviders({
     language,
     selectedGrade,
     currentUser?.id,
-    quarantineForSessionCheck,
-    router,
+    recheckAfterRejectedRequest,
     settingsReady,
     settingsRetryNonce
   ]);
@@ -1390,8 +1411,7 @@ export function AppProviders({
         .then((response) => {
           if (response.status === 401 || response.status === 403 || response.status === 409) {
             if (analyticsFlushGenerationRef.current === flushGeneration) {
-              quarantineForSessionCheck();
-              router.refresh();
+              recheckAfterRejectedRequest(response.status);
             }
             return;
           }
@@ -1421,8 +1441,7 @@ export function AppProviders({
     currentUser?.id,
     currentUser?.role,
     pendingLearningEvents,
-    quarantineForSessionCheck,
-    router,
+    recheckAfterRejectedRequest,
     settingsReady
   ]);
 
@@ -1602,7 +1621,8 @@ export function AppProviders({
     // accepted before the destination document commits. Gate synchronously,
     // invalidate every captured account continuation, publish the new durable
     // identity, and let the calling page perform a full-document replacement.
-    flushSync(() => quarantineForSessionCheck());
+    signInDestinationRef.current = null;
+    flushSync(() => quarantineForSessionCheck("signing-in"));
     authEpochRef.current += 1;
     settingsMutationEpochRef.current += 1;
     sessionRevalidationGenerationRef.current += 1;
@@ -1612,6 +1632,12 @@ export function AppProviders({
     sessionVerificationTargetRef.current = appShellIdentityFromBootstrap(safeBootstrap);
     broadcastSessionChange(safeBootstrap.user);
   }, [quarantineForSessionCheck]);
+
+  // The calling page chooses where a sign-in lands and starts that navigation.
+  // Keep the address so a stalled sign-in can resume it from the gate.
+  const rememberSignInDestination = useCallback((href: string) => {
+    signInDestinationRef.current = href;
+  }, []);
 
   const login = useCallback(async (identifier: string, password: string, grade?: GradeId, curriculumProfile?: CurriculumProfile): Promise<AuthActionResult> => {
     const response = await fetch("/api/auth/login", {
@@ -1738,8 +1764,7 @@ export function AppProviders({
         return { ok: false, reason: "password-updated-sign-in-required" };
       }
       if (response.status === 401 || response.status === 403 || response.status === 409) {
-        quarantineForSessionCheck();
-        router.refresh();
+        recheckAfterRejectedRequest(response.status);
       }
       return { ok: false, reason: response.status === 400 ? "invalid" : response.status === 401 ? "invalid" : "error" };
     }
@@ -1756,7 +1781,7 @@ export function AppProviders({
 
     applyAuthSession(session);
     return { ok: true, role: session.user.role, passwordMustChange: Boolean(session.user.passwordMustChange) };
-  }, [applyAuthSession, quarantineForSessionCheck, router]);
+  }, [applyAuthSession, quarantineForSessionCheck, recheckAfterRejectedRequest]);
 
   const updateProfile = useCallback(async ({ name, avatarId, avatarImageDataUrl }: ProfileUpdateInput): Promise<AuthActionResult> => {
     const expectedUser = currentUserRef.current;
@@ -1781,8 +1806,7 @@ export function AppProviders({
 
       if (!response.ok) {
         if (response.status === 401 || response.status === 403 || response.status === 409) {
-          quarantineForSessionCheck();
-          router.refresh();
+          recheckAfterRejectedRequest(response.status);
         }
         if (response.status === 400) return { ok: false, reason: "invalid" } satisfies AuthActionResult;
         return { ok: false, reason: "error" } satisfies AuthActionResult;
@@ -1825,8 +1849,7 @@ export function AppProviders({
         });
 
         if (uploadResponse.status === 401 || uploadResponse.status === 403 || uploadResponse.status === 409) {
-          quarantineForSessionCheck();
-          router.refresh();
+          recheckAfterRejectedRequest(uploadResponse.status);
           return { ok: false, reason: "error" };
         }
         if (
@@ -1857,7 +1880,7 @@ export function AppProviders({
     } catch {
       return { ok: false, reason: "error" };
     }
-  }, [applyAuthSession, quarantineForSessionCheck, router]);
+  }, [applyAuthSession, recheckAfterRejectedRequest]);
 
   const clearLocalSession = useCallback(() => {
     analyticsFlushGenerationRef.current += 1;
@@ -2097,12 +2120,23 @@ export function AppProviders({
   ]);
 
   useLayoutEffect(() => {
+    revalidateSessionRef.current = revalidateSession;
+  }, [revalidateSession]);
+
+  useLayoutEffect(() => {
     if (!settingsReady) return;
 
     const reconcileSignalledIdentity = (
       signalledIdentity: SessionSyncIdentity,
       revalidateMatchingIdentity: boolean
     ) => {
+      const signInTarget = sessionVerificationTargetRef.current;
+      if (
+        sessionVerificationModeRef.current === "signing-in" &&
+        signalledIdentity.valid &&
+        signInTarget?.userId === signalledIdentity.userId &&
+        signInTarget.userRole === signalledIdentity.userRole
+      ) return false;
       const currentIdentity = currentUserRef.current ?? quarantinedUserRef.current;
       const identityIsUncertain =
         !signalledIdentity.valid ||
@@ -2167,6 +2201,9 @@ export function AppProviders({
     };
     const validateAfterForegroundReturn = () => {
       if (!needsForegroundValidation) return;
+      // The destination document verifies the new session itself. Checking here
+      // would reload this page and cancel the navigation already under way.
+      if (sessionVerificationModeRef.current === "signing-in") return;
       needsForegroundValidation = false;
       const previousUser = currentUserRef.current ?? quarantinedUserRef.current;
       void revalidateSession(previousUser, false);
@@ -2189,14 +2226,17 @@ export function AppProviders({
       sessionRevalidationGenerationRef.current += 1;
       sessionRevalidationAbortRef.current?.abort();
       sessionRevalidationAbortRef.current = null;
-      flushSync(() => quarantineForSessionCheck());
+      // A sign-in already hides the outgoing account behind its own gate.
+      if (sessionVerificationModeRef.current === "signing-in") return;
+      // Leaving is not evidence of an account change, so the gate stays neutral.
+      flushSync(() => quarantineForSessionCheck("initial"));
     };
 
     const handlePageShow = (event: PageTransitionEvent) => {
       if (!event.persisted) return;
       needsForegroundValidation = false;
       const previousUser = currentUserRef.current ?? quarantinedUserRef.current;
-      if (previousUser) quarantineForSessionCheck();
+      if (previousUser) quarantineForSessionCheck("initial");
       void revalidateSession(previousUser, true);
     };
 
@@ -2255,8 +2295,7 @@ export function AppProviders({
       headers: { "X-MAIS-Expected-User-Id": expectedUserId }
     }).then((response) => {
       if (response.status === 401 || response.status === 403 || response.status === 409) {
-        quarantineForSessionCheck();
-        router.refresh();
+        recheckAfterRejectedRequest(response.status);
         return;
       }
       if (
@@ -2268,7 +2307,7 @@ export function AppProviders({
     }).catch(() => {
       // The visible record stays unchanged when the mutation is unavailable.
     });
-  }, [quarantineForSessionCheck, refreshMistakeRecords, router]);
+  }, [recheckAfterRejectedRequest, refreshMistakeRecords]);
 
   const markMistakeMastered = useCallback((questionId: string) => {
     mutateMistakes(`/api/mistakes/${encodeURIComponent(questionId)}`, "PATCH");
@@ -2297,8 +2336,7 @@ export function AppProviders({
         headers: { "X-MAIS-Expected-User-Id": expectedUserId }
       }).then((response) => {
           if (response.status === 401 || response.status === 403 || response.status === 409) {
-            quarantineForSessionCheck();
-            router.refresh();
+            recheckAfterRejectedRequest(response.status);
             return;
           }
           if (
@@ -2314,7 +2352,7 @@ export function AppProviders({
     } else {
       window.dispatchEvent(new Event(learningAnalyticsUpdatedEventName));
     }
-  }, [quarantineForSessionCheck, router]);
+  }, [recheckAfterRejectedRequest]);
 
   const value = useMemo<SettingsContextValue>(
     () => ({
@@ -2334,6 +2372,7 @@ export function AppProviders({
       completePasswordReset,
       changePassword,
       updateProfile,
+      rememberSignInDestination,
       logout,
       revalidateSession,
       mistakeRecords,
@@ -2361,6 +2400,7 @@ export function AppProviders({
       mistakeRecords,
       recordLearningEvent,
       register,
+      rememberSignInDestination,
       refreshLessonEntryTarget,
       refreshMistakeRecordsAfterAttempt,
       removeMistake,
@@ -2395,6 +2435,32 @@ export function AppProviders({
           zhHans: "重试"
         }, language)
       }
+    : displayedSessionVerificationMode === "signing-in"
+    ? {
+        title: textForLanguage({
+          en: "Signing you in…",
+          zh: "正在登入…",
+          zhHans: "正在登录…"
+        }, language),
+        detail: sessionVerificationRetryVisible
+          ? textForLanguage({
+              en: "This is taking longer than usual.",
+              zh: "載入時間比平常長。",
+              zhHans: "加载时间比平常长。"
+            }, language)
+          : textForLanguage({
+              en: "Opening your account.",
+              zh: "正在開啟你的帳戶。",
+              zhHans: "正在打开你的账户。"
+            }, language),
+        retry: sessionVerificationRetryVisible
+          ? textForLanguage({
+              en: "Try again",
+              zh: "再試一次",
+              zhHans: "重试"
+            }, language)
+          : null
+      }
     : {
         title: textForLanguage({
           en: "Loading your workspace",
@@ -2414,6 +2480,12 @@ export function AppProviders({
             }, language)
           : null
       };
+
+  useEffect(() => {
+    if (sessionVerificationMode !== "signing-in" || sessionVerificationRetryVisible) return;
+    const handle = window.setTimeout(() => setSessionVerificationRetryVisible(true), signInStallMs);
+    return () => window.clearTimeout(handle);
+  }, [sessionVerificationMode, sessionVerificationRetryVisible]);
 
   useLayoutEffect(() => {
     if (!displayedSessionVerificationPending) return;
@@ -2442,6 +2514,13 @@ export function AppProviders({
             type="button"
             className="focus-ring rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-700"
             onClick={() => {
+              const signInDestination = signInDestinationRef.current;
+              if (sessionVerificationModeRef.current === "signing-in" && signInDestination) {
+                // Revalidating would reload the sign-in page instead.
+                setSessionVerificationRetryVisible(false);
+                window.location.replace(signInDestination);
+                return;
+              }
               void revalidateSession(quarantinedUserRef.current, true);
             }}
           >

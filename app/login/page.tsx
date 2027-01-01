@@ -287,7 +287,7 @@ function loginCredentialFieldProps(hydrated: boolean, value: string) {
 }
 
 export default function LoginPage() {
-  const { currentUser, language, login, logout, setSelectedGrade, settingsReady, t, theme } = useSettings();
+  const { currentUser, language, login, logout, rememberSignInDestination, setSelectedGrade, settingsReady, t, theme } = useSettings();
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [googleRole, setGoogleRole] = useState<GoogleLoginRole>("student");
@@ -430,6 +430,7 @@ export default function LoginPage() {
         const nextPath = new URLSearchParams(window.location.search).get("next");
         const targetPath = safeWorkspaceTarget(nextPath, result.role);
         const routeTarget = result.passwordMustChange ? `/change-password?next=${encodeURIComponent(targetPath)}` : targetPath;
+        rememberSignInDestination(routeTarget);
         window.location.replace(routeTarget);
         return;
       }

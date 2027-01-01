@@ -28,14 +28,17 @@ test("identity uncertainty remains fail-closed without treating ordinary foregro
   const pageShowEnd = source.indexOf("window.addEventListener", pageShowStart);
   const pageShowSource = source.slice(pageShowStart, pageShowEnd);
 
-  assert.match(source, /type SessionVerificationMode = "none" \| "initial" \| "identity"/u);
+  assert.match(source, /type SessionVerificationMode = "none" \| "initial" \| "identity" \| "signing-in"/u);
   assert.doesNotMatch(source, /SessionVerificationMode = [^\n]*"foreground"/u);
   assert.match(source, /sessionVerificationTargetRef/u);
   assert.match(source, /sessionVerificationPending/u);
   assert.match(source, /accountWorkBlockedRef\.current = true/u);
   assert.match(source, /quarantineForSessionCheck/u);
   assert.match(source, /sameAccountBoundary/u);
-  assert.match(source, /router\.refresh\(\)/u);
+  // An RSC refresh cannot clear the gate, so a rejected request must start an
+  // authoritative recheck instead of leaving the gate up.
+  assert.doesNotMatch(source, /router\.refresh\(\)/u);
+  assert.match(source, /const recheckAfterRejectedRequest[\s\S]*?quarantineForSessionCheck\([\s\S]*?revalidateSessionRef\.current\?\.\(\)/u);
   assert.match(source, /window\.location\.replace\(`/u);
   assert.match(source, /expectedUserId/u);
   assert.match(source, /X-MAIS-Expected-User-Id/u);
@@ -67,11 +70,11 @@ test("identity uncertainty remains fail-closed without treating ordinary foregro
   assert.doesNotMatch(visibilitySource, /quarantineForSessionCheck/u);
   assert.match(
     pageHideSource,
-    /sessionRevalidationGenerationRef\.current \+= 1[\s\S]*?sessionRevalidationAbortRef\.current\?\.abort\(\)[\s\S]*?flushSync\(\(\) => quarantineForSessionCheck\(\)\)/u
+    /sessionRevalidationGenerationRef\.current \+= 1[\s\S]*?sessionRevalidationAbortRef\.current\?\.abort\(\)[\s\S]*?flushSync\(\(\) => quarantineForSessionCheck\("initial"\)\)/u
   );
   assert.match(source, /window\.addEventListener\("pagehide", handlePageHide\)/u);
   assert.match(source, /let needsForegroundValidation = document\.visibilityState === "hidden"/u);
-  assert.match(pageShowSource, /quarantineForSessionCheck\(\)[\s\S]*?revalidateSession\(previousUser, true\)/u);
+  assert.match(pageShowSource, /quarantineForSessionCheck\("initial"\)[\s\S]*?revalidateSession\(previousUser, true\)/u);
   assert.match(
     source,
     /if \(!acceptedBootstrapMatchesSession\) \{[\s\S]*?quarantineForSessionCheck\(\)/u
@@ -177,7 +180,7 @@ test("identity-changing auth responses remain gated until a full document replac
   assert.match(provider, /const beginAuthenticatedDocumentTransition/u);
   assert.match(
     provider,
-    /beginAuthenticatedDocumentTransition[\s\S]*?flushSync\(\(\) => quarantineForSessionCheck\(\)\)[\s\S]*?authEpochRef\.current \+= 1[\s\S]*?broadcastSessionChange/u
+    /beginAuthenticatedDocumentTransition[\s\S]*?flushSync\(\(\) => quarantineForSessionCheck\("signing-in"\)\)[\s\S]*?authEpochRef\.current \+= 1[\s\S]*?broadcastSessionChange/u
   );
   assert.equal(
     provider.match(/beginAuthenticatedDocumentTransition\(session\)/gu)?.length,
@@ -190,6 +193,11 @@ test("identity-changing auth responses remain gated until a full document replac
   assert.doesNotMatch(loginPage, /router\.(?:replace|push)\(routeTarget\)/u);
   assert.match(registerPage, /window\.location\.replace\(successRedirect\)/u);
   assert.match(resetPage, /window\.location\.replace\(workspaceForRole\(result\.role\)\)/u);
+  // A stalled sign-in must resume its destination, not reload the sign-in page.
+  for (const page of [loginPage, registerPage, resetPage]) {
+    assert.match(page, /rememberSignInDestination\([^\n]+\);\s*window\.location\.replace\(/u);
+  }
+  assert.match(provider, /window\.location\.replace\(signInDestination\)/u);
   assert.match(navbar, /const handleLogout[\s\S]*?await logout\(\);/u);
   assert.doesNotMatch(
     navbar,

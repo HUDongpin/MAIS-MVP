@@ -42,7 +42,7 @@ function workspaceForRole(role?: StudentSession["role"]) {
 }
 
 export default function ResetPasswordPage() {
-  const { completePasswordReset, t } = useSettings();
+  const { completePasswordReset, rememberSignInDestination, t } = useSettings();
   const [token, setToken] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -73,6 +73,7 @@ export default function ResetPasswordPage() {
       const result = await completePasswordReset(token, password);
       if (result.ok) {
         setMessage(t(resetPasswordCopy.success));
+        rememberSignInDestination(workspaceForRole(result.role));
         window.location.replace(workspaceForRole(result.role));
         return;
       }
