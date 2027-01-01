@@ -13,8 +13,9 @@ const ADD = "var(--band-middle)";
 const SUB = "var(--band-early)";
 
 export default function Lesson() {
-  const [start, setStart] = useState(7);
-  const [jump, setJump] = useState(5);
+  // Starting numbers differ from the practice questions, so none is pre-answered.
+  const [start, setStart] = useState(9);
+  const [jump, setJump] = useState(4);
   const [op, setOp] = useState<"add" | "sub">("add");
 
   const end = op === "add" ? Math.min(MAXN, start + jump) : Math.max(0, start - jump);

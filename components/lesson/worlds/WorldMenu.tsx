@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { LessonGalaxyDirectory, type LessonGalaxyItem } from "@/components/lesson/LessonGalaxyDirectory";
-import { californiaCourseTitleForGrade, cleanLessonUnitTitle } from "@/components/lesson/lessonContentText";
+import { californiaCourseTitleForGrade, lessonUnitTitleForStudent } from "@/components/lesson/lessonContentText";
 import { formatLessonPartDisplay } from "@/components/lesson/lessonPartDisplay";
 import { lessonMenuHideButtonId, lessonMenuPanelId } from "@/components/lesson/worlds/lessonMenuVisibility";
 import { lessonWorldCurrentAvatarDisplay } from "@/components/lesson/worlds/worldCurrentAvatar";
@@ -144,11 +144,14 @@ export function WorldMenu({ currentSlug, items, lesson, modules, onHide, onSelec
     avatarId: currentUser?.avatarId,
     avatarImageDataUrl: currentUser?.avatarImageDataUrl
   });
+  const nextModuleTitle = nextModule
+    ? lessonUnitTitleForStudent(nextModule.topicId, text(nextModule.title))
+    : "";
   const greeting = nextModule
     ? t({
-        en: `${firstName ? `${firstName}, the` : "The"} ${cleanLessonUnitTitle(text(nextModule.title))} ${stopNoun} is just ahead →`,
-        zh: `${firstName ? `${firstName}，` : ""}下一站：${cleanLessonUnitTitle(text(nextModule.title))}`,
-        zhHans: `${firstName ? `${firstName}，` : ""}下一站：${cleanLessonUnitTitle(text(nextModule.title))}`
+        en: `${firstName ? `${firstName}, the` : "The"} ${nextModuleTitle} ${stopNoun} is just ahead →`,
+        zh: `${firstName ? `${firstName}，` : ""}下一站：${nextModuleTitle}`,
+        zhHans: `${firstName ? `${firstName}，` : ""}下一站：${nextModuleTitle}`
       })
     : t({
         en: `${firstName ? `${firstName}, you` : "You"} have travelled the whole ${t(theme.name)}! 🎉`,
@@ -169,7 +172,7 @@ export function WorldMenu({ currentSlug, items, lesson, modules, onHide, onSelec
     const isNext = index === nextIndex;
     const visualState = resolveLessonWorldStopVisualState({ isCompleted, isCurrent });
     const statusDescription = lessonWorldStopStatusDescription({ isCompleted, isCurrent, isNext });
-    const moduleTitle = cleanLessonUnitTitle(text(module.title));
+    const moduleTitle = lessonUnitTitleForStudent(module.topicId, text(module.title));
     const sizeClassName = size === "ribbon" ? "h-12 w-12 border-[3px] text-2xl" : "h-16 w-16 border-4 text-3xl";
     const adornmentClassName = visualState === "current"
       ? "left-1/2 top-1 h-4 w-4 -translate-x-1/2 text-amber-400 drop-shadow-[0_1px_1px_rgba(120,53,15,0.65)]"
@@ -206,12 +209,16 @@ export function WorldMenu({ currentSlug, items, lesson, modules, onHide, onSelec
     );
   };
 
+  // On phones the menu sits above the lesson, so its introduction waits until
+  // the student opens the map.
+  const mapOnlyClassName = isMobileMapOpen ? "" : "hidden lg:block";
+
   const fullMap = (
     <ol className="p-4 sm:p-5">
       {visibleModules.map((module, index) => {
         const isCurrent = index === activeIndex;
         const flip = index % 2 === 1;
-        const moduleTitle = cleanLessonUnitTitle(text(module.title));
+        const moduleTitle = lessonUnitTitleForStudent(module.topicId, text(module.title));
         // The path behind the student is solid: a segment reads "travelled"
         // once the unit before it is completed.
         const segmentDone = index > 0 && visibleModules[index - 1].status === "completed";
@@ -260,7 +267,7 @@ export function WorldMenu({ currentSlug, items, lesson, modules, onHide, onSelec
                 <MathText
                   as="span"
                   text={moduleTitle}
-                  className={`mt-1 block truncate text-base font-black leading-snug ${theme.headingClassName}`}
+                  className={`mt-1 block text-base font-black leading-snug ${theme.headingClassName}`}
                 />
               </div>
             </div>
@@ -297,7 +304,7 @@ export function WorldMenu({ currentSlug, items, lesson, modules, onHide, onSelec
       aria-label={t({ en: "Course world map", zh: "課程世界地圖", zhHans: "课程世界地图" })}
       data-lesson-world={theme.id}
     >
-      <div className={`border-b p-5 ${theme.lineClassName} sm:p-6`}>
+      <div className={`border-b p-4 ${theme.lineClassName} sm:p-6`}>
         <div className="flex items-start justify-between gap-3">
           <span className={`inline-flex rounded-full border px-3 py-1 text-xs font-black ${theme.chipClassName}`}>
             {`${gradeLabel} · ${t(theme.name)}`}
@@ -315,10 +322,10 @@ export function WorldMenu({ currentSlug, items, lesson, modules, onHide, onSelec
           <MathText
             as="h2"
             text={t(courseTitle)}
-            className={`mt-4 text-2xl font-black leading-tight ${theme.headingClassName}`}
+            className={`mt-4 text-2xl font-black leading-tight ${theme.headingClassName} ${mapOnlyClassName}`}
           />
         ) : null}
-        <p className={`mt-2 text-sm font-bold leading-6 ${theme.softTextClassName}`}>{t(theme.tagline)}</p>
+        <p className={`mt-2 text-sm font-bold leading-6 ${theme.softTextClassName} ${mapOnlyClassName}`}>{t(theme.tagline)}</p>
         <p className={`mt-2 text-xs font-black uppercase tracking-[0.16em] ${theme.accentTextClassName}`} data-world-progress>
           {t({
             en: `${completedCount} of ${visibleModules.length} ${stopNoun}s ${text(theme.progressVerb)}`,
@@ -326,14 +333,14 @@ export function WorldMenu({ currentSlug, items, lesson, modules, onHide, onSelec
             zhHans: `${text(theme.progressVerb)} ${completedCount} / ${visibleModules.length} 个${stopNoun}`
           })}
         </p>
-        <p className={`mt-2 text-sm font-black ${theme.headingClassName}`} data-world-greeting>
+        <p className={`mt-2 text-sm font-black ${theme.headingClassName} ${mapOnlyClassName}`} data-world-greeting>
           {greeting}
         </p>
       </div>
 
       {/* Mobile: horizontal stop ribbon + inline expandable map. */}
       <div className="lg:hidden">
-        <div className="flex items-center gap-3 overflow-x-auto p-4" data-world-ribbon>
+        <div className="flex items-center gap-3 overflow-x-auto px-4 py-3" data-world-ribbon>
           {visibleModules.map((module, index) => (
             <div key={module.slug} className="flex shrink-0 items-center gap-3">
               {index > 0 ? (
@@ -348,12 +355,12 @@ export function WorldMenu({ currentSlug, items, lesson, modules, onHide, onSelec
             </div>
           ))}
         </div>
-        <div className={`border-t px-4 pb-4 pt-3 ${theme.lineClassName}`}>
+        <div className={`border-t px-4 py-3 ${theme.lineClassName}`}>
           <button
             type="button"
             aria-expanded={isMobileMapOpen}
             onClick={() => setIsMobileMapOpen((open) => !open)}
-            className={`focus-ring w-full rounded-full border px-4 py-2 text-center text-xs font-black transition ${theme.chipClassName}`}
+            className={`focus-ring min-h-11 w-full rounded-full border px-4 py-2 text-center text-xs font-black transition ${theme.chipClassName}`}
           >
             {isMobileMapOpen
               ? t({ en: "Close map", zh: "收起地圖", zhHans: "收起地图" })

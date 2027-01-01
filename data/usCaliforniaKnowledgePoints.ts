@@ -225,6 +225,47 @@ const californiaK5KnowledgePointSpecs: CaliforniaKnowledgePoint[] = [
   }
 ];
 
+/**
+ * Student-facing names for the K-G5 units, based on the lessons each one holds.
+ * The `title` above stays the curriculum label ("Operations and Algebraic
+ * Thinking: Add Subtract") that reports and tools use.
+ */
+const californiaLessonTitleByTopicId: Record<string, string> = {
+  "us-ca-math-k-k-cc-count-sequence": "Counting to 100",
+  "us-ca-math-k-k-cc-cardinality-compare": "Counting and Comparing Groups",
+  "us-ca-math-k-k-oa-compose-decompose": "Number Bonds",
+  "us-ca-math-k-k-nbt-teen-numbers": "Teen Numbers",
+  "us-ca-math-k-k-md-attributes-data": "Comparing and Sorting",
+  "us-ca-math-k-k-g-shapes-position": "Shapes and Where They Are",
+  "us-ca-math-p1-1-oa-add-subtract": "Adding and Subtracting",
+  "us-ca-math-p1-1-nbt-place-value": "Numbers to 120",
+  "us-ca-math-p1-1-md-measure-data": "Length, Time, and Graphs",
+  "us-ca-math-p1-1-g-shape-reasoning": "Shapes and Equal Parts",
+  "us-ca-math-p2-2-oa-fluency-arrays": "Adding, Subtracting, and Arrays",
+  "us-ca-math-p2-2-nbt-three-digit-place-value": "Numbers to 1,000",
+  "us-ca-math-p2-2-md-measure-data-money-time": "Length, Time, Money, and Graphs",
+  "us-ca-math-p2-2-g-partition-shapes": "Shapes and Equal Parts",
+  "us-ca-math-p3-3-oa-mult-div": "Multiplying and Dividing",
+  "us-ca-math-p3-3-nbt-arithmetic": "Rounding, Adding, and Subtracting",
+  "us-ca-math-p3-3-nf-fraction-meaning": "Understanding Fractions",
+  "us-ca-math-p3-3-md-time-data-area-perimeter": "Time, Graphs, Area, and Perimeter",
+  "us-ca-math-p3-3-g-categories": "Sorting Shapes",
+  "us-ca-math-p4-4-oa-factors-patterns": "Factors, Multiples, and Patterns",
+  "us-ca-math-p4-4-nbt-multi-digit": "Working with Big Numbers",
+  "us-ca-math-p4-4-nf-fraction-decimal": "Fractions and Decimals",
+  "us-ca-math-p4-4-md-conversion-angles": "Measurement and Angles",
+  "us-ca-math-p4-4-g-lines-shapes": "Lines, Triangles, and Symmetry",
+  "us-ca-math-p5-5-oa-expressions-patterns": "Expressions and Patterns",
+  "us-ca-math-p5-5-nbt-decimals": "Place Value and Decimals",
+  "us-ca-math-p5-5-nf-operations": "Calculating with Fractions",
+  "us-ca-math-p5-5-md-volume-data": "Volume and Measurement",
+  "us-ca-math-p5-5-g-coordinate-shapes": "Graphing Points and Sorting Shapes"
+};
+
+export function californiaLessonTitleForTopic(topicId: string): string | null {
+  return californiaLessonTitleByTopicId[topicId] ?? null;
+}
+
 export const californiaStaticKnowledgePointSpecs: CaliforniaKnowledgePoint[] = californiaK5KnowledgePointSpecs;
 
 export const californiaStaticKnowledgePointByTopicId = new Map(

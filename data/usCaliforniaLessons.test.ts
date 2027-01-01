@@ -3,7 +3,11 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import { ccssLessonAssignments, hasCcssLessonAssignment } from "./ccssLessonAssignments";
-import { californiaKnowledgePointForTopic, californiaStaticKnowledgePointSpecs } from "./usCaliforniaKnowledgePoints";
+import {
+  californiaKnowledgePointForTopic,
+  californiaLessonTitleForTopic,
+  californiaStaticKnowledgePointSpecs
+} from "./usCaliforniaKnowledgePoints";
 import { getUsCaliforniaLessonIllustration } from "./usCaliforniaLessonIllustrations";
 import {
   californiaElementaryMicroLessonCoverageRecords,
@@ -48,6 +52,17 @@ test("California K-G5 units follow the curriculum list and chapter grades stay i
       topicIdsForGrade(grade).map((topicId) => topicId.split("-").at(-1)),
       ["01", "02", "03", "04", "05"]
     );
+  }
+});
+
+test("every California K-G5 unit has its own plain name within its grade", () => {
+  const seen = new Set<string>();
+  for (const { topicId, grade } of californiaStaticKnowledgePointSpecs) {
+    const title = californiaLessonTitleForTopic(topicId);
+    assert.ok(title, `${topicId} needs a student-facing name.`);
+    assert.doesNotMatch(title, /:|Algebraic Thinking|Base Ten/);
+    assert.equal(seen.has(`${grade}:${title}`), false, `${grade} repeats "${title}".`);
+    seen.add(`${grade}:${title}`);
   }
 });
 

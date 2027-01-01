@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import type { CurriculumProfile, CurriculumTrack, GradeId, LessonSummary } from "@/types";
 import {
+  keepOpenableLessonModules,
   lessonModuleProgressOwnerScopeKey,
   lessonModuleProgressRequestScopeKey,
   mergeCompletedLessonModuleOverrides,
@@ -185,4 +186,10 @@ test("request scopes distinguish user, grade, slug, curriculum track, and profil
       curriculumProfile: { region: "US", publisher: "US_NC_MATH" }
     })
   );
+});
+
+test("withdrawn lessons in saved data never reach the menu, and progress is kept", () => {
+  const saved = [lessonSummary("unit-1", "P1", "completed"), lessonSummary("unit-2", "P1"), lessonSummary("withdrawn", "P1")];
+  const published = [lessonSummary("unit-1", "P1"), lessonSummary("unit-2", "P1")];
+  assert.deepEqual(keepOpenableLessonModules(saved, published), saved.slice(0, 2));
 });

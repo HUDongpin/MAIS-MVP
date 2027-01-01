@@ -131,6 +131,16 @@ export function upsertCompletedLessonModuleOverride(
   return overrides.map((override, index) => index === existingIndex ? nextOverride : override);
 }
 
+/** Saved data can still list withdrawn lessons. The page only opens lessons in
+ * the public catalog, so a link to any other one would land somewhere else. */
+export function keepOpenableLessonModules(
+  modules: readonly LessonSummary[],
+  publicModules: readonly LessonSummary[]
+): LessonSummary[] {
+  const openableSlugs = new Set(publicModules.map((module) => module.slug));
+  return modules.filter((module) => openableSlugs.has(module.slug));
+}
+
 /** A successful completion is monotonic. Merge it by slug so a GET that began
  * before the POST cannot restore an older not-started/in-progress status. */
 export function mergeCompletedLessonModuleOverrides(

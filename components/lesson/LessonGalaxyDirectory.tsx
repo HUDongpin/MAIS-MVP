@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { MathText } from "@/components/math/MathText";
-import { californiaCourseTitleForGrade, cleanLessonDisplayTitle, cleanLessonUnitTitle } from "@/components/lesson/lessonContentText";
+import { californiaCourseTitleForGrade, cleanLessonDisplayTitle, lessonUnitTitleForStudent } from "@/components/lesson/lessonContentText";
 import { formatLessonPartDisplay } from "@/components/lesson/lessonPartDisplay";
 import { useSettings } from "@/components/providers/AppProviders";
 import { formatGradeLabel, formatUnitedStatesGradeLabel } from "@/lib/i18n";
@@ -34,10 +34,6 @@ type LessonGalaxyDirectoryProps = {
   modules: LessonSummary[];
   onSelectLessonItem: (targetId: string) => void;
 };
-
-function compactModuleTitle(title: string) {
-  return cleanLessonUnitTitle(title);
-}
 
 function modulePreviewItems({
   description,
@@ -154,7 +150,7 @@ export function LessonGalaxyDirectory({
         {visibleModules.map((module, index) => {
           const isSelected = index === selectedModuleIndex;
           const isCurrent = module.slug === currentSlug || module.slug === lesson.slug;
-          const moduleTitle = compactModuleTitle(text(module.title));
+          const moduleTitle = lessonUnitTitleForStudent(module.topicId, text(module.title));
           const moduleDescription = text(module.description);
           const moduleHref = lessonHrefForSlug(module.slug);
           const moduleItems = isCurrent && items.length

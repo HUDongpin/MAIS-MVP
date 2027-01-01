@@ -11,9 +11,10 @@ const CC = "var(--band-high)";
 
 export default function Lesson() {
   const [mode, setMode] = useState<Mode>("join");
-  const [a, setA] = useState(6);
-  const [b, setB] = useState(5);
-  const [c, setC] = useState(3);
+  // Starting numbers differ from the practice questions, so none is pre-answered.
+  const [a, setA] = useState(7);
+  const [b, setB] = useState(3);
+  const [c, setC] = useState(2);
 
   // You cannot take away more than there are.
   const bSafe = mode === "separate" ? Math.min(b, a) : b;

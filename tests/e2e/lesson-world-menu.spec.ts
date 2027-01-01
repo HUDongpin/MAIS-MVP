@@ -704,17 +704,25 @@ test.describe("Learning Worlds lesson menu", () => {
     const world = page.locator('[data-lesson-world="sprout-meadow"]');
     await expect(world).toBeVisible({ timeout: 30_000 });
     await expect(world.locator("[data-world-progress]")).toContainText(/of 6 clearings|6 個|6 个/i);
-    await expect(world.locator("[data-world-greeting]")).toBeVisible();
 
     const isMobile = Boolean(testInfo.project.use.isMobile);
+    const greeting = world.locator("[data-world-greeting]");
     if (isMobile) {
+      // The introduction waits for the map, so the lesson starts on the first screen.
+      await expect(greeting).toBeHidden();
+      const lessonTop = await page.locator("[data-lesson-content-pane]:visible").evaluate(
+        (pane) => pane.getBoundingClientRect().top + window.scrollY
+      );
+      expect(lessonTop).toBeLessThan(480);
       // Mobile shows the horizontal ribbon; the full map opens on demand.
       const ribbon = world.locator("[data-world-ribbon]");
       await expect(ribbon).toBeVisible();
       await expect(ribbon.getByRole("link")).toHaveCount(6);
       await world.getByRole("button", { name: /open the full map/i }).click();
       await expect(world.getByRole("link", { name: /Unit 3 clearing/i }).last()).toBeVisible();
+      await expect(greeting).toBeVisible();
     } else {
+      await expect(greeting).toBeVisible();
       // Desktop shows the full winding map with one stop per unit and the
       // current unit's quick-jump stones.
       await expect(world.getByRole("link", { name: /clearing/i })).toHaveCount(6);
