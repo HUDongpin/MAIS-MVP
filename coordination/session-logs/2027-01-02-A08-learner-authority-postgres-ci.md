@@ -3,7 +3,7 @@
 - owner: Claude Code session, for the repository owner
 - branch / worktree: `claude/learner-authority-postgres-ci-20270102` / `.claude/worktrees/relaxed-nightingale-8ef60c`
 - baseline: `main` at `fb9ad85f5` (the PR 358 merge)
-- target PR: pending
+- target PR: https://github.com/HUDongpin/MAIS-MVP/pull/370
 - creation date: 2027-01-02
 - expected closeout date: 2027-01-09
 - problem: no CI job ran `lib/server/learnerAuthorityPostgresIntegration.test.mjs`, and its result on current `main` was unknown.
