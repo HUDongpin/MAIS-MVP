@@ -1506,17 +1506,6 @@ const topicTitleOverrides: Partial<Record<string, LocalizedText>> = {
   "us-ar-math-g10-chapter-03-circle-geometry": localizedUsTopicTitle("Arkansas Circle Geometry"),
   "us-ar-math-g11-chapter-02-exponential-and-logarithmic-models": localizedUsTopicTitle("Arkansas Exponential and Logarithmic Models"),
   "us-ar-math-g12-chapter-03-decision-statistics": localizedUsTopicTitle("Arkansas Decision Statistics"),
-  // The grade is already on the tile, so G4-G5 titles name only the topic.
-  "us-ca-math-p4-4-oa-factors-patterns": localizedUsTopicTitle("4-A.1 Factors and Patterns"),
-  "us-ca-math-p4-4-nbt-multi-digit": localizedUsTopicTitle("4-B.1 Multi-Digit Numbers"),
-  "us-ca-math-p4-4-nf-fraction-decimal": localizedUsTopicTitle("4-C.1 Fractions and Decimals"),
-  "us-ca-math-p4-4-md-conversion-angles": localizedUsTopicTitle("4-D.1 Unit Conversion and Angles"),
-  "us-ca-math-p4-4-g-lines-shapes": localizedUsTopicTitle("4-E.1 Lines, Angles, and Shapes"),
-  "us-ca-math-p5-5-oa-expressions-patterns": localizedUsTopicTitle("5-A.1 Expressions and Patterns"),
-  "us-ca-math-p5-5-nbt-decimals": localizedUsTopicTitle("5-B.1 Decimals and Place Value"),
-  "us-ca-math-p5-5-nf-operations": localizedUsTopicTitle("5-C.1 Fraction Operations"),
-  "us-ca-math-p5-5-md-volume-data": localizedUsTopicTitle("5-D.1 Volume and Measurement Data"),
-  "us-ca-math-p5-5-g-coordinate-shapes": localizedUsTopicTitle("5-E.1 Coordinates and Shapes")
 };
 
 const topicFocusOverrides: Partial<Record<string, LocalizedText>> = {

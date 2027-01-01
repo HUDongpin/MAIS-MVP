@@ -167,61 +167,61 @@ const californiaK5KnowledgePointSpecs: CaliforniaKnowledgePoint[] = [
     topicId: "us-ca-math-p4-4-oa-factors-patterns",
     grade: "P4",
     code: "4-A.1",
-    title: "Grade 4 Operations and Algebraic Thinking: Factors Patterns"
+    title: "Factors and Patterns"
   },
   {
     topicId: "us-ca-math-p4-4-nbt-multi-digit",
     grade: "P4",
     code: "4-B.1",
-    title: "Grade 4 Number and Operations in Base Ten: Multi Digit"
+    title: "Multi-Digit Numbers"
   },
   {
     topicId: "us-ca-math-p4-4-nf-fraction-decimal",
     grade: "P4",
     code: "4-C.1",
-    title: "Grade 4 Number and Operations - Fractions: Fraction Decimal"
+    title: "Fractions and Decimals"
   },
   {
     topicId: "us-ca-math-p4-4-md-conversion-angles",
     grade: "P4",
     code: "4-D.1",
-    title: "Grade 4 Measurement and Data: Conversion Angles"
+    title: "Unit Conversion and Angles"
   },
   {
     topicId: "us-ca-math-p4-4-g-lines-shapes",
     grade: "P4",
     code: "4-E.1",
-    title: "Grade 4 Geometry: Lines Shapes"
+    title: "Lines, Angles, and Shapes"
   },
   {
     topicId: "us-ca-math-p5-5-oa-expressions-patterns",
     grade: "P5",
     code: "5-A.1",
-    title: "Grade 5 Operations and Algebraic Thinking: Expressions Patterns"
+    title: "Expressions and Patterns"
   },
   {
     topicId: "us-ca-math-p5-5-nbt-decimals",
     grade: "P5",
     code: "5-B.1",
-    title: "Grade 5 Number and Operations in Base Ten: Decimals"
+    title: "Decimals and Place Value"
   },
   {
     topicId: "us-ca-math-p5-5-nf-operations",
     grade: "P5",
     code: "5-C.1",
-    title: "Grade 5 Number and Operations - Fractions: Operations"
+    title: "Fraction Operations"
   },
   {
     topicId: "us-ca-math-p5-5-md-volume-data",
     grade: "P5",
     code: "5-D.1",
-    title: "Grade 5 Measurement and Data: Volume Data"
+    title: "Volume and Measurement Data"
   },
   {
     topicId: "us-ca-math-p5-5-g-coordinate-shapes",
     grade: "P5",
     code: "5-E.1",
-    title: "Grade 5 Geometry: Coordinate Shapes"
+    title: "Coordinates and Shapes"
   }
 ];
 

@@ -4,6 +4,7 @@ import path from "node:path";
 import test from "node:test";
 import { ccssLessonAssignments, hasCcssLessonAssignment } from "./ccssLessonAssignments";
 import { californiaKnowledgePointForTopic } from "./usCaliforniaKnowledgePoints";
+import { getPrimaryVisualizationLabForTopic } from "./visualizationLabs";
 import { getUsCaliforniaLessonIllustration } from "./usCaliforniaLessonIllustrations";
 import {
   californiaElementaryMicroLessonCoverageRecords,
@@ -322,4 +323,13 @@ test("de-reached Kindergarten candidate is absent while the hand-built CCSS repl
   const interactiveBlock = approvedReplacement.blocks.find((block) => block.type === "interactive-lesson");
   assert.equal(interactiveBlock?.interactiveLessonConfig?.ccssLessonSlug, "counting-ten-frame");
   assert.match(interactiveBlock?.content?.en ?? "", /last number you say/i);
+});
+
+test("a California lesson and its Visualization Lab carry the same name", () => {
+  usCaliforniaLessonSeeds.forEach((lesson) => {
+    const lab = getPrimaryVisualizationLabForTopic(lesson.topicId);
+    // K-3 labs are play labs with their own child-facing names.
+    if (!lab || /^(K|P[1-3])$/.test(lab.grade)) return;
+    assert.equal(lab.title.en, `${lesson.title.en} Visual Lab`);
+  });
 });
