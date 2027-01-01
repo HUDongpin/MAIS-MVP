@@ -183,14 +183,20 @@ test("visualization lab next-up recommendation resumes from the first unexplored
   assert.doesNotMatch(source, /const recommendedLab = visibleLabs\[1\]/);
 });
 
-test("visualization lab hero renders the next-up preview card with mission progress", () => {
-  assert.match(source, /data-viz-next-up-card/);
-  assert.match(source, /data-viz-next-up-progress-based=\{String\(recommendedLabIsProgressBased\)\}/);
+test("visualization lab offers the recommended lab once in the hero, with mission progress", () => {
+  // The card and the mission strip repeated the Start button and the lab tiles.
+  assert.doesNotMatch(source, /data-viz-next-up-card/);
+  assert.doesNotMatch(source, /data-viz-mission-strip/);
   assert.match(source, /data-viz-mission-progress-explored=\{missionExploredCount\}/);
   assert.match(source, /data-viz-mission-progress-total=\{missionTotalCount\}/);
   assert.match(source, /role="progressbar"/);
   assert.match(source, /aria-valuenow=\{missionExploredCount\}/);
   assert.match(source, /currentUser && missionTotalCount > 0/);
+});
+
+test("visualization lab says Continue only after a lab was explored, and mission only for the own grade", () => {
+  assert.match(source, /const startLabel = missionExploredCount === 0[^?]*\? t\(\{ en: "Start Quest"/);
+  assert.match(source, /const missionProgressLabel = browsingOtherGrade/);
 });
 
 test("visualization lab hero fills the center gap with an animated visualization teaser", () => {
@@ -205,16 +211,6 @@ test("visualization lab hero fills the center gap with an animated visualization
   // The old centered void relied on justify-between; the three-zone row drops it.
   assert.match(source, /lg:flex-row lg:items-stretch lg:gap-8/);
   assert.doesNotMatch(source, /lg:flex-row lg:items-stretch lg:justify-between lg:gap-10/);
-});
-
-test("visualization lab surfaces the mission labs as a preview strip beneath the hero", () => {
-  assert.match(source, /data-viz-mission-strip\b/);
-  assert.match(source, /data-viz-mission-strip-total=\{missionTotalCount\}/);
-  assert.match(source, /data-viz-mission-strip-explored=\{missionExploredCount\}/);
-  assert.match(source, /data-viz-mission-strip-lab=\{lab\.labId\}/);
-  assert.match(source, /selectDirectoryLab\(lab, "mission-strip"\)/);
-  // Same student-scoped gate as the hero progress bar.
-  assert.match(source, /currentUser && missionTotalCount > 0/);
 });
 
 test("visualization lab pins the signed-in student's grade at the head of the rail", () => {
@@ -256,9 +252,7 @@ test("visualization lab records entry-point navigation analytics on the existing
   assert.match(source, /function recordVisualizationNavigationEvent\(action: string, detail: string\)/);
   assert.match(source, /type: "mouse-click",\s*source: "navigation",\s*topicId: `viz-nav:\$\{action\}:\$\{detail\}`/);
   assert.match(source, /selectDirectoryLab\(recommendedLab, "start-quest"\)/);
-  assert.match(source, /selectDirectoryLab\(recommendedLab, "next-up-card"\)/);
   assert.match(source, /selectDirectoryLab\(lab, "lab-tile"\)/);
-  assert.match(source, /selectDirectoryLab\(lab, "mission-strip"\)/);
   assert.match(source, /selectDirectoryGrade\(ownGradeGroup, "grade-rail-pinned"\)/);
   assert.match(source, /selectDirectoryGrade\(ownGradeGroup, "back-to-my-grade"\)/);
   assert.match(source, /selectDirectoryGrade\(ownGradeGroup, "empty-state"\)/);

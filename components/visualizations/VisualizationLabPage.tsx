@@ -7,7 +7,7 @@ import { VisualizationCard } from "@/components/visualizations/VisualizationCard
 import VisualizationLabLoading from "@/components/visualizations/VisualizationLabLoading";
 import { dictionary, useSettings } from "@/components/providers/AppProviders";
 import { buildVisualizationLabHref, buildVisualizationPracticeHref, buildVisualizationSessionModuleId, buildVisualizationSnapshotMarkSample } from "@/components/visualizations/visualizationDiagnostics";
-import { ccssStandardEmoji, defaultLabEmoji, visualizationTemplateEmoji } from "@/data/visualizationLabEmoji";
+import { ccssStandardEmoji, defaultLabEmoji, topicEmojiOverrides, visualizationTemplateEmoji } from "@/data/visualizationLabEmoji";
 import { gradeIds } from "@/data/grades";
 import { getKidPlayLab, kidPlayTopicOrder } from "@/data/kidPlayLabs";
 import { getSignatureLabAssignment, type SignatureLabId } from "@/data/signatureLabAssignments";
@@ -2138,6 +2138,8 @@ function labTileStandardIds(lab: FeaturedLabDefinition) {
 }
 
 function labTileEmojiForLab(lab: FeaturedLabDefinition) {
+  const override = topicEmojiOverrides[lab.topicId];
+  if (override) return override;
   for (const id of labTileStandardIds(lab)) {
     const emoji = ccssStandardEmoji[id];
     if (emoji) return emoji;
@@ -2148,7 +2150,7 @@ function labTileEmojiForLab(lab: FeaturedLabDefinition) {
 function LabRuntimeLoading() {
   return (
     <div
-      className="grid min-h-[28rem] place-items-center rounded-2xl border border-cyan-200 bg-cyan-50/70 p-6 text-center text-sm font-black text-cyan-800 shadow-inner"
+      className="grid min-h-[28rem] place-items-center rounded-2xl border border-cyan-200 bg-cyan-50/70 p-6 text-center text-sm font-black text-cyan-800 shadow-inner dark:border-cyan-400/20 dark:bg-cyan-950/40 dark:text-cyan-100"
       data-viz-lab-runtime-loading
     >
       Loading lab runtime...
@@ -3210,25 +3212,30 @@ function VisualizationLabPageContent({
   const playLabel = t({ en: "Play", zh: "開始玩", zhHans: "开始玩" });
   const yourGradeLabel = t({ en: "Your grade", zh: "你的年級", zhHans: "你的年级" });
   const backToMyGradeLabel = t({ en: "Back to my grade", zh: "回到我的年級", zhHans: "回到我的年级" });
-  const nextUpLabel = t({ en: "Next up", zh: "下一站", zhHans: "下一站" });
-  const nextUpProgressHint = t({
-    en: "First lab you haven't explored yet.",
-    zh: "你還沒探索過的第一個實驗。",
-    zhHans: "你还没探索过的第一个实验。"
-  });
-  const continueLabel = t({ en: "Continue", zh: "繼續", zhHans: "继续" });
-  const missionProgressLabel = t({
-    en: `${activeGradeLabel} mission · ${missionExploredCount} of ${missionTotalCount} labs explored`,
-    zh: `${activeGradeLabel}任務 · 已探索 ${missionExploredCount} / ${missionTotalCount} 個實驗`,
-    zhHans: `${activeGradeLabel}任务 · 已探索 ${missionExploredCount} / ${missionTotalCount} 个实验`
-  });
+  // The one button that opens the recommended lab says what it will do: nothing
+  // explored yet, part-way through, or everything already explored.
+  const startLabel = missionExploredCount === 0 || (!recommendedLabIsProgressBased && missionExploredCount < missionTotalCount)
+    ? t({ en: "Start Quest", zh: "開始探索", zhHans: "开始探索" })
+    : recommendedLabIsProgressBased
+      ? t({ en: "Continue", zh: "繼續", zhHans: "继续" })
+      : t({ en: "Explore again", zh: "再次探索", zhHans: "再次探索" });
+  const missionProgressLabel = browsingOtherGrade
+    ? t({
+      en: `${activeGradeLabel} · ${missionExploredCount} of ${missionTotalCount} labs explored`,
+      zh: `${activeGradeLabel} · 已探索 ${missionExploredCount} / ${missionTotalCount} 個實驗`,
+      zhHans: `${activeGradeLabel} · 已探索 ${missionExploredCount} / ${missionTotalCount} 个实验`
+    })
+    : t({
+      en: `${activeGradeLabel} mission · ${missionExploredCount} of ${missionTotalCount} labs explored`,
+      zh: `${activeGradeLabel}任務 · 已探索 ${missionExploredCount} / ${missionTotalCount} 個實驗`,
+      zhHans: `${activeGradeLabel}任务 · 已探索 ${missionExploredCount} / ${missionTotalCount} 个实验`
+    });
   const heroTeaserEyebrow = t({ en: "Watch it move", zh: "看它動起來", zhHans: "看它动起来" });
   const heroTeaserTagline = t({
     en: "Every lab turns math into something you can see, move, and explore.",
     zh: "每個實驗都把數學變成可以看見、操作與探索的畫面。",
     zhHans: "每个实验都把数学变成可以看见、操作与探索的画面。"
   });
-  const missionStripLabel = t({ en: "Your mission", zh: "你的任務", zhHans: "你的任务" });
   const tryThisLabel = t({ en: "Try this!", zh: "試試這個！", zhHans: "试试这个！" });
   const backToLabsLabel = t({ en: "Back to Labs", zh: "返回實驗列表", zhHans: "返回实验列表" });
   const exploredLabel = t({ en: "Explored", zh: "已探索", zhHans: "已探索" });
@@ -3255,7 +3262,7 @@ function VisualizationLabPageContent({
         data-viz-copy-lab-link
         data-viz-copy-lab-link-state={shareState}
         data-viz-copy-lab-link-safeguard-status={activeLabSafeguardStatus}
-        className="focus-ring inline-flex min-h-11 items-center justify-center rounded-lg border border-cyan-200 bg-cyan-50 px-4 py-2 text-sm font-black text-cyan-800 shadow-sm transition hover:-translate-y-0.5 hover:bg-cyan-100 disabled:cursor-not-allowed disabled:border-slate-300 disabled:bg-slate-100 disabled:text-slate-700"
+        className="focus-ring inline-flex min-h-11 items-center justify-center rounded-lg border border-cyan-200 bg-cyan-50 px-4 py-2 text-sm font-black text-cyan-800 shadow-sm transition hover:-translate-y-0.5 hover:bg-cyan-100 disabled:cursor-not-allowed disabled:border-slate-300 disabled:bg-slate-100 disabled:text-slate-700 dark:border-cyan-400/30 dark:bg-cyan-500/15 dark:text-cyan-100 dark:hover:bg-cyan-500/25"
       >
         {shareState === "copied"
           ? t({ en: "Link copied", zh: "連結已複製", zhHans: "链接已复制" })
@@ -3269,7 +3276,7 @@ function VisualizationLabPageContent({
         data-viz-copy-lab-snapshot
         data-viz-snapshot-state={snapshotState}
         data-viz-snapshot-safeguard-status={activeLabSafeguardStatus}
-        className="focus-ring inline-flex min-h-11 items-center justify-center rounded-lg border border-violet-200 bg-violet-50 px-4 py-2 text-sm font-black text-violet-800 shadow-sm transition hover:-translate-y-0.5 hover:bg-violet-100 disabled:cursor-not-allowed disabled:border-slate-300 disabled:bg-slate-100 disabled:text-slate-700"
+        className="focus-ring inline-flex min-h-11 items-center justify-center rounded-lg border border-violet-200 bg-violet-50 px-4 py-2 text-sm font-black text-violet-800 shadow-sm transition hover:-translate-y-0.5 hover:bg-violet-100 disabled:cursor-not-allowed disabled:border-slate-300 disabled:bg-slate-100 disabled:text-slate-700 dark:border-violet-400/30 dark:bg-violet-500/15 dark:text-violet-100 dark:hover:bg-violet-500/25"
       >
         {snapshotState === "copied"
           ? t({ en: "Snapshot copied", zh: "快照已複製", zhHans: "快照已复制" })
@@ -3290,7 +3297,7 @@ function VisualizationLabPageContent({
 
   return (
     <div className="min-h-full overflow-hidden bg-transparent text-slate-950">
-      <div className="relative mx-auto w-full max-w-[1500px] px-4 py-6 sm:py-8">
+      <div className="relative mx-auto w-full max-w-[1500px] px-4 py-6 sm:py-8 xl:max-w-[1676px] xl:px-[5.5rem]">
         <section
           ref={panelRef}
           id={workspaceSectionLabId ? `lab-example-${workspaceSectionLabId}` : undefined}
@@ -3329,11 +3336,16 @@ function VisualizationLabPageContent({
                         data-viz-start-quest-link
                         data-viz-recommended-lab-id={recommendedLab?.labId ?? ""}
                         className={cn(
-                          "focus-ring inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-2xl bg-red-500 font-black text-white shadow-xl shadow-red-500/30 transition hover:-translate-y-0.5 hover:bg-red-400 active:translate-y-0",
+                          "focus-ring inline-flex max-w-full items-center justify-center gap-4 rounded-2xl bg-red-500 py-2.5 text-left font-black text-white shadow-xl shadow-red-500/30 transition hover:-translate-y-0.5 hover:bg-red-400 active:translate-y-0",
                           youngLearnerMode ? "min-h-[3.75rem] px-8 text-xl" : "min-h-[3.25rem] px-7 text-lg"
                         )}
                       >
-                        {t({ en: "Start Quest", zh: "開始探索", zhHans: "开始探索" })}
+                        <span className="min-w-0">
+                          <span className="block leading-tight">{startLabel}</span>
+                          {recommendedLab ? (
+                            <span className="mt-0.5 block break-words text-sm font-bold leading-snug">{displayLabTitle(recommendedLab)}</span>
+                          ) : null}
+                        </span>
                         <span aria-hidden="true">▶</span>
                       </a>
                     </div>
@@ -3366,62 +3378,6 @@ function VisualizationLabPageContent({
                   <div className="hidden min-w-0 flex-1 lg:flex">
                     <VisualizationHeroTeaser eyebrow={heroTeaserEyebrow} tagline={heroTeaserTagline} />
                   </div>
-                  {recommendedLab ? (
-                    <a
-                      href={recommendedLabHref}
-                      onClick={(event) => {
-                        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
-                        event.preventDefault();
-                        selectDirectoryLab(recommendedLab, "next-up-card");
-                      }}
-                      data-viz-next-up-card
-                      data-viz-next-up-progress-based={String(recommendedLabIsProgressBased)}
-                      data-viz-recommended-lab-id={recommendedLab.labId}
-                      className="focus-ring group relative flex w-full flex-col justify-between gap-4 rounded-2xl border-2 border-blue-200 bg-blue-50/70 p-5 pt-6 transition hover:-translate-y-0.5 hover:border-blue-400 dark:border-blue-400/30 dark:bg-blue-950/40 dark:hover:border-blue-300/60 lg:w-[24rem] lg:shrink-0"
-                    >
-                      <span className="absolute -top-3 left-5 inline-flex items-center rounded-full bg-blue-600 px-3 py-1 text-xs font-black leading-none text-white shadow-md shadow-blue-600/30">
-                        {nextUpLabel}
-                      </span>
-                      <span className="flex items-start gap-3">
-                        <span aria-hidden="true" className={cn("leading-none", youngLearnerMode ? "text-4xl" : "text-3xl")}>
-                          {labTileEmojiForLab(recommendedLab)}
-                        </span>
-                        <span className="min-w-0">
-                          <span
-                            className={cn(
-                              "block break-words font-bold leading-snug text-[#15245a] [overflow-wrap:anywhere] group-hover:text-blue-700 dark:text-white dark:group-hover:text-blue-200",
-                              youngLearnerMode ? "text-lg" : ""
-                            )}
-                          >
-                            {displayLabTitle(recommendedLab)}
-                          </span>
-                          <span className={cn("mt-1 block font-bold text-slate-600 dark:text-slate-300", youngLearnerMode ? "text-base leading-7" : "text-sm leading-6")}>
-                            {recommendedLabIsProgressBased ? nextUpProgressHint : (
-                              <span className="line-clamp-2">{displayLabDescription(recommendedLab)}</span>
-                            )}
-                          </span>
-                        </span>
-                      </span>
-                      <span className="flex flex-wrap items-center gap-1.5">
-                        {youngLearnerMode || getKidPlayLab(recommendedLab.topicId)
-                          ? null
-                          : labTileStandardIds(recommendedLab).slice(0, 3).map((standardId) => (
-                              <span key={standardId} className={labStandardChipClass}>
-                                {standardId}
-                              </span>
-                            ))}
-                        <span
-                          className={cn(
-                            "ml-auto inline-flex shrink-0 items-center gap-1.5 font-black text-blue-700 transition group-hover:translate-x-0.5 dark:text-blue-300",
-                            youngLearnerMode ? "text-base" : "text-sm"
-                          )}
-                        >
-                          {continueLabel}
-                          <span aria-hidden="true">▶</span>
-                        </span>
-                      </span>
-                    </a>
-                  ) : null}
                 </div>
               </div>
 
@@ -3443,74 +3399,30 @@ function VisualizationLabPageContent({
                   </div>
                 ) : null}
 
-                {currentUser && missionTotalCount > 0 ? (
-                  <div
-                    className="mb-6"
-                    data-viz-mission-strip
-                    data-viz-mission-strip-total={missionTotalCount}
-                    data-viz-mission-strip-explored={missionExploredCount}
-                  >
-                    <div className="mb-2.5 flex items-center gap-3">
-                      <h2 className="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                        {missionStripLabel}
-                      </h2>
-                      <span aria-hidden="true" className="h-px flex-1 bg-slate-100 dark:bg-white/10" />
-                      <span className="text-xs font-black text-emerald-600 dark:text-emerald-400">
-                        {missionExploredCount}/{missionTotalCount}
-                      </span>
-                    </div>
-                    <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1.5 [scrollbar-width:thin]">
-                      {visibleLabs.map((lab) => {
-                        const explored = exploredSessionIds.has(buildVisualizationSessionModuleId(lab));
-                        const isRecommended = recommendedLab?.labId === lab.labId;
-                        return (
-                          <a
-                            key={lab.labId}
-                            href={buildVisualizationLabHref(lab, effectiveTrackFilter)}
-                            onClick={(event) => {
-                              if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
-                              event.preventDefault();
-                              selectDirectoryLab(lab, "mission-strip");
-                            }}
-                            data-viz-mission-strip-lab={lab.labId}
-                            data-viz-mission-strip-lab-explored={String(explored)}
-                            title={getKidPlayLab(lab.topicId) ? displayLabTitle(lab) : displayCatalogText(text(lab.title))}
-                            className={cn(
-                              "focus-ring group inline-flex shrink-0 items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-bold transition hover:-translate-y-0.5",
-                              explored
-                                ? "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-400/30 dark:bg-emerald-500/15 dark:text-emerald-100"
-                                : isRecommended
-                                  ? "border-blue-300 bg-blue-50 text-blue-800 ring-1 ring-blue-300 dark:border-blue-400/40 dark:bg-blue-950/50 dark:text-blue-100 dark:ring-blue-400/40"
-                                  : "border-slate-200 bg-white text-slate-700 hover:border-slate-300 dark:border-white/10 dark:bg-white/5 dark:text-slate-200 dark:hover:border-white/20"
-                            )}
-                          >
-                            <span aria-hidden="true" className="text-base leading-none">
-                              {labTileEmojiForLab(lab)}
-                            </span>
-                            <span className="max-w-[9rem] truncate">
-                              {displayLabTitle(lab)}
-                            </span>
-                            <span
-                              aria-hidden="true"
-                              className={cn(
-                                "text-xs font-black",
-                                explored ? "text-emerald-600 dark:text-emerald-300" : "text-slate-400 dark:text-slate-500"
-                              )}
-                            >
-                              {explored ? "✓" : "▶"}
-                            </span>
-                          </a>
-                        );
-                      })}
-                    </div>
-                  </div>
-                ) : null}
-
                 <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
                   <h2 className="text-2xl font-black tracking-tight text-[#15245a] dark:text-white">
                     {chooseLabTitle}
                   </h2>
                   <div className="flex flex-wrap items-center gap-2">
+                    {showBackToMyGrade && ownGrade && ownGradeGroup ? (
+                      <a
+                        href={buildControlPanelHref({
+                          grade: ownGrade,
+                          track: effectiveTrackFilter
+                        })}
+                        onClick={(event) => {
+                          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+                          event.preventDefault();
+                          selectDirectoryGrade(ownGradeGroup, "back-to-my-grade");
+                        }}
+                        data-viz-back-to-my-grade
+                        data-viz-back-to-my-grade-target={ownGrade}
+                        className="focus-ring inline-flex min-h-11 items-center gap-1.5 rounded-full border border-emerald-300 bg-emerald-50 px-4 text-sm font-black text-emerald-700 transition hover:bg-emerald-100 dark:border-emerald-400/40 dark:bg-emerald-950/30 dark:text-emerald-200 dark:hover:bg-emerald-950/50"
+                      >
+                        <span aria-hidden="true">↩</span>
+                        {backToMyGradeLabel}
+                      </a>
+                    ) : null}
                     <span
                       data-viz-grade-context-badge
                       data-viz-grade-context-mode={browsingOtherGrade ? "browsing" : "current"}
@@ -3617,28 +3529,6 @@ function VisualizationLabPageContent({
                       />
                     );
                   })}
-                  {showBackToMyGrade && ownGrade && ownGradeGroup ? (
-                    <a
-                      href={buildControlPanelHref({
-                        grade: ownGrade,
-                        track: effectiveTrackFilter
-                      })}
-                      onClick={(event) => {
-                        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
-                        event.preventDefault();
-                        selectDirectoryGrade(ownGradeGroup, "back-to-my-grade");
-                      }}
-                      data-viz-back-to-my-grade
-                      data-viz-back-to-my-grade-target={ownGrade}
-                      className={cn(
-                        "focus-ring inline-flex shrink-0 snap-start items-center gap-1.5 rounded-xl border-2 border-dashed border-emerald-300 bg-emerald-50 font-black leading-none text-emerald-700 transition hover:-translate-y-0.5 hover:bg-emerald-100 dark:border-emerald-400/40 dark:bg-emerald-950/30 dark:text-emerald-200 dark:hover:bg-emerald-950/50 sm:ml-auto",
-                        youngLearnerMode ? "h-14 px-5 text-base" : "h-12 px-4 text-sm"
-                      )}
-                    >
-                      <span aria-hidden="true">↩</span>
-                      {backToMyGradeLabel}
-                    </a>
-                  ) : null}
                 </div>
 
                 <div ref={labGridRef} className="scroll-mt-24">
@@ -3712,7 +3602,7 @@ function VisualizationLabPageContent({
               data-viz-current-track={activeDirectoryLab.curriculumTrack}
               data-viz-direct-lab-href={activeDirectoryLabHref ?? ""}
               data-viz-copy-controls-ready={String(isHydrated)}
-              className={cn("rounded-[1.35rem] bg-white/95 shadow-2xl shadow-cyan-900/15 ring-1 ring-cyan-100 sm:p-7", activeKidPlayLab ? "p-2.5" : "p-4")}
+              className={cn("rounded-[1.35rem] bg-white/95 shadow-2xl shadow-cyan-900/15 ring-1 ring-cyan-100 dark:bg-slate-900 dark:ring-white/10 sm:p-7", activeKidPlayLab ? "p-2.5" : "p-4")}
             >
               <div className="mb-5 flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
                 <div className="flex flex-wrap items-center gap-3">
@@ -3726,12 +3616,12 @@ function VisualizationLabPageContent({
                     data-viz-back-to-control-panel-link
                     data-viz-back-to-control-panel-grade={activeDirectoryLab.grade}
                     data-viz-back-to-control-panel-track={effectiveTrackFilter}
-                    className="focus-ring inline-flex min-h-11 items-center justify-center rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-black text-slate-700 shadow-sm transition hover:-translate-y-0.5 hover:bg-slate-50"
+                    className="focus-ring inline-flex min-h-11 items-center justify-center rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-black text-slate-700 shadow-sm transition hover:-translate-y-0.5 hover:bg-slate-50 dark:border-white/15 dark:bg-white/5 dark:text-slate-100 dark:hover:bg-white/10"
                   >
                     ← {backToLabsLabel}
                   </a>
                   {activeKidPlayLab ? null : (
-                    <span className="rounded-full border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-black text-blue-700">
+                    <span className="rounded-full border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-black text-blue-700 dark:border-blue-400/30 dark:bg-blue-500/15 dark:text-blue-200">
                       {displayLabGradeLabel(activeDirectoryLab)}
                     </span>
                   )}
@@ -3834,8 +3724,8 @@ function VisualizationLabPageContent({
               </div>
             </section>
           ) : (
-            <section className="rounded-[1.35rem] bg-white/95 p-8 shadow-2xl shadow-cyan-900/15">
-              <p className="text-sm font-bold text-slate-600">{emptyStateText}</p>
+            <section className="rounded-[1.35rem] bg-white/95 p-8 shadow-2xl shadow-cyan-900/15 dark:bg-slate-900">
+              <p className="text-sm font-bold text-slate-600 dark:text-slate-300">{emptyStateText}</p>
               <a
                 href={activeDirectoryControlPanelHref}
                 onClick={(event) => {

@@ -32,6 +32,7 @@ import { isImmersiveStudentPracticeGamePath } from "@/lib/gameBasedLearning";
 import { hongKongNssEvidenceStage, isHongKongNssExtendedTopicId } from "@/lib/hkNssCurriculumPart";
 import { isChineseLanguage, simplifyChineseText, textForLanguage, traditionalToSimplifiedMap } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
+import { isVisualizationLabPath } from "@/lib/visualizationRoutes";
 import {
   AI_TUTOR_CHAT_HTTP_429_RETRY_ATTEMPTS,
   AI_TUTOR_CLASSROOM_POLICY_POLL_MS,
@@ -3170,6 +3171,7 @@ export function AITutorProvider({ children }: { children: ReactNode }) {
   }, [setupStatus.state, t]);
   const tutorPanelOpen = open && draftReady && loadedDraftStorageKey === draftStorageKey;
   const isImmersiveGameRoute = isImmersiveStudentPracticeGamePath(pathname);
+  const isLabRoute = isVisualizationLabPath(pathname);
   const isAuthUtilityRoute =
     pathname === "/login" ||
     pathname === "/register" ||
@@ -3353,7 +3355,13 @@ export function AITutorProvider({ children }: { children: ReactNode }) {
         aria-labelledby="ai-tutor-launcher-label"
         data-tour="student-tutor"
         className={cn(
-          "focus-ring group fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] right-3 z-[70] isolate h-14 w-14 max-w-[calc(100vw-1.5rem)] items-center justify-center gap-2 overflow-hidden rounded-full border border-cyan-200/65 bg-slate-950 p-0 text-xs font-black text-cyan-50 shadow-[0_20px_55px_rgba(8,145,178,0.35)] transition duration-300 hover:-translate-y-1 hover:scale-[1.03] hover:border-fuchsia-200/80 hover:shadow-[0_24px_70px_rgba(217,70,239,0.28)] sm:bottom-5 sm:right-5 sm:h-auto sm:w-auto sm:min-w-[9.25rem] sm:px-4 sm:py-3 sm:text-sm dark:border-cyan-100/35 dark:bg-slate-950/90",
+          "focus-ring group fixed z-[70] isolate max-w-[calc(100vw-1.5rem)] items-center justify-center gap-2 overflow-hidden rounded-full border border-cyan-200/65 bg-slate-950 p-0 text-xs font-black text-cyan-50 shadow-[0_20px_55px_rgba(8,145,178,0.35)] transition duration-300 hover:-translate-y-1 hover:scale-[1.03] hover:border-fuchsia-200/80 hover:shadow-[0_24px_70px_rgba(217,70,239,0.28)] dark:border-cyan-100/35 dark:bg-slate-950/90",
+          isLabRoute
+            // Labs fill the page, so a floating button always covers something.
+            // It sits in the header's empty middle, and from xl (where the
+            // header fills up) in the side gutter the lab page leaves for it.
+            ? "left-[4.25rem] top-2.5 h-11 w-11 sm:left-40 xl:bottom-5 xl:left-auto xl:right-4 xl:top-auto xl:h-14 xl:w-14"
+            : "bottom-[calc(1rem+env(safe-area-inset-bottom))] right-3 h-14 w-14 sm:bottom-5 sm:right-5 sm:h-auto sm:w-auto sm:min-w-[9.25rem] sm:px-4 sm:py-3 sm:text-sm",
           showTutorLauncher ? (isImmersiveGameRoute ? "hidden sm:inline-flex" : "inline-flex") : "hidden"
         )}
         >
@@ -3376,7 +3384,7 @@ export function AITutorProvider({ children }: { children: ReactNode }) {
           <span className="absolute inset-[6px] rounded-full border border-white/30 border-b-cyan-100/90 animate-[spin_4s_linear_infinite_reverse]" />
           <span className="h-2.5 w-2.5 rounded-full bg-cyan-100 shadow-[0_0_18px_rgba(103,232,249,0.95)] transition duration-300 group-hover:bg-fuchsia-100 group-hover:shadow-[0_0_20px_rgba(240,171,252,0.95)]" />
         </span>
-        <span className="hidden whitespace-nowrap sm:inline">{t(tutorUiCopy.button)}</span>
+        {isLabRoute ? null : <span className="hidden whitespace-nowrap sm:inline">{t(tutorUiCopy.button)}</span>}
       </button>
 
       {tutorPanelOpen ? (

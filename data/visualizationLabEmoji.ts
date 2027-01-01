@@ -498,4 +498,22 @@ export const visualizationTemplateEmoji: Record<VisualizationTemplateId, string>
   "vector-conic-3d/strategy-map": "🧊"
 };
 
+// Hand-picked icons for labs whose first CCSS standard maps to an icon that does
+// not show what the lab is about (a line chart on a lines-and-shapes lab).
+export const topicEmojiOverrides: Partial<Record<string, string>> = {
+  "us-ca-math-p4-4-oa-factors-patterns": "🧩",
+  "us-ca-math-p4-4-nbt-multi-digit": "🔢",
+  "us-ca-math-p4-4-nf-fraction-decimal": "🍕",
+  "us-ca-math-p4-4-md-conversion-angles": "📏",
+  "us-ca-math-p4-4-g-lines-shapes": "📐",
+  "us-ca-math-p5-5-md-volume-data": "📦",
+  "us-ca-math-p6-chapter-02": "🧭",
+  "us-ca-math-p6-chapter-03": "🔤",
+  "us-ca-math-p6-chapter-04": "📦",
+  "us-ca-math-s2-chapter-01": "⚖️",
+  "us-ca-math-s2-chapter-04": "🔺",
+  "us-ca-math-s3-chapter-03": "📈",
+  "us-ca-math-s5-chapter-01": "↩️"
+};
+
 export const defaultLabEmoji = "🧮";
