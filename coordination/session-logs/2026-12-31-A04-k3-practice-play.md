@@ -15,3 +15,4 @@
 - Three topics have no hands-on game yet: `2.OA` facts and arrays, `3.OA` multiplication and division, `3.NBT` arithmetic.
 - Overlap: PR348 (`claude/dolphin-leap-20261230`) also edits `app/practice/page.tsx`. A trial merge of that file has no conflicts.
 - Not updated: `tests/e2e/california-student-assignment-flow.spec.ts` opens Practice as a Grade 1 student, but it already waits for a "California Math Practice Beta status" panel that was removed earlier.
+- 2027-01-01: merged `main` at `0ec159c36`. Choosing "Just the questions" now also holds the topic, so a slow plan refresh cannot send the child back to the games. The reported "Start Mission" scroll problem cannot occur: that button and the island regions render only in Explore mode, and the games only in Unit mode.

@@ -2298,6 +2298,8 @@ export default function PracticePage() {
   const isUnitPlayStep = unitPlayTopicId !== null && (unitStep ?? "play") === "play";
   const openUnitQuestions = () => {
     if (!unitPlayTopicId) return;
+    // Choosing the questions counts as starting: a late plan refresh must not reopen the games on another topic.
+    unitPlayStartedRef.current = true;
     setUnitStepChoice({ topicId: unitPlayTopicId, step: "questions" });
     window.setTimeout(() => document.getElementById("unit-exercise-mission-title")?.focus({ preventScroll: true }), 0);
     scrollToPracticeSection("adaptive-practice-round", "free-selection");

@@ -541,4 +541,9 @@ test("California K–3 rounds open on their games, with the questions one tap aw
 test("a late plan refresh never changes the topic under a child who is playing", () => {
   assert.match(practicePageSource, /adaptiveProgressQuestionIdsRef\.current\.size === 0 &&\s*!unitPlayStartedRef\.current/);
   assert.match(practicePageSource, /adaptiveProgressQuestionIdsRef\.current = new Set\(\);\s*unitPlayStartedRef\.current = false;/);
+  assert.match(
+    practicePageSource,
+    /const openUnitQuestions = \(\) => \{[\s\S]{0,250}?unitPlayStartedRef\.current = true;/,
+    "Going straight to the questions also counts as starting."
+  );
 });

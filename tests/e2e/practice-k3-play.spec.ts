@@ -79,3 +79,34 @@ test("Grade 4 still opens on its questions", async ({ page }, testInfo) => {
   await expect(page.getByRole("region", { name: "Practice questions" })).toContainText("Question 1 of 5", { timeout: 30_000 });
   await expect(page.locator("[data-practice-play-step], [data-practice-back-to-games]")).toHaveCount(0);
 });
+
+test("a slow plan refresh does not send a child who chose the questions back to the games", async ({ page }, testInfo) => {
+  await registerCaliforniaStudent(page, uniqueSuffix(testInfo), "P1");
+  const otherPlan = await (await page.request.get("/api/adaptive-learning/next?grade=P1&topicId=us-ca-math-p1-1-nbt-place-value")).json();
+  expect(otherPlan.decision.topic.id).toBe("us-ca-math-p1-1-nbt-place-value");
+
+  await page.route("**/api/adaptive-learning/next?*", async (route) => {
+    const response = await route.fetch();
+    const plan = await response.json();
+    plan.decision.engine.llmStatus = "pending";
+    await route.fulfill({ response, json: plan });
+  });
+  let sendRefresh = () => {};
+  const refreshReleased = new Promise<void>((resolve) => { sendRefresh = resolve; });
+  await page.route("**/api/adaptive-learning/refresh", async (route) => {
+    await refreshReleased;
+    await route.fulfill({ json: otherPlan });
+  });
+
+  await page.goto("/practice?topicId=us-ca-math-p1-1-oa-add-subtract");
+  await openPracticeQuestions(page);
+  const questions = page.getByRole("region", { name: "Practice questions" });
+  await expect(questions).toContainText("Question 1 of 5");
+
+  const refreshed = page.waitForResponse("**/api/adaptive-learning/refresh");
+  sendRefresh();
+  await (await refreshed).finished();
+  await page.waitForTimeout(1_000);
+  await expect(page.locator("[data-practice-play-step]")).toHaveCount(0);
+  await expect(questions).toContainText("Question 1 of 5");
+});
