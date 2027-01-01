@@ -3,7 +3,7 @@
 - owner: Claude Code session, for the repository owner
 - branch / worktree: `claude/dark-postgres-tests-20270102` / `.claude/worktrees/zealous-spence-da56ca`
 - baseline: `main` at `fb9ad85f5` (the PR 358 merge)
-- target PR: pending
+- target PR: https://github.com/HUDongpin/MAIS-MVP/pull/369
 - creation date: 2027-01-02
 - expected closeout date: 2027-01-09
 - problem: `accountDataPostgresIntegration` (6 of 10) and `studentActivityPostgresIntegration` (26 of 29) failed on `main`, and CI did not run them. Both counts were reproduced on `fb9ad85f5` with local `postgres:16-alpine`. They include the parent test, which fails when any subtest fails.
