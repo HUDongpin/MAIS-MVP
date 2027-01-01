@@ -290,8 +290,9 @@ jobs:
     if: ${{ github.event_name == 'pull_request' || github.event_name == 'merge_group' || (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && inputs.full_validation) }}
     runs-on: ubuntu-latest
     # The total job budget includes a multi-minute checkout on the large repository,
-    # followed by the full v4 migration, lock-contention, rollback, and WAL gates.
-    timeout-minutes: 30
+    # followed by the full v4 migration, lock-contention, rollback, and WAL gates,
+    # and by the learner-authority files, which run one at a time.
+    timeout-minutes: 50
     services:
       postgres:
         image: postgres:16-alpine
@@ -321,6 +322,21 @@ jobs:
           --health-interval 5s
           --health-timeout 5s
           --health-retries 20
+      # The learner-authority suite creates its own tables, so it needs an empty
+      # database. It also accepts only this address, user and database name.
+      postgres-learner-authority:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: mais_authority_tests
+          POSTGRES_HOST_AUTH_METHOD: trust
+          POSTGRES_USER: mais_authority_test
+        ports:
+          - 127.0.0.1:55461:5432
+        options: >-
+          --health-cmd "pg_isready -U mais_authority_test -d mais_authority_tests"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
     steps:
       - name: Check out repository
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -344,6 +360,39 @@ jobs:
         env:
           MAIS_POSTGRES_INTEGRATION_URL: postgres://postgres:postgres@127.0.0.1:5432/mais_nova_ci
         run: npx tsx --tsconfig tsconfig.json --test lib/server/userStoreNovaPostgresIntegration.test.ts
+
+      # These files accept only one address and database name, so they run one at a
+      # time and each gets a newly created database. The last line leaves an empty
+      # one for later steps. The settings come from scripts/learner-authority/run-native.py.
+      # The restart loads pg_stat_statements, which the application file queries.
+      - name: Run real PostgreSQL 16 learner-authority application gates
+        env:
+          AI_TUTOR_PROVIDER_PROFILE: offline-fixture
+          AUTH_SESSION_SECRET: synthetic-owned-validation-only
+          HK_MATH_DB_PATH: ${{ runner.temp }}/learner-authority-synthetic.sqlite
+          HK_MATH_ENABLE_DEMO_USER: "true"
+          HK_MATH_POSTGRES_HOT_AUTH_TABLES: "true"
+          HK_MATH_STORAGE_PROVIDER: postgres
+          MAIS_LEARNER_AUTHORITY_TEST_URL: postgres://mais_authority_test@127.0.0.1:55461/mais_authority_tests
+          NODE_ENV: test
+          POSTGRES_CONTAINER: ${{ job.services.postgres-learner-authority.id }}
+          POSTGRES_URL: postgres://mais_authority_test@127.0.0.1:55461/mais_authority_tests
+          TMPDIR: ${{ runner.temp }}
+        run: |
+          test -n "$MAIS_LEARNER_AUTHORITY_TEST_URL"
+          docker exec "$POSTGRES_CONTAINER" psql -v ON_ERROR_STOP=1 -U mais_authority_test -d postgres \
+            -c "ALTER SYSTEM SET shared_preload_libraries = 'pg_stat_statements'"
+          docker restart "$POSTGRES_CONTAINER"
+          timeout 60 bash -c 'until docker exec "$POSTGRES_CONTAINER" pg_isready -q -h 127.0.0.1 -U mais_authority_test -d postgres; do sleep 1; done'
+          fresh_database() {
+            docker exec "$POSTGRES_CONTAINER" dropdb --force --if-exists -U mais_authority_test mais_authority_tests
+            docker exec "$POSTGRES_CONTAINER" createdb -U mais_authority_test mais_authority_tests
+          }
+          for suite in Application CourseIdentity Migration Participants Transactions; do
+            fresh_database
+            node --import tsx --test "lib/server/learnerAuthority${suite}.test.mjs"
+          done
+          fresh_database
 
       - name: Run durable practice-attempt PostgreSQL 16 integration gates
         env:
