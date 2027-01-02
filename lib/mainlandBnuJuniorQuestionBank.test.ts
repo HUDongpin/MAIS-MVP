@@ -22,6 +22,9 @@ import {
   getPublicQuestions,
   getRoadmapData
 } from "./server/userStore";
+// Registers the served-bank wording tests: the test:question-bank command lists its files exactly and
+// the release governance gate freezes that command, so a new test file joins through this import.
+import "./mainlandServedBankWording.test";
 import type { CurriculumProfile, GradeId, QuestionType } from "@/types";
 
 type ApprovedQuestionPack = {
