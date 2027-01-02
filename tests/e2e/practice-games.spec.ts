@@ -69,7 +69,18 @@ test("Fishing Master: a miss shows the fish left over, and every round can be wo
   };
   await page.goto("/student/practice/games/fishing-master");
   await atRound(page, "fishing-master", 1);
+  const net = page.getByTestId("fishing-net");
+  const middle = async () => {
+    const box = (await net.boundingBox())!;
+    return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  };
+  await expect(net).toHaveAttribute("data-at", "boat");
+  await expect(page.getByTestId("fishing-school").locator("rect")).toHaveCount(12);
+  const atBoat = await middle();
   await cast(2, 5);
+  await expect(net).toHaveAttribute("data-at", "fish");
+  const atFish = await middle();
+  expect(Math.hypot(atFish.x - atBoat.x, atFish.y - atBoat.y), "the net is thrown from the boat to the fish").toBeGreaterThan(60);
   await expect(message(page)).toContainText("2 fish are still swimming");
   await expect(page.getByTestId("fishing-scene").locator('[data-caught="true"]')).toHaveCount(10);
   await cast(2, 7);
@@ -82,6 +93,8 @@ test("Fishing Master: a miss shows the fish left over, and every round can be wo
       await cast(rows, columns);
       if (round === 1 && index === 0) {
         // One way found, then the page closes: it must still count.
+        await expect(message(page)).toContainText("The shape changed, but it is still 18 fish.");
+        await expect(page.getByTestId("fishing-school-before").locator("rect")).toHaveCount(18);
         await page.reload();
         await atRound(page, "fishing-master", 2);
         await expect(page.getByTestId("game-way")).toHaveText("3 × 6");

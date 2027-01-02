@@ -3,6 +3,8 @@
 export type FishingNet = { rows: number; columns: number };
 export type FishingRound = {
   fish: number;
+  /** How the school swims before the throw: one `#` per fish. Never a rectangle, so it cannot give a net away. */
+  school: readonly string[];
   ways: 1 | 2;
   /** The net already has this many rows. */
   rows?: number;
@@ -17,12 +19,12 @@ export const fishingMaxRows = 8;
 export const fishingMaxColumns = 12;
 
 export const fishingRounds: readonly FishingRound[] = [
-  { fish: 12, ways: 1 },
-  { fish: 18, ways: 2 },
-  { fish: 28, ways: 1, rows: 4 },
-  { fish: 11, ways: 1 },
-  { fish: 36, ways: 1, square: true },
-  { fish: 24, ways: 1, rope: 20 }
+  { fish: 12, ways: 1, school: ["##....", "##....", "##....", "######"] },
+  { fish: 18, ways: 2, school: ["###...", "####..", "#####.", "######"] },
+  { fish: 28, ways: 1, rows: 4, school: ["..####..", "########", "########", "..####..", "..####.."] },
+  { fish: 11, ways: 1, school: [".###.", "#####", ".###."] },
+  { fish: 36, ways: 1, square: true, school: ["#######", "#######", "##...##", "##...##", "#######", "#######"] },
+  { fish: 24, ways: 1, rope: 20, school: ["##....##", "##....##", "########", "########"] }
 ];
 
 export const ropeAround = ({ rows, columns }: FishingNet) => 2 * (rows + columns);
