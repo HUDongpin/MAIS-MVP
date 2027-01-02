@@ -9559,6 +9559,8 @@ async function readScopedPostgresLessonBaseline(sql: PostgresExecutor, accountId
   const startedAt = Date.now();
   const fallback = (reason: string) => {
     logLessonPerf(`lesson-save(${accountOnly ? "account" : "full"}-fallback:${reason})`, startedAt);
+    // Always logged, without any account data: this save blocks answers meanwhile.
+    if (accountOnly) console.info(`[lesson-save] complete path needed: ${reason}`);
     return null;
   };
   if (await hasAuthorityInstallation(sql)) return fallback("authority-compatibility");
@@ -9617,6 +9619,20 @@ class AccountLessonSaveFault extends Error {
   constructor(readonly concerns: (save: AccountLessonSave) => boolean, readonly reason: unknown) {
     super("An account lesson save failed.");
   }
+}
+
+// PostgreSQL cannot store these characters in JSON. Such a save fails, so it must
+// never share a write with another student's save.
+function lessonSaveIsStorable(value: unknown): boolean {
+  if (typeof value === "string") return !value.includes("\u0000") && !/[\uD800-\uDFFF]/u.test(value);
+  if (!value || typeof value !== "object") return true;
+  return Object.entries(value).every(([key, entry]) => lessonSaveIsStorable(key) && lessonSaveIsStorable(entry));
+}
+
+// SQLSTATE classes 22 and 23: the data was refused, not the database busy.
+function postgresRefusedData(error: unknown) {
+  const code = (error as { code?: unknown } | null)?.code;
+  return typeof code === "string" && /^2[23]/u.test(code);
 }
 
 // A lesson save waits only behind other complete snapshot writers, and holds no
@@ -9678,36 +9694,63 @@ type WaitingAccountLessonSave = AccountLessonSave & {
 };
 const waitingAccountLessonSaves: WaitingAccountLessonSave[] = [];
 
+// Saves one group. It settles every entry, or returns the entries that should wait
+// for the complete path of the first one.
+async function settleAccountLessonSaves(group: WaitingAccountLessonSave[]): Promise<WaitingAccountLessonSave[]> {
+  while (group.length) {
+    try {
+      const results = await mutateAccountLessonProgress(group);
+      if (!results) {
+        // The complete path of one save usually repairs what this path could not
+        // prove, so the others try again after it.
+        group[0].resolve(undefined);
+        return group.slice(1);
+      }
+      group.forEach((entry, index) => {
+        const updated = results[index];
+        entry.resolve(updated === undefined ? undefined : { updated });
+      });
+      return [];
+    } catch (error) {
+      // The whole group rolled back. Only a fault of particular saves is worth
+      // another try. Repeating a busy or lost database for every save would hold
+      // up all later lesson saves.
+      if (group.length > 1 && !(error instanceof AccountLessonSaveFault) && postgresRefusedData(error)) {
+        // The shared write does not say whose data was refused: halve to find it.
+        const middle = Math.ceil(group.length / 2);
+        const left = await settleAccountLessonSaves(group.slice(0, middle));
+        return [...left, ...await settleAccountLessonSaves(group.slice(middle))];
+      }
+      const fault = error instanceof AccountLessonSaveFault ? error : undefined;
+      const failed = group.filter(entry => !fault || fault.concerns(entry));
+      const rejected = failed.length ? failed : group;
+      for (const entry of rejected) entry.reject(fault ? fault.reason : error);
+      group = group.filter(entry => !rejected.includes(entry));
+    }
+  }
+  return [];
+}
+
+function runWaitingAccountLessonSaves() {
+  void runPostgresLessonProgressTransaction(async () => {
+    const unstorable = waitingAccountLessonSaves.findIndex(entry => !lessonSaveIsStorable(entry.input));
+    const size = unstorable < 0 ? maxAccountLessonSavesPerTransaction : Math.min(Math.max(unstorable, 1), maxAccountLessonSavesPerTransaction);
+    const again = await settleAccountLessonSaves(waitingAccountLessonSaves.splice(0, size));
+    if (!again.length) return;
+    // By then the save sent to the complete path has taken the next turn.
+    setImmediate(() => {
+      waitingAccountLessonSaves.unshift(...again);
+      for (let turn = 0; turn < again.length; turn += 1) runWaitingAccountLessonSaves();
+    });
+  });
+}
+
 // Saves that arrive while another lesson save runs go together in the next one.
 // Resolves to undefined when this save needs the complete path.
 function saveAccountLessonProgress(save: AccountLessonSave): Promise<{ updated: LessonSummary | null } | undefined> {
   return new Promise((resolve, reject) => {
     waitingAccountLessonSaves.push({ ...save, resolve, reject });
-    void runPostgresLessonProgressTransaction(async () => {
-      let group = waitingAccountLessonSaves.splice(0, maxAccountLessonSavesPerTransaction);
-      while (group.length) {
-        try {
-          const results = await mutateAccountLessonProgress(group);
-          group.forEach((entry, index) => {
-            const updated = results?.[index];
-            entry.resolve(updated === undefined ? undefined : { updated });
-          });
-          return;
-        } catch (error) {
-          // The whole group rolled back. Only a fault of particular saves is worth
-          // another try, without them. Repeating a busy or lost database for every
-          // save would hold up all later lesson saves.
-          const fault = error instanceof AccountLessonSaveFault ? error : undefined;
-          const failed = group.filter(entry => !fault || fault.concerns(entry));
-          group = group.filter(entry => !failed.includes(entry));
-          for (const entry of failed) entry.reject(fault ? fault.reason : error);
-          if (!failed.length) {
-            for (const entry of group) entry.reject(error);
-            return;
-          }
-        }
-      }
-    });
+    runWaitingAccountLessonSaves();
   });
 }
 
