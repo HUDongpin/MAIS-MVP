@@ -30,6 +30,15 @@ test("does not moderate ordinary math conversation", () => {
   }
 });
 
+test("does not mistake the Chinese possessive of mother for profanity", () => {
+  for (const phrase of ["媽媽的年齡是 x 歲。", "妈妈的体重比我重 10 kg", "我妈的年龄是 40 岁", "爸妈的收入一共是多少？"]) {
+    assert.equal(classifyTutorModeration(phrase).flagged, false, `should not moderate: ${phrase}`);
+  }
+  for (const phrase of ["妈的", "他媽的，好難", "这题真他妈的难"]) {
+    assert.equal(classifyTutorModeration(phrase).category, "profanity", `should flag: ${phrase}`);
+  }
+});
+
 test("flags strong profanity as flag severity", () => {
   for (const phrase of [
     "this is so fucking hard",

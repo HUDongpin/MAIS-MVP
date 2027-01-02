@@ -3,6 +3,7 @@
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useSettings } from "@/components/providers/AppProviders";
+import { novaLensFailureCopy } from "@/components/ai/novaLensFailureCopy";
 import { cn } from "@/lib/utils";
 import type { AITutorOpenOptions, TutorContext } from "@/components/ai/AITutorProvider";
 import type { NovaLensAction, NovaLensRunRequest, NovaLensRunResponse, NovaLensSurface, StudentSession } from "@/types";
@@ -155,9 +156,15 @@ function visiblePrompt(selection: NovaLensSelection, action: NovaLensAction, cus
 function readNovaLensResponse(value: unknown): NovaLensRunResponse | null {
   if (typeof value !== "object" || value === null) return null;
   const record = value as Partial<NovaLensRunResponse>;
+  const responseModes: ReadonlyArray<NovaLensRunResponse["mode"]> = [
+    "nova-lens",
+    "registration-required",
+    "content-safety-support",
+    "moderation-redirect"
+  ];
   if (typeof record.reply !== "string" || !record.reply.trim()) return null;
   return {
-    mode: record.mode === "registration-required" ? "registration-required" : "nova-lens",
+    mode: responseModes.find((mode) => mode === record.mode) ?? "nova-lens",
     status: record.status ?? "error",
     reply: record.reply,
     providerPolicyProof: typeof record.providerPolicyProof === "string" && record.providerPolicyProof.length <= 1024 ? record.providerPolicyProof : undefined,
@@ -168,6 +175,9 @@ function readNovaLensResponse(value: unknown): NovaLensRunResponse | null {
 }
 
 function shouldRedactSelectionEcho(response: NovaLensRunResponse) {
+  // A supportive reply should sit under the student's own words, as in the AI
+  // Tutor chat, not under a policy notice.
+  if (response.mode === "content-safety-support") return false;
   return response.status === "blocked" || response.policyFlags?.some((flag) => (
     flag === "sensitive-selection" ||
     flag.startsWith("blocked-pattern:")
@@ -341,6 +351,7 @@ export function NovaLensGlobalOverlay({ onOpenTutor }: NovaLensGlobalOverlayProp
     if (!selection || isRunning) return;
     setIsRunning(true);
     const prompt = visiblePrompt(selection, action, customQuestion);
+    let failureCopy = novaLensFailureCopy();
 
     try {
       const response = await fetch("/api/nova-lens/runs", {
@@ -361,6 +372,7 @@ export function NovaLensGlobalOverlay({ onOpenTutor }: NovaLensGlobalOverlayProp
         cache: "no-store",
         credentials: "same-origin"
       });
+      failureCopy = novaLensFailureCopy(response.status, response.headers.get("Retry-After"));
       const payload = readNovaLensResponse(await response.json().catch(() => null));
       if (!response.ok || !payload) throw new Error("AI Tutor request failed.");
       const redactSelection = shouldRedactSelectionEcho(payload);
@@ -385,11 +397,7 @@ export function NovaLensGlobalOverlay({ onOpenTutor }: NovaLensGlobalOverlayProp
         },
         {
           initialInput: prompt,
-          initialReply: t({
-            en: "AI Tutor could not complete this agent run. Please try again with a shorter math excerpt.",
-            zh: "AI Tutor 暫時未能完成這次 agent run。請改選較短的數學文字再試。",
-            zhHans: "AI Tutor 暂时未能完成这次 agent run。请改选较短的数学文字再试。"
-          }),
+          initialReply: t(failureCopy),
           novaLensStatus: "error"
         }
       );

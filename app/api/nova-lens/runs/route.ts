@@ -4,9 +4,13 @@ import { isValidGradeId } from "@/data/grades";
 import { requireAuthenticatedUser } from "@/lib/server/auth";
 import {
   buildAITutorDatabaseContext,
+  consumeAiCapabilityRateLimit,
   getNovaLensPolicy,
   listNovaLensRunsForUser,
+  recordAiGovernanceEvent,
+  recordContentSafetyFlag,
   recordNovaLensRun,
+  resolveStudentAiTutorPolicy,
   type AITutorDataScope
 } from "@/lib/server/userStore";
 import {
@@ -19,8 +23,22 @@ import {
 } from "@/lib/server/llmProvider";
 import { combineProviderPolicyRegions, fetchCompanyAllowedProvider, providerPolicyRegionForUser, type ProviderPolicyRegion } from "@/lib/aiProviderCompanyPolicy";
 import { readRegionScopedGeneralProviderConfig } from "@/lib/server/regionScopedProviders";
+import { classAiTutorRateLimitRulesFromPolicy } from "@/lib/server/aiGovernance";
+import {
+  buildSafetySupportReply,
+  classifyContentSafety,
+  shouldWithholdTutorReply,
+  type ContentSafetyClassification
+} from "@/lib/server/contentSafety";
+import {
+  applyTutorOutputModeration,
+  buildModerationRedirectReply,
+  classifyTutorModeration,
+  shouldBlockTutorInput
+} from "@/lib/server/tutorModeration";
 import { createTutorProviderPolicyProof } from "@/lib/server/tutorProviderPolicyProof";
 import type {
+  ContentSafetySource,
   GradeId,
   Language,
   NovaLensAction,
@@ -39,7 +57,11 @@ type ParsedNovaLensRunRequest = NovaLensRunRequest & {
   invalidAction: boolean;
   invalidSurface: boolean;
   rawSelectionLength: number;
+  // Every free-text field, before the prompt length caps cut anything off.
+  safetyTexts: string[];
 };
+type AuthenticatedNovaLensUser = NonNullable<Awaited<ReturnType<typeof requireAuthenticatedUser>>>;
+type NovaLensRedirectMode = Extract<NovaLensRunResponse["mode"], "content-safety-support" | "moderation-redirect">;
 
 const maxStoredSelectionLength = 1800;
 const defaultNovaLensMaxTokens = 700;
@@ -156,6 +178,12 @@ function readNovaLensRequest(value: unknown): ParsedNovaLensRunRequest | null {
     invalidSurface: !surfaceIsValid,
     page,
     rawSelectionLength: rawSelectedText.length,
+    safetyTexts: [
+      value.customQuestion,
+      value.selectedText,
+      isRecord(value.context) ? value.context.surroundingText : undefined,
+      isRecord(value.context) ? value.context.title : undefined
+    ].filter((text): text is string => typeof text === "string" && Boolean(text.trim())),
     ...(customQuestion ? { customQuestion } : {}),
     ...(Object.keys(context).length ? { context } : {})
   };
@@ -539,6 +567,160 @@ async function recordRunAndRespond({
 	  } satisfies NovaLensRunResponse);
 	}
 
+// Fields are classified one by one: joining them could form a phrase across two
+// fields that the student never wrote.
+function classifyStudentSafety(texts: string[]) {
+  const flagged = texts
+    .map((text) => classifyContentSafety(text, { source: "student-input" }))
+    .filter((result) => result.flagged);
+  return flagged.find((result) => result.severity === "critical")
+    ?? flagged.find(shouldWithholdTutorReply)
+    ?? flagged[0];
+}
+
+function classifyStudentModeration(texts: string[]) {
+  const flagged = texts
+    .map((text) => classifyTutorModeration(text, { source: "student-input" }))
+    .filter((result) => result.flagged);
+  return flagged.find(shouldBlockTutorInput) ?? flagged[0];
+}
+
+// Protection records must never cost the student the supportive reply.
+async function recordSafely(label: string, task: () => Promise<unknown>) {
+  try {
+    await task();
+  } catch (error) {
+    console.error(`Nova Lens ${label} recording failed`, error instanceof Error ? error.name : typeof error);
+  }
+}
+
+async function recordGovernanceEvent(
+  userId: string,
+  action: "content-safety-flagged" | "content-moderation-blocked",
+  source: ContentSafetySource,
+  { category, severity }: { category?: string; severity?: string },
+  withheld: boolean
+) {
+  const prefix = action === "content-safety-flagged" ? "content-safety" : "content-moderation";
+  await recordSafely("governance event", () => recordAiGovernanceEvent({
+    userId,
+    capability: "ai-tutor-chat",
+    action,
+    reason: `${prefix}:${source}:${category}:${severity}${withheld ? ":withheld" : ""}`,
+    metadata: { category, severity, source, withheld, feature: "nova-lens" }
+  }));
+}
+
+async function escalateContentSafety({
+  authenticated,
+  blockedReply,
+  classification,
+  language,
+  request,
+  source
+}: {
+  authenticated: AuthenticatedNovaLensUser;
+  blockedReply: boolean;
+  classification: ContentSafetyClassification;
+  language: Language;
+  request: NovaLensRunRequest;
+  source: ContentSafetySource;
+}) {
+  const { category, severity } = classification;
+  if (!category || !severity) return;
+  await recordSafely("content-safety flag", () => recordContentSafetyFlag({
+    studentId: authenticated.user.id,
+    studentName: authenticated.user.name,
+    category,
+    severity,
+    source,
+    excerpt: classification.excerpt,
+    matchedTerms: classification.matchedTerms,
+    page: request.page,
+    ...(request.context?.topicId ? { topicId: request.context.topicId } : {}),
+    ...(request.context?.lessonSlug ? { lessonSlug: request.context.lessonSlug } : {}),
+    language,
+    blockedReply
+  }));
+  await recordGovernanceEvent(authenticated.user.id, "content-safety-flagged", source, classification, blockedReply);
+}
+
+async function respondWithRedirect({
+  authenticated,
+  completion,
+  mode,
+  providerRegion,
+  reply,
+  request,
+  startedAt
+}: {
+  authenticated: AuthenticatedNovaLensUser;
+  completion?: { model: string; usage: LLMProviderUsage };
+  mode: NovaLensRedirectMode;
+  providerRegion: ProviderPolicyRegion;
+  reply: string;
+  request: NovaLensRunRequest;
+  startedAt: number;
+}) {
+  // Linked parents can read run history. A disclosure may be about a parent, so
+  // the run keeps neither the text nor the category; the safety flag has both
+  // and only teachers and admins can see it.
+  await recordSafely("run", () => recordNovaLensRun({
+    user_id: authenticated.user.id,
+    user_name: authenticated.user.name,
+    role: authenticated.user.role,
+    surface: request.surface,
+    action: request.action,
+    status: "blocked",
+    selected_text_preview: "[withheld]",
+    selected_text_hash: selectedTextHash(request.selectedText),
+    page: request.page,
+    policy_flags: ["reply-redirected"],
+    allowed_scopes: [],
+    denied_scopes: [],
+    ...(completion ? { model: completion.model } : {}),
+    prompt_tokens: completion?.usage.promptTokens ?? null,
+    completion_tokens: completion?.usage.completionTokens ?? null,
+    total_tokens: completion?.usage.totalTokens ?? null,
+    latency_ms: Date.now() - startedAt
+  }));
+
+  return NextResponse.json({
+    mode,
+    status: "blocked",
+    reply,
+    providerPolicyProof: createTutorProviderPolicyProof(authenticated.user.id, reply, providerRegion)
+  } satisfies NovaLensRunResponse);
+}
+
+// Nova Lens spends the same per-student allowance as the AI Tutor chat,
+// including a stricter limit set by the student's teacher.
+async function enforceRateLimit(userId: string) {
+  let decision: Awaited<ReturnType<typeof consumeAiCapabilityRateLimit>>;
+  try {
+    decision = await consumeAiCapabilityRateLimit({
+      userId,
+      capability: "ai-tutor-chat",
+      rules: classAiTutorRateLimitRulesFromPolicy(await resolveStudentAiTutorPolicy(userId))
+    });
+  } catch (error) {
+    console.error("Nova Lens rate-limit lookup failed", error instanceof Error ? error.name : typeof error);
+    return NextResponse.json({ error: "AI Tutor is temporarily unavailable. Please try again." }, { status: 503 });
+  }
+  if (decision.allowed) return null;
+  return NextResponse.json(
+    { error: "AI Tutor rate limit reached." },
+    {
+      status: 429,
+      headers: {
+        "Retry-After": String(Math.max(1, decision.retryAfterSeconds)),
+        "RateLimit-Remaining": "0",
+        "RateLimit-Reset": String(Math.ceil(decision.resetAt.getTime() / 1000))
+      }
+    }
+  );
+}
+
 export async function GET(request: Request) {
   const authenticated = await requireAuthenticatedUser(request);
   if (!authenticated) return NextResponse.json({ error: "Not authenticated." }, { status: 401 });
@@ -580,6 +762,34 @@ export async function POST(request: Request) {
     } satisfies NovaLensRunResponse);
   }
 
+  const isStudent = authenticated.user.role === "student";
+  let providerRegion = providerPolicyRegionForUser(authenticated.user);
+
+  // Runs before the policy and rate-limit gates so that a student in crisis
+  // always gets the supportive reply and the teacher always gets the alert.
+  const inputSafety = isStudent ? classifyStudentSafety(novaRequest.safetyTexts) : undefined;
+  if (inputSafety?.category) {
+    const withheld = shouldWithholdTutorReply(inputSafety);
+    await escalateContentSafety({
+      authenticated,
+      blockedReply: withheld,
+      classification: inputSafety,
+      language,
+      request: novaRequest,
+      source: "student-input"
+    });
+    if (withheld) {
+      return respondWithRedirect({
+        authenticated,
+        mode: "content-safety-support",
+        providerRegion,
+        reply: buildSafetySupportReply(inputSafety.category, language),
+        request: novaRequest,
+        startedAt
+      });
+    }
+  }
+
   const selectedGrade = isRecord(body) && isValidGradeId(body.grade)
     ? body.grade as GradeId
     : authenticated.settings.selectedGrade;
@@ -595,7 +805,6 @@ export async function POST(request: Request) {
   policyFlags.push(...policyPatternFlags(policyAuditText(novaRequest), policy.blockedPatterns));
 
   const dataScopes = resolveDataScopes(authenticated.user.role, novaRequest);
-  let providerRegion = providerPolicyRegionForUser(authenticated.user);
 
   if (policyFlags.length) {
     return recordRunAndRespond({
@@ -610,6 +819,27 @@ export async function POST(request: Request) {
       latencyMs: Date.now() - startedAt,
       dataScopes
     });
+  }
+
+  const rateLimitResponse = await enforceRateLimit(authenticated.user.id);
+  if (rateLimitResponse) return rateLimitResponse;
+
+  const inputModeration = isStudent ? classifyStudentModeration(novaRequest.safetyTexts) : undefined;
+  if (inputModeration) {
+    const blocked = shouldBlockTutorInput(inputModeration);
+    await recordGovernanceEvent(
+      authenticated.user.id, "content-moderation-blocked", "student-input", inputModeration, blocked
+    );
+    if (blocked) {
+      return respondWithRedirect({
+        authenticated,
+        mode: "moderation-redirect",
+        providerRegion,
+        reply: buildModerationRedirectReply(language),
+        request: novaRequest,
+        startedAt
+      });
+    }
   }
 
   let databaseContextText = "";
@@ -662,11 +892,51 @@ export async function POST(request: Request) {
     });
   }
 
+  const reply = sanitizeProviderReply(completion.reply, novaRequest, language);
+  if (isStudent) {
+    const outputSafety = classifyContentSafety(reply, { source: "tutor-output" });
+    if (outputSafety.flagged && outputSafety.category) {
+      await escalateContentSafety({
+        authenticated,
+        blockedReply: true,
+        classification: outputSafety,
+        language,
+        request: novaRequest,
+        source: "tutor-output"
+      });
+      return respondWithRedirect({
+        authenticated,
+        completion,
+        mode: "content-safety-support",
+        providerRegion,
+        reply: buildSafetySupportReply(outputSafety.category, language),
+        request: novaRequest,
+        startedAt
+      });
+    }
+
+    const outputModeration = applyTutorOutputModeration({ modelReply: reply, role: "student", language });
+    if (outputModeration.redirected) {
+      await recordGovernanceEvent(
+        authenticated.user.id, "content-moderation-blocked", "tutor-output", outputModeration.classification, true
+      );
+      return respondWithRedirect({
+        authenticated,
+        completion,
+        mode: "moderation-redirect",
+        providerRegion,
+        reply: outputModeration.reply,
+        request: novaRequest,
+        startedAt
+      });
+    }
+  }
+
   return recordRunAndRespond({
     request: novaRequest,
     authenticated,
     status: "completed",
-    reply: sanitizeProviderReply(completion.reply, novaRequest, language),
+    reply,
     providerRegion,
     policyFlags,
     allowedScopes,

@@ -2407,7 +2407,7 @@ export type NovaLensRunRequest = {
 };
 
 export type NovaLensRunResponse = {
-  mode: "nova-lens" | "registration-required";
+  mode: "nova-lens" | "registration-required" | "content-safety-support" | "moderation-redirect";
   status: NovaLensRunStatus;
   reply: string;
   providerPolicyProof?: string;
