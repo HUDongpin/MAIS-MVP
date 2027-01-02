@@ -3,7 +3,7 @@
 - owner: Claude Code session, for the repository owner
 - branch / worktree: `claude/lesson-save-own-transaction-20270102` / `.worktrees/g`
 - baseline: `main` at `2cfe45b86` (the PR 375 merge)
-- target PR: pending
+- target PR: https://github.com/HUDongpin/MAIS-MVP/pull/379
 - creation date: 2027-01-02
 - expected closeout date: 2027-01-09
 - problem: a lesson save rewrote every account's progress, attempts and events under the exclusive student-activity lock. It took about 3.6 s, and other saves give up after 1 s. See `coordination/reports/classroom-save-load-20270102.md`.
