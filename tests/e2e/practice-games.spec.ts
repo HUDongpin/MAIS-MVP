@@ -69,7 +69,17 @@ test("Fishing Master: a miss shows the fish left over, and every round can be wo
   };
   await page.goto("/student/practice/games/fishing-master");
   await atRound(page, "fishing-master", 1);
+  const net = page.getByTestId("fishing-net");
+  const middle = async () => {
+    const box = (await net.boundingBox())!;
+    return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  };
+  await expect(net).toHaveAttribute("data-at", "boat");
+  const atBoat = await middle();
   await cast(2, 5);
+  await expect(net).toHaveAttribute("data-at", "fish");
+  const atFish = await middle();
+  expect(Math.hypot(atFish.x - atBoat.x, atFish.y - atBoat.y), "the net is thrown from the boat to the fish").toBeGreaterThan(60);
   await expect(message(page)).toContainText("2 fish are still swimming");
   await expect(page.getByTestId("fishing-scene").locator('[data-caught="true"]')).toHaveCount(10);
   await cast(2, 7);
