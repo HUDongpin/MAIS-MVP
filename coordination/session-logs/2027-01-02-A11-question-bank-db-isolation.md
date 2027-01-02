@@ -3,7 +3,7 @@
 - owner: Claude Code session, for the repository owner
 - branch / worktree: `claude/question-bank-db-isolation-20270102` / `.claude/worktrees/lucid-hermann-b5f1a6`
 - baseline: `main` at `1deea76db` (the PR 369 merge)
-- target PR: pending
+- target PR: https://github.com/HUDongpin/MAIS-MVP/pull/378
 - creation date: 2027-01-02
 - expected closeout date: 2027-01-09
 - problem: `validate` sometimes failed in `test:question-bank` with "database is locked" (CI job 164675874064, `mainlandBnuJuniorQuestionBank`).
