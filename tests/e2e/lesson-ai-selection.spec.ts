@@ -226,3 +226,20 @@ test("student can use Nova Tutor from the practice surface", async ({ page }) =>
   expect(payload?.surface).toBe("practice");
   expect(payload?.selectedText).toEqual(expect.any(String));
 });
+
+test("student sees how long to wait when the AI Tutor limit is used up", async ({ page }) => {
+  await loginAsDemoStudentApi(page);
+  await page.route("**/api/nova-lens/runs", (route) => route.fulfill({
+    status: 429,
+    headers: { "Retry-After": "90" },
+    contentType: "application/json",
+    body: JSON.stringify({ error: "AI Tutor rate limit reached." })
+  }));
+
+  await openCurrentLesson(page);
+  await selectTextInside(page.locator("[data-ai-selectable='lesson-block']").first());
+  await page.getByTestId("lesson-ai-help-explain").click({ force: true });
+
+  await expect(page.locator("[data-ai-tutor-panel='true']")
+    .getByText(/try again in about 2 minutes|大約 2 分鐘後再試|大约 2 分钟后再试/i)).toBeVisible({ timeout: 10000 });
+});

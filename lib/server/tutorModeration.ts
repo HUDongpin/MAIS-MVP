@@ -140,7 +140,9 @@ const moderationRules: ModerationRule[] = [
       /\bwtf\b/,
       /\bstfu\b/,
       /\bpiss(?:ed)?\s+off\b/,
-      /操你|草你|肏|傻逼|傻屄|滚蛋|滾蛋|妈的|媽的/
+      /操你|草你|肏|傻逼|傻屄|滚蛋|滾蛋/,
+      // Not the possessive in word problems: 媽媽的年齡, 我妈的体重, 爸妈的收入.
+      /(?<![妈媽我爸姑姨舅])[妈媽]的/
     ]
   },
   {

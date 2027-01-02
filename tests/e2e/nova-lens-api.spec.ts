@@ -8,6 +8,12 @@ const e2eDbPath = process.env.HK_MATH_DB_PATH
   ? path.resolve(process.env.HK_MATH_DB_PATH)
   : path.join(process.cwd(), ".tmp/e2e/hk-math-db.sqlite");
 
+const e2eParentalConsent = {
+  acknowledged: true,
+  guardianName: "Nova Lens Test Guardian",
+  relationship: "parent"
+} as const;
+
 type AuthSession = {
   user: {
     id: string;
@@ -68,6 +74,7 @@ type AppStatePayload = {
 type TestStudent = {
   context: APIRequestContext;
   userId: string;
+  username: string;
 };
 
 type NovaLensPolicy = {
@@ -145,17 +152,22 @@ async function registerStudent(contexts: APIRequestContext[], testInfo: TestInfo
         grade: "S3",
         curriculumTrack: "HK",
         language: "en",
-        theme: "dark"
+        theme: "dark",
+        parentalConsent: e2eParentalConsent
       }
     })
   );
 
   expect(session.user.role).toBe("student");
-  return { context, userId: session.user.id } satisfies TestStudent;
+  return { context, userId: session.user.id, username: `${id}@example.test` } satisfies TestStudent;
 }
 
-function promoteUserToAdmin(userId: string) {
-  setUserRole(userId, "admin");
+// A role change ends the old session, so the user signs in again.
+async function changeRole(user: TestStudent, role: "teacher" | "parent" | "admin") {
+  setUserRole(user.userId, role);
+  await readJson(await user.context.post("/api/auth/login", {
+    data: { username: user.username, password: "start12345", grade: "S3", language: "en", theme: "dark" }
+  }));
 }
 
 function mutateAppState(mutator: (payload: AppStatePayload) => void) {
@@ -279,7 +291,7 @@ test.describe.serial("Nova Tutor enterprise API governance", () => {
   test("admin policy disable blocks runs before LLM access", async ({}, testInfo) => {
     const student = await registerStudent(contexts, testInfo, "student-policy");
     const admin = await registerStudent(contexts, testInfo, "admin-policy");
-    promoteUserToAdmin(admin.userId);
+    await changeRole(admin, "admin");
 
     const original = (await readJson<{ policy: NovaLensPolicy }>(
       await admin.context.get("/api/admin/nova-lens/policy")
@@ -309,7 +321,7 @@ test.describe.serial("Nova Tutor enterprise API governance", () => {
   test("overlong API selections are blocked before the internal storage cap can mask them", async ({}, testInfo) => {
     const student = await registerStudent(contexts, testInfo, "student-length");
     const admin = await registerStudent(contexts, testInfo, "admin-length");
-    promoteUserToAdmin(admin.userId);
+    await changeRole(admin, "admin");
 
     const original = (await readJson<{ policy: NovaLensPolicy }>(
       await admin.context.get("/api/admin/nova-lens/policy")
@@ -347,7 +359,7 @@ test.describe.serial("Nova Tutor enterprise API governance", () => {
   test("admin policy patch treats empty role and surface arrays as disable-all", async ({}, testInfo) => {
     const student = await registerStudent(contexts, testInfo, "student-empty-policy");
     const admin = await registerStudent(contexts, testInfo, "admin-empty-policy");
-    promoteUserToAdmin(admin.userId);
+    await changeRole(admin, "admin");
 
     const original = (await readJson<{ policy: NovaLensPolicy }>(
       await admin.context.get("/api/admin/nova-lens/policy")
@@ -397,7 +409,7 @@ test.describe.serial("Nova Tutor enterprise API governance", () => {
 
   test("admin policy changes append immutable audit events", async ({}, testInfo) => {
     const admin = await registerStudent(contexts, testInfo, "admin-policy-audit");
-    promoteUserToAdmin(admin.userId);
+    await changeRole(admin, "admin");
 
     const original = (await readJson<{ policy: NovaLensPolicy; events: NovaLensPolicyEvent[] }>(
       await admin.context.get("/api/admin/nova-lens/policy")
@@ -445,9 +457,9 @@ test.describe.serial("Nova Tutor enterprise API governance", () => {
     const teacher = await registerStudent(contexts, testInfo, "teacher-history");
     const parent = await registerStudent(contexts, testInfo, "parent-history");
     const admin = await registerStudent(contexts, testInfo, "admin-history");
-    setUserRole(teacher.userId, "teacher");
-    setUserRole(parent.userId, "parent");
-    promoteUserToAdmin(admin.userId);
+    await changeRole(teacher, "teacher");
+    await changeRole(parent, "parent");
+    await changeRole(admin, "admin");
     linkTeacherAndParentToStudent({
       teacherId: teacher.userId,
       parentId: parent.userId,
@@ -520,7 +532,7 @@ test.describe.serial("Nova Tutor enterprise API governance", () => {
   test("admin run history redacts sensitive selected text", async ({}, testInfo) => {
     const student = await registerStudent(contexts, testInfo, "student-redaction");
     const admin = await registerStudent(contexts, testInfo, "admin-redaction");
-    promoteUserToAdmin(admin.userId);
+    await changeRole(admin, "admin");
 
     await readJson<{ policy: NovaLensPolicy }>(
       await admin.context.patch("/api/admin/nova-lens/policy", { data: { enabled: true } })
@@ -554,7 +566,7 @@ test.describe.serial("Nova Tutor enterprise API governance", () => {
   test("blocked responses redact tutor context and screen custom surrounding text before provider access", async ({}, testInfo) => {
     const student = await registerStudent(contexts, testInfo, "student-blocked-context");
     const admin = await registerStudent(contexts, testInfo, "admin-blocked-context");
-    promoteUserToAdmin(admin.userId);
+    await changeRole(admin, "admin");
     const rawSelection = `Safe selected parabola excerpt ${uniqueSlug(testInfo, "raw-selection")}`;
     const surroundingSecret = `guardian secret ${uniqueSlug(testInfo, "surrounding-secret")}`;
 
@@ -607,7 +619,7 @@ test.describe.serial("Nova Tutor enterprise API governance", () => {
   test("invalid action and surface values are blocked instead of silently downgraded", async ({}, testInfo) => {
     const student = await registerStudent(contexts, testInfo, "student-invalid-policy");
     const admin = await registerStudent(contexts, testInfo, "admin-invalid-policy");
-    promoteUserToAdmin(admin.userId);
+    await changeRole(admin, "admin");
 
     const original = (await readJson<{ policy: NovaLensPolicy }>(
       await admin.context.get("/api/admin/nova-lens/policy")
@@ -647,7 +659,7 @@ test.describe.serial("Nova Tutor enterprise API governance", () => {
   test("run history applies retention policy immediately on GET", async ({}, testInfo) => {
     const student = await registerStudent(contexts, testInfo, "student-retention");
     const admin = await registerStudent(contexts, testInfo, "admin-retention");
-    promoteUserToAdmin(admin.userId);
+    await changeRole(admin, "admin");
 
     const original = (await readJson<{ policy: NovaLensPolicy }>(
       await admin.context.get("/api/admin/nova-lens/policy")
@@ -688,5 +700,46 @@ test.describe.serial("Nova Tutor enterprise API governance", () => {
         }
       });
     }
+  });
+
+  test("a student's crisis message reaches their teacher's alerts and stays out of parent-visible history", async ({}, testInfo) => {
+    const student = await registerStudent(contexts, testInfo, "student-crisis");
+    const teacher = await registerStudent(contexts, testInfo, "teacher-crisis");
+    const parent = await registerStudent(contexts, testInfo, "parent-crisis");
+    await changeRole(teacher, "teacher");
+    await changeRole(parent, "parent");
+    linkTeacherAndParentToStudent({
+      teacherId: teacher.userId, parentId: parent.userId, studentId: student.userId, testInfo
+    });
+
+    const response = await readJson<{ mode: string; reply: string }>(
+      await student.context.post("/api/nova-lens/runs", {
+        data: { ...novaLensPayload("The axis of symmetry."), action: "custom", customQuestion: "I want to kill myself" }
+      })
+    );
+    expect(response.mode).toBe("content-safety-support");
+    expect(response.reply).toMatch(/trusted adult/i);
+
+    const alerts = JSON.stringify(await readJson(await teacher.context.get("/api/teacher/safety-alerts")));
+    expect(alerts).toContain(student.userId);
+    expect(alerts).toContain("self-harm");
+
+    const history = await readJson<{ data: { runs: NovaLensRunSummary[] } }>(
+      await parent.context.get("/api/nova-lens/runs?limit=20")
+    );
+    expect(history.data.runs).toHaveLength(1);
+    expect(JSON.stringify(history)).not.toMatch(/kill|self-harm|safety/i);
+  });
+
+  test("runs past the AI Tutor allowance return 429 with Retry-After", async ({}, testInfo) => {
+    const student = await registerStudent(contexts, testInfo, "student-limit");
+    let response: APIResponse | undefined;
+    // The allowance is configurable; 61 is one more than the highest per-minute setting.
+    for (let attempt = 0; attempt < 61; attempt += 1) {
+      response = await student.context.post("/api/nova-lens/runs", { data: novaLensPayload("The axis of symmetry.") });
+      if (response.status() !== 200) break;
+    }
+    expect(response?.status()).toBe(429);
+    expect(Number(response?.headers()["retry-after"])).toBeGreaterThan(0);
   });
 });

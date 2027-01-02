@@ -55,6 +55,18 @@ try {
     join(outputDir, "lib/server/userStore/contentSafetyPersistence.test.js")
   ]);
   if (!passed) process.exit(process.exitCode);
+
+  // The Nova Lens route test replaces the store, session and provider modules,
+  // which needs the TypeScript loader and module mocks.
+  const novaLensPassed = run("node", [
+    "--no-warnings",
+    "--experimental-test-module-mocks",
+    "--import",
+    "tsx",
+    "--test",
+    "app/api/nova-lens/runs/route.test.ts"
+  ]);
+  if (!novaLensPassed) process.exit(process.exitCode);
 } finally {
   cleanup();
 }
