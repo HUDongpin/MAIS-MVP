@@ -81,6 +81,7 @@ import {
 import { combineProviderPolicyRegions, hasUnrestrictedProviderCompanies, providerPolicyRegionForUser, type ProviderPolicyRegion } from "@/lib/aiProviderCompanyPolicy";
 import { readRegionScopedTutorImageConfig, readRegionScopedTutorTextProviders } from "@/lib/server/regionScopedProviders";
 import { createTutorProviderPolicyProof } from "@/lib/server/tutorProviderPolicyProof";
+import { isStudentRoadmapPath } from "@/lib/roadmapRoutes";
 import type {
   CurriculumProfile,
   CurriculumTrack,
@@ -1158,7 +1159,7 @@ function resolveTutorDataScopes({
   const resolvedTargetStudentId = targetStudentId || context?.targetStudentId || extractTeacherStudentTargetFromPage(page);
 
   if (page.startsWith("/dashboard")) scopes.add("student-dashboard");
-  if (page.startsWith("/adaptive-learning")) {
+  if (isStudentRoadmapPath(page)) {
     scopes.add("student-dashboard");
     scopes.add("adaptive-engine");
   }

@@ -85,7 +85,7 @@ test.describe.serial("teacher-student cross-role workflows", () => {
     if (await studentThread.isVisible().catch(() => false)) await studentThread.click();
     await expect(page.locator("main").getByText(teacherReply).last()).toBeVisible();
 
-    await page.goto("/personalized-learning");
+    await page.goto("/dashboard");
     await expect(page.getByRole("link", { name: new RegExp(escapeRegex(assignmentTitle), "i") })).toBeVisible();
     const studentSubmissionResponse = await page.request.post(`/api/assignments/${assignmentPayload.assignment.id}/submissions`, {
       data: {
@@ -94,7 +94,7 @@ test.describe.serial("teacher-student cross-role workflows", () => {
       }
     });
     expect(studentSubmissionResponse.ok()).toBeTruthy();
-    await page.goto("/personalized-learning");
+    await page.goto("/dashboard");
     await expect(page.getByRole("link", { name: new RegExp(escapeRegex(assignmentTitle), "i") })).toBeVisible();
     await logoutIfVisible(page);
 

@@ -13,11 +13,10 @@ const anchorSurfaceFiles = [
   "app/dashboard/page.tsx",
   "app/student/assessments/[assessmentId]/page.tsx",
   "components/ai/AITutorProvider.tsx",
-  "components/dashboard/AdaptiveLearningContent.tsx",
   "components/dashboard/DashboardNextStepPanel.tsx",
   "components/dashboard/StudentAssignmentsView.tsx",
-  "components/dashboard/StudentLearningPathsView.tsx",
   "components/layout/Navbar.tsx",
+  "components/learning/RoadmapKnowledgeGalaxy.tsx",
   "components/learning/StudentRoadmapPage.tsx",
   "components/learning/SubwayNetworkMap.tsx",
   "components/lesson/LessonView.tsx",
@@ -264,7 +263,7 @@ test("every surface in the student navigation has its own sequence", () => {
   // A nav destination that falls back to the navigation steps describes the menu
   // the learner already used to get there, and never the page in front of them.
   for (const pathname of [
-    "/personalized-learning",
+    "/student/roadmap",
     "/student/tools/visualizations",
     "/visualization-lab"
   ]) {
@@ -273,7 +272,6 @@ test("every surface in the student navigation has its own sequence", () => {
       `${pathname} is in the student navigation and needs its own sequence`
     );
   }
-  match(tourSource, /const personalizedLearningSteps: GuidedTourStep\[\]/, "personalized learning needs a sequence");
 
   // An open lab is a different surface from the catalogue that lists them, so the
   // narrower match has to be tested first or it never runs.

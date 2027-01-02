@@ -66,8 +66,8 @@ test.describe("app shell, preferences, and auth", () => {
     }
 
     await openMobileMenuIfNeeded(page);
-    await page.getByRole("link", { name: /個人化學習|Personalized Learning/i }).first().click();
-    await expect(page).toHaveURL(/\/personalized-learning/);
+    await page.getByRole("link", { name: /學習路線圖|Learning Roadmap/i }).first().click();
+    await expect(page).toHaveURL(/\/student\/roadmap/);
 
     await page.goto("/progress");
     await expect(page).toHaveURL(/\/login\?next=%2Fprogress/);
@@ -75,7 +75,7 @@ test.describe("app shell, preferences, and auth", () => {
 
     await page.goto("/definitely-not-a-real-route");
     await openMobileMenuIfNeeded(page);
-    await expect(page.getByRole("link", { name: /個人化學習|Personalized Learning/i }).first()).toBeVisible();
+    await expect(page.getByRole("link", { name: /學習路線圖|Learning Roadmap/i }).first()).toBeVisible();
 
     expectNoPageErrors(pageErrors);
   });

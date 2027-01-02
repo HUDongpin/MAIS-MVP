@@ -8,6 +8,7 @@ const source = readFileSync(join(process.cwd(), "app/dashboard/page.tsx"), "utf8
 test("student dashboard keeps the recommended block order", () => {
   const gradeContext = source.indexOf("<DashboardGradeSelectorGrid />");
   const assignedWork = source.indexOf('aria-labelledby="dashboard-assignments-heading"');
+  const learningPaths = source.indexOf("<StudentLearningPathsView />");
   const motivationHub = source.indexOf("<StudentMotivationHub />");
   const recommendations = source.indexOf("<DashboardNextStepPanel />");
   const rewards = source.indexOf("<StudentRewardsPanel />");
@@ -15,7 +16,8 @@ test("student dashboard keeps the recommended block order", () => {
 
   assert.ok(gradeContext > -1, "Greeting block should keep the grade selector grid.");
   assert.ok(assignedWork > gradeContext, "Teacher-assigned work should follow the greeting and grade context.");
-  assert.ok(motivationHub > assignedWork, "Growth track should follow teacher-assigned work.");
+  assert.ok(learningPaths > assignedWork, "Teacher learning paths should follow teacher-assigned work.");
+  assert.ok(motivationHub > learningPaths, "Growth track should follow the teacher's work.");
   assert.ok(recommendations > motivationHub, "Personalized recommendations should follow the growth track.");
   assert.ok(rewards > recommendations, "Rewards should follow personalized recommendations.");
   assert.ok(explore > rewards, "Analytics and galaxy entry points should close the dashboard.");

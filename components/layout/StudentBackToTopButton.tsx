@@ -15,8 +15,6 @@ type ScrollState = {
 };
 
 const routesWithPageBackToTop = [
-  "/personalized-learning",
-  "/adaptive-learning",
   studentRoadmapPath,
   studentLessonsPath,
   "/practice",

@@ -1,37 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useAdaptiveDecision } from "@/components/dashboard/useAdaptiveDecision";
 import { useSettings } from "@/components/providers/AppProviders";
+import { localeForLanguage } from "@/lib/i18n";
 import { lessonHrefForSlug, lessonHrefForTopicId } from "@/lib/lessonLinks";
 import { studentRoadmapPath } from "@/lib/roadmapRoutes";
-import type { AdaptiveActionType, AdaptiveLearningDecision, LocalizedText } from "@/types";
-
-function readDecision(value: unknown) {
-  const response = value as { decision?: unknown } | null;
-  const decision = response?.decision as Partial<AdaptiveLearningDecision> | undefined;
-  if (
-    typeof decision?.action !== "string" ||
-    typeof decision.skill?.id !== "string" ||
-    typeof decision.topic?.id !== "string" ||
-    !Array.isArray(decision.dueReviews)
-  ) {
-    return null;
-  }
-
-  return decision as AdaptiveLearningDecision;
-}
-
-function isLocalizedText(value: unknown): value is LocalizedText {
-  const record = value as Partial<LocalizedText> | null;
-  return typeof record?.en === "string" && typeof record.zh === "string";
-}
-
-function readContentUnavailable(value: unknown) {
-  const response = value as { reason?: unknown; contentUnavailable?: unknown } | null;
-  if (response?.reason !== "content-unavailable" || !isLocalizedText(response.contentUnavailable)) return null;
-  return response.contentUnavailable;
-}
+import type { AdaptiveActionType, AdaptiveConfidence, AdaptiveLearningDecision, LocalizedText } from "@/types";
 
 const adaptiveActionLabels: Record<AdaptiveActionType, LocalizedText> = {
   review: { en: "Review", zh: "複習", zhHans: "复习" },
@@ -69,55 +44,74 @@ const adaptiveActionReasons: Record<AdaptiveActionType, LocalizedText> = {
   }
 };
 
+const confidenceLabels: Record<AdaptiveConfidence, LocalizedText> = {
+  thin: { en: "A first guess. It gets better as you do more questions.", zh: "這是初步建議，你做的題目越多就越準確。", zhHans: "这是初步建议，你做的题目越多就越准确。" },
+  developing: { en: "Based on a few of your answers so far.", zh: "根據你目前的幾次作答。", zhHans: "根据你目前的几次作答。" },
+  strong: { en: "Based on plenty of your answers.", zh: "根據你大量的作答。", zhHans: "根据你大量的作答。" }
+};
+
 const panelHeadingId = "dashboard-next-step-heading";
 const primaryActionClassName = "focus-ring inline-flex items-center justify-center rounded-full bg-slate-950 px-5 py-3 text-sm font-black text-white transition hover:-translate-y-0.5 dark:bg-white dark:text-slate-950";
 const secondaryActionClassName = "focus-ring inline-flex items-center justify-center rounded-full border border-cyan-200/80 bg-cyan-50 px-5 py-3 text-sm font-black text-cyan-800 transition hover:-translate-y-0.5 dark:border-cyan-200/25 dark:bg-cyan-300/[0.12] dark:text-cyan-100";
 
+function NextStepEvidence({
+  decision,
+  language,
+  t
+}: {
+  decision: AdaptiveLearningDecision;
+  language: ReturnType<typeof useSettings>["language"];
+  t: ReturnType<typeof useSettings>["t"];
+}) {
+  const state = decision.skillMap.find((summary) => summary.skill.id === decision.skill.id)?.state ?? null;
+  const attemptCount = state?.attemptCount ?? 0;
+  const mastery = state && attemptCount > 0
+    ? `${Math.round(state.pMastery * 100)}%`
+    : t({ en: "Not started", zh: "未開始", zhHans: "未开始" });
+  const facts = [
+    { label: t({ en: "Mastery", zh: "掌握度", zhHans: "掌握度" }), value: mastery },
+    { label: t({ en: "Questions tried", zh: "已作答題數", zhHans: "已作答题数" }), value: String(attemptCount) },
+    { label: t({ en: "Questions ready", zh: "已準備題目", zhHans: "已准备题目" }), value: String(decision.questions.length) }
+  ];
+
+  return (
+    <details className="mt-3 max-w-2xl rounded-2xl border border-cyan-200/70 bg-white/70 px-4 py-3 dark:border-cyan-200/20 dark:bg-white/[0.05]">
+      <summary className="focus-ring cursor-pointer rounded-lg text-sm font-black text-cyan-800 dark:text-cyan-100">
+        {t({ en: "Why this step?", zh: "為甚麼是這一步？", zhHans: "为什么是这一步？" })}
+      </summary>
+      <dl className="mt-3 flex flex-wrap gap-x-8 gap-y-3">
+        {facts.map((fact) => (
+          <div key={fact.label}>
+            <dt className="text-xs font-bold text-slate-500 dark:text-slate-400">{fact.label}</dt>
+            <dd className="mt-1 text-sm font-black text-slate-950 dark:text-white">{fact.value}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">{t(confidenceLabels[decision.confidence])}</p>
+      <p className="text-sm leading-6 text-slate-600 dark:text-slate-300">
+        {decision.engine.mode === "llm-assisted"
+          ? t({ en: "AI helped choose this step, and MAIS checked it against your learning record.", zh: "這一步由 AI 協助挑選，並由 MAIS 按你的學習紀錄核對。", zhHans: "这一步由 AI 协助挑选，并由 MAIS 按你的学习记录核对。" })
+          : t({ en: "MAIS chose this step from your learning record.", zh: "這一步由 MAIS 按你的學習紀錄挑選。", zhHans: "这一步由 MAIS 按你的学习记录挑选。" })}
+      </p>
+      {decision.dueReviews.length ? (
+        <ul className="mt-3 grid gap-1 text-sm font-bold text-slate-700 dark:text-slate-200">
+          {decision.dueReviews.slice(0, 2).map((summary) => (
+            <li key={summary.skill.id}>
+              {t({ en: "Review", zh: "複習", zhHans: "复习" })}: {t(summary.skill.title)}
+              {summary.state.nextReviewAt
+                ? ` · ${new Intl.DateTimeFormat(localeForLanguage(language), { month: "short", day: "numeric" }).format(new Date(summary.state.nextReviewAt))}`
+                : ""}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </details>
+  );
+}
+
 export function DashboardNextStepPanel() {
-  const { currentUser, selectedGrade, settingsReady, t, text } = useSettings();
-  const [decision, setDecision] = useState<AdaptiveLearningDecision | null>(null);
-  const [contentUnavailable, setContentUnavailable] = useState<LocalizedText | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const currentUserRequestKey = currentUser ? `${currentUser.id}:${currentUser.role}` : "";
-
-  useEffect(() => {
-    if (!settingsReady) return;
-
-    const controller = new AbortController();
-
-    async function loadDecision() {
-      if (!currentUser || currentUser.role !== "student") {
-        setDecision(null);
-        setContentUnavailable(null);
-        setIsLoading(false);
-        return;
-      }
-
-      setIsLoading(true);
-
-      try {
-        const response = await fetch(`/api/adaptive-learning/next?grade=${selectedGrade}`, {
-          cache: "no-store",
-          signal: controller.signal
-        });
-        const payload = await response.json().catch(() => null) as unknown;
-        const unavailable = readContentUnavailable(payload);
-        setContentUnavailable(unavailable);
-        setDecision(unavailable ? null : readDecision(payload));
-      } catch {
-        if (!controller.signal.aborted) {
-          setDecision(null);
-          setContentUnavailable(null);
-        }
-      } finally {
-        if (!controller.signal.aborted) setIsLoading(false);
-      }
-    }
-
-    loadDecision();
-
-    return () => controller.abort();
-  }, [currentUserRequestKey, selectedGrade, settingsReady]);
+  const { currentUser, language, t, text } = useSettings();
+  const { contentUnavailable, decision, isLoading } = useAdaptiveDecision();
 
   if (!currentUser || currentUser.role !== "student") return null;
 
@@ -139,8 +133,8 @@ export function DashboardNextStepPanel() {
             {t({ en: "Recommended next step", zh: "建議下一步", zhHans: "建议下一步" })}
           </h2>
         </div>
-        <Link href="/personalized-learning" className={secondaryActionClassName}>
-          {t({ en: "Open personalized learning", zh: "開啟個人化學習", zhHans: "打开个性化学习" })}
+        <Link href={studentRoadmapPath} className={secondaryActionClassName}>
+          {t({ en: "Open learning roadmap", zh: "開啟學習路線圖", zhHans: "打开学习路线图" })}
         </Link>
       </div>
 
@@ -165,8 +159,9 @@ export function DashboardNextStepPanel() {
               {text(decision.skill.title)}
             </p>
             <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600 dark:text-slate-300">
-              {decision.explanation ? text(decision.explanation) : t(adaptiveActionReasons[decision.action])}
+              {decision.engine.mode === "llm-assisted" && decision.explanation ? text(decision.explanation) : t(adaptiveActionReasons[decision.action])}
             </p>
+            <NextStepEvidence decision={decision} language={language} t={t} />
             {dueReviewCount ? (
               <p className="mt-3 text-xs font-black uppercase tracking-[0.12em] text-cyan-700 dark:text-cyan-200">
                 {t({

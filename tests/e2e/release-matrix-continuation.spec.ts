@@ -382,7 +382,8 @@ test.describe("S11 release matrix continuation", () => {
     await expect(page.getByRole("heading", { name: /Practice Arena/i })).toBeVisible();
     await expect(page.getByRole("region", { name: /Practice questions/i }).getByText(/Question 1 of/i)).toBeVisible({ timeout: 20_000 });
     await page.goto("/personalized-learning");
-    await expect(page.locator("main")).toContainText(/Adaptive Practice Mission|Progress|Recommended next/i);
+    await expect(page).toHaveURL(/\/student\/roadmap$/);
+    await expect(page.getByRole("heading", { name: /Knowledge galaxy/i })).toBeVisible();
     await page.goto("/mistake-book");
     await expect(page.getByRole("heading", { name: /Mistake Book/i })).toBeVisible();
 

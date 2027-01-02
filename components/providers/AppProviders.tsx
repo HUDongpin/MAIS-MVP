@@ -121,7 +121,6 @@ export const SettingsContext = createContext<SettingsContextValue | null>(null);
 
 function isFirstPaintSensitiveStudentPath(pathname: string) {
   return (
-    pathname === "/personalized-learning" ||
     pathname === "/practice" ||
     pathname.startsWith("/practice/") ||
     pathname === "/student/assignments" ||
@@ -466,8 +465,6 @@ function readMistakeRecords(value: unknown): MistakeRecord[] {
 }
 
 function analyticsSourceForPath(pathname: string): LearningAnalyticsEventSource {
-  if (pathname.startsWith("/personalized-learning")) return "adaptive-learning";
-  if (pathname.startsWith("/adaptive-learning")) return "adaptive-learning";
   if (pathname.startsWith("/dashboard")) return "dashboard";
   if (pathname.startsWith("/practice") || isImmersiveStudentPracticeGamePath(pathname)) return "practice";
   if (pathname.startsWith("/progress")) return "progress";

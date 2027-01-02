@@ -161,9 +161,9 @@ test.describe("homepage functional QA", () => {
     );
 
     await page.goto("/");
-    await header(page).getByRole("link", { name: /^Personalized Learning$/i }).click();
-    await expect(page).toHaveURL(/\/personalized-learning$/);
-    await expect(header(page).getByRole("link", { name: /^Personalized Learning$/i })).toHaveAttribute("aria-current", "page");
+    await header(page).getByRole("link", { name: /^Learning Roadmap$/i }).click();
+    await expect(page).toHaveURL(/\/student\/roadmap$/);
+    await expect(header(page).getByRole("link", { name: /^Learning Roadmap$/i })).toHaveAttribute("aria-current", "page");
 
     await page.goto("/");
     await header(page).getByRole("link", { name: /^Visualization Lab$/i }).click();
@@ -235,15 +235,15 @@ test.describe("homepage functional QA", () => {
         }));
 
         return {
-          adaptive: items.find((item) => item.text === "Personalized Learning"),
+          roadmap: items.find((item) => item.text === "Learning Roadmap"),
           lesson: items.find((item) => item.text === "Lesson")
         };
       });
 
       expect(navStyles.lesson).toMatchObject({
-        color: navStyles.adaptive?.color,
-        cursor: navStyles.adaptive?.cursor,
-        opacity: navStyles.adaptive?.opacity,
+        color: navStyles.roadmap?.color,
+        cursor: navStyles.roadmap?.cursor,
+        opacity: navStyles.roadmap?.opacity,
         tag: "a"
       });
 

@@ -1,4 +1,5 @@
 export const studentRoadmapPath = "/student/roadmap" as const;
+export const studentKnowledgeGalaxyPath = "/student/roadmap#knowledge-galaxy" as const;
 export const studentPrimaryRoadmapPath = "/student/roadmap/primary" as const;
 export const studentSecondaryRoadmapPath = "/student/roadmap/secondary" as const;
 

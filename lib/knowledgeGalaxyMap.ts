@@ -32,6 +32,8 @@ export type GalaxyStar = {
    * star is not locked), naming the weakest unmet prerequisite.
    */
   lockedReason: LocalizedText | null;
+  /** Topic of that weakest unmet prerequisite, so its practice can be opened directly. */
+  lockedByTopicId: string | null;
   summary: AdaptiveSkillSummary;
   x: number;
   y: number;
@@ -402,12 +404,14 @@ export function buildKnowledgeGalaxyMap(
       constellation: constellationByTopicId.get(summary.topic.id) as PracticeIslandDomainRegionId,
       stage,
       status: galaxyStarStatusFor(summary, decision.skill.id, dueReviewIds),
-      masteryPercent: Math.round(summary.state.pMastery * 100),
+      // Before any attempt pMastery is only the model's starting guess, not something learned.
+      masteryPercent: summary.state.attemptCount > 0 ? Math.round(summary.state.pMastery * 100) : 0,
       ccssCode: ccssCodeForTopic(summary),
       locked: Boolean(unmetPrerequisite),
       lockedReason: unmetPrerequisite
         ? galaxyPrerequisiteFirstMessage(summary.skill.title, unmetPrerequisite.skill.title)
         : null,
+      lockedByTopicId: unmetPrerequisite?.topic.id ?? null,
       summary,
       x: clamp(anchor.x + offset.x * stageScale, 4, 96),
       y: clamp(anchor.y + offset.y * stageScale, 6, 94)

@@ -62,11 +62,8 @@ async function loginAsUsDemoStudent(page: Page) {
   await page.goto("/dashboard");
 }
 
-async function openLearningAnalyticsBay(page: Page) {
-  const signalBay = page.locator("details").filter({ hasText: /Signal bay/i }).first();
-  await signalBay.locator("summary").click();
-  await expect(signalBay.getByText(/Personalized learning analytics report/i)).toBeVisible();
-  return signalBay;
+async function expectLearningAnalyticsReport(page: Page) {
+  await expect(page.getByText(/Personalized learning analytics report/i)).toBeVisible();
 }
 
 test.describe("student frontend workflows", () => {
@@ -85,7 +82,7 @@ test.describe("student frontend workflows", () => {
     expect(adaptivePayload.decision?.topic?.curriculumTrack).toBe("US_CA_MATH");
     expect(adaptivePayload.decision?.questions?.length ?? 0).toBeGreaterThan(0);
 
-    await page.goto("/personalized-learning");
+    await page.goto("/student/roadmap");
     const galaxy = page.locator('section[aria-label="Adaptive knowledge galaxy"]');
     await expect(galaxy).toBeVisible();
     await expect(galaxy).not.toContainText(/This curriculum is not open in MAIS yet/i);
@@ -120,8 +117,8 @@ test.describe("student frontend workflows", () => {
     await expect(page.getByRole("heading", { name: /Welcome back, HK Student Peter/i })).toBeVisible();
     await expect(page.getByText(/Learning course/i)).toBeVisible();
 
-    await page.goto("/personalized-learning");
-    await openLearningAnalyticsBay(page);
+    await page.goto("/progress");
+    await expectLearningAnalyticsReport(page);
     await expectDownloadFrom(page, () => page.getByRole("button", { name: /Export Excel/i }).click(), /learning-analytics-S4\.xlsx/);
 
     await page.goto("/progress");

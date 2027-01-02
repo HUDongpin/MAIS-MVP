@@ -4,9 +4,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { dictionary, useSettings } from "@/components/providers/AppProviders";
+import { studentRoadmapPath } from "@/lib/roadmapRoutes";
 import type { LocalizedText } from "@/types";
 
-type GuestPromptRouteKey = "lesson" | "practice" | "personalized-learning" | "visualization";
+type GuestPromptRouteKey = "lesson" | "practice" | "roadmap" | "visualization";
 
 type GuestPromptRoute = {
   key: GuestPromptRouteKey;
@@ -35,10 +36,10 @@ function guestPromptRouteForPathname(pathname: string): GuestPromptRoute | null 
     };
   }
 
-  if (pathname === "/personalized-learning") {
+  if (pathname === studentRoadmapPath) {
     return {
-      key: "personalized-learning",
-      label: { en: "Personalized Learning", zh: "個人化學習", zhHans: "个性化学习" }
+      key: "roadmap",
+      label: { en: "Learning Roadmap", zh: "學習路線圖", zhHans: "学习路线图" }
     };
   }
 

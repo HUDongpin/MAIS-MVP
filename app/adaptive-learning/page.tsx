@@ -1,5 +1,6 @@
-import { redirect } from "next/navigation";
+import { permanentRedirect } from "next/navigation";
+import { studentRoadmapPath } from "@/lib/roadmapRoutes";
 
-export default function AdaptiveLearningPage() {
-  redirect("/personalized-learning");
+export default function LegacyAdaptiveLearningPage() {
+  permanentRedirect(studentRoadmapPath);
 }

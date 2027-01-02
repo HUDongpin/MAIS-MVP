@@ -3,7 +3,7 @@ import { collectPageErrors, expectNoPageErrors } from "./helpers";
 
 const guestPromptRoutes = [
   { name: "Practice Arena", path: "/practice", expectedPath: /\/practice/ },
-  { name: "Personalized Learning", path: "/personalized-learning", expectedPath: /\/personalized-learning/ },
+  { name: "Learning Roadmap", path: "/student/roadmap", expectedPath: /\/student\/roadmap/ },
   { name: "Visualization", path: "/student/tools/visualizations", expectedPath: /\/student\/tools\/visualizations/ }
 ] as const;
 

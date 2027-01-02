@@ -11,6 +11,7 @@ import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { isImmersiveStudentPracticeGamePath } from "@/lib/gameBasedLearning";
 import { formatLearnerName } from "@/lib/i18n";
 import { studentLessonsPath } from "@/lib/lessonLinks";
+import { studentRoadmapPath } from "@/lib/roadmapRoutes";
 import { cn } from "@/lib/utils";
 import { studentVisualizationToolsPath } from "@/lib/visualizationRoutes";
 import type { LocalizedText } from "@/types";
@@ -77,10 +78,10 @@ export function Navbar() {
   }> = [
     { key: "lesson", href: lessonHref, label: dictionary.lesson.label, activePaths: [studentLessonsPath], tourAnchor: "student-lesson" },
     {
-      key: "personalized-learning",
-      href: "/personalized-learning",
-      label: { en: "Personalized Learning", zh: "個人化學習", zhHans: "个性化学习" },
-      activePaths: ["/personalized-learning", "/adaptive-learning"]
+      key: "roadmap",
+      href: studentRoadmapPath,
+      label: { en: "Learning Roadmap", zh: "學習路線圖", zhHans: "学习路线图" },
+      activePaths: [studentRoadmapPath]
     },
     { key: "visualization-lab", href: studentVisualizationToolsPath, label: dictionary.nav.visualizationLab, activePaths: [studentVisualizationToolsPath, "/visualization-lab"] },
     { key: "practice", href: practiceHref, label: dictionary.nav.practice, activePaths: ["/practice", "/mistake-book"], tourAnchor: "student-practice" },
@@ -121,7 +122,7 @@ export function Navbar() {
     // cannot open yet, competing for bandwidth with the login flow itself. Marketing
     // routes like /about are intentionally left out — they are not a likely next click.
     if (!currentUser) return;
-    const hrefs = [lessonHref, "/personalized-learning", studentVisualizationToolsPath, practiceHref]
+    const hrefs = [lessonHref, studentRoadmapPath, studentVisualizationToolsPath, practiceHref]
       .filter((href): href is string => Boolean(href && href !== studentLessonsPath));
     Array.from(new Set(hrefs)).forEach((href) => router.prefetch(href));
   }, [currentUser, lessonHref, practiceHref, router]);

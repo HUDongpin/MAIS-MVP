@@ -134,7 +134,7 @@ function defaultStepHref(kind: LearningPathStepKind, targetId: string): string |
     case "assessment":
       return trimmed ? `/student/assessments/${encodeURIComponent(trimmed)}` : null;
     case "practice":
-      return trimmed ? `/practice?topic=${encodeURIComponent(trimmed)}` : "/practice";
+      return trimmed ? `/practice?topicId=${encodeURIComponent(trimmed)}` : "/practice";
     case "visualization":
       return "/student/tools/visualizations";
     case "resource":

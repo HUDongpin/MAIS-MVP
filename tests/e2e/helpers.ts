@@ -59,7 +59,7 @@ export function expectNoPageErrors(errors: string[]) {
   expect(errors).toEqual([]);
 }
 
-const guestLoginPromptRouteKeys = ["lesson", "practice", "personalized-learning", "visualization"] as const;
+const guestLoginPromptRouteKeys = ["lesson", "practice", "roadmap", "visualization"] as const;
 
 /**
  * Pre-dismiss the guest login prompt (GuestLoginPromptGate) for every guarded

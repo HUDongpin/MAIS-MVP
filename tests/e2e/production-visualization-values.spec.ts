@@ -136,7 +136,7 @@ test.describe("Production Visualization Lab value sweep", () => {
     // not intercept lab control interactions during the long value sweep.
     await page.addInitScript(() => {
       try {
-        for (const key of ["lesson", "practice", "personalized-learning", "visualization"]) {
+        for (const key of ["lesson", "practice", "roadmap", "visualization"]) {
           window.sessionStorage.setItem(`mais-guest-login-prompt-dismissed:${key}`, "true");
         }
       } catch {

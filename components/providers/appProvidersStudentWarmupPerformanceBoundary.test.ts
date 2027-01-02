@@ -11,7 +11,6 @@ test("student first-paint routes suppress global provider warmups", () => {
 
   assert.notEqual(routePredicate, -1, "Provider should define a first-paint route predicate.");
   assert.notEqual(skipFlag, -1, "Provider should compute a student-only warmup skip flag.");
-  assert.ok(source.includes('pathname === "/personalized-learning"'));
   assert.ok(source.includes('pathname === "/practice"'));
   assert.ok(source.includes('pathname === "/student/assignments"'));
 });

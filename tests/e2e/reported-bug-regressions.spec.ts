@@ -16,6 +16,12 @@ async function loginAsCaliforniaStudent(page: Page) {
   expect(response.ok(), await response.text()).toBeTruthy();
 }
 
+// The first-visit placement dialog covers the dashboard until it is answered or skipped.
+async function skipPlacementCheck(page: Page) {
+  const response = await page.request.post("/api/adaptive-learning/placement", { data: { grade: "P1", responses: [] } });
+  expect(response.ok(), await response.text()).toBeTruthy();
+}
+
 async function setRangeValue(control: Locator, value: string) {
   await control.evaluate((input, nextValue) => {
     const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
@@ -102,17 +108,18 @@ test.describe("reported bug regressions", () => {
     expectNoPageErrors(pageErrors);
   });
 
-  test("personalized learning All assignments opens the student assignments list", async ({ page }) => {
+  test("dashboard assignments link opens the student assignments list", async ({ page }) => {
     const pageErrors = collectPageErrors(page);
 
     await loginAsCaliforniaStudent(page);
-    await page.goto("/personalized-learning");
-    await page.getByRole("link", { name: /All assignments/i }).click();
+    await skipPlacementCheck(page);
+    await page.goto("/dashboard");
+    await page.getByRole("link", { name: /Open assignments|View all \d+ assignments/i }).click();
 
     await expect(page).toHaveURL(/\/student\/assignments$/);
     await expect(page.getByRole("heading", { name: /My assignments/i })).toBeVisible();
     await expect(page.getByText(/Total/i)).toBeVisible();
-    await expect(page.getByText(/No assignments yet|Open assignment/i)).toBeVisible();
+    await expect(page.getByText(/No assignments yet|Open assignment/i).first()).toBeVisible();
 
     expectNoPageErrors(pageErrors);
   });
@@ -141,22 +148,19 @@ test.describe("reported bug regressions", () => {
     expectNoPageErrors(pageErrors);
   });
 
-  test("personalized learning Mission HUD expands from a compact information panel", async ({ page }) => {
+  test("dashboard next step shows its action and explains itself on request", async ({ page }) => {
     const pageErrors = collectPageErrors(page);
 
     await authenticateAsUserId(page, "student-shirleen-us");
-    await page.goto("/personalized-learning");
+    await skipPlacementCheck(page);
+    await page.goto("/dashboard");
 
-    const missionHudToggle = page.getByRole("button", { name: /Mission HUD/i });
-    const missionAction = page.getByRole("link", { name: /Open practice|Enter planet|Start mission/i });
-    await expect(missionHudToggle).toBeVisible();
-    await expect(missionHudToggle).toHaveAttribute("aria-expanded", "false");
-    await expect(missionAction).toBeHidden();
+    const nextStep = page.getByRole("region", { name: /Recommended next step/i });
+    await expect(nextStep.getByRole("link", { name: /Start this step/i })).toBeVisible({ timeout: 15_000 });
+    await expect(nextStep.getByText(/Questions tried/i)).toBeHidden();
 
-    await missionHudToggle.click();
-
-    await expect(missionHudToggle).toHaveAttribute("aria-expanded", "true");
-    await expect(missionAction).toBeVisible();
+    await nextStep.getByText(/Why this step/i).click();
+    await expect(nextStep.getByText(/Questions tried/i)).toBeVisible();
 
     expectNoPageErrors(pageErrors);
   });

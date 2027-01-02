@@ -46,11 +46,8 @@ async function unlockPracticeFiltersIfNeeded(page: Page, grade: string) {
   await expect(page.getByRole("combobox", { name: /difficulty/i })).toBeVisible();
 }
 
-async function openLearningAnalyticsBay(page: Page) {
-  const signalBay = page.locator("details").filter({ hasText: /Signal bay/i }).first();
-  await signalBay.locator("summary").click();
-  await expect(signalBay.getByText(/Personalized learning analytics report/i)).toBeVisible();
-  return signalBay;
+async function expectLearningAnalyticsReport(page: Page) {
+  await expect(page.getByText(/Personalized learning analytics report/i)).toBeVisible();
 }
 
 async function mockTutorReply(page: Page, reply: string) {
@@ -145,8 +142,8 @@ test.describe.serial("student website smoke", () => {
       await page.locator("[data-viz-card-body]").first().click({ position: { x: 8, y: 8 } });
       expect((await visualizationResponse).ok()).toBeTruthy();
 
-      await page.goto("/personalized-learning");
-      await openLearningAnalyticsBay(page);
+      await page.goto("/progress");
+      await expectLearningAnalyticsReport(page);
       const downloadPromise = page.waitForEvent("download");
       await page.getByRole("button", { name: /Export Excel/i }).click();
       const download = await downloadPromise;

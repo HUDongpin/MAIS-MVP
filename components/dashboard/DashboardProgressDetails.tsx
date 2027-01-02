@@ -1,16 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { motion } from "@/components/ui/Motion";
 import { dictionary, useSettings } from "@/components/providers/AppProviders";
 import { formatDayLabel, formatDifficultyLabel, formatGradeLabel, localeForLanguage } from "@/lib/i18n";
 import { lessonHrefForTopicId } from "@/lib/lessonLinks";
 import type { Language, ProgressData } from "@/types";
-
-type ProgressResponse = {
-  progress?: ProgressData;
-};
 
 function formatActivityTime(value: string, language: Language) {
   return new Intl.DateTimeFormat(localeForLanguage(language), {
@@ -26,11 +22,8 @@ function activityBarHeight(minutes: number, maxMinutes: number) {
   return Math.max((minutes / maxMinutes) * 100, 18);
 }
 
-export function DashboardProgressDetails() {
-  const { currentUser, language, selectedGrade, settingsReady, t, text } = useSettings();
-  const [progress, setProgress] = useState<ProgressData | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [hasError, setHasError] = useState(false);
+export function DashboardProgressDetails({ isLoading, progress }: { isLoading: boolean; progress: ProgressData | null }) {
+  const { language, selectedGrade, t, text } = useSettings();
   const weeklyActivity = progress?.weeklyActivity ?? [];
   const masteryAreas = progress?.masteryAreas ?? [];
   const weakTopics = progress?.weakTopics ?? [];
@@ -57,41 +50,6 @@ export function DashboardProgressDetails() {
   };
 
   useEffect(() => {
-    let cancelled = false;
-
-    async function loadProgress() {
-      if (!settingsReady) return;
-
-      if (!currentUser) {
-        setProgress(null);
-        setHasError(false);
-        setIsLoading(false);
-        return;
-      }
-
-      setIsLoading(true);
-      setHasError(false);
-
-      try {
-        const response = await fetch(`/api/progress?grade=${selectedGrade}&window=7d`, { cache: "no-store" });
-        if (!response.ok) throw new Error("Could not load progress data.");
-        const body = (await response.json()) as ProgressResponse;
-        if (!cancelled) setProgress(body.progress ?? null);
-      } catch {
-        if (!cancelled) setHasError(true);
-      } finally {
-        if (!cancelled) setIsLoading(false);
-      }
-    }
-
-    void loadProgress();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [currentUser, selectedGrade, settingsReady]);
-
-  useEffect(() => {
     let timeoutId: number | undefined;
 
     const scrollToProgressInsights = () => {
@@ -111,13 +69,7 @@ export function DashboardProgressDetails() {
   }, []);
 
   return (
-    <section id="progress-insights" className="mt-10 scroll-mt-24">
-      {hasError ? (
-        <div className="mb-6 rounded-2xl border border-amber-300/60 bg-amber-400/10 px-4 py-3 text-sm font-semibold text-amber-700 dark:text-amber-100">
-          {t(copy.unavailable)}
-        </div>
-      ) : null}
-
+    <section id="progress-insights" className="mt-8 scroll-mt-24">
       <div className="grid gap-6 lg:grid-cols-[1fr_420px]">
         <div className="glass-panel p-5 sm:p-6">
           <div className="flex items-center justify-between gap-4">

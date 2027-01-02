@@ -143,6 +143,12 @@ test("untouched skills read undiscovered even though the mastery prior is low", 
   equal(galaxyStarStatusFor(makeSummary(topic, "transfer", { pMastery: 0.25, attemptCount: 0 }), null, new Set()), "undiscovered");
 });
 
+test("an untried skill reports no mastery instead of the model's starting guess", () => {
+  const untried = buildKnowledgeGalaxyMap(makeDecision()).stars.filter((star) => star.summary.state.attemptCount === 0);
+  for (const star of untried) equal(star.masteryPercent, 0);
+  ok(untried.length > 0, "the fixture has an untried skill");
+});
+
 test("builds one star per unique skill with bounded deterministic positions", () => {
   const decision = makeDecision();
   const first = buildKnowledgeGalaxyMap(decision);
@@ -305,6 +311,8 @@ test("locks stars whose visible prerequisite is not yet at prerequisite mastery"
   ok(bFoundation?.lockedReason && bFoundation.lockedReason.en.length > 0, "locked stars carry a master-prerequisite-first reason");
   equal(cFoundation?.locked, false, "entry-point stars are not locked");
   equal(cFoundation?.lockedReason, null, "unlocked stars carry no locked reason");
+  ok(bFoundation?.lockedByTopicId && map.stars.some((star) => star.topicId === bFoundation.lockedByTopicId), "a locked star names the topic to practice first");
+  equal(cFoundation?.lockedByTopicId, null, "unlocked stars have no blocking topic");
 });
 
 test("the charted route never steps into a locked star and explains why", () => {
