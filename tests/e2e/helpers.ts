@@ -169,6 +169,11 @@ export function skipWhileFreeExplorationIsHidden() {
   test.skip(true, "Free Exploration has no entry point on /practice.");
 }
 
+/** California K–3 rounds open on their games; this goes straight to the five questions. */
+export async function openPracticeQuestions(page: Page) {
+  await page.locator("[data-practice-just-questions]").click({ timeout: 30_000 });
+}
+
 export function registrationRoleRadio(page: Page, role: "parent" | "student" | "teacher") {
   return page.getByRole("radio", { name: new RegExp(`^\\s*(?:✓\\s*)?${role}`, "i") }).first();
 }

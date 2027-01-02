@@ -1307,6 +1307,16 @@ export const kidPlayGames = Object.fromEntries(
   Object.entries(gameTable).map(([topicId, games]) => [topicId, games.map(withoutRepeats)])
 ) as Record<KidPlayTopicId, KidGame[]>;
 
+/** In every kind of round except `choose`, the child builds, hops, fills, counts, orders, sorts or measures. */
+export function isHandsOnGame(game: KidGame) {
+  return game.make(createRng(1)).some((round) => round.kind !== "choose");
+}
+
+/** Hands-on games before picture cards; otherwise the order the topic was given. */
+export function handsOnGamesFirst(games: readonly KidGame[]): KidGame[] {
+  return [...games.filter(isHandsOnGame), ...games.filter((game) => !isHandsOnGame(game))];
+}
+
 /** What the coins are called; a U.S. second grader learns them by name. */
 export const coinWords: Record<CoinValue, LocalizedText> = {
   1: L("penny", "1 美分"), 5: L("nickel", "5 美分"), 10: L("dime", "10 美分"), 25: L("quarter", "25 美分")

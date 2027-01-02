@@ -6,7 +6,7 @@ import { visualizationLabCatalog } from "@/data/visualizationLabs";
 import { simplifyChineseText } from "@/lib/i18n";
 import { describeVisual } from "./kidPlayDescribe";
 import {
-  changeBlocks, clockText, createRng, kidPlayGames, plateTotals, questionKey, roundsPerGame, shapeWords, solidWords, speakable, spriteWords, straightSides,
+  changeBlocks, clockText, createRng, handsOnGamesFirst, isHandsOnGame, kidPlayGames, plateTotals, questionKey, roundsPerGame, shapeWords, solidWords, speakable, spriteWords, straightSides,
   type Choice, type ChooseRound, type KidGame, type Round, type Visual
 } from "./kidPlayModel";
 
@@ -361,4 +361,31 @@ test("signs are spoken as words", () => {
   assert.equal(speakable("What is 9 − 2?", "en"), "What is 9 minus 2?");
   assert.equal(speakable("Paint 5/8!", "en"), "Paint five eighths!");
   assert.equal(speakable("把 5/8 塗上顏色！", "zh"), "把 八分之五 塗上顏色！");
+});
+
+test("a game is hands-on or picture cards for every child, not by the luck of the seed", () => {
+  for (const { topicId, game } of games) {
+    for (const seed of seeds) {
+      const handsOn = game.make(createRng(seed)).some((round) => round.kind !== "choose");
+      assert.equal(handsOn, isHandsOnGame(game), `${topicId}/${game.id} seed ${seed}`);
+    }
+  }
+});
+
+test("Practice puts hands-on games first and keeps every game", () => {
+  for (const topicId of kidPlayTopicIds) {
+    const original = kidPlayGames[topicId];
+    const ordered = handsOnGamesFirst(original);
+    assert.deepEqual(ordered.map((game) => game.id).sort(), original.map((game) => game.id).sort(), topicId);
+    const firstCards = ordered.findIndex((game) => !isHandsOnGame(game));
+    if (firstCards >= 0) assert.ok(ordered.slice(firstCards).every((game) => !isHandsOnGame(game)), topicId);
+  }
+});
+
+test("only these three topics still have no hands-on game", () => {
+  assert.deepEqual(kidPlayTopicIds.filter((topicId) => !kidPlayGames[topicId].some(isHandsOnGame)), [
+    "us-ca-math-p2-2-oa-fluency-arrays",
+    "us-ca-math-p3-3-oa-mult-div",
+    "us-ca-math-p3-3-nbt-arithmetic"
+  ]);
 });

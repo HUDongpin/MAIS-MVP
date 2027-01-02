@@ -152,6 +152,16 @@ const practiceSteps: GuidedTourStep[] = [
     }
   },
   {
+    id: "practice-play",
+    anchor: "student-practice-play",
+    title: { en: "Play first", zh: "先玩遊戲", zhHans: "先玩游戏" },
+    body: {
+      en: "Play a game about today's math. Then answer five questions. You can go straight to the questions any time.",
+      zh: "先玩一個今天的數學遊戲，再回答五道題目。你也可以隨時直接做題目。",
+      zhHans: "先玩一个今天的数学游戏，再回答五道题目。你也可以随时直接做题目。"
+    }
+  },
+  {
     id: "practice-start",
     anchor: "student-practice-start",
     title: { en: "Your mission", zh: "你的任務", zhHans: "你的任务" },

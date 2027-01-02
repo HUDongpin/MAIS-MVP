@@ -5,9 +5,9 @@ import { useSettings } from "@/components/providers/AppProviders";
 import { hasKidPlayLab, kidPlayLabs, type KidPlayTopicId } from "@/data/kidPlayLabs";
 import type { FeaturedLabDefinition } from "@/data/visualizationLabs";
 import { cn } from "@/lib/utils";
-import type { LocalizedText } from "@/types";
+import type { LearningAnalyticsEventSource, LocalizedText } from "@/types";
 import { Bear, Scene, Star } from "./KidPlayArt";
-import { createRng, kidPlayGames, roundsPerGame } from "./kidPlayModel";
+import { createRng, handsOnGamesFirst, kidPlayGames, roundsPerGame } from "./kidPlayModel";
 import { Picture } from "./KidPlayPicture";
 import { sceneFor } from "./kidPlayScenes";
 import { Stage } from "./KidPlayStages";
@@ -30,18 +30,27 @@ import { useKidSound } from "./useKidSound";
 const newSeed = () => Math.floor(Math.random() * 0xffffffff);
 const tryAgain: LocalizedText = { en: "Not yet. Look again!", zh: "還差一點，再看看！", zhHans: "还差一点，再看看！" };
 
-type KidPlayLabProps = { lab?: FeaturedLabDefinition | null; labId?: string; topicId: string };
+type KidPlayLabOptions = {
+  /** Where learning events say they came from when no lab is given. */
+  analyticsSource?: LearningAnalyticsEventSource;
+  /** Puts building, hopping and counting games before picture cards. */
+  handsOnFirst?: boolean;
+  /** The main button after five stars. Without it, that button opens the next game. */
+  finish?: { label: LocalizedText; onSelect: () => void };
+};
+type KidPlayLabProps = KidPlayLabOptions & { lab?: FeaturedLabDefinition | null; labId?: string; topicId: string };
 
-export function KidPlayLab({ lab = null, labId, topicId }: KidPlayLabProps) {
+export function KidPlayLab({ lab = null, labId, topicId, ...options }: KidPlayLabProps) {
   const resolvedTopicId = lab?.topicId ?? topicId;
   if (!hasKidPlayLab(resolvedTopicId)) return null;
-  return <KidPlayGames key={resolvedTopicId} lab={lab} labId={lab?.labId ?? labId ?? resolvedTopicId} topicId={resolvedTopicId} />;
+  return <KidPlayGames key={resolvedTopicId} lab={lab} labId={lab?.labId ?? labId ?? resolvedTopicId} topicId={resolvedTopicId} {...options} />;
 }
 
-function KidPlayGames({ lab, labId, topicId }: { lab: FeaturedLabDefinition | null; labId: string; topicId: KidPlayTopicId }) {
+function KidPlayGames({ lab, labId, topicId, analyticsSource: hostSource = "visualization-lab", handsOnFirst = false, finish }:
+  KidPlayLabOptions & { lab: FeaturedLabDefinition | null; labId: string; topicId: KidPlayTopicId }) {
   const { language, recordLearningEvent, t, text } = useSettings();
   const sound = useKidSound(language);
-  const games = kidPlayGames[topicId];
+  const games = useMemo(() => (handsOnFirst ? handsOnGamesFirst(kidPlayGames[topicId]) : kidPlayGames[topicId]), [handsOnFirst, topicId]);
   const [gameIndex, setGameIndex] = useState(0);
   const [seed, setSeed] = useState(newSeed);
   const [roundIndex, setRoundIndex] = useState(0);
@@ -60,7 +69,7 @@ function KidPlayGames({ lab, labId, topicId }: { lab: FeaturedLabDefinition | nu
   const round = rounds[Math.min(roundIndex, roundsPerGame - 1)];
   const party = roundIndex >= roundsPerGame;
   const stars = Math.min(roundsPerGame, roundIndex + (won ? 1 : 0));
-  const analyticsSource = lab?.analyticsSource ?? "visualization-lab";
+  const analyticsSource = lab?.analyticsSource ?? hostSource;
 
   useEffect(() => {
     recordLearningEvent({ type: "visualization-probe", source: analyticsSource, topicId });
@@ -159,7 +168,8 @@ function KidPlayGames({ lab, labId, topicId }: { lab: FeaturedLabDefinition | nu
               <p role="status" className="text-3xl font-black sm:text-5xl">{t({ en: "You got 5 stars!", zh: "你得到 5 顆星！", zhHans: "你得到 5 颗星！" })}</p>
               <div className="flex flex-wrap justify-center gap-3">
                 <button type="button" onClick={() => startGame(gameIndex)} data-kidplay-again className="kidplay-toy min-h-[64px] rounded-2xl bg-white px-6 text-2xl font-black">{t({ en: "Play again", zh: "再玩一次", zhHans: "再玩一次" })}</button>
-                <button type="button" onClick={() => startGame(nextGame)} data-kidplay-next-game className="kidplay-toy kidplay-go flex min-h-[64px] items-center gap-3 rounded-2xl px-6 text-2xl font-black">{text(games[nextGame].name)} <span aria-hidden="true">▶</span></button>
+                <button type="button" onClick={() => startGame(nextGame)} data-kidplay-next-game className={cn("kidplay-toy flex min-h-[64px] items-center gap-3 rounded-2xl px-6 text-2xl font-black", finish ? "bg-white" : "kidplay-go")}>{text(games[nextGame].name)} <span aria-hidden="true">▶</span></button>
+                {finish ? <button type="button" onClick={finish.onSelect} data-kidplay-finish className="kidplay-toy kidplay-go flex min-h-[64px] items-center gap-3 rounded-2xl px-6 text-2xl font-black">{text(finish.label)} <span aria-hidden="true">▶</span></button> : null}
               </div>
             </div>
           ) : (

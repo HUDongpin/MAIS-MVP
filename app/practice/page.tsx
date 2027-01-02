@@ -21,6 +21,7 @@ import {
   type PracticeAdventureGradeFilter
 } from "@/components/practice/practiceAdventureGrades";
 import { practiceTextForLanguage } from "@/components/practice/hjbPracticeEnglish";
+import { BackToGamesButton, PracticePlayStep } from "@/components/practice/PracticePlayStep";
 import {
   PagerStarIcon,
   PracticeMissionTrail,
@@ -31,6 +32,7 @@ import {
 } from "@/components/practice/PracticeQuestPager";
 import { dictionary, useSettings } from "@/components/providers/AppProviders";
 import { grades } from "@/data/grades";
+import { hasKidPlayLab } from "@/data/kidPlayLabs";
 import {
   classifyPracticeIslandTopic,
   mastersKeepUnlockStarTotal,
@@ -1118,6 +1120,8 @@ export default function PracticePage() {
   const practiceSummaryCloseButtonRef = useRef<HTMLButtonElement | null>(null);
   const adaptiveRoundStateKeyRef = useRef<string | null>(null);
   const adaptiveProgressQuestionIdsRef = useRef<Set<string>>(new Set());
+  const unitPlayStartedRef = useRef(false);
+  const [unitStepChoice, setUnitStepChoice] = useState<{ topicId: string; step: "play" | "questions" } | null>(null);
   const adaptiveAnswerRefreshInFlightRef = useRef(false);
   const adaptiveAnswerRefreshQueuedRef = useRef(false);
   const [practiceArenaMode, setPracticeArenaMode] = useState<PracticeAdventureArenaMode>("unit");
@@ -1901,13 +1905,14 @@ export default function PracticePage() {
         setAdaptivePlanSettled(true);
         if (decision.engine.llmStatus === "pending") {
           void refreshAdaptiveRecommendation({ apply: false, signal: controller.signal }).then((refreshed) => {
-            // Never swap a round of a different kind in under a learner who has started answering.
+            // Never swap a round of a different kind in under a learner who has started answering or playing.
             if (
               !controller.signal.aborted &&
               refreshed &&
               canFillAdaptiveRound(decision) &&
               canFillAdaptiveRound(refreshed) &&
-              adaptiveProgressQuestionIdsRef.current.size === 0
+              adaptiveProgressQuestionIdsRef.current.size === 0 &&
+              !unitPlayStartedRef.current
             ) {
               setAdaptivePlan(refreshed);
             }
@@ -1992,6 +1997,7 @@ export default function PracticePage() {
     setAdaptiveAnswerResults({});
     setAdaptiveQuestionResults({});
     adaptiveProgressQuestionIdsRef.current = new Set();
+    unitPlayStartedRef.current = false;
     pendingStarFlightRef.current = null;
     setPracticeSummaryOpen(false);
     setPracticeSummaryAutoOpenedRoundKey(null);
@@ -2282,6 +2288,22 @@ export default function PracticePage() {
   const unitMissionQuestionCount = adaptivePlan
     ? adaptiveRoundQuestions.length
     : freeSelectionRoundQuestions.length;
+  // California K–3 topics open on their games, then the same five questions. Three Kindergarten
+  // topics have too few questions for a round: they still open on their own games, and the
+  // questions come from the catalog's topic.
+  const unitRoundTopicId = adaptiveDecision?.topic.id ?? recommendedCatalogTopicId;
+  const unitPlayTopicId =
+    practiceArenaMode === "unit" && unitMissionStatus === "ready" && hasKidPlayLab(unitRoundTopicId) ? unitRoundTopicId : null;
+  const unitStep = unitStepChoice?.topicId === unitPlayTopicId ? unitStepChoice?.step : undefined;
+  const isUnitPlayStep = unitPlayTopicId !== null && (unitStep ?? "play") === "play";
+  const openUnitQuestions = () => {
+    if (!unitPlayTopicId) return;
+    // Choosing the questions counts as starting: a late plan refresh must not reopen the games on another topic.
+    unitPlayStartedRef.current = true;
+    setUnitStepChoice({ topicId: unitPlayTopicId, step: "questions" });
+    window.setTimeout(() => document.getElementById("unit-exercise-mission-title")?.focus({ preventScroll: true }), 0);
+    scrollToPracticeSection("adaptive-practice-round", "free-selection");
+  };
 
   return (
     <div data-practice-adventure-arena className="relative isolate min-h-screen overflow-hidden bg-[#55cfff] px-3 py-2 text-slate-900 sm:px-5 lg:px-8 2xl:py-8">
@@ -2393,7 +2415,19 @@ export default function PracticePage() {
         onRegionSelect={handleIslandRegionSelect}
       />
 
-      {practiceArenaMode === "unit" ? (
+      {isUnitPlayStep && unitPlayTopicId ? (
+        <PracticePlayStep
+          key={unitPlayTopicId}
+          topicId={unitPlayTopicId}
+          takeFocus={unitStep === "play"}
+          onPlayStarted={() => { unitPlayStartedRef.current = true; }}
+          onQuestions={openUnitQuestions}
+        />
+      ) : unitPlayTopicId ? (
+        <BackToGamesButton onClick={() => setUnitStepChoice({ topicId: unitPlayTopicId, step: "play" })} />
+      ) : null}
+
+      {isUnitPlayStep ? null : practiceArenaMode === "unit" ? (
         <PracticeMissionSummary
           t={t}
           questionCount={unitMissionQuestionCount}
@@ -2412,7 +2446,7 @@ export default function PracticePage() {
         </div>
       ) : null}
 
-      {practiceArenaMode === "unit" && adaptivePlan && unitMissionStatus === "ready" ? (
+      {practiceArenaMode === "unit" && adaptivePlan && unitMissionStatus === "ready" && !isUnitPlayStep ? (
         <div id="adaptive-practice-round" className="scroll-mt-28">
           <QuestionPager
             questions={adaptiveRoundQuestions}
@@ -2618,7 +2652,7 @@ export default function PracticePage() {
         </section>
       ) : null}
 
-      {practiceArenaMode === "unit" && !adaptivePlan && unitMissionStatus === "ready" ? (
+      {practiceArenaMode === "unit" && !adaptivePlan && unitMissionStatus === "ready" && !isUnitPlayStep ? (
         <div id="free-selection" className="scroll-mt-28">
           <QuestionPager
             questions={freeSelectionRoundQuestions}
