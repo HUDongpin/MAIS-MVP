@@ -554,7 +554,7 @@ function NumberBlocks() {
 }
 
 export default function RegisterPage() {
-  const { language, register, t } = useSettings();
+  const { language, register, rememberSignInDestination, t } = useSettings();
   const [accountType, setAccountType] = useState<RegistrationRole>("student");
   const [studentName, setStudentName] = useState("");
   const [username, setUsername] = useState("");
@@ -782,6 +782,7 @@ export default function RegisterPage() {
 
       if (result.ok) {
         setMessage(t(successMessage));
+        rememberSignInDestination(successRedirect);
         window.location.replace(successRedirect);
         return;
       }
