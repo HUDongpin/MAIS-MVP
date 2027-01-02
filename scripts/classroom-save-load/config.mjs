@@ -17,7 +17,10 @@ export function assertLoadDatabaseUrl(value) {
   } catch {
     throw new Error("The classroom save load needs POSTGRES_URL for its disposable local database.");
   }
-  if (target.protocol !== "postgres:" || target.hostname !== "127.0.0.1" || !LOAD_DATABASE_PATH.test(target.pathname) || target.search) {
+  // The driver splits hosts on commas and decodes them, so a comma, an encoded
+  // character or a second @ could name another server that URL parsing hides.
+  const authority = String(value).slice("postgres://".length).split("/")[0];
+  if (/[,%\\\s]/u.test(authority) || authority.split("@").length > 2 || target.protocol !== "postgres:" || target.hostname !== "127.0.0.1" || !LOAD_DATABASE_PATH.test(target.pathname) || target.search) {
     throw new Error(`The classroom save load only uses postgres://…@127.0.0.1:<port>/${LOAD_DATABASE} or a ${LOAD_DATABASE}_<suffix>.`);
   }
   return value;

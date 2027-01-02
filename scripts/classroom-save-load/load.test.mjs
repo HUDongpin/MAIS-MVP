@@ -10,7 +10,9 @@ test("only the disposable loopback database is accepted", () => {
   assert.equal(loadDatabaseName("postgres://mais_load@127.0.0.1:55471/mais_classroom_load_a0"), "mais_classroom_load_a0");
   assert.equal(quoteLoadDatabaseIdent("mais_classroom_load_a0"), "\"mais_classroom_load_a0\"");
   for (const url of [undefined, "", "postgres://u@db.example/mais_classroom_load", "postgres://u@127.0.0.1:5432/postgres",
-    "postgres://u@127.0.0.1:5432/mais_classroom_load?host=db.example", "postgres://u@localhost.example/mais_classroom_load"]) {
+    "postgres://u@127.0.0.1:5432/mais_classroom_load?host=db.example", "postgres://u@localhost.example/mais_classroom_load",
+    // The driver reads these as another host, or as a list of hosts.
+    "postgres://u@db.example,@127.0.0.1:5432/mais_classroom_load", "postgres://u%40db.example%2c@127.0.0.1:5432/mais_classroom_load"]) {
     assert.throws(() => assertLoadDatabaseUrl(url), /classroom save load/u);
     assert.throws(() => loadDatabaseName(url), /classroom save load/u);
   }
