@@ -206,10 +206,13 @@ test("CI and package preserve the parent, delivery, webhook, and readiness union
     );
     assert.equal(shaAssertions.length, 1, `${jobName} must assert the checked-out event SHA`);
   }
+  // The job took about 12 minutes before the five learner-authority files joined
+  // it. They run one at a time, about 2 minutes on a laptop, and GitHub runners
+  // have been over six times slower, so 30 minutes would leave almost no headroom.
   assert.equal(
     workflow.jobs["postgres-integration"]["timeout-minutes"],
-    30,
-    "the heavy Nova PostgreSQL gate must retain checkout, migration, and WAL-checkpoint headroom"
+    50,
+    "the heavy Nova PostgreSQL gate must retain checkout, migration, WAL-checkpoint, and learner-authority headroom"
   );
   assert.equal(
     workflow.jobs["teacher-notice-outbox-postgres16"]["timeout-minutes"],

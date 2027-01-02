@@ -45,15 +45,16 @@ function encodeAITutorSSE(event: string, data: unknown) {
   return `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
 }
 
-function jsonResponse(body: unknown, init?: ResponseInit) {
-  return new Response(JSON.stringify(body), {
-    status: init?.status ?? 200,
-    headers: {
-      "Content-Type": "application/json; charset=utf-8",
-      "Cache-Control": "private, no-store",
-      ...Object.fromEntries(new Headers(init?.headers).entries())
-    }
-  });
+// Set, never merge: a second Cache-Control or Content-Type value would be joined to the first.
+function jsonResponse(
+  body: unknown,
+  init?: ResponseInit,
+  cacheHeaders: Record<string, string> = { "Cache-Control": "private, no-store" }
+) {
+  const headers = new Headers(init?.headers);
+  headers.set("Content-Type", "application/json; charset=utf-8");
+  for (const [name, value] of Object.entries(cacheHeaders)) headers.set(name, value);
+  return new Response(JSON.stringify(body), { status: init?.status ?? 200, headers });
 }
 
 function resolverHeaders(request: Request) {
@@ -361,7 +362,5 @@ export async function GET() {
     ok: true,
     mode: "prewarm",
     provider: "qwen"
-  }, {
-    headers: aiTutorPublicReadCacheHeaders()
-  });
+  }, undefined, aiTutorPublicReadCacheHeaders());
 }
