@@ -6,12 +6,12 @@ import {
   consumeAuthRateLimit,
   withAuthRouteJsonBoundary
 } from "@/lib/server/authRouteGuards";
+import { durableStorageRegistrationBlockResponse } from "@/lib/server/registrationStorageGate";
 import { sessionCookieFailureResponse, setSessionCookie } from "@/lib/server/sessionCookie";
 import {
   createParentUser,
   createStudentUser,
-  createTeacherUser,
-  getStorageReadinessSnapshot
+  createTeacherUser
 } from "@/lib/server/userStore/auth";
 import { getLessonEntryTarget } from "@/lib/server/userStore/studentActivity";
 import { verifyTeacherInviteCode } from "@/lib/server/teacherInviteCode";
@@ -27,27 +27,6 @@ const validCurriculumTracks = new Set<CurriculumTrack>(["HK", "MAINLAND_PEP_HIGH
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
-}
-
-async function durableStorageRegistrationBlockResponse() {
-  if (!process.env.VERCEL && !process.env.VERCEL_ENV) return null;
-
-  const storage = await getStorageReadinessSnapshot();
-  if (storage.provider === "postgres" && storage.durableReady) return null;
-
-  return NextResponse.json({
-    code: "durable-storage-required",
-    error: "Real user registration requires durable Postgres storage in this deployment environment.",
-    storage: {
-      provider: storage.provider,
-      status: storage.status,
-      durableReady: storage.durableReady,
-      configuredPath: storage.configuredPath,
-      configuredUrl: "configuredUrl" in storage ? storage.configuredUrl : undefined,
-      runtime: storage.runtime,
-      usingTmpFallback: storage.usingTmpFallback
-    }
-  }, { status: 503 });
 }
 
 function teacherInviteRejectionResponse() {

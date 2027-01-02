@@ -12,6 +12,7 @@ import {
   dictionary,
   useSettings
 } from "@/components/providers/AppProviders";
+import { GoogleStudentSignUp } from "@/components/auth/GoogleStudentSignUp";
 import { PasswordInputWithReveal } from "@/components/ui/PasswordInputWithReveal";
 import { recordAuthFunnelEvent } from "@/lib/authFunnelClient";
 import { safeWorkspaceTarget } from "@/lib/loginRedirect";
@@ -83,6 +84,11 @@ const authLinkCopy = {
   googleRoleSummary: { en: "Signing in as", zh: "登入身份：", zhHans: "登录身份：" },
   googleRoleChange: { en: "Change", zh: "更改", zhHans: "更改" },
   googleRoleChangeAria: { en: "Change Google account type", zh: "更改 Google 帳戶類型", zhHans: "更改 Google 账号类型" },
+  googleSignUp: {
+    en: "New student? Sign up with Google",
+    zh: "新學生？使用 Google 註冊",
+    zhHans: "新学生？使用 Google 注册"
+  },
   legalPrompt: { en: "By using MAIS you agree to our", zh: "使用 MAIS 即表示您同意我們的", zhHans: "使用 MAIS 即表示您同意我们的" },
   privacyLink: { en: "Privacy Policy", zh: "私隱政策", zhHans: "隐私政策" },
   termsLink: { en: "Terms of Service", zh: "服務條款", zhHans: "服务条款" },
@@ -98,9 +104,9 @@ const authLinkCopy = {
       zhHans: "教师 Google 登录需要学校邀请或现有 MAIS 教师账号。"
     },
     parentalConsentRequired: {
-      en: "A new student account needs a parent or guardian's consent. Please create the account on the registration page first.",
-      zh: "建立新的學生帳戶需要家長或監護人同意，請先在註冊頁面建立帳戶。",
-      zhHans: "创建新的学生账号需要家长或监护人同意，请先在注册页面创建账号。"
+      en: "No MAIS account uses that Google account yet. To create a student account, a parent or guardian can fill in the sign-up form below.",
+      zh: "該 Google 帳戶尚未連結 MAIS 帳戶。如要建立學生帳戶，請由家長或監護人填寫下方的註冊表格。",
+      zhHans: "该 Google 账号尚未关联 MAIS 账号。如要创建学生账号，请由家长或监护人填写下方的注册表格。"
     },
     generic: {
       en: "Google sign-in could not be verified. Try again.",
@@ -292,6 +298,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [googleRole, setGoogleRole] = useState<GoogleLoginRole>("student");
   const [showGoogleRolePicker, setShowGoogleRolePicker] = useState(false);
+  const [showGoogleSignUp, setShowGoogleSignUp] = useState(false);
   const [demoModeRequested, setDemoModeRequested] = useState(false);
   const [selectedCurriculumProfile, setSelectedCurriculumProfile] = useState<CurriculumProfile>(defaultLoginCurriculumProfile);
   const [curriculumSelectorProfile, setCurriculumSelectorProfile] = useState<CurriculumProfile>(defaultLoginCurriculumProfile);
@@ -373,6 +380,7 @@ export default function LoginPage() {
     setNextTarget(params.get("next") ?? "");
     setLoginReason(params.get("reason") ?? "");
     setGoogleError(params.get("googleError") ?? "");
+    setShowGoogleSignUp(params.get("googleError") === "parental_consent_required");
     setDemoModeRequested(params.get("demo") === "1");
     setIsHydrated(true);
   }, []);
@@ -780,6 +788,17 @@ export default function LoginPage() {
                   })}
                 </div>
               ) : null}
+
+              {googleRole === "student" ? (
+                <button
+                  type="button"
+                  aria-expanded={showGoogleSignUp}
+                  onClick={() => setShowGoogleSignUp((open) => !open)}
+                  className="focus-ring mx-auto inline-flex min-h-11 items-center rounded-full px-3 py-2 text-sm font-bold text-cyan-700 underline-offset-4 transition hover:bg-cyan-400/10 hover:underline dark:text-cyan-200"
+                >
+                  {t(authLinkCopy.googleSignUp)}
+                </button>
+              ) : null}
             </div>
 
             <p className="flex flex-wrap items-center justify-center gap-x-1 gap-y-2 text-center text-sm font-medium text-slate-600 dark:text-slate-300">
@@ -799,6 +818,15 @@ export default function LoginPage() {
               </Link>
             </p>
           </form>
+
+          {showGoogleSignUp && googleRole === "student" ? (
+            <GoogleStudentSignUp
+              publisherGroups={visibleLoginPublisherGroups}
+              gradeOptionsFor={loginGradeOptionsForCurriculumProfile}
+              defaultPublisher={defaultLoginCurriculumProfile().publisher}
+              next={nextTarget}
+            />
+          ) : null}
         </section>
 
       </div>

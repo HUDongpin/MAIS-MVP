@@ -34,7 +34,7 @@ account creation paths enforce this separately:
    Validation lives in `lib/legal/parentalConsent.ts`.
 2. `authenticateGoogleIdentityForLogin` in `lib/server/userStore.ts` — returns
    `parental-consent-required` rather than provisioning a new child account from
-   a bare Google sign-in.
+   a bare Google sign-in without a consent record.
 3. School batch provisioning — requires a matching `schoolAuthorization` with an
    explicit administrator confirmation, school code, academic year, school
    approver name, UTC approval time, and an evidence reference. Validation and
@@ -56,20 +56,20 @@ Public registration does not accept a self-declared `school` relationship.
 School permission is recorded only through the authenticated administrator
 batch workflow.
 
-### Known limitation: Google sign-up for new learners
+### Google sign-up for new learners
 
-A brand-new student account cannot currently be created through Google sign-in,
-because the OAuth redirect has nowhere to carry consent that is not a URL, and
-putting a guardian's name and email in a query string would leak them through
-referrers and logs. Such users are redirected to `/login` with
-`googleError=parental_consent_required` and localized copy pointing them at
-`/register`, which does collect consent. Existing accounts signing in or linking
-a Google identity are unaffected.
+The login page's "New student? Sign up with Google" form collects the grade,
+course and guardian consent before the redirect. `POST /api/auth/google/start`
+validates the consent with the same rules as registration and seals the record
+into the HMAC-signed, HttpOnly OAuth state cookie (10-minute lifetime). The
+guardian's name and email never enter a URL, and are not sent to Google. The
+cookie is signed, not encrypted, so it is readable on the device that filled in
+the form until it expires or sign-in completes.
 
-The clean fix is to capture consent before the redirect and seal it into the
-existing HMAC-signed OAuth state cookie (`lib/server/googleOAuth.ts` already
-signs that payload), which keeps it out of the URL entirely. That is a
-follow-up, not a hack to bolt on here.
+The callback stores the record only when it creates a new student account.
+Existing accounts signing in or linking a Google identity are unaffected.
+A new learner who uses plain "Continue with Google" is still refused, and is
+sent to `/login?googleError=parental_consent_required`, which opens the form.
 
 ## How deletion works
 
