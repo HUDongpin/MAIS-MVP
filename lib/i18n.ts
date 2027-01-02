@@ -1468,7 +1468,7 @@ export const dictionary = {
 	    checking: { en: "Checking...", zh: "正在檢查..." },
 	    loading: { en: "Loading questions...", zh: "正在載入題目..." },
 	    noMatchTitle: { en: "No questions match these filters yet.", zh: "暫時沒有符合篩選條件的題目。" },
-	    noMatchDesc: { en: "Add more server-side question records to expand coverage.", zh: "新增更多伺服器題庫記錄以擴充覆蓋範圍。" },
+	    noMatchDesc: { en: "Try a different grade, topic or difficulty.", zh: "請試試其他年級、課題或難度。", zhHans: "请试试其他年级、课题或难度。" },
 	    yourAnswer: { en: "Your answer", zh: "你的答案" },
 	    answerPlaceholder: { en: "e.g. 5x", zh: "例如：5x" },
 	    correct: { en: "Correct - nice reasoning.", zh: "正確 - 推理清晰。" },

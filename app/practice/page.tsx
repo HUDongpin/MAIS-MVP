@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "@/components/ui/Motion";
 import { PracticeArenaBackToTopButton } from "@/app/practice/PracticeArenaBackToTopButton";
 import {
@@ -72,6 +72,7 @@ import type {
   AdaptiveLearningDecision,
   AttemptFeedback,
   Difficulty,
+  GradeId,
   Language,
   LessonDetail,
   LocalizedText,
@@ -152,10 +153,17 @@ type LazyPracticeQuestionCardProps = {
   initialFeedback?: AttemptFeedback | null;
   initialSelectedAnswer?: string;
   onAnswered?: (question: PublicQuestion, feedback: AttemptFeedback, selectedAnswer: string) => void;
+  /** Called once the real card has replaced its loading placeholder. */
+  onReady?: () => void;
 };
 
 const PracticeQuestionCard = dynamic<LazyPracticeQuestionCardProps>(
-  () => import("@/components/practice/PracticeQuestionCard").then((module) => module.PracticeQuestionCard),
+  () => import("@/components/practice/PracticeQuestionCard").then(({ PracticeQuestionCard: Card }) => (
+    function LoadedPracticeQuestionCard({ onReady, ...props }: LazyPracticeQuestionCardProps) {
+      useLayoutEffect(() => onReady?.(), [onReady]);
+      return <Card {...props} />;
+    }
+  )),
   {
     loading: () => (
       <div className="glass-panel min-h-72 animate-pulse p-5" aria-hidden="true">
@@ -626,6 +634,10 @@ type PracticeMissionSummaryProps = {
   questionCount: number;
   status: PracticeUnitMissionStatus;
   showUnitModeContext?: boolean;
+  /** Set when the grade has no full round at all, so waiting or retrying cannot help. */
+  emptyGradeLabel?: string | null;
+  gradeOptions?: { id: GradeId; label: string }[];
+  onGradeChange?: (grade: GradeId) => void;
   className?: string;
 };
 
@@ -634,8 +646,13 @@ function PracticeMissionSummary({
   questionCount,
   status,
   showUnitModeContext = false,
+  emptyGradeLabel = null,
+  gradeOptions = [],
+  onGradeChange,
   className
 }: PracticeMissionSummaryProps) {
+  const isEmptyGrade = status === "unavailable" && Boolean(emptyGradeLabel);
+  const canChangeGrade = isEmptyGrade && Boolean(onGradeChange) && gradeOptions.length > 0;
   const displayedQuestionCount = status === "ready" ? questionCount : 0;
   const hasFullRound = status === "ready" && displayedQuestionCount >= freeSelectionRoundQuestionCount;
   const title = status === "loading"
@@ -644,6 +661,12 @@ function PracticeMissionSummary({
         zh: "正在準備單元練習",
         zhHans: "正在准备单元练习"
       })
+    : isEmptyGrade
+      ? t({
+          en: `No practice questions for ${emptyGradeLabel} yet`,
+          zh: `${emptyGradeLabel}暫時未有練習題`,
+          zhHans: `${emptyGradeLabel}暂时还没有练习题`
+        })
     : status === "unavailable"
       ? t({
           en: "Unit Exercise is temporarily unavailable",
@@ -661,14 +684,16 @@ function PracticeMissionSummary({
             zh: "任務練習：可用符合題目",
             zhHans: "任务练习：可用符合题目"
           });
+  // On phones the question matters more than this card: once ready, only its label and status show.
+  const isCompactOnPhones = showUnitModeContext && status === "ready";
   const statusBadge = (
     <span className={cn(
-      "shrink-0 rounded-full border bg-white px-4 py-2 text-sm font-black",
+      "shrink-0 rounded-full border bg-white px-4 py-2 text-sm font-black dark:bg-white/[0.06]",
       status === "ready"
-        ? "border-emerald-200 text-emerald-700"
+        ? "border-emerald-200 text-emerald-700 dark:border-emerald-300/30 dark:text-emerald-200"
         : status === "loading"
-          ? "border-blue-200 text-blue-700"
-          : "border-rose-200 text-rose-700",
+          ? "border-blue-200 text-blue-700 dark:border-sky-300/30 dark:text-sky-200"
+          : "border-rose-200 text-rose-700 dark:border-rose-300/30 dark:text-rose-200",
       showUnitModeContext && "2xl:px-5 2xl:py-3 2xl:text-base"
     )} data-unit-exercise-status={status} aria-live="polite">
       {status === "ready"
@@ -687,20 +712,24 @@ function PracticeMissionSummary({
       data-unit-exercise-mission-summary={showUnitModeContext ? "true" : undefined}
       aria-labelledby={showUnitModeContext ? "unit-exercise-mission-title" : undefined}
       className={cn(
-        "rounded-[28px] border border-cyan-100 bg-cyan-50/90 p-5 shadow-[0_18px_38px_rgba(8,145,178,0.14)]",
-        showUnitModeContext && "2xl:bg-[#ebf9fe] 2xl:p-7",
+        "rounded-[28px] border border-cyan-100 bg-cyan-50/90 p-5 shadow-[0_18px_38px_rgba(8,145,178,0.14)] dark:border-white/10 dark:bg-slate-900/80 dark:shadow-none",
+        showUnitModeContext && "2xl:bg-[#ebf9fe] 2xl:p-7 dark:2xl:bg-slate-900/80",
+        isCompactOnPhones && "max-sm:px-4 max-sm:py-2",
         className
       )}
     >
       {showUnitModeContext ? (
         <div
           data-unit-exercise-mode-context
-          className="flex min-h-11 flex-wrap items-center justify-between gap-3 border-b border-cyan-200/70 pb-3 2xl:min-h-[52px] 2xl:gap-6 2xl:pb-6"
+          className={cn(
+            "flex min-h-11 flex-wrap items-center justify-between gap-3 border-b border-cyan-200/70 pb-3 dark:border-white/10 2xl:min-h-[52px] 2xl:gap-6 2xl:pb-6",
+            isCompactOnPhones && "max-sm:border-b-0 max-sm:pb-0"
+          )}
         >
           <div className="flex min-w-0 flex-wrap items-center gap-3 2xl:gap-6">
             <span
               data-unit-exercise-mode-label
-              className="text-[0.7rem] font-black uppercase tracking-[0.16em] text-blue-700 sm:text-xs 2xl:text-base"
+              className="text-[0.7rem] font-black uppercase tracking-[0.16em] text-blue-700 dark:text-sky-300 sm:text-xs 2xl:text-base"
             >
               {t({ en: "Unit Exercise", zh: "單元練習", zhHans: "单元练习" })}
             </span>
@@ -714,7 +743,8 @@ function PracticeMissionSummary({
           "grid gap-4",
           showUnitModeContext
             ? "mt-4 grid-cols-[auto_minmax(0,1fr)] items-center 2xl:mt-8 2xl:gap-5"
-            : "sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-center"
+            : "sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-center",
+          isCompactOnPhones && "max-sm:sr-only"
         )}
       >
         <span
@@ -731,15 +761,15 @@ function PracticeMissionSummary({
             <h2
               id="unit-exercise-mission-title"
               tabIndex={-1}
-              className="text-lg font-black text-blue-950 focus:outline-none 2xl:text-2xl 2xl:leading-8"
+              className="text-lg font-black text-blue-950 focus:outline-none dark:text-white 2xl:text-2xl 2xl:leading-8"
             >
               {title}
             </h2>
           ) : (
-            <p className="text-lg font-black text-blue-950">{title}</p>
+            <p className="text-lg font-black text-blue-950 dark:text-white">{title}</p>
           )}
           <p className={cn(
-            "mt-2 text-base font-semibold leading-7 text-slate-600 sm:text-lg sm:leading-8",
+            "mt-2 text-base font-semibold leading-7 text-slate-600 dark:text-slate-300 sm:text-lg sm:leading-8",
             showUnitModeContext && "2xl:text-xl 2xl:leading-8"
           )}>
             {status === "loading"
@@ -748,6 +778,18 @@ function PracticeMissionSummary({
                   zh: "正在按目前單元配對五道題目；完成後本頁會自動更新。",
                   zhHans: "正在按当前单元匹配五道题目；完成后本页会自动更新。"
                 })
+              : isEmptyGrade
+                ? canChangeGrade
+                  ? t({
+                      en: "Choose another grade to start practicing, or play a game below.",
+                      zh: "請選擇其他年級開始練習，或玩下面的遊戲。",
+                      zhHans: "请选择其他年级开始练习，或玩下面的游戏。"
+                    })
+                  : t({
+                      en: "You can still play a game below.",
+                      zh: "你仍然可以玩下面的遊戲。",
+                      zhHans: "你仍然可以玩下面的游戏。"
+                    })
               : status === "unavailable"
                 ? t({
                     en: "No complete five-question unit round is available right now. Please try again later.",
@@ -760,6 +802,20 @@ function PracticeMissionSummary({
                     zhHans: "完成同一课题全部 5 题后会显示摘要。"
                   })}
           </p>
+          {canChangeGrade ? (
+            <label className="mt-4 block max-w-xs text-sm font-black text-blue-950 dark:text-white">
+              {t(dictionary.common.grade)}
+              <select
+                data-testid="practice-empty-grade-select"
+                value=""
+                onChange={(event) => onGradeChange?.(event.target.value as GradeId)}
+                className="focus-ring mt-2 min-h-11 w-full rounded-2xl border border-cyan-200 bg-white px-4 py-3 text-base font-bold text-slate-700 dark:border-white/15 dark:bg-slate-950 dark:text-white"
+              >
+                <option value="" disabled>{t({ en: "Choose a grade", zh: "選擇年級", zhHans: "选择年级" })}</option>
+                {gradeOptions.map((grade) => <option key={grade.id} value={grade.id}>{grade.label}</option>)}
+              </select>
+            </label>
+          ) : null}
         </div>
         {showUnitModeContext ? null : statusBadge}
       </div>
@@ -772,6 +828,7 @@ type QuestionPagerProps = {
   answerResults: Record<string, PracticeAnswerResult>;
   onAnswered?: (result: PracticePagerAnswerResult) => void;
   onQuestionStarted?: (question: PublicQuestion) => void;
+  onReady?: () => void;
   interactionEnabled?: boolean;
 };
 
@@ -780,6 +837,7 @@ function QuestionPager({
   answerResults,
   onAnswered,
   onQuestionStarted,
+  onReady,
   interactionEnabled = true
 }: QuestionPagerProps) {
   const { currentUser, language, t: settingsT } = useSettings();
@@ -960,22 +1018,25 @@ function QuestionPager({
   if (!questionCount) return null;
 
   return (
-    <section className="mt-8 grid gap-5 rounded-[28px] border border-white/80 bg-white/95 p-4 shadow-[0_22px_46px_rgba(15,23,42,0.12)] sm:p-5" aria-label={t({ en: "Practice questions", zh: "練習題目" })}>
+    <section className="mt-4 grid gap-4 rounded-[28px] border border-white/80 bg-white/95 p-3 shadow-[0_22px_46px_rgba(15,23,42,0.12)] dark:border-white/10 dark:bg-slate-900/80 dark:shadow-none sm:mt-8 sm:gap-5 sm:p-5" aria-label={t({ en: "Practice questions", zh: "練習題目" })}>
       <StudentAccommodationsBanner />
       <CalculatorLauncher />
-      <div className="flex flex-col gap-4 rounded-3xl border border-sky-100 bg-gradient-to-br from-sky-50 via-white to-cyan-50/70 p-4 shadow-sm sm:p-5 2xl:min-h-[393px] 2xl:justify-between 2xl:gap-5 2xl:rounded-[28px] 2xl:p-6">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <p aria-live="polite" className="text-sm font-black uppercase tracking-[0.18em] text-blue-600 2xl:text-base">
+      <div className="flex flex-col gap-3 rounded-3xl border border-sky-100 bg-gradient-to-br from-sky-50 via-white to-cyan-50/70 p-3 shadow-sm dark:border-white/10 dark:from-slate-900 dark:via-slate-900 dark:to-slate-950 sm:gap-4 sm:p-5 2xl:min-h-[393px] 2xl:justify-between 2xl:gap-5 2xl:rounded-[28px] 2xl:p-6">
+        <div className="flex items-center justify-between gap-3">
+          <p aria-live="polite" className="text-sm font-black uppercase tracking-[0.1em] text-blue-600 dark:text-sky-300 sm:tracking-[0.18em] 2xl:text-base">
             {t({ en: `Question ${currentQuestionNumber} of ${questionCount}`, zh: `第 ${currentQuestionNumber} 題，共 ${questionCount} 題` })}
           </p>
-          <PracticeStarReward
-            correctCount={correctCount}
-            answeredCount={answeredCount}
-            total={questionCount}
-            t={t}
-            prefersReducedMotion={prefersReducedMotion}
-            roomyOnLargeScreens
-          />
+          <div className="shrink-0">
+            <PracticeStarReward
+              correctCount={correctCount}
+              answeredCount={answeredCount}
+              total={questionCount}
+              t={t}
+              prefersReducedMotion={prefersReducedMotion}
+              themed
+              roomyOnLargeScreens
+            />
+          </div>
         </div>
 
         <PracticeMissionTrail
@@ -986,6 +1047,7 @@ function QuestionPager({
           questionIds={questions.map((question) => question.id)}
           t={t}
           testId="mission-trail"
+          themed
           roomyOnLargeScreens
         />
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
@@ -995,7 +1057,7 @@ function QuestionPager({
                 aria-label={t({ en: "Previous question", zh: "上一題" })}
                 onClick={goToPrevious}
                 disabled={currentIndex === 0}
-                className="focus-ring min-h-11 rounded-full border border-blue-200 bg-white px-5 py-2 text-sm font-black text-blue-700 shadow-sm transition enabled:hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-45 2xl:min-h-14 2xl:px-6 2xl:text-base"
+                className="focus-ring min-h-11 rounded-full border border-blue-200 bg-white px-5 py-2 text-sm font-black text-blue-700 shadow-sm transition enabled:hover:-translate-y-0.5 dark:border-white/15 dark:bg-white/[0.06] dark:text-sky-200 disabled:cursor-not-allowed disabled:opacity-45 2xl:min-h-14 2xl:px-6 2xl:text-base"
               >
                 {t({ en: "< Previous", zh: "< 上一題" })}
               </button>
@@ -1015,7 +1077,7 @@ function QuestionPager({
                 aria-label={soundEnabled
                   ? t({ en: "Turn sound off", zh: "關閉音效", zhHans: "关闭音效" })
                   : t({ en: "Turn sound on", zh: "開啟音效", zhHans: "开启音效" })}
-                className="focus-ring grid min-h-11 min-w-11 place-items-center rounded-full border border-blue-200 bg-white px-3 text-blue-700 shadow-sm transition hover:-translate-y-0.5 2xl:min-h-14 2xl:min-w-14 2xl:px-4"
+                className="focus-ring grid min-h-11 min-w-11 place-items-center rounded-full border border-blue-200 bg-white px-3 text-blue-700 shadow-sm transition hover:-translate-y-0.5 dark:border-white/15 dark:bg-white/[0.06] dark:text-sky-200 2xl:min-h-14 2xl:min-w-14 2xl:px-4"
               >
                 {soundEnabled ? <SoundOnIcon /> : <SoundOffIcon />}
               </button>
@@ -1040,7 +1102,7 @@ function QuestionPager({
                     "focus-ring flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-black shadow-sm transition hover:-translate-y-0.5 2xl:min-h-14 2xl:px-5 2xl:text-base",
                     readAloud.speaking
                       ? "border-violet-500 bg-violet-600 text-white"
-                      : "border-violet-200 bg-white text-violet-700"
+                      : "border-violet-200 bg-white text-violet-700 dark:border-violet-300/30 dark:bg-white/[0.06] dark:text-violet-200"
                   )}
                 >
                   <ReadAloudIcon />
@@ -1052,8 +1114,8 @@ function QuestionPager({
             </div>
 
             {isYoungLearnerRound ? null : (
-              <form onSubmit={handleJump} noValidate className="grid gap-2 sm:w-64 2xl:w-[292px]">
-                <label htmlFor="practice-question-jump" className="text-xs font-black uppercase tracking-[0.18em] text-blue-950 2xl:text-sm">
+              <form onSubmit={handleJump} noValidate className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-2 sm:w-64 sm:grid-cols-1 2xl:w-[292px]">
+                <label htmlFor="practice-question-jump" className="text-xs font-black uppercase tracking-[0.18em] text-blue-950 dark:text-slate-200 2xl:text-sm">
                   {t({ en: "Jump to", zh: "跳到題號" })}
                 </label>
                 <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
@@ -1064,11 +1126,11 @@ function QuestionPager({
                     max={questionCount}
                     value={jumpValue}
                     onChange={(event) => setJumpValue(event.target.value)}
-                    className="focus-ring min-h-14 w-full rounded-full border border-blue-100 bg-white px-5 py-3 text-lg font-black text-blue-950 shadow-sm [appearance:textfield] placeholder:text-slate-400 focus:outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none 2xl:min-h-16 2xl:px-6 2xl:text-xl"
+                    className="focus-ring min-h-11 w-full rounded-full border border-blue-100 bg-white px-5 py-2 text-base font-black text-blue-950 shadow-sm dark:border-white/15 dark:bg-slate-950 dark:text-white [appearance:textfield] placeholder:text-slate-400 focus:outline-none sm:min-h-14 sm:py-3 sm:text-lg [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none 2xl:min-h-16 2xl:px-6 2xl:text-xl"
                   />
                   <button
                     type="submit"
-                    className="focus-ring rounded-full bg-blue-950 px-5 py-3 text-sm font-black text-white shadow-[0_6px_0_#1e3a8a] transition hover:-translate-y-0.5 2xl:px-7 2xl:text-base"
+                    className="focus-ring rounded-full bg-blue-950 px-5 py-2 text-sm font-black text-white shadow-[0_6px_0_#1e3a8a] dark:bg-blue-600 transition hover:-translate-y-0.5 2xl:px-7 2xl:text-base"
                   >
                     {t({ en: "Jump", zh: "跳轉" })}
                   </button>
@@ -1084,7 +1146,7 @@ function QuestionPager({
           return (
             <div
               key={question.id}
-              className="rounded-3xl border border-sky-100 bg-white/95 p-4 shadow-sm sm:p-5"
+              className="rounded-3xl border border-sky-100 bg-white/95 p-3 shadow-sm dark:border-white/10 dark:bg-slate-950/60 sm:p-5"
               hidden={index !== currentIndex}
               aria-hidden={index !== currentIndex}
               onFocusCapture={() => startQuestionTimer(question)}
@@ -1095,6 +1157,7 @@ function QuestionPager({
                 initialFeedback={result?.feedback ?? null}
                 initialSelectedAnswer={result?.selectedAnswer ?? ""}
                 onAnswered={handleAnswered}
+                onReady={onReady}
               />
             </div>
           );
@@ -1105,7 +1168,7 @@ function QuestionPager({
 }
 
 export default function PracticePage() {
-  const { currentUser, language, selectedGrade, t: settingsT, text: settingsText } = useSettings();
+  const { currentUser, language, selectedGrade, setSelectedGrade, t: settingsT, text: settingsText } = useSettings();
   const prefersReducedMotion = useReducedMotion();
   const t = useCallback(
     (localized: LocalizedText) => normalizePracticeSimplifiedText(settingsT(localized), language),
@@ -1121,6 +1184,8 @@ export default function PracticePage() {
   const adaptiveAnswerRefreshInFlightRef = useRef(false);
   const adaptiveAnswerRefreshQueuedRef = useRef(false);
   const [practiceArenaMode, setPracticeArenaMode] = useState<PracticeAdventureArenaMode>("unit");
+  const [questionCardSettled, setQuestionCardSettled] = useState(false);
+  const handleQuestionCardReady = useCallback(() => setQuestionCardSettled(true), []);
   const [gradeFilter, setGradeFilter] = useState<GradeFilter>(selectedGrade);
   const [difficultyFilter, setDifficultyFilter] = useState<DifficultyFilter>("all");
   const [questionTypeFilter, setQuestionTypeFilter] = useState<QuestionTypeFilter>("all");
@@ -2279,12 +2344,28 @@ export default function PracticePage() {
           : fallbackUnitRoundReady
             ? "ready"
             : "unavailable";
+  // The catalog loaded but cannot fill a round: retrying will not help, another grade will.
+  const isActiveGradeEmpty =
+    !adaptivePlan && adaptivePlanSettled && questionCatalogLoaded && !questionCatalogError && !recommendedCatalogTopicId;
+  const emptyGradeOptions = grades
+    .filter((grade) => grade.id !== roadmapGrade)
+    .map((grade) => ({ id: grade.id, label: formatGradeLabelForCurriculum(grade.id, language, curriculumTrack) }));
+  const handleEmptyGradeChange = (grade: GradeId) => {
+    setSelectedGrade(grade);
+    // The picker disappears with the message, so keep keyboard focus on the card.
+    document.getElementById("unit-exercise-mission-title")?.focus({ preventScroll: true });
+  };
+  // Game cards sit below the questions, so they wait until nothing above can push them down mid-tap.
+  const showGameCards =
+    practiceArenaMode === "explore" ||
+    unitMissionStatus === "unavailable" ||
+    (unitMissionStatus === "ready" && questionCardSettled);
   const unitMissionQuestionCount = adaptivePlan
     ? adaptiveRoundQuestions.length
     : freeSelectionRoundQuestions.length;
 
   return (
-    <div data-practice-adventure-arena className="relative isolate min-h-screen overflow-hidden bg-[#55cfff] px-3 py-2 text-slate-900 sm:px-5 lg:px-8 2xl:py-8">
+    <div data-practice-adventure-arena className="relative isolate min-h-screen overflow-hidden bg-[#55cfff] px-3 py-2 text-slate-900 dark:bg-slate-950 dark:text-slate-100 sm:px-5 lg:px-8 2xl:py-8">
       <style>{`
         body:has([data-practice-adventure-arena]) footer,
         body:has([data-practice-adventure-arena]) nextjs-portal,
@@ -2299,7 +2380,7 @@ export default function PracticePage() {
       `}</style>
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_12%_8%,rgba(255,255,255,0.34),transparent_15%),radial-gradient(circle_at_86%_12%,rgba(255,255,255,0.28),transparent_18%),linear-gradient(180deg,#44c5f2_0%,#58d0f7_52%,#74ddfb_100%)]"
+        className="pointer-events-none absolute inset-0 dark:opacity-10 bg-[radial-gradient(circle_at_12%_8%,rgba(255,255,255,0.34),transparent_15%),radial-gradient(circle_at_86%_12%,rgba(255,255,255,0.28),transparent_18%),linear-gradient(180deg,#44c5f2_0%,#58d0f7_52%,#74ddfb_100%)]"
       />
       <div className="relative mx-auto max-w-[1650px]">
       {islandStarFlight ? (
@@ -2399,12 +2480,12 @@ export default function PracticePage() {
           questionCount={unitMissionQuestionCount}
           status={unitMissionStatus}
           showUnitModeContext
+          emptyGradeLabel={isActiveGradeEmpty ? formatGradeLabelForCurriculum(roadmapGrade, language, curriculumTrack) : null}
+          gradeOptions={emptyGradeOptions}
+          onGradeChange={studentFixedGrade ? undefined : handleEmptyGradeChange}
           className="mt-2 scroll-mt-24 sm:scroll-mt-28"
         />
       ) : null}
-
-      <DolphinLeapEntry />
-      <PracticeGameEntries />
 
       {adaptiveLoadError ? (
         <div className="glass-panel mt-8 border-amber-300/40 bg-amber-400/10 p-5 text-sm font-semibold text-amber-800 dark:text-amber-100">
@@ -2419,6 +2500,7 @@ export default function PracticePage() {
             answerResults={adaptiveQuestionResults}
             onAnswered={handleAdaptiveAnswered}
             onQuestionStarted={handleAdaptiveQuestionStarted}
+            onReady={handleQuestionCardReady}
             interactionEnabled={practiceArenaMode === "unit"}
           />
         </div>
@@ -2624,6 +2706,7 @@ export default function PracticePage() {
             questions={freeSelectionRoundQuestions}
             answerResults={freeSelectionQuestionResults}
             onAnswered={handleFreeSelectionAnswered}
+            onReady={handleQuestionCardReady}
             interactionEnabled={practiceArenaMode === "unit"}
           />
         </div>
@@ -2664,7 +2747,7 @@ export default function PracticePage() {
         </div>
       ) : null}
 
-      {hasSelectedPracticeFilter && isLoading ? (
+      {practiceArenaMode === "explore" && hasSelectedPracticeFilter && isLoading ? (
         <div className="glass-panel mt-8 p-8 text-center">
           <p className="text-xl font-black text-slate-950 dark:text-white">{t(dictionary.practice.loading)}</p>
         </div>
@@ -2676,7 +2759,7 @@ export default function PracticePage() {
         </div>
       ) : null}
 
-      {hasSelectedPracticeFilter && !isLoading && !loadError && displayedQuestions.length === 0 ? (
+      {practiceArenaMode === "explore" && hasSelectedPracticeFilter && !isLoading && !loadError && displayedQuestions.length === 0 ? (
         <div className="glass-panel mt-8 p-8 text-center">
           <p className="text-xl font-black text-slate-950 dark:text-white">
             {isCaliforniaPracticeBeta
@@ -2691,7 +2774,7 @@ export default function PracticePage() {
         </div>
       ) : null}
 
-      {hasSelectedPracticeFilter && !isLoading && !loadError && displayedQuestions.length > 0 && displayedQuestions.length < freeSelectionRoundQuestionCount ? (
+      {practiceArenaMode === "explore" && hasSelectedPracticeFilter && !isLoading && !loadError && displayedQuestions.length > 0 && displayedQuestions.length < freeSelectionRoundQuestionCount ? (
         <div className="glass-panel mt-8 p-8 text-center">
           <p className="text-xl font-black text-slate-950 dark:text-white">
             {t({ en: "Broaden the filters to start a 5-question round.", zh: "請放寬篩選條件以開始 5 題回合。" })}
@@ -2704,6 +2787,14 @@ export default function PracticePage() {
             })}
           </p>
         </div>
+      ) : null}
+
+      {/* Games come after the questions, so a phone opens on the question. */}
+      {showGameCards ? (
+        <>
+          <DolphinLeapEntry />
+          <PracticeGameEntries />
+        </>
       ) : null}
 
       <AnimatePresence>

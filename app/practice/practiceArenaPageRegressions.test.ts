@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import assert from "node:assert/strict";
 import test from "node:test";
+import { dictionary } from "@/lib/i18n";
 
 const practicePageSource = readFileSync(join(process.cwd(), "app/practice/page.tsx"), "utf8");
 const practiceQuestionCardSource = readFileSync(join(process.cwd(), "components/practice/PracticeQuestionCard.tsx"), "utf8");
@@ -446,7 +447,7 @@ test("Practice Arena sound effects default off and persist per user", () => {
 });
 
 test("Practice Arena opens its games to everyone, with no score to unlock them", () => {
-  assert.match(practicePageSource, /\n {6}<PracticeGameEntries \/>\n/);
+  assert.match(practicePageSource, /\{showGameCards \? \(\s*<>\s*<DolphinLeapEntry \/>\s*<PracticeGameEntries \/>\s*<\/>\s*\) : null\}/);
   assert.doesNotMatch(practicePageSource, /canStartAdventure|canStartFishing|[Gg]ame unlock|遊戲解鎖|游戏解锁/);
 });
 
@@ -525,4 +526,47 @@ test("the guided tour can spotlight the Unit Exercise card while a round is avai
     practicePageSource,
     /data-tour=\{showUnitModeContext && status !== "unavailable" \? "student-practice-start" : undefined\}/
   );
+});
+
+test("A grade with no questions says so and offers another grade instead of 'try again later'", () => {
+  assert.match(practicePageSource, /const isActiveGradeEmpty =\s*\n\s*!adaptivePlan && adaptivePlanSettled && questionCatalogLoaded && !questionCatalogError && !recommendedCatalogTopicId;/);
+  assert.match(practicePageSource, /data-testid="practice-empty-grade-select"/);
+  assert.match(
+    practicePageSource,
+    /onGradeChange=\{studentFixedGrade \? undefined : handleEmptyGradeChange\}/,
+    "A student whose grade is fixed must not be offered a grade change."
+  );
+});
+
+test("Practice Arena never shows learners a note about adding question records", () => {
+  for (const text of Object.values(dictionary.practice.noMatchDesc)) {
+    assert.doesNotMatch(text, /server|record|伺服器|服务器|記錄|记录/i);
+  }
+  assert.equal(
+    (practicePageSource.match(/\{practiceArenaMode === "explore" && hasSelectedPracticeFilter && !isLoading/g) ?? []).length,
+    2,
+    "Filter messages belong only to the mode that has filters."
+  );
+});
+
+test("Practice questions come before the game cards", () => {
+  const games = practicePageSource.indexOf("<DolphinLeapEntry />");
+  assert.ok(games > practicePageSource.lastIndexOf("<QuestionPager"), "Games must not push the question down the page.");
+});
+
+test("Game cards wait until the content above them has settled", () => {
+  assert.match(
+    practicePageSource,
+    /practiceArenaMode === "explore" \|\|\s*unitMissionStatus === "unavailable" \|\|\s*\(unitMissionStatus === "ready" && questionCardSettled\);/
+  );
+  assert.equal(
+    (practicePageSource.match(/onReady=\{handleQuestionCardReady\}/g) ?? []).length,
+    2,
+    "Both Unit Exercise pagers must report when the question card is on screen, or the games never appear."
+  );
+});
+
+test("Practice Arena follows the dark theme as a whole", () => {
+  assert.match(practicePageSource, /bg-\[#55cfff\][^"]*dark:bg-slate-950/);
+  assert.equal((practicePageSource.match(/\n\s+themed\n/g) ?? []).length, 2, "The star chip and trail need their dark styles.");
 });

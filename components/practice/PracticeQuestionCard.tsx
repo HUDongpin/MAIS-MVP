@@ -372,6 +372,8 @@ export function PracticeQuestionCard({
   const [feedback, setFeedback] = useState<AttemptFeedback | null>(initialFeedback);
   const [error, setError] = useState("");
   const [needsLogin, setNeedsLogin] = useState(false);
+  const [returnPath, setReturnPath] = useState(pathname ?? "/practice");
+  const loginHref = `/login?next=${encodeURIComponent(returnPath)}`;
   const [isChecking, setIsChecking] = useState(false);
   const [softKeyboardOpen, setSoftKeyboardOpen] = useState(false);
   const [handwritingResetToken, setHandwritingResetToken] = useState(0);
@@ -405,6 +407,10 @@ export function PracticeQuestionCard({
     : (question.questionAssets ?? []).filter((asset) => asset.kind === "image");
   const shouldShowReadAloud = isYoungLearnerPracticeGrade(question.grade);
   const isYoungLearner = shouldShowReadAloud;
+  const checkActionClassName = cn(
+    "focus-ring rounded-full bg-cyan-500 font-black text-white shadow-[0_6px_0_#0e7490] transition",
+    isYoungLearner ? "min-h-14 px-8 py-3 text-lg" : "px-6 py-3 text-base"
+  );
   const dotCardQuantities = countingDotCardQuantitiesFor(question);
 
   useEffect(() => {
@@ -424,6 +430,11 @@ export function PracticeQuestionCard({
       return [];
     });
   }, [currentUser?.id]);
+
+  // Read after mount: the query (a chosen topic or lesson) is not known while rendering on the server.
+  useEffect(() => {
+    setReturnPath(`${window.location.pathname}${window.location.search}`);
+  }, [pathname]);
 
   useEffect(() => () => {
     photoUploadAbortRef.current?.abort();
@@ -978,19 +989,27 @@ export function PracticeQuestionCard({
         ) : null}
 
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-          <button
-            type="button"
-            onClick={handleSubmit}
-            disabled={!selected.trim() || isChecking || Boolean(feedback)}
-            className={cn(
-              "focus-ring rounded-full font-black text-white transition enabled:hover:-translate-y-0.5 enabled:active:translate-y-0.5 enabled:active:shadow-[0_2px_0_#0e7490] disabled:cursor-not-allowed",
-              "bg-cyan-500 shadow-[0_6px_0_#0e7490] enabled:hover:bg-cyan-400",
-              "disabled:bg-slate-200 disabled:text-slate-400 disabled:shadow-none dark:disabled:bg-slate-700 dark:disabled:text-slate-400",
-              isYoungLearner ? "min-h-14 px-8 py-3 text-lg" : "px-6 py-3 text-base"
-            )}
-          >
-            {!currentUser ? t(dictionary.practice.loginAction) : isChecking ? t(dictionary.practice.checking) : t(dictionary.common.checkAnswer)}
-          </button>
+          {currentUser ? (
+            <button
+              type="button"
+              onClick={handleSubmit}
+              disabled={!selected.trim() || isChecking || Boolean(feedback)}
+              className={cn(
+                checkActionClassName,
+                "enabled:hover:-translate-y-0.5 enabled:hover:bg-cyan-400 enabled:active:translate-y-0.5 enabled:active:shadow-[0_2px_0_#0e7490] disabled:cursor-not-allowed",
+                "disabled:bg-slate-200 disabled:text-slate-400 disabled:shadow-none dark:disabled:bg-slate-700 dark:disabled:text-slate-400"
+              )}
+            >
+              {isChecking ? t(dictionary.practice.checking) : t(dictionary.common.checkAnswer)}
+            </button>
+          ) : (
+            <Link
+              href={loginHref}
+              className={cn(checkActionClassName, "inline-flex items-center justify-center text-center hover:-translate-y-0.5 hover:bg-cyan-400 active:translate-y-0.5 active:shadow-[0_2px_0_#0e7490]")}
+            >
+              {t(dictionary.practice.loginAction)}
+            </Link>
+          )}
           <button
             type="button"
             onClick={reset}
@@ -1006,7 +1025,7 @@ export function PracticeQuestionCard({
 
 	      {error ? (
 	        <p role="alert" className="mt-4 rounded-2xl border border-rose-300/60 bg-rose-500/10 px-4 py-3 text-sm font-semibold text-rose-700 dark:text-rose-200">
-	          {error} {needsLogin || !currentUser ? <Link href="/login" className="underline underline-offset-4">{t(dictionary.nav.login)}</Link> : null}
+	          {error} {needsLogin || !currentUser ? <Link href={loginHref} className="underline underline-offset-4">{t(dictionary.nav.login)}</Link> : null}
 	        </p>
 	      ) : null}
 
