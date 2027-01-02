@@ -28,6 +28,22 @@ test("Fishing Master: the winning nets are exactly the intended ones", () => {
   assert.equal(fishingOutcome(5, { rows: 3, columns: 8 }), "wrong-rope");
 });
 
+test("Fishing Master: every school has its own shape, and none gives a net away", () => {
+  for (const { fish, school } of fishingRounds) {
+    const spots = school.flatMap((row, y) => [...row].flatMap((spot, x) => (spot === "#" ? [`${x},${y}`] : [])));
+    assert.equal(spots.length, fish);
+    assert.ok(school.every((row) => row.length === school[0].length && row.includes("#")));
+    assert.ok(school.length * school[0].length > fish, "a full rectangle would show a winning net");
+    const joined = new Set([spots[0]]);
+    for (const spot of joined) {
+      const [x, y] = spot.split(",").map(Number);
+      for (const next of [`${x + 1},${y}`, `${x - 1},${y}`, `${x},${y + 1}`, `${x},${y - 1}`]) if (spots.includes(next)) joined.add(next);
+    }
+    assert.equal(joined.size, fish, "the school swims as one group");
+  }
+  assert.equal(new Set(fishingRounds.map(({ school }) => school.join("/"))).size, fishingRounds.length);
+});
+
 test("Mighty Tank Battle: every turn is judged by where it points", () => {
   const winners = tankRounds.map((definition, round) => (["left", "right"] as const)
     .filter((direction) => direction === "left" || definition.bothDirections)

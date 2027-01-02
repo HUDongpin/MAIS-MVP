@@ -30,7 +30,7 @@ function Fish({ turned = false }: { turned?: boolean }) {
   );
 }
 
-function FishingScene({ fish, net, cast, finale, label }: { fish: number; net: FishingNet; cast: Cast | null; finale: boolean; label: string }) {
+function FishingScene({ fish, school, net, cast, finale, label }: { fish: number; school: readonly string[]; net: FishingNet; cast: Cast | null; finale: boolean; label: string }) {
   const { ref, width, height } = useSceneSize();
   const wide = width >= 640;
   const water = height * (wide ? 0.25 : 0.22);
@@ -66,32 +66,43 @@ function FishingScene({ fish, net, cast, finale, label }: { fish: number; net: F
   const caught = cast ? Math.min(fish, cast.rowsFilled * net.columns) : 0;
   // Once the net is down, fish with no hole dart away to the boat's side.
   const escaping = landed ? Math.max(0, fish - holes) : 0;
-  const schoolOf = (side: typeof boatSide, count: number) => {
-    const rows = Math.ceil(count / 6);
-    const gap = Math.min(wide ? 34 : 26, (side.h - (wide ? 46 : 14)) / Math.max(1, rows - 1));
-    const across = Math.min(side.w, wide ? 312 : 168);
-    const spare = side.h - gap * (rows - 1);
+  // Before the throw the school swims in its round's own shape, one square per fish.
+  const spots = school.flatMap((row, y) => [...row].flatMap((spot, x) => (spot === "#" ? [{ x, y }] : [])));
+  const shapeIn = (side: typeof boatSide, largest: number) => {
+    const room = side === fishSide && wide ? 34 : 0;
+    const cell = Math.min(largest, side.w / school[0].length, (side.h - room) / school.length);
+    const across = cell * school[0].length;
     return {
-      x: side === boatSide ? side.x + (wide ? (side.w - across) / 2 : 0) : side.x + (side.w - across) / (wide ? 2 : 1),
-      y: side.y + (side === boatSide ? (wide ? 46 : 8) : Math.max(wide ? 40 : 7, spare / 2)),
+      x: side.x + (side.w - across) / (wide || side === boatSide ? 2 : 1),
+      y: side.y + Math.max(room, (side.h - cell * school.length) / (side === boatSide ? 4 : 2)),
       across,
-      gap,
-      count
+      cell
     };
   };
-  const school = schoolOf(fishSide, fish);
-  const escaped = schoolOf(boatSide, escaping);
-  const swim = ({ x, y, across, gap }: typeof school, index: number) => {
-    const row = Math.floor(index / 6);
-    return { x: x + (across / 6) * ((index % 6) + 0.5) + (row % 2 ? 5 : -5), y: y + row * gap, scale: wide ? 0.85 : 0.6 };
-  };
+  const shape = shapeIn(fishSide, wide ? 40 : 24);
+  const before = shapeIn(boatSide, wide ? 24 : 14);
+  const squares = ({ x, y, cell }: typeof shape) => spots.map((spot) => (
+    <rect key={`${spot.x},${spot.y}`} x={x + cell * spot.x} y={y + cell * spot.y} width={cell} height={cell} />
+  ));
+  const escapedAcross = Math.min(boatSide.w, wide ? 312 : 168);
+  const escaped = { x: boatSide.x + (wide ? (boatSide.w - escapedAcross) / 2 : 0), y: boatSide.y + (wide ? 46 : 8) };
+  const escapedGap = Math.min(wide ? 34 : 26, (boatSide.h - (wide ? 46 : 14)) / Math.max(1, Math.ceil(escaping / 6) - 1));
+
   const place = (index: number) => {
     if (index < caught) {
       return { x: netX + size * ((index % net.columns) + 0.5), y: netY + size * (Math.floor(index / net.columns) + 0.5), scale: Math.min(1, size / 40) };
     }
-    return index >= fish - escaping ? swim(escaped, index - (fish - escaping)) : swim(school, index);
+    if (index >= fish - escaping) {
+      const late = index - (fish - escaping);
+      const row = Math.floor(late / 6);
+      return { x: escaped.x + (escapedAcross / 6) * ((late % 6) + 0.5) + (row % 2 ? 5 : -5), y: escaped.y + row * escapedGap, scale: wide ? 0.85 : 0.6 };
+    }
+    const { x, y, cell } = shape;
+    return { x: x + cell * (spots[index].x + 0.5), y: y + cell * (spots[index].y + 0.5), scale: Math.min(0.85, cell / 40) };
   };
-  const swimming = landed ? escaped : school;
+  const count = landed
+    ? { fish: escaping, x: wide ? escaped.x + escapedAcross / 2 : escaped.x + escapedAcross + 10, y: escaped.y + (wide ? -26 : 6), anchor: wide ? "middle" : "start" } as const
+    : { fish, x: wide ? shape.x + shape.across / 2 : shape.x - 12, y: wide ? shape.y - 12 : shape.y + shape.cell / 2 + 6, anchor: wide ? "middle" : "end" } as const;
 
   const finaleNets = [[3, 4], [3, 6], [4, 7], [1, 11], [6, 6], [4, 6]];
   const perLine = wide ? 6 : 3;
@@ -129,6 +140,8 @@ function FishingScene({ fish, net, cast, finale, label }: { fish: number; net: F
         );
       }) : (
         <>
+          {landed ? null : <g data-testid="fishing-school" fill="#fff" fillOpacity=".13">{squares(shape)}</g>}
+          {cast?.outcome === "hit" ? <g data-testid="fishing-school-before" fill="#fff" fillOpacity=".13" stroke="#fff" strokeOpacity=".7" strokeDasharray="3 3">{squares(before)}</g> : null}
           {cast?.outcome === "empty-holes" ? Array.from({ length: holes - fish }, (_, index) => {
             const hole = fish + index;
             return <circle key={hole} data-testid="fishing-empty-hole" cx={netX + size * ((hole % net.columns) + 0.5)} cy={netY + size * (Math.floor(hole / net.columns) + 0.5)} r={size * 0.26} fill="none" stroke="#fff" strokeWidth="2.5" strokeDasharray="4 4" />;
@@ -136,14 +149,7 @@ function FishingScene({ fish, net, cast, finale, label }: { fish: number; net: F
           {cast ? Array.from({ length: Math.min(cast.rowsFilled, Math.ceil(fish / net.columns)) }, (_, row) => (
             <text key={row} x={netX + size * net.columns + 8} y={netY + size * (row + 0.5) + 6} fill="#fff" fontSize={Math.min(18, size)}>{Math.min(fish, (row + 1) * net.columns)}</text>
           )) : null}
-          {swimming.count ? (
-            <text
-              x={wide ? swimming.x + swimming.across / 2 : landed ? swimming.x + swimming.across + 10 : swimming.x - 12}
-              y={swimming.y + (wide ? -26 : 6)}
-              textAnchor={wide ? "middle" : landed ? "start" : "end"}
-              fill="#fff" fontSize={wide ? 26 : 18}
-            >{swimming.count}</text>
-          ) : null}
+          {count.fish ? <text x={count.x} y={count.y} textAnchor={count.anchor} fill="#fff" fontSize={wide ? 26 : 18}>{count.fish}</text> : null}
           {Array.from({ length: fish }, (_, index) => {
             const { x, y, scale } = place(index);
             return (
@@ -223,6 +229,7 @@ function FishingRoundView({ game, rewards }: { game: Game<FishingNet>; rewards: 
     if (cast.outcome === "empty-holes") say.push(line(holes - definition.fish === 1 ? copy.emptyOne : copy.empty, { empty: holes - definition.fish }));
     if (cast.outcome === "not-square") say.push(t(copy.notSquare));
     if (cast.outcome === "wrong-rope") say.push(line(ropeAround(net) > definition.rope! ? copy.ropeLong : copy.ropeShort, { ...net, rope: ropeAround(net), have: definition.rope! }));
+    if (cast.outcome === "hit" && !cast.repeated) say.push(line(copy.sameFish, { fish: definition.fish }));
     if (cast.outcome === "hit") say.push(t(cast.repeated ? copy.repeated : game.won ? fishingWins[round] : copy.oneMore));
     else if (misses > 1) say.push(t(fishingHints[round]));
   }
@@ -235,7 +242,7 @@ function FishingRoundView({ game, rewards }: { game: Game<FishingNet>; rewards: 
       icon={<path d="M-12 0C-7-9 7-10 14 0C7 10-7 9-12 0ZM-9 0L-16-7V7Z" />}
       goal={t(finale ? copy.finaleGoal : fishingGoals[round])}
       wayLabel={(way) => way.replace("x", " × ")}
-      scene={<FishingScene fish={definition.fish} net={net} cast={cast} finale={finale} label={finale ? t(copy.sceneFinale) : line(copy.scene, { fish: definition.fish, ...net })} />}
+      scene={<FishingScene fish={definition.fish} school={definition.school} net={net} cast={cast} finale={finale} label={finale ? t(copy.sceneFinale) : line(copy.scene, { fish: definition.fish, ...net })} />}
       say={say}
       controls={<>
         <Stepper name="rows" label={t(copy.rows)} unit={definition.rows ? t(copy.rowsFixed) : undefined} value={net.rows} min={definition.rows ?? 1} max={definition.rows ?? fishingMaxRows} disabled={busy} less={t(copy.fewerRows)} more={t(copy.moreRows)} onChange={change("rows")} />

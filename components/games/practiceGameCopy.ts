@@ -52,6 +52,7 @@ export const fishingCopy = {
   detailOne: text("1 row of {columns}", "1 行，共 {columns} 格", "1 行，共 {columns} 格"),
   holds: text("{rows} rows of {columns} hold {holes} fish.", "{rows} 行、每行 {columns} 格，可以放 {holes} 條魚。", "{rows} 行、每行 {columns} 格，可以放 {holes} 条鱼。"),
   holdsOne: text("1 row of {columns} holds {holes} fish.", "1 行、每行 {columns} 格，可以放 {holes} 條魚。", "1 行、每行 {columns} 格，可以放 {holes} 条鱼。"),
+  sameFish: text("The shape changed, but it is still {fish} fish.", "形狀變了，但仍然是 {fish} 條魚。", "形状变了，但仍然是 {fish} 条鱼。"),
   left: text("{left} fish are still swimming.", "還有 {left} 條魚在外面游。", "还有 {left} 条鱼在外面游。"),
   leftOne: text("1 fish is still swimming.", "還有 1 條魚在外面游。", "还有 1 条鱼在外面游。"),
   empty: text("{empty} holes are empty.", "有 {empty} 格是空的。", "有 {empty} 格是空的。"),
@@ -63,7 +64,7 @@ export const fishingCopy = {
   repeated: text("That fits, but it is a net you already made. Turning it around doesn’t make it new.", "剛剛好，不過這張網你已經做過了。轉個方向也還是同一張網。", "刚刚好，不过这张网你已经做过了。转个方向也还是同一张网。"),
   finaleGoal: text("Six schools caught. What a day at sea!", "捉到六群魚，真是豐收的一天！", "捉到六群鱼，真是丰收的一天！"),
   finale: text("11 fish only fit in one long row. Can you think of another number of fish like that?", "11 條魚只能排成一長行。你能想到另一個這樣的數嗎？", "11 条鱼只能排成一长行。你能想到另一个这样的数吗？"),
-  scene: text("A school of {fish} fish and a net with {rows} rows and {columns} holes in each row.", "一群 {fish} 條魚，和一張 {rows} 行、每行 {columns} 格的網。", "一群 {fish} 条鱼，和一张 {rows} 行、每行 {columns} 格的网。"),
+  scene: text("An uneven group of {fish} fish and a net with {rows} rows and {columns} holes in each row.", "一群排得不整齊的 {fish} 條魚，和一張 {rows} 行、每行 {columns} 格的網。", "一群排得不整齐的 {fish} 条鱼，和一张 {rows} 行、每行 {columns} 格的网。"),
   sceneFinale: text("Six full nets that hold 12, 18, 28, 11, 36 and 24 fish.", "六張滿滿的網，分別有 12、18、28、11、36 和 24 條魚。", "六张满满的网，分别有 12、18、28、11、36 和 24 条鱼。"),
   about: text(
     "Fishing Master is for grades 3 to 4. It practices multiplication as equal rows (3.OA.A.1), division as a missing factor (3.OA.B.6), factor pairs and primes (4.OA.B.4), and shapes with the same area but a different perimeter (3.MD.D.8). Every round is open from the start, and misses cost nothing.",
