@@ -9,7 +9,6 @@ import { motion, AnimatePresence, useReducedMotion } from "@/components/ui/Motio
 import { MathText, toPlainMathText } from "@/components/math/MathText";
 import { NovaCompanion } from "@/components/practice/NovaCompanion";
 import { dictionary, useSettings } from "@/components/providers/AppProviders";
-import { practiceTextForLanguage } from "@/components/practice/hjbPracticeEnglish";
 import { shouldHideMainlandPepPrimaryPracticeIllustration } from "@/components/practice/mainlandPepPrimaryIllustrationGate";
 import { formatPracticeOptionDisplayText } from "@/components/practice/practiceOptionDisplayText";
 import { cleanPracticeQuestionPromptText } from "@/components/practice/practicePromptText";
@@ -24,6 +23,7 @@ import {
   stopPracticeReadAloud
 } from "@/lib/practiceReadAloud";
 import { isYoungLearnerPracticeGrade } from "@/lib/youngLearnerPractice";
+import { textForLanguage } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { CountingDotCards } from "@/components/practice/CountingDotCards";
 import { QuestionFigure, type QuestionFigureVariant } from "@/components/practice/QuestionFigure";
@@ -380,7 +380,7 @@ export function PracticeQuestionCard({
   const text = (localized: LocalizedText) => normalizePracticeQuestionCardSimplifiedText(settingsText(localized), language);
   const t = (localized: LocalizedText) => normalizePracticeQuestionCardSimplifiedText(settingsT(localized), language);
   const localizedPracticeText = (localized: PublicQuestion["topic"]) => normalizePracticeQuestionCardSimplifiedText(
-    practiceTextForLanguage(localized, language, question.publisher),
+    textForLanguage(localized, language),
     language
   );
   const promptText = cleanPracticeQuestionPromptText(localizedPracticeText(question.prompt));
@@ -499,7 +499,7 @@ export function PracticeQuestionCard({
     );
     const started = speakPracticeText(
       buildPracticeReadAloudText({ promptText: promptLabel, optionTexts, language }),
-      practiceReadAloudLanguageCode(language),
+      practiceReadAloudLanguageCode(language, promptLabel),
       { onEnd: () => setIsReadingAloud(false), region: providerPolicyRegionForUser(currentUser ?? {}) }
     );
     setIsReadingAloud(started);
@@ -1055,7 +1055,7 @@ export function PracticeQuestionCard({
 	                </>
 	              )}
 	            </p>
-	            <MathText as="p" text={practiceTextForLanguage(feedback.explanation, language, question.publisher)} className="mt-1" />
+	            <MathText as="p" text={text(feedback.explanation)} className="mt-1" />
 	            {!feedback.correct ? <p className="mt-2 font-bold">{t(dictionary.practice.savedMistake)}</p> : null}
             </div>
           </motion.div>

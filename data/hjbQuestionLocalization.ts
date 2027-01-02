@@ -1,3 +1,5 @@
+import { toTraditionalMainlandText } from "./mainlandTraditionalChinese";
+import { englishTranslationPendingNotice } from "@/lib/englishTranslationNotice";
 import { traditionalToSimplifiedMap } from "@/lib/i18n";
 import type { LocalizedText, QuestionType } from "@/types";
 
@@ -11,11 +13,15 @@ type HjbGeneratedAnswerSource = {
 const generatorPromptPrefixPattern =
   /^\s*(?:(?:V\d+\s*)?(?:修复|安全)?变式|二轮变式)\d{1,4}\s*[:：]\s*(?:(?:解答|填空|选择)\s*[:：]\s*)?/u;
 
-const simplifiedToTraditionalCharMap: Record<string, string> = Object.fromEntries(
+const hanPattern = /[\u3400-\u9fff]/u;
+
+// Everything from here to translateRemainingChineseRun, and the two legacy functions below, is kept
+// for grading only: answers saved or in progress before the wording fix hold this text.
+const legacySimplifiedToTraditionalCharMap: Record<string, string> = Object.fromEntries(
   Object.entries(traditionalToSimplifiedMap).map(([traditional, simplified]) => [simplified, traditional])
 );
 
-const forcedTraditionalPhraseRules: ReadonlyArray<[string, string]> = [
+const legacyTraditionalPhraseRules: ReadonlyArray<[string, string]> = [
   ["沪教版", "滬教版"],
   ["数学", "數學"],
   ["题目", "題目"],
@@ -694,14 +700,18 @@ export function stripHjbGeneratorPromptPrefix(value: string) {
 }
 
 export function toTraditionalHjbText(value: string) {
-  const cleaned = stripHjbGeneratorPromptPrefix(value);
-  const converted = Array.from(cleaned)
-    .map((char) => simplifiedToTraditionalCharMap[char] ?? char)
-    .join("");
-  return applyPhraseRules(converted, forcedTraditionalPhraseRules);
+  return toTraditionalMainlandText(stripHjbGeneratorPromptPrefix(value));
 }
 
-export function translateHjbTextToEnglish(value: string) {
+function legacyTraditionalForGrading(value: string) {
+  const converted = Array.from(stripHjbGeneratorPromptPrefix(value))
+    .map((char) => legacySimplifiedToTraditionalCharMap[char] ?? char)
+    .join("");
+  return applyPhraseRules(converted, legacyTraditionalPhraseRules);
+}
+
+/** Word-for-word gloss. Never show this to a learner; see englishTranslationPendingNotice. */
+function legacyEnglishGlossForGrading(value: string) {
   const cleaned = stripHjbGeneratorPromptPrefix(value);
   const templateTranslation = translateHjbTemplate(cleaned);
   if (templateTranslation) return cleanupEnglishSpacing(templateTranslation);
@@ -715,12 +725,40 @@ export function translateHjbTextToEnglish(value: string) {
   return cleanupEnglishSpacing(translated);
 }
 
+/** Real English where there is some (pure maths, or a reviewed sentence template), else the Chinese. */
+export function translateHjbTextToEnglish(value: string) {
+  const cleaned = stripHjbGeneratorPromptPrefix(value);
+  const templateTranslation = translateHjbTemplate(cleaned);
+  if (templateTranslation) return cleanupEnglishSpacing(templateTranslation);
+  if (hanPattern.test(cleaned)) return cleaned;
+  return cleanupEnglishSpacing(
+    normalizeMathGlyphs(cleaned).replace(/([A-D])\.\s*/g, "$1. ").replace(/______+/g, "______")
+  );
+}
+
 export function localizeHjbGeneratedText(value: string): LocalizedText {
   const zhHans = stripHjbGeneratorPromptPrefix(value);
   return {
     en: translateHjbTextToEnglish(zhHans),
     zh: toTraditionalHjbText(zhHans),
     zhHans
+  };
+}
+
+/** Tells English readers when a question's prompt, options or explanation is still in Chinese. */
+export function withEnglishTranslationPendingNotice<
+  T extends { prompt: LocalizedText; options?: LocalizedText[]; explanation: LocalizedText }
+>(question: T): T {
+  const questionIsInChinese = [question.prompt, ...(question.options ?? [])].some((text) => hanPattern.test(text.en));
+  const explanationIsInChinese = hanPattern.test(question.explanation.en);
+  return {
+    ...question,
+    prompt: questionIsInChinese
+      ? { ...question.prompt, en: englishTranslationPendingNotice.prompt + question.prompt.en }
+      : question.prompt,
+    explanation: explanationIsInChinese
+      ? { ...question.explanation, en: englishTranslationPendingNotice.explanation + question.explanation.en }
+      : question.explanation
   };
 }
 
@@ -753,19 +791,20 @@ function uniqueNonEmpty(values: string[]) {
 
 export function localizedHjbGeneratedAcceptedAnswers(question: HjbGeneratedAnswerSource) {
   const sourceAliases = uniqueNonEmpty([question.answer, ...(question.acceptedAnswers ?? [])]);
-  const localizedAnswer = localizeHjbGeneratedText(question.answer);
-  const localizedOptionAliases = (question.optionsZhHans ?? [])
-    .filter((option) => sourceAliases.some((answer) => normalizeAlias(answer) === normalizeAlias(option)))
-    .flatMap((option) => {
-      const localized = localizeHjbGeneratedText(option);
-      return [localized.en, localized.zh, localized.zhHans ?? ""];
-    });
+  const correctTexts = [
+    question.answer,
+    ...(question.optionsZhHans ?? []).filter((option) =>
+      sourceAliases.some((answer) => normalizeAlias(answer) === normalizeAlias(option))
+    )
+  ];
 
   return uniqueNonEmpty([
     ...sourceAliases,
-    localizedAnswer.en,
-    localizedAnswer.zh,
-    localizedAnswer.zhHans ?? "",
-    ...localizedOptionAliases
+    ...correctTexts.flatMap((value) => [
+      legacyEnglishGlossForGrading(value),
+      legacyTraditionalForGrading(value),
+      stripHjbGeneratorPromptPrefix(value)
+    ]),
+    ...correctTexts.map(toTraditionalHjbText)
   ]);
 }

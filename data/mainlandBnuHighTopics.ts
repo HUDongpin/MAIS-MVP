@@ -1,3 +1,4 @@
+import { toTraditionalMainlandText } from "./mainlandTraditionalChinese";
 import approvedQuestionPackJson from "./generated-content/mainland-bnu-high-generated-bank-v1-1500/question-pack.approved.json";
 import { mainlandBnuHighRagCards } from "./rag/mainlandBnuHigh";
 import { mapDifficultyToActive } from "@/lib/difficulty";
@@ -129,7 +130,7 @@ export const mainlandBnuHighTopics: Topic[] = Array.from(questionsByTopicId.entr
       publisher: "MAINLAND_BNU",
       canonicalTopicId: topicId,
       grade: metadata.grade,
-      title: { en: titleEn, zh: metadata.titleZhHans, zhHans: metadata.titleZhHans },
+      title: { en: titleEn, zh: toTraditionalMainlandText(metadata.titleZhHans), zhHans: metadata.titleZhHans },
       description: {
         en: ragCard?.safeSummary ?? `Beijing Normal University Press senior-secondary unit for ${titleEn}.`,
         zh: `北師大版${metadata.volume}《${metadata.chapter}》高中單元，圍繞${conceptList}開展概念、例題與練習。`,
