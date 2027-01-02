@@ -321,6 +321,21 @@ jobs:
           --health-interval 5s
           --health-timeout 5s
           --health-retries 20
+      # The learner-authority suite creates its own tables, so it needs an empty
+      # database. It also accepts only this address, user and database name.
+      postgres-learner-authority:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: mais_authority_tests
+          POSTGRES_HOST_AUTH_METHOD: trust
+          POSTGRES_USER: mais_authority_test
+        ports:
+          - 127.0.0.1:55461:5432
+        options: >-
+          --health-cmd "pg_isready -U mais_authority_test -d mais_authority_tests"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
     steps:
       - name: Check out repository
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -355,6 +370,14 @@ jobs:
             lib/server/practiceAttemptStore.test.ts \
             app/api/attempts/routeFastPath.test.ts
 
+      - name: Run real PostgreSQL 16 learner-authority schema gates
+        env:
+          MAIS_LEARNER_AUTHORITY_TEST_URL: postgres://mais_authority_test@127.0.0.1:55461/mais_authority_tests
+          NODE_ENV: test
+        run: |
+          test -n "$MAIS_LEARNER_AUTHORITY_TEST_URL"
+          node --import tsx --test lib/server/learnerAuthorityPostgresIntegration.test.mjs
+
       - name: Run real PostgreSQL 16 lesson-save gates
         env:
           HK_MATH_ENABLE_DEMO_USER: "true"
@@ -366,6 +389,21 @@ jobs:
         run: |
           test -n "$MAIS_SCOPED_LESSON_POSTGRES_TEST_URL"
           node --import tsx --test lib/server/userStore/scopedLessonPostgresIntegration.test.mjs
+
+      # Both files accept only this address, user and database name, so they share
+      # the lesson-save server but get their own database. They reset the same
+      # tables, so they must run one after the other, account data first: the
+      # student file creates a stricter auth_users table than that file can fill.
+      - name: Run real PostgreSQL 16 account-data and student-activity gates
+        env:
+          MAIS_PRIORITY_POSTGRES_TEST_URL: postgres://mais_priority_test@127.0.0.1:55437/mais_priority_tests
+          NODE_ENV: test
+          POSTGRES_CONTAINER: ${{ job.services.postgres-lesson-save.id }}
+        run: |
+          test -n "$MAIS_PRIORITY_POSTGRES_TEST_URL"
+          docker exec "$POSTGRES_CONTAINER" createdb -U mais_priority_test mais_priority_tests
+          node --import tsx --test lib/server/accountDataPostgresIntegration.test.mjs
+          node --import tsx --test lib/server/studentActivityPostgresIntegration.test.mjs
 
   visualization-browser:
     # Browser half of the visualization QA gate (transfer-doc F4 / Q1 -> Playwright).

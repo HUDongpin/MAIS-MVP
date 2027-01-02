@@ -51,6 +51,31 @@ test("Vercel Node functions default to the Singapore Postgres-adjacent region", 
   );
 });
 
+test("every path is served with the baseline security headers", () => {
+  const config = JSON.parse(readFileSync(vercelConfigPath, "utf8"));
+  const siteWideRules = config.headers.filter((rule) => rule.source === "/(.*)");
+  assert.equal(siteWideRules.length, 1, "one unconditional rule must cover the whole site");
+  assert.equal(siteWideRules[0].has, undefined);
+  assert.equal(siteWideRules[0].missing, undefined);
+
+  const siteWide = Object.fromEntries(
+    siteWideRules[0].headers.map(({ key, value }) => [key.toLowerCase(), value])
+  );
+  assert.equal(siteWide["x-content-type-options"], "nosniff");
+  // Some URLs carry student identifiers: other sites may see our origin, never
+  // the path. Practice still needs the full referrer between our own pages.
+  assert.equal(siteWide["referrer-policy"], "strict-origin-when-cross-origin");
+  assert.equal(siteWide["x-frame-options"], "SAMEORIGIN", "other sites must not frame MAIS pages");
+
+  const protectedKeys = new Set(Object.keys(siteWide));
+  for (const rule of config.headers) {
+    if (rule === siteWideRules[0]) continue;
+    for (const { key } of rule.headers) {
+      assert.equal(protectedKeys.has(key.toLowerCase()), false, `${rule.source} must not override ${key}`);
+    }
+  }
+});
+
 test("core classroom APIs stay Node runtime and do not override the Singapore project region", () => {
   for (const route of coreClassroomRoutes) {
     const source = readProjectText(route);
