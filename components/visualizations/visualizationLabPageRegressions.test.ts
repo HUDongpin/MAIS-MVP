@@ -117,6 +117,11 @@ test("visualization lab shell keeps signature tabs and header controls accessibl
   assert.match(source, /data-viz-copy-lab-snapshot[\s\S]{0,640}disabled:bg-slate-100 disabled:text-slate-700/);
 });
 
+test("labs that cannot be shared show no share buttons instead of dead ones", () => {
+  assert.match(source, /const shareTools = activeLabCanDistribute \? \(/);
+  assert.doesNotMatch(source, /Approval required/);
+});
+
 test("visualization lab catalog loading shell exposes the direct-entry workspace selector", () => {
   assert.match(source, /suppressLoadingWorkspaceSelector\?: boolean/);
   assert.match(source, /function getInitialVisualizationLabRequestedLabId\(/);

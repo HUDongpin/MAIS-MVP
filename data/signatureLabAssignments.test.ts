@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { californiaLabDescriptions } from "@/data/californiaLabDescriptions";
+import { hasKidPlayLab } from "@/data/kidPlayLabs";
 import { visualizationLabCatalog } from "@/data/visualizationLabs";
 import {
   getSignatureLabAssignment,
@@ -87,4 +89,24 @@ test("getSignatureLabAssignment resolves assigned topics and rejects others", ()
   assert.equal(getSignatureLabAssignment(firstTopicId)?.primary, signatureLabAssignments[firstTopicId!].primary);
   assert.equal(getSignatureLabAssignment(null), null);
   assert.equal(getSignatureLabAssignment("does-not-exist"), null);
+});
+
+test("two California chapters in one grade never open on the same bench", () => {
+  const openedBy = new Map<string, string>();
+  for (const [topicId, assignment] of assignmentEntries) {
+    const key = `${labsByTopicId.get(topicId)?.grade}:${assignment.primary}`;
+    assert.equal(openedBy.get(key), undefined, `${topicId} and ${openedBy.get(key)} both open on ${assignment.primary}`);
+    openedBy.set(key, topicId);
+  }
+});
+
+test("every California lab without a play lab has an authored description", () => {
+  const topicIds = visualizationLabCatalog
+    .filter((lab) => lab.publisher === "US_CA_MATH" && !hasKidPlayLab(lab.topicId))
+    .map((lab) => lab.topicId);
+
+  assert.deepEqual(Object.keys(californiaLabDescriptions).sort(), [...topicIds].sort());
+  for (const topicId of topicIds) {
+    assert.equal(labsByTopicId.get(topicId)?.description.en, californiaLabDescriptions[topicId]?.en);
+  }
 });

@@ -20,7 +20,10 @@
  * enriched by `data/signatureLabCcssOverrides.ts`). Phase-0 topics and the two
  * F-LE topics keep hand-written primaries/rationales; every already-rendering
  * primary is pinned so coverage only ever grows. `related` only names ported
- * benches. Do not hand-edit; re-run the generator.
+ * benches.
+ *
+ * The script prints a shortlist only; this file is curated by hand. A primary
+ * must teach what the topic's title names, because it is what opens first.
  */
 
 /** Every ported bench in `components/visualizations/signature/`. */
@@ -152,10 +155,10 @@ export const signatureLabAssignments: Record<string, SignatureLabAssignment> = {
       "CCSS join on 3.G.1, 3.G.2. 2 benches share these standards; EqualAreasLab anchors the topic (fan-out) and the rest are offered as related labs."
   },
   "us-ca-math-p4-4-oa-factors-patterns": {
-    primary: "MultiplicativeComparisonLab",
-    related: ["DivisionLab", "FactorLab", "MultiplesLab", "PrimeNumbersLab", "PatternsLab"],
+    primary: "FactorLab",
+    related: ["MultiplicativeComparisonLab", "DivisionLab", "MultiplesLab", "PrimeNumbersLab", "PatternsLab"],
     rationale:
-      "CCSS join on 4.OA.1, 4.OA.2, 4.OA.3, 4.OA.4, 4.OA.5. 6 benches share these standards; MultiplicativeComparisonLab anchors the topic (fan-out) and the rest are offered as related labs."
+      "Re-anchored 2027-01-01 so the lab opens on the topic its title names: FactorLab owns factor pairs, primes and composites (4.OA.4); MultiplicativeComparisonLab (4.OA.1-2) stays related. Previous rationale: CCSS join on 4.OA.1, 4.OA.2, 4.OA.3, 4.OA.4, 4.OA.5. 6 benches share these standards; MultiplicativeComparisonLab anchors the topic (fan-out) and the rest are offered as related labs."
   },
   "us-ca-math-p4-4-nbt-multi-digit": {
     primary: "ComparingLab",
@@ -200,10 +203,10 @@ export const signatureLabAssignments: Record<string, SignatureLabAssignment> = {
       "Realigned 2026-08-25 (California alignment audit, PR #143): FractionAdditionLab is by its own header a GRADE 4 like-denominator lab (4.NF.B.3) that deliberately never utters common denominator, so its upstream 5.NF.1 tag is paper coverage; UnlikeDenominatorsLab owns the re-cut that makes unlike pieces addable (5.NF.1, 5.NF.2) and anchors this grade-5 chapter. FractionAdditionLab stays related as the like-denominator on-ramp. Original CCSS join: 5.NF.1-7."
   },
   "us-ca-math-p5-5-md-volume-data": {
-    primary: "UnitConversionLab",
-    related: ["FractionLinePlotLab", "VolumeLab"],
+    primary: "VolumeLab",
+    related: ["UnitConversionLab", "FractionLinePlotLab"],
     rationale:
-      "CCSS join on 5.MD.1, 5.MD.2, 5.MD.3, 5.MD.4, 5.MD.5. 3 benches share these standards; UnitConversionLab anchors the topic (fan-out) and the rest are offered as related labs."
+      "Re-anchored 2027-01-01 so the lab opens on the topic its title names: VolumeLab builds volume from unit cubes (5.MD.3-5); UnitConversionLab (5.MD.1) stays related. Previous rationale: CCSS join on 5.MD.1, 5.MD.2, 5.MD.3, 5.MD.4, 5.MD.5. 3 benches share these standards; UnitConversionLab anchors the topic (fan-out) and the rest are offered as related labs."
   },
   "us-ca-math-p5-5-g-coordinate-shapes": {
     primary: "PointLab",
@@ -218,16 +221,16 @@ export const signatureLabAssignments: Record<string, SignatureLabAssignment> = {
       "CCSS join on 6.RP.1, 6.RP.2, 6.RP.3. 3 benches share these standards; RatioLab anchors the topic (fan-out) and the rest are offered as related labs."
   },
   "us-ca-math-p6-chapter-02": {
-    primary: "FractionDivisionLab",
-    related: ["DistributiveLab", "EquivalentFractionsLab", "GreatestCommonFactorLab", "LCMLab", "PrimeFactorizationLab", "IntegerLab", "PointLab", "RationalNumbersLab", "AbsoluteValueLab", "LongDivisionLab", "DecimalArithmeticLab"],
+    primary: "RationalNumbersLab",
+    related: ["IntegerLab", "AbsoluteValueLab", "PointLab", "FractionDivisionLab", "DistributiveLab", "EquivalentFractionsLab", "GreatestCommonFactorLab", "LCMLab", "PrimeFactorizationLab", "LongDivisionLab", "DecimalArithmeticLab"],
     rationale:
-      "CCSS join on 6.NS.1, 6.NS.2, 6.NS.3, 6.NS.4, 6.NS.5, 6.NS.6, 6.NS.7, 6.NS.8. 10 benches share these standards; FractionDivisionLab anchors the topic (fan-out) and the rest are offered as related labs."
+      "Re-anchored 2027-01-01 so the lab opens on the topic its title names: RationalNumbersLab places rational numbers on the number line (6.NS.6); FractionDivisionLab (6.NS.1) stays related. Previous rationale: CCSS join on 6.NS.1, 6.NS.2, 6.NS.3, 6.NS.4, 6.NS.5, 6.NS.6, 6.NS.7, 6.NS.8. 10 benches share these standards; FractionDivisionLab anchors the topic (fan-out) and the rest are offered as related labs."
   },
   "us-ca-math-p6-chapter-03": {
-    primary: "OperationsLab",
-    related: ["ExpressionLab", "FormulaLab", "TranslateLab", "CommutativeLab", "DistributiveLab", "LikeTermsLab", "InequalityLab", "VariableLab", "CovariationLab", "EquationLab"],
+    primary: "VariableLab",
+    related: ["ExpressionLab", "EquationLab", "OperationsLab", "FormulaLab", "TranslateLab", "CommutativeLab", "DistributiveLab", "LikeTermsLab", "InequalityLab", "CovariationLab"],
     rationale:
-      "CCSS join on 6.EE.1, 6.EE.2, 6.EE.3, 6.EE.4, 6.EE.5, 6.EE.6, 6.EE.7, 6.EE.8, 6.EE.9. 10 benches share these standards; OperationsLab anchors the topic (fan-out) and the rest are offered as related labs."
+      "Re-anchored 2027-01-01 so the lab opens on the topic its title names: VariableLab builds and evaluates an expression in a variable (6.EE.2, 6.EE.6); OperationsLab's numeric order of operations (6.EE.1) stays related. Previous rationale: CCSS join on 6.EE.1, 6.EE.2, 6.EE.3, 6.EE.4, 6.EE.5, 6.EE.6, 6.EE.7, 6.EE.8, 6.EE.9. 10 benches share these standards; OperationsLab anchors the topic (fan-out) and the rest are offered as related labs."
   },
   "us-ca-math-p6-chapter-04": {
     primary: "VolumeLab",
@@ -272,10 +275,10 @@ export const signatureLabAssignments: Record<string, SignatureLabAssignment> = {
       "CCSS join on 7.SP.1, 7.SP.2, 7.SP.3, 7.SP.4, 7.SP.5, 7.SP.6, 7.SP.7, 7.SP.8. 4 benches share these standards; SamplingLab anchors the topic (fan-out) and the rest are offered as related labs."
   },
   "us-ca-math-s2-chapter-01": {
-    primary: "ExponentRulesLab",
-    related: ["RationalExponentLab", "RootsLab", "ScientificNotationLab", "ProportionalLab", "TwoVariableInequalityLab", "DilationsLab", "EquationLab", "SubstitutionLab", "SystemsOfEquationsLab", "IrrationalLab", "RationalNumbersLab"],
+    primary: "EquationLab",
+    related: ["SystemsOfEquationsLab", "SubstitutionLab", "ProportionalLab", "TwoVariableInequalityLab", "ExponentRulesLab", "RationalExponentLab", "RootsLab", "ScientificNotationLab", "DilationsLab", "IrrationalLab", "RationalNumbersLab"],
     rationale:
-      "CCSS join on 8.EE.1-8, plus 8.NS.1-2 added to this chapter on 2026-07-25 (8.NS had no CA chapter, so the irrationals that radicals depend on were unreachable). 12 benches share these standards; ExponentRulesLab anchors the topic (fan-out) and the rest are offered as related labs. IrrationalLab and RationalNumbersLab carry 8.NS."
+      "Re-anchored 2027-01-01 so the lab opens on the topic its title names: EquationLab solves one-variable linear equations, including the no-solution and every-solution cases (8.EE.7); SystemsOfEquationsLab (8.EE.8) is next, and the exponent benches stay related. Previous rationale: CCSS join on 8.EE.1-8, plus 8.NS.1-2 added to this chapter on 2026-07-25 (8.NS had no CA chapter, so the irrationals that radicals depend on were unreachable). 12 benches share these standards; ExponentRulesLab anchors the topic (fan-out) and the rest are offered as related labs. IrrationalLab and RationalNumbersLab carry 8.NS."
   },
   "us-ca-math-s2-chapter-02": {
     primary: "FunctionLab",
@@ -284,16 +287,16 @@ export const signatureLabAssignments: Record<string, SignatureLabAssignment> = {
       "CCSS join on 8.F.1, 8.F.2, 8.F.3, 8.F.4, 8.F.5. 5 benches share these standards; FunctionLab anchors the topic (fan-out) and the rest are offered as related labs. CompositionLab was ported on 2026-07-25; it takes 8.F.1 (one input, exactly one output) as its on-ramp before chaining two machines."
   },
   "us-ca-math-s2-chapter-03": {
-    primary: "CongruenceLab",
-    related: ["TransformationsLab", "DilationsLab", "TransversalLab", "TriangleLab", "PythagorasLab", "RectangularPrismLab", "DistanceLab", "ConeLab", "CylinderLab", "PyramidLab", "SphereLab"],
+    primary: "TransformationsLab",
+    related: ["CongruenceLab", "DilationsLab", "TransversalLab", "TriangleLab"],
     rationale:
-      "CCSS join on 8.G.1, 8.G.2, 8.G.3, 8.G.4, 8.G.5, 8.G.6, 8.G.7, 8.G.8, 8.G.9. 12 benches share these standards; CongruenceLab anchors the topic (fan-out) and the rest are offered as related labs."
+      "Re-anchored 2027-01-01 so the lab opens on the topic its title names: TransformationsLab teaches slides, flips and turns (8.G.1, 8.G.3). This chapter and 8-D.1 used to share one primary and one related list; the 8.G.1-5 benches now live here and the 8.G.6-9 benches on 8-D.1. Previous rationale: CCSS join on 8.G.1, 8.G.2, 8.G.3, 8.G.4, 8.G.5, 8.G.6, 8.G.7, 8.G.8, 8.G.9. 12 benches share these standards; CongruenceLab anchors the topic (fan-out) and the rest are offered as related labs."
   },
   "us-ca-math-s2-chapter-04": {
-    primary: "CongruenceLab",
-    related: ["TransformationsLab", "DilationsLab", "TransversalLab", "TriangleLab", "PythagorasLab", "RectangularPrismLab", "DistanceLab", "ConeLab", "CylinderLab", "PyramidLab", "SphereLab"],
+    primary: "PythagorasLab",
+    related: ["DistanceLab", "RectangularPrismLab", "ConeLab", "CylinderLab", "PyramidLab", "SphereLab"],
     rationale:
-      "CCSS join on 8.G.1, 8.G.2, 8.G.3, 8.G.4, 8.G.5, 8.G.6, 8.G.7, 8.G.8, 8.G.9. 12 benches share these standards; CongruenceLab anchors the topic (fan-out) and the rest are offered as related labs."
+      "Re-anchored 2027-01-01 so the lab opens on the topic its title names: PythagorasLab proves the theorem (8.G.6) and DistanceLab applies it on the plane (8.G.8). The 8.G.1-5 benches now live on 8-C.1 only. Previous rationale: CCSS join on 8.G.1, 8.G.2, 8.G.3, 8.G.4, 8.G.5, 8.G.6, 8.G.7, 8.G.8, 8.G.9. 12 benches share these standards; CongruenceLab anchors the topic (fan-out) and the rest are offered as related labs."
   },
   "us-ca-math-s2-chapter-05": {
     primary: "BestFitLab",
@@ -314,10 +317,10 @@ export const signatureLabAssignments: Record<string, SignatureLabAssignment> = {
       "CCSS join on F-IF.1-9, plus A-REI.11 added to this chapter on 2026-07-25 — reading the x-values where f(x) = g(x) off the graph is function interpretation, and AbsoluteValueLab (already related here) is the bench that teaches it. 9 benches share these standards; FunctionLab anchors the topic (fan-out) and the rest are offered as related labs."
   },
   "us-ca-math-s3-chapter-03": {
-    primary: "ExponentialFunctionLab",
-    related: ["LogarithmLab"],
+    primary: "LineFunctionLab",
+    related: ["QuadraticFunctionLab", "ExponentialFunctionLab", "LogarithmLab"],
     rationale:
-      "F-LE.1-5 (linear vs exponential models). ExponentialFunctionLab's constant-ratio staircase is the defining contrast to linear growth, so it anchors the chapter; LogarithmLab (the exponential's inverse) rides along as related."
+      "Re-anchored 2027-01-01 so the lab opens on the topic its title names: LineFunctionLab and QuadraticFunctionLab are the two models the chapter is named for and its textbook lesson teaches; ExponentialFunctionLab stays related as the F-LE contrast and still anchors 11-B.1. Previous rationale: F-LE.1-5 (linear vs exponential models). ExponentialFunctionLab's constant-ratio staircase is the defining contrast to linear growth, so it anchors the chapter; LogarithmLab (the exponential's inverse) rides along as related."
   },
   "us-ca-math-s3-chapter-04": {
     primary: "CircleLab",
@@ -362,10 +365,10 @@ export const signatureLabAssignments: Record<string, SignatureLabAssignment> = {
       "CCSS join on S-CP.1, S-CP.2, S-CP.3, S-CP.4, S-CP.5, S-CP.6, S-CP.7, S-CP.8, S-CP.9. 3 benches share these standards; ConditionalLab anchors the topic (fan-out) and the rest are offered as related labs."
   },
   "us-ca-math-s5-chapter-01": {
-    primary: "SequencesLab",
-    related: ["AbsoluteValueLab", "UndoLab", "CompositionLab"],
+    primary: "UndoLab",
+    related: ["AbsoluteValueLab", "CompositionLab", "SequencesLab"],
     rationale:
-      "CCSS join on F-BF.1, F-BF.2, F-BF.3, F-BF.4, F-BF.5. 4 benches share these standards; SequencesLab anchors the topic (fan-out) and the rest are offered as related labs. CompositionLab was ported on 2026-07-25 and carries F-BF.1b/1c (combine and compose standard function types) — the half of F-BF.1 that UndoLab (the inverse) does not."
+      "Re-anchored 2027-01-01 so the lab opens on the topic its title names: UndoLab teaches inverse functions (F-BF.4) and AbsoluteValueLab the graph shifts (F-BF.3); SequencesLab (F-BF.2) stays related. Previous rationale: CCSS join on F-BF.1, F-BF.2, F-BF.3, F-BF.4, F-BF.5. 4 benches share these standards; SequencesLab anchors the topic (fan-out) and the rest are offered as related labs. CompositionLab was ported on 2026-07-25 and carries F-BF.1b/1c (combine and compose standard function types) — the half of F-BF.1 that UndoLab (the inverse) does not."
   },
   "us-ca-math-s5-chapter-02": {
     primary: "ExponentialFunctionLab",
@@ -392,10 +395,10 @@ export const signatureLabAssignments: Record<string, SignatureLabAssignment> = {
       "CCSS join on S-IC.1, S-IC.2, S-IC.3, S-IC.4, S-IC.5, S-IC.6. 2 benches share these standards; SamplingLab anchors the topic (fan-out) and the rest are offered as related labs."
   },
   "us-ca-math-s6-chapter-01": {
-    primary: "VectorLab",
-    related: ["MatrixLab", "BestFitLab", "CompareFunctionsLab", "FormulaLab", "FunctionLab", "GraphStoryLab", "OptimizationLab"],
+    primary: "FormulaLab",
+    related: ["VectorLab", "MatrixLab", "BestFitLab", "CompareFunctionsLab", "FunctionLab", "GraphStoryLab", "OptimizationLab"],
     rationale:
-      "N-Q.1-3 (this chapter is 12-A.1 Quantities, Units, and Precision), plus N-VM.1-3, N-VM.6-12, A-REI.8 and A-REI.9 added on 2026-07-25 — vector and matrix quantities sit in the same CCSS Number & Quantity category and had no chapter at all. Until then the description scrape reduced this chapter to the bare 'Modeling' token and BestFitLab anchored it. VectorLab — a quantity with magnitude and direction, N-VM.1 — now anchors the quantities chapter; MatrixLab carries N-VM.6-12 and the matrix form of a linear system; the modeling benches stay related on the retained 'Modeling' tag."
+      "Re-anchored 2027-01-01 so the lab opens on the topic its title names: FormulaLab relates named quantities that each carry a unit, the closest bench to N-Q.1-3; VectorLab and MatrixLab (N-VM) stay related. Previous rationale: N-Q.1-3 (this chapter is 12-A.1 Quantities, Units, and Precision), plus N-VM.1-3, N-VM.6-12, A-REI.8 and A-REI.9 added on 2026-07-25 — vector and matrix quantities sit in the same CCSS Number & Quantity category and had no chapter at all. Until then the description scrape reduced this chapter to the bare 'Modeling' token and BestFitLab anchored it. VectorLab — a quantity with magnitude and direction, N-VM.1 — now anchors the quantities chapter; MatrixLab carries N-VM.6-12 and the matrix form of a linear system; the modeling benches stay related on the retained 'Modeling' tag."
   },
   "us-ca-math-s6-chapter-02": {
     primary: "PolynomialArithmeticLab",
