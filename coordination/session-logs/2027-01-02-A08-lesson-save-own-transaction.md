@@ -1,0 +1,21 @@
+# A08 session log: lesson saves no longer block other students
+
+- owner: Claude Code session, for the repository owner
+- branch / worktree: `claude/lesson-save-own-transaction-20270102` / `.worktrees/g`
+- baseline: `main` at `2cfe45b86` (the PR 375 merge)
+- target PR: pending
+- creation date: 2027-01-02
+- expected closeout date: 2027-01-09
+- problem: a lesson save rewrote every account's progress, attempts and events under the exclusive student-activity lock. It took about 3.6 s, and other saves give up after 1 s. See `coordination/reports/classroom-save-load-20270102.md`.
+- change 1, account save: a lesson save reads and writes only the live activity and projection rows of the account that saves. It needs the shared activity lock and that account's lock, like an answer does. The shared row, its revision check and the nine-table lock stay.
+- change 2, content check: after one full comparison, each process checks only the row versions (`xmin`, `ctid`) of the content projections. Before, every save sent the whole curriculum content to PostgreSQL.
+- change 3, grouped saves: lesson saves waiting in one process share one write, at most 30. If the group fails it rolls back, and each save runs alone. A lesson save waits up to 4 s for the nine-table lock instead of 1 s.
+- fallback: any condition the account save cannot prove (learner authority installed, content or sign-in drift, added or removed reward records) uses the old complete path, before any callback or write.
+- not copied any more: a lesson save no longer refreshes the stored copies of attempts, mistakes and events of all accounts. Every reader found also reads the live tables. The next full write refreshes the copies. Clearing activity already uses the full write.
+- load, same method as the report, one or two one-minute runs per class: 0 of 417 lesson saves, 0 of 1,119 answers and 0 of 1,119 events failed with 2 to 60 students. 60 students opening and finishing together: lesson saves p50 2.0 to 2.3 s and p95 2.9 to 3.2 s, answers p95 under 0.2 s.
+- one student alone: about 0.53 s per lesson save instead of 3.6 s (before grouping was added).
+- not reached: p95 under 2 s for lesson saves when 30 or 60 students save at the same moment.
+- tests changed on purpose: the scoped test that expected a lesson save to refresh another account's copies now expects it to leave them alone. The student activity test takes the complete path through the new entry point.
+- also: the load scripts refuse a database URL with a comma, an encoded character or a second `@`, which the driver could read as another host. The PR 375 review found this.
+- not known: save times and the number of app copies in production. Not measured: dashboards, teachers and tutor traffic at the same time.
+- rollback: no table, migration or setting changes. The stored data has the same shape, so the previous version can run again.

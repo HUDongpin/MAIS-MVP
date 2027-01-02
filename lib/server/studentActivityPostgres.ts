@@ -63,13 +63,13 @@ async function existingTables(sql: ActivitySql) {
   return activityTables.filter((table) => allowed.has(`public.${table.name}`));
 }
 
-export async function overlayPostgresStudentActivity<T extends { users: { id: string }[] }>(sql: ActivitySql, database: T, options: { lossless?: boolean } = {}): Promise<T> {
+export async function overlayPostgresStudentActivity<T extends { users: { id: string }[] }>(sql: ActivitySql, database: T, options: { lossless?: boolean; accountIds?: string[] } = {}): Promise<T> {
   const present = await existingTables(sql);
   if (!present.length) return database;
   // One statement provides a consistent image of each atomic hot attempt.
   // No DDL is needed when a deployment has not enabled the activity tables.
-  const fields = present.map((table) => `(SELECT COALESCE(pg_catalog.jsonb_agg(pg_catalog.to_jsonb(activity)), '[]'::pg_catalog.jsonb) FROM public.${table.name} AS activity INNER JOIN public.auth_users AS account ON account.id = activity.${table.subject}) AS ${table.state}`);
-  const result = await sql.unsafe<Row[]>(`SELECT ${fields.join(", ")}`);
+  const fields = present.map((table) => `(SELECT COALESCE(pg_catalog.jsonb_agg(pg_catalog.to_jsonb(activity)), '[]'::pg_catalog.jsonb) FROM public.${table.name} AS activity INNER JOIN public.auth_users AS account ON account.id = activity.${table.subject}${options.accountIds === undefined ? "" : ` WHERE activity.${table.subject} = ANY($1::pg_catalog.text[])`}) AS ${table.state}`);
+  const result = await sql.unsafe<Row[]>(`SELECT ${fields.join(", ")}`, options.accountIds === undefined ? [] : [options.accountIds]);
   const hot = result[0] ?? {};
   const state = database as unknown as ActivityDatabase;
   const users = new Set(database.users.map((user) => user.id));
@@ -158,13 +158,15 @@ export async function overlayPostgresStudentActivity<T extends { users: { id: st
 // Only present relations are synchronized: no schema creation during a read or
 // snapshot write. Historical attempts whose questions were removed stay in the
 // snapshot; already present hot attempts retain their original metadata.
-export async function syncPostgresStudentActivity<T extends { users: { id: string }[] }>(sql: ActivitySql, database: T) {
+// With `accountIds`, only those accounts' rows are written or removed. The caller
+// then needs only the shared activity lock and each of those accounts' locks.
+export async function syncPostgresStudentActivity<T extends { users: { id: string }[] }>(sql: ActivitySql, database: T, accountIds?: string[]) {
   const state = database as unknown as ActivityDatabase;
   const active = await hasAuthorityInstallation(sql)
     ? (await sql<Array<{ user_id: string }>>`SELECT user_id FROM learner_authority.accounts WHERE mode IN ('authoritative','compatibility','frozen')`).map(row => row.user_id)
     : [];
   const activeUsers = new Set(active);
-  const users = new Set(database.users.map((user) => user.id).filter(id => !activeUsers.has(id)));
+  const users = new Set(database.users.map((user) => user.id).filter(id => !activeUsers.has(id) && (accountIds === undefined || accountIds.includes(id))));
   const questions = new Map(rows(state.questions).map((question) => [String(question.id), question]));
   for (const table of await existingTables(sql)) {
     const records = rows(state[table.state]).filter((row) => users.has(String(row[table.subject])));
@@ -199,6 +201,7 @@ export async function syncPostgresStudentActivity<T extends { users: { id: strin
     }
     const keys = records.map((record) => table.keys.map((column) => record[column]));
     const expression = `pg_catalog.jsonb_build_array(${table.keys.join(", ")})`;
-    await sql.unsafe(`DELETE FROM public.${table.name} WHERE NOT (${table.subject}=ANY($2::text[])) AND ${expression} NOT IN (SELECT pg_catalog.jsonb_array_elements($1::pg_catalog.text::pg_catalog.jsonb))`, [JSON.stringify(keys), active]);
+    await sql.unsafe(`DELETE FROM public.${table.name} WHERE NOT (${table.subject}=ANY($2::text[])) AND ${expression} NOT IN (SELECT pg_catalog.jsonb_array_elements($1::pg_catalog.text::pg_catalog.jsonb))${accountIds === undefined ? "" : ` AND ${table.subject} = ANY($3::pg_catalog.text[])`}`,
+      accountIds === undefined ? [JSON.stringify(keys), active] : [JSON.stringify(keys), active, accountIds]);
   }
 }
