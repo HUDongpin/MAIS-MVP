@@ -1,4 +1,5 @@
 import type { LocalizedText } from "@/types";
+import { dolphinLeapCopy } from "./dolphinLeapCopy";
 import { text } from "./kit/text";
 
 type Lines = readonly LocalizedText[];
@@ -351,9 +352,25 @@ export const matchCopy = {
 /* ---------- Cards on the Practice page ---------- */
 
 export const entryCopy = {
-  islandTitle: text("Play Adventure Island", "玩探險島", "玩探险岛"),
-  islandBody: text("Walk the map and dig for treasure. Grades 5–6, no unlocking needed.", "在地圖上找寶藏。適合五至六年級，無須解鎖。", "在地图上找宝藏。适合五至六年级，无须解锁。"),
-  fishingTitle: text("Play Fishing Master", "玩捕魚達人", "玩捕鱼达人"),
-  fishingBody: text("Build a net that fits the whole school. Grades 3–4, no unlocking needed.", "做一張剛好裝下整群魚的網。適合三至四年級，無須解鎖。", "做一张刚好装下整群鱼的网。适合三至四年级，无须解锁。"),
+  heading: text("Math games", "數學遊戲", "数学游戏"),
+  intro: text("Pick any game. Every round is open, and misses cost nothing.", "隨意選一個遊戲。所有關卡都已開放，做錯也沒有損失。", "随意选一个游戏。所有关卡都已开放，做错也没有损失。"),
+  matchTitle: matchCopy.title,
+  matchBody: text("Link tiles that make the target.", "連起方塊，湊成目標數。", "连起方块，凑成目标数。"),
+  matchGrades: text("Grades 1–5", "一至五年級", "一至五年级"),
+  fishingTitle: fishingCopy.title,
+  fishingBody: text("Build a net that fits the whole school.", "做一張剛好裝下整群魚的網。", "做一张刚好装下整群鱼的网。"),
+  fishingGrades: text("Grades 3–4", "三至四年級", "三至四年级"),
+  dolphinTitle: dolphinLeapCopy.title,
+  dolphinBody: text("Leap to the fish on a fraction number line.", "在分數數線上跳到小魚那裡。", "在分数数线上跳到小鱼那里。"),
+  dolphinGrades: text("Grades 3–5", "三至五年級", "三至五年级"),
+  tankTitle: tankCopy.title,
+  tankBody: text("Turn the turret to the correct angle and fire paint.", "把炮塔轉到正確的角度，發射顏料。", "把炮塔转到正确的角度，发射颜料。"),
+  tankGrades: text("Grades 4–7", "四至七年級", "四至七年级"),
+  islandTitle: islandCopy.title,
+  islandBody: text("Walk the map and dig for treasure.", "在地圖上找寶藏。", "在地图上找宝藏。"),
+  islandGrades: text("Grades 5–6", "五至六年級", "五至六年级"),
+  virusTitle: virusCopy.title,
+  virusBody: text("Undo how a virus grew, one step at a time.", "一步一步還原病毒怎樣長大。", "一步一步还原病毒怎样长大。"),
+  virusGrades: text("Grades 6–7", "六至七年級", "六至七年级"),
   play: text("Play", "開始玩", "开始玩")
 } as const satisfies Copy;

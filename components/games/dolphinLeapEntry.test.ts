@@ -7,10 +7,10 @@ import { dolphinLeapCopy, dolphinLeapRoundGoals, dolphinLeapRoundIntros } from "
 const read = (file: string) => readFileSync(file, "utf8");
 
 test("the practice page always shows the game, with no score to unlock it", () => {
-  assert.match(read("app/practice/page.tsx"), /\n {6}<DolphinLeapEntry \/>\n/);
-  const entry = read("components/games/DolphinLeapEntry.tsx");
-  assert.match(entry, /studentPracticeGameHrefs\.dolphinLeap/);
-  for (const file of ["DolphinLeapEntry.tsx", "DolphinLeapGame.tsx"]) {
+  assert.match(read("app/practice/page.tsx"), /\n {6}<PracticeGameEntries \/>\n/);
+  const entry = read("components/games/PracticeGameEntries.tsx");
+  assert.match(entry, /practiceGameHrefs\.dolphinLeap/);
+  for (const file of ["PracticeGameEntries.tsx", "DolphinLeapGame.tsx"]) {
     assert.doesNotMatch(read(`components/games/${file}`), /accuracyPercent|islandGameLockedHint|practiceAdventureRoundStorageKey/);
   }
 });

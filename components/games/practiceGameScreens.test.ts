@@ -5,6 +5,7 @@ import type { LocalizedText } from "@/types";
 import { frameCopy } from "./kit/frameCopy";
 import { fillText, signed } from "./kit/text";
 import * as gameCopy from "./practiceGameCopy";
+import { practiceGameHrefs } from "@/lib/gameBasedLearning";
 import { fishingRounds } from "@/lib/practiceGames/fishingMaster";
 import { islandRounds } from "@/lib/practiceGames/adventureIsland";
 import { matchRounds } from "@/lib/practiceGames/matchQuest";
@@ -52,8 +53,7 @@ test("no game locks, times or punishes a child, and none is a picture with hidde
     assert.doesNotMatch(source, /accuracyPercent|timeLimit|lives|setInterval|<Image|<img|backgroundImage/, screen);
   }
   const entries = read("components/games/PracticeGameEntries.tsx");
-  assert.match(entries, /studentPracticeGameHrefs\.adventureIsland/);
-  assert.match(entries, /studentPracticeGameHrefs\.fishingMaster/);
+  for (const game of Object.keys(practiceGameHrefs)) assert.ok(entries.includes(`practiceGameHrefs.${game},`), `${game} has no card on the Practice page`);
 });
 
 test("blanks and negative numbers are written out", () => {

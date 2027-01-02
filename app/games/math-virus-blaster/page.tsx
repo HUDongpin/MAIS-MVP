@@ -2,7 +2,7 @@ import { GamePracticeBackLink } from "@/components/gamification/GamePracticeBack
 import { MathVirusBlasterGame } from "@/components/games/MathVirusBlasterGame";
 
 export const metadata = {
-  title: "Virus Blaster | MAIS Draft Game",
+  title: "Virus Blaster | MAIS Practice Game",
   description: "Undo how a virus grew, one step at a time."
 };
 
