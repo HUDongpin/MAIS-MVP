@@ -1,3 +1,4 @@
+import { toTraditionalMainlandText } from "./mainlandTraditionalChinese";
 import { mainlandHjbJuniorRagCards } from "./rag/mainlandHjbJunior";
 import type {
   CurriculumProfile,
@@ -86,7 +87,7 @@ export const mainlandHjbJuniorTopics: Topic[] = mainlandHjbJuniorRagCards.map((c
   grade: card.grade,
   title: {
     en: `HJB Junior: ${formatHjbJuniorUnitTitleEn(card.unitTitle)}`,
-    zh: card.unitTitle,
+    zh: toTraditionalMainlandText(card.unitTitle),
     zhHans: card.unitTitle
   },
   description: {

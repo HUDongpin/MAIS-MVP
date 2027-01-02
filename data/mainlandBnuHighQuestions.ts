@@ -2,7 +2,8 @@ import approvedQuestionPackJson from "./generated-content/mainland-bnu-high-gene
 import {
   localizedHjbGeneratedAcceptedAnswers,
   stripHjbGeneratorPromptPrefix,
-  toTraditionalHjbText
+  toTraditionalHjbText,
+  withEnglishTranslationPendingNotice
 } from "./hjbQuestionLocalization";
 import { mainlandBnuHighTopics } from "./mainlandBnuHighTopics";
 import { mapDifficultyToActive } from "@/lib/difficulty";
@@ -78,7 +79,7 @@ function toQuestion(question: GeneratedBnuHighQuestion): Question {
   const topic = topicById.get(question.topicId);
   if (!topic) throw new Error(`Missing Mainland BNU high topic for ${question.topicId}`);
 
-  return {
+  return withEnglishTranslationPendingNotice({
     id: question.id,
     curriculumTrack: "MAINLAND_PEP_HIGH",
     curriculumProfile: mainlandBnuHighProfile,
@@ -95,7 +96,7 @@ function toQuestion(question: GeneratedBnuHighQuestion): Question {
     answer: question.answer,
     acceptedAnswers: localizedHjbGeneratedAcceptedAnswers(question),
     explanation: localizeBnuHighGeneratedText(question.explanationZhHans)
-  };
+  });
 }
 
 function metadataForQuestion(question: GeneratedBnuHighQuestion): MainlandBnuHighQuestionGenerationMetadata {

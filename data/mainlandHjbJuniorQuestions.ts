@@ -2,7 +2,8 @@ import questionPackJson from "./generated-content/mainland-hjb-junior-generated-
 import {
   localizedHjbGeneratedAcceptedAnswers,
   localizeHjbGeneratedText,
-  stripHjbGeneratorPromptPrefix
+  stripHjbGeneratorPromptPrefix,
+  withEnglishTranslationPendingNotice
 } from "./hjbQuestionLocalization";
 import { mainlandHjbJuniorTopics } from "./mainlandHjbJuniorTopics";
 import { mapDifficultyToActive } from "@/lib/difficulty";
@@ -118,7 +119,7 @@ function toQuestion(question: GeneratedHjbJuniorQuestion): Question {
   const topic = topicById.get(question.topicId);
   if (!topic) throw new Error(`Missing Mainland HJB junior topic for ${question.topicId}`);
 
-  return {
+  return withEnglishTranslationPendingNotice({
     id: question.id,
     curriculumTrack: "MAINLAND_PEP_HIGH",
     curriculumProfile: mainlandHjbProfile,
@@ -135,7 +136,7 @@ function toQuestion(question: GeneratedHjbJuniorQuestion): Question {
     answer: question.answer,
     acceptedAnswers: localizedHjbGeneratedAcceptedAnswers(question),
     explanation: localizeHjbGeneratedText(question.explanationZhHans)
-  };
+  });
 }
 
 export const mainlandHjbJuniorQuestionGenerationMetadata: Record<string, MainlandHjbJuniorQuestionGenerationMetadata> =

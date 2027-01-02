@@ -1,11 +1,13 @@
 import type { Language } from "@/types";
 import type { ProviderPolicyRegion } from "./aiProviderCompanyPolicy";
 import { permittedBrowserSpeechVoice } from "./browserSpeechPolicy";
+import { isAwaitingEnglishTranslation } from "./englishTranslationNotice";
 
 const chineseOrdinals = ["一", "二", "三", "四", "五", "六", "七", "八", "九"] as const;
 
-export function practiceReadAloudLanguageCode(language: Language) {
-  if (language === "en") return "en-US";
+export function practiceReadAloudLanguageCode(language: Language, spokenText = "") {
+  // Untranslated Mainland questions are shown in Chinese, which an English voice cannot read.
+  if (language === "en") return isAwaitingEnglishTranslation(spokenText) ? "zh-CN" : "en-US";
   if (language === "zh-Hans") return "zh-CN";
   return "zh-HK";
 }

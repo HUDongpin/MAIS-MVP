@@ -4,12 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import type { Language } from "@/types";
 import { useAiProviderRegion } from "@/components/providers/useAiProviderRegion";
 import { permittedBrowserSpeechVoice } from "@/lib/browserSpeechPolicy";
-
-function speechLangFor(language: Language) {
-  if (language === "en") return "en-US";
-  if (language === "zh-Hans") return "zh-CN";
-  return "zh-HK";
-}
+import { practiceReadAloudLanguageCode } from "@/lib/practiceReadAloud";
 
 // Minimal Web Speech (text-to-speech) helper for the read-aloud accommodation.
 // Degrades gracefully: `supported` is false where speechSynthesis is unavailable,
@@ -27,11 +22,11 @@ export function useReadAloud(language: Language) {
 
   const speak = useCallback((text: string) => {
     if (!supported || !text.trim()) return;
-    const voice = permittedBrowserSpeechVoice(providerRegion, window.speechSynthesis.getVoices(), speechLangFor(language));
+    const voice = permittedBrowserSpeechVoice(providerRegion, window.speechSynthesis.getVoices(), practiceReadAloudLanguageCode(language, text));
     if (voice === null) return;
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = speechLangFor(language);
+    utterance.lang = practiceReadAloudLanguageCode(language, text);
     if (voice) utterance.voice = voice;
     utterance.rate = 0.95;
     utterance.onend = () => setSpeaking(false);

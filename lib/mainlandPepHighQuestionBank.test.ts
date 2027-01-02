@@ -15,6 +15,7 @@ import {
   mainlandBnuHighQuestionGenerationMetadata,
   mainlandBnuHighQuestions
 } from "../data/mainlandBnuHighQuestions";
+import { englishTranslationPendingNotice } from "./englishTranslationNotice";
 import { mainlandBnuHighLessonSeeds } from "../data/mainlandBnuHighLessons";
 import {
   mainlandHjbHighQuestionGenerationMetadata,
@@ -142,7 +143,7 @@ function assertHjbGeneratedQuestionLocalization(bankName: string, bankQuestions 
       assert.ok(value.zh.trim(), `${label} should have Traditional Chinese text`);
       assert.ok((value.zhHans ?? "").trim(), `${label} should have Simplified Chinese text`);
       assert.doesNotMatch(value.zhHans ?? value.zh, hjbGeneratorPrefixPattern, `${label} should not expose generator prompt labels`);
-      assert.doesNotMatch(value.en, cjkPattern, `${label} English text should not leak Chinese characters`);
+      assert.doesNotMatch(value.en, /term-[0-9a-f]{4}/i, `${label} English text should not expose placeholder tokens`);
 
       simplifiedTraditionalPairs.forEach(([simplified, traditional]) => {
         if ((value.zhHans ?? "").includes(simplified)) {
@@ -150,6 +151,13 @@ function assertHjbGeneratedQuestionLocalization(bankName: string, bankQuestions 
         }
       });
     });
+
+    const questionIsInChinese = [question.prompt, ...(question.options ?? [])].some((value) => cjkPattern.test(value.en));
+    assert.equal(
+      question.prompt.en.startsWith(englishTranslationPendingNotice.prompt),
+      questionIsInChinese,
+      `${question.id} should say so when it is shown in Chinese to English readers`
+    );
 
     if (question.type === "multiple-choice") {
       const options = question.options ?? [];

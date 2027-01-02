@@ -1,5 +1,9 @@
 import v2QuestionPackJson from "./generated-content/mainland-hjb-high-generated-bank-v2/question-pack.json";
-import { localizedHjbGeneratedAcceptedAnswers, localizeHjbGeneratedText } from "./hjbQuestionLocalization";
+import {
+  localizedHjbGeneratedAcceptedAnswers,
+  localizeHjbGeneratedText,
+  withEnglishTranslationPendingNotice
+} from "./hjbQuestionLocalization";
 import { mainlandHjbHighTopics } from "./mainlandHjbHighTopics";
 import { mapDifficultyToActive } from "@/lib/difficulty";
 import type { Difficulty, DifficultyRecord, GradeId, Question, QuestionType } from "@/types";
@@ -60,7 +64,7 @@ function toQuestion(question: GeneratedHjbQuestion): Question {
   const topic = topicById.get(topicId);
   if (!topic) throw new Error(`Missing Mainland HJB high topic for ${topicId}`);
 
-  return {
+  return withEnglishTranslationPendingNotice({
     id: question.id,
     curriculumTrack: "MAINLAND_PEP_HIGH",
     curriculumProfile: mainlandHjbProfile,
@@ -77,7 +81,7 @@ function toQuestion(question: GeneratedHjbQuestion): Question {
     answer: question.answer,
     acceptedAnswers: localizedHjbGeneratedAcceptedAnswers(question),
     explanation: localizeHjbGeneratedText(question.explanationZhHans)
-  };
+  });
 }
 
 export const mainlandHjbHighQuestionGenerationMetadata: Record<string, MainlandHjbHighQuestionGenerationMetadata> =

@@ -1,3 +1,4 @@
+import { toTraditionalMainlandText } from "./mainlandTraditionalChinese";
 import questionPackJson from "./generated-content/mainland-bnu-junior-generated-bank-v1-1500/approved-question-pack.json";
 import { mainlandBnuJuniorRagCards } from "./rag/mainlandBnuJunior";
 import { mapDifficultyToActive } from "@/lib/difficulty";
@@ -148,7 +149,7 @@ export const mainlandBnuJuniorTopics: Topic[] = Array.from(questionsByTopicId.en
     publisher: "MAINLAND_BNU",
     canonicalTopicId: topicId,
     grade: metadata.grade,
-    title: { en: `BNU Junior: ${titleEn}`, zh: metadata.titleZhHans, zhHans: metadata.titleZhHans },
+    title: { en: `BNU Junior: ${titleEn}`, zh: toTraditionalMainlandText(metadata.titleZhHans), zhHans: metadata.titleZhHans },
     description: {
       en: ragCard?.safeSummary ?? `Beijing Normal University Press junior-secondary unit for ${titleEn}.`,
       zh: `北师大版${metadata.volume}《${metadata.titleZhHans}》初中单元，围绕${conceptList}开展原创概念讲解、练习与错因诊断。`,
