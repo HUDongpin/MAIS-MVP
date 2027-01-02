@@ -9553,14 +9553,18 @@ async function readScopedPostgresLessonContext(sql: PostgresExecutor, input: Stu
   return context ? { original: scoped.original, content: scoped.content, context } : null;
 }
 
+// Always logged, without any account data: such a save blocks answers meanwhile.
+function logCompleteLessonPath(reason: string) {
+  console.info(`[lesson-save] complete path needed: ${reason}`);
+}
+
 // With `accountIds`, only those accounts' live activity is read.
 async function readScopedPostgresLessonBaseline(sql: PostgresExecutor, accountIds?: string[]) {
   const accountOnly = accountIds !== undefined;
   const startedAt = Date.now();
   const fallback = (reason: string) => {
     logLessonPerf(`lesson-save(${accountOnly ? "account" : "full"}-fallback:${reason})`, startedAt);
-    // Always logged, without any account data: this save blocks answers meanwhile.
-    if (accountOnly) console.info(`[lesson-save] complete path needed: ${reason}`);
+    if (accountOnly) logCompleteLessonPath(reason);
     return null;
   };
   if (await hasAuthorityInstallation(sql)) return fallback("authority-compatibility");
@@ -9575,7 +9579,9 @@ async function readScopedPostgresLessonBaseline(sql: PostgresExecutor, accountId
   const normalizedSnapshot = cloneLessonValue(compactSeedOnlyLessonDatabase(normalized, content));
   if (!scopedLessonNormalizationMatches(original as unknown as Database, normalizedSnapshot)) return fallback("normalization");
   if (accountOnly && !lessonRewardRecordsCanBeRestored(original as unknown as Database, normalizedSnapshot)) return fallback("reward-normalization");
-  const journalDatabase = overlayPostgresAiTutorJournals(normalized, rows[0]);
+  // New tutor messages and usage live in their journals, and every reader merges
+  // those. An account save leaves the stored copies alone, so they may lag behind.
+  const journalDatabase = accountOnly ? normalized : overlayPostgresAiTutorJournals(normalized, rows[0]);
   if (!isDeepStrictEqual(journalDatabase.ai_tutor_messages, normalized.ai_tutor_messages)
     || !isDeepStrictEqual(journalDatabase.ai_tutor_usage, normalized.ai_tutor_usage)) return fallback("journal");
   const authenticated = await overlayPostgresHotAuthRowsIfEnabled(sql, journalDatabase);
@@ -9629,10 +9635,12 @@ function lessonSaveIsStorable(value: unknown): boolean {
   return Object.entries(value).every(([key, entry]) => lessonSaveIsStorable(key) && lessonSaveIsStorable(entry));
 }
 
-// SQLSTATE classes 22 and 23: the data was refused, not the database busy.
-function postgresRefusedData(error: unknown) {
+// A busy, stopping or lost database fails every save alike, so trying the saves of
+// a group separately would only add waiting. These are SQLSTATE classes 08, 40, 53,
+// 55, 57 and 58, and the client's own connection errors.
+function postgresIsUnavailable(error: unknown) {
   const code = (error as { code?: unknown } | null)?.code;
-  return typeof code === "string" && /^2[23]/u.test(code);
+  return typeof code === "string" && /^(?:(?:08|40|53|55|57|58)[0-9A-Z]{3}|CONNECT.*|E[A-Z]+)$/u.test(code);
 }
 
 // A lesson save waits only behind other complete snapshot writers, and holds no
@@ -9658,7 +9666,7 @@ async function mutateAccountLessonProgress(saves: AccountLessonSave[]): Promise<
         await lockPostgresAccountData(sql, accountId);
       } catch (error) { throw new AccountLessonSaveFault(save => save.input.userId === accountId, error); }
     }
-    if (await hasAuthorityInstallation(sql)) return undefined;
+    if (await hasAuthorityInstallation(sql)) { logCompleteLessonPath("authority"); return undefined; }
     const actors = new Map((await sql<Array<{ id: string; role: string; disabled_at: string | null; session_revision: number }>>`
       SELECT id, role, disabled_at, session_revision FROM public.auth_users WHERE id = ANY(${accountIds}::text[])
     `).map(row => [row.id, row as unknown as UserRecord]));
@@ -9671,7 +9679,7 @@ async function mutateAccountLessonProgress(saves: AccountLessonSave[]): Promise<
     for (const [index, save] of saves.entries()) {
       if (!current[index]) { results.push(null); continue; }
       const context = createScopedLessonContext(merged, save.input);
-      if (!context) { results.push(undefined); continue; }
+      if (!context) { logCompleteLessonPath("lesson-not-found"); results.push(undefined); continue; }
       if (process.env.NODE_ENV === "test") scopedLessonContextObserverForIntegrationTest?.();
       try {
         results.push(await save.mutator(context.database));
@@ -9688,69 +9696,118 @@ async function mutateAccountLessonProgress(saves: AccountLessonSave[]): Promise<
   });
 }
 
+// The complete path: it reads, normalizes and writes every account's records under
+// the exclusive activity lock. Callers hold this process's turn in the queue.
+async function completeLessonProgressSave({ input, mutator }: AccountLessonSave): Promise<LessonSummary | null> {
+  await ensurePostgresStateTable();
+  const committed = await getPostgresClient().begin(async (sql) => {
+    await configurePostgresAccountWriteTransaction(sql);
+    const storageCapability = await acquirePostgresStorageMutationCapability(
+      sql as unknown as PostgresReadinessTransaction, currentPostgresStorageReadinessState()
+    );
+    await postgresStudentActivityExclusiveLockQuery(sql);
+    await lockPostgresAccountData(sql, input.userId);
+    if (await hasAuthorityInstallation(sql)) {
+      const [account] = await sql<Array<{ generation: string; mode: string }>>`SELECT generation,mode FROM learner_authority.accounts WHERE user_id=${input.userId}`;
+      if (!account || account.mode !== "legacy" || account.generation !== input.expectedAccountGeneration) throw new LearnerAuthorityError("authority-intent-stale", 409);
+    }
+    const actors = await sql<Array<{ role: string; disabled_at: string | null; session_revision: number }>>`
+      SELECT role, disabled_at, session_revision FROM public.auth_users WHERE id = ${input.userId}
+    `;
+    if (actors.length !== 1 || !lessonProgressActorIsCurrent(actors[0] as UserRecord, input)) return null;
+    const scoped = await readScopedPostgresLessonContext(sql, input);
+    if (scoped) {
+      if (process.env.NODE_ENV === "test") scopedLessonContextObserverForIntegrationTest?.();
+      const updated = await mutator(scoped.context.database);
+      const database = mergeScopedLessonContext(scoped.context);
+      const serialized = JSON.stringify(compactSeedOnlyLessonDatabase(database, scoped.content));
+      const expected = JSON.parse(serialized) as postgres.JSONValue;
+      const patch = scopedPostgresLessonPayloadPatch(scoped.original, expected);
+      await writePostgresDatabaseWith(sql, database, storageCapability, patch, scoped.content, { payload: expected, serialized });
+      return updated;
+    }
+    let original: postgres.JSONValue = null;
+    const database = await normalizeLockedPostgresState(sql, true, payload => {
+      // Normalization intentionally retains some array references from raw
+      // state. Capture before it can change or the callback can mutate them.
+      original = JSON.parse(JSON.stringify(payload)) as postgres.JSONValue;
+    });
+    const contentBefore = postgresLessonContentSnapshot(database);
+    const updated = await mutator(database);
+    const expected = JSON.parse(JSON.stringify(postgresDatabasePayload(database))) as postgres.JSONValue;
+    const patch = postgresLessonPayloadPatch(original, expected);
+    const canPatch = postgresHotAuthTablesEnabled() && patch !== undefined
+      && contentBefore === postgresLessonContentSnapshot(database)
+      && await postgresLessonContentProjectionsMatchByRecord(sql, database);
+    await writePostgresDatabaseWith(sql, database, storageCapability, canPatch ? patch : undefined);
+    return updated;
+  });
+  // Keep admission until commit and cache retirement both settle.
+  if (committed) clearStudentDashboardCacheForUser(input.userId);
+  return committed;
+}
+
 type WaitingAccountLessonSave = AccountLessonSave & {
-  resolve: (outcome: { updated: LessonSummary | null } | undefined) => void;
+  resolve: (updated: LessonSummary | null) => void;
   reject: (error: unknown) => void;
 };
 const waitingAccountLessonSaves: WaitingAccountLessonSave[] = [];
 
-// Saves one group. It settles every entry, or returns the entries that should wait
-// for the complete path of the first one.
-async function settleAccountLessonSaves(group: WaitingAccountLessonSave[]): Promise<WaitingAccountLessonSave[]> {
+// Settles every entry of one group within the caller's turn of the queue.
+async function settleAccountLessonSaves(group: WaitingAccountLessonSave[]): Promise<void> {
+  const settle = (entry: WaitingAccountLessonSave, updated: LessonSummary | null) => {
+    if (updated) clearStudentDashboardCacheForUser(entry.input.userId);
+    entry.resolve(updated);
+  };
+  const complete = async (entry: WaitingAccountLessonSave) => {
+    try { entry.resolve(await completeLessonProgressSave(entry)); } catch (error) { entry.reject(error); }
+  };
   while (group.length) {
     try {
       const results = await mutateAccountLessonProgress(group);
       if (!results) {
         // The complete path of one save usually repairs what this path could not
-        // prove, so the others try again after it.
-        group[0].resolve(undefined);
-        return group.slice(1);
+        // prove. Run it now, before any other save, then try the others again.
+        await complete(group[0]);
+        group = group.slice(1);
+        continue;
       }
+      const incomplete: WaitingAccountLessonSave[] = [];
       group.forEach((entry, index) => {
         const updated = results[index];
-        entry.resolve(updated === undefined ? undefined : { updated });
+        if (updated === undefined) incomplete.push(entry); else settle(entry, updated);
       });
-      return [];
+      for (const entry of incomplete) await complete(entry);
+      return;
     } catch (error) {
-      // The whole group rolled back. Only a fault of particular saves is worth
-      // another try. Repeating a busy or lost database for every save would hold
-      // up all later lesson saves.
-      if (group.length > 1 && !(error instanceof AccountLessonSaveFault) && postgresRefusedData(error)) {
-        // The shared write does not say whose data was refused: halve to find it.
-        const middle = Math.ceil(group.length / 2);
-        const left = await settleAccountLessonSaves(group.slice(0, middle));
-        return [...left, ...await settleAccountLessonSaves(group.slice(middle))];
-      }
+      // The whole group rolled back.
       const fault = error instanceof AccountLessonSaveFault ? error : undefined;
-      const failed = group.filter(entry => !fault || fault.concerns(entry));
-      const rejected = failed.length ? failed : group;
-      for (const entry of rejected) entry.reject(fault ? fault.reason : error);
-      group = group.filter(entry => !rejected.includes(entry));
+      const failed = fault ? group.filter(entry => fault.concerns(entry)) : [];
+      if (failed.length) {
+        for (const entry of failed) entry.reject(fault!.reason);
+        group = group.filter(entry => !failed.includes(entry));
+      } else if (group.length === 1 || postgresIsUnavailable(error)) {
+        for (const entry of group) entry.reject(fault ? fault.reason : error);
+        return;
+      } else {
+        // The error does not say whose save caused it: halve the group to find it.
+        const middle = Math.ceil(group.length / 2);
+        await settleAccountLessonSaves(group.slice(0, middle));
+        group = group.slice(middle);
+      }
     }
   }
-  return [];
-}
-
-function runWaitingAccountLessonSaves() {
-  void runPostgresLessonProgressTransaction(async () => {
-    const unstorable = waitingAccountLessonSaves.findIndex(entry => !lessonSaveIsStorable(entry.input));
-    const size = unstorable < 0 ? maxAccountLessonSavesPerTransaction : Math.min(Math.max(unstorable, 1), maxAccountLessonSavesPerTransaction);
-    const again = await settleAccountLessonSaves(waitingAccountLessonSaves.splice(0, size));
-    if (!again.length) return;
-    // By then the save sent to the complete path has taken the next turn.
-    setImmediate(() => {
-      waitingAccountLessonSaves.unshift(...again);
-      for (let turn = 0; turn < again.length; turn += 1) runWaitingAccountLessonSaves();
-    });
-  });
 }
 
 // Saves that arrive while another lesson save runs go together in the next one.
-// Resolves to undefined when this save needs the complete path.
-function saveAccountLessonProgress(save: AccountLessonSave): Promise<{ updated: LessonSummary | null } | undefined> {
+function saveAccountLessonProgress(save: AccountLessonSave): Promise<LessonSummary | null> {
   return new Promise((resolve, reject) => {
     waitingAccountLessonSaves.push({ ...save, resolve, reject });
-    runWaitingAccountLessonSaves();
+    void runPostgresLessonProgressTransaction(async () => {
+      const unstorable = waitingAccountLessonSaves.findIndex(entry => !lessonSaveIsStorable(entry.input));
+      const size = unstorable < 0 ? maxAccountLessonSavesPerTransaction : Math.min(Math.max(unstorable, 1), maxAccountLessonSavesPerTransaction);
+      await settleAccountLessonSaves(waitingAccountLessonSaves.splice(0, size));
+    });
   });
 }
 
@@ -9822,59 +9879,7 @@ async function mutateLessonProgressDatabase(
       throw error;
     }
   } else {
-    const account = await saveAccountLessonProgress({ input, mutator });
-    if (account) {
-      if (account.updated) clearStudentDashboardCacheForUser(input.userId);
-      return account.updated;
-    }
-    return runPostgresLessonProgressTransaction(async () => {
-      await ensurePostgresStateTable();
-      const committed = await getPostgresClient().begin(async (sql) => {
-        await configurePostgresAccountWriteTransaction(sql);
-        const storageCapability = await acquirePostgresStorageMutationCapability(
-          sql as unknown as PostgresReadinessTransaction, currentPostgresStorageReadinessState()
-        );
-        await postgresStudentActivityExclusiveLockQuery(sql);
-        await lockPostgresAccountData(sql, input.userId);
-        if (await hasAuthorityInstallation(sql)) {
-          const [account] = await sql<Array<{ generation: string; mode: string }>>`SELECT generation,mode FROM learner_authority.accounts WHERE user_id=${input.userId}`;
-          if (!account || account.mode !== "legacy" || account.generation !== input.expectedAccountGeneration) throw new LearnerAuthorityError("authority-intent-stale", 409);
-        }
-        const actors = await sql<Array<{ role: string; disabled_at: string | null; session_revision: number }>>`
-          SELECT role, disabled_at, session_revision FROM public.auth_users WHERE id = ${input.userId}
-        `;
-        if (actors.length !== 1 || !lessonProgressActorIsCurrent(actors[0] as UserRecord, input)) return null;
-        const scoped = await readScopedPostgresLessonContext(sql, input);
-        if (scoped) {
-          if (process.env.NODE_ENV === "test") scopedLessonContextObserverForIntegrationTest?.();
-          const updated = await mutator(scoped.context.database);
-          const database = mergeScopedLessonContext(scoped.context);
-          const serialized = JSON.stringify(compactSeedOnlyLessonDatabase(database, scoped.content));
-          const expected = JSON.parse(serialized) as postgres.JSONValue;
-          const patch = scopedPostgresLessonPayloadPatch(scoped.original, expected);
-          await writePostgresDatabaseWith(sql, database, storageCapability, patch, scoped.content, { payload: expected, serialized });
-          return updated;
-        }
-        let original: postgres.JSONValue = null;
-        const database = await normalizeLockedPostgresState(sql, true, payload => {
-          // Normalization intentionally retains some array references from raw
-          // state. Capture before it can change or the callback can mutate them.
-          original = JSON.parse(JSON.stringify(payload)) as postgres.JSONValue;
-        });
-        const contentBefore = postgresLessonContentSnapshot(database);
-        const updated = await mutator(database);
-        const expected = JSON.parse(JSON.stringify(postgresDatabasePayload(database))) as postgres.JSONValue;
-        const patch = postgresLessonPayloadPatch(original, expected);
-        const canPatch = postgresHotAuthTablesEnabled() && patch !== undefined
-          && contentBefore === postgresLessonContentSnapshot(database)
-          && await postgresLessonContentProjectionsMatchByRecord(sql, database);
-        await writePostgresDatabaseWith(sql, database, storageCapability, canPatch ? patch : undefined);
-        return updated;
-      });
-      // Keep admission until commit and cache retirement both settle.
-      if (committed) clearStudentDashboardCacheForUser(input.userId);
-      return committed;
-    });
+    return saveAccountLessonProgress({ input, mutator });
   }
   // Invalidation inside the callback precedes commit. Also retire any old
   // snapshot cached during that window before acknowledging any lesson action.
