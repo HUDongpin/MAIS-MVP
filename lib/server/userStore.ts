@@ -9612,6 +9612,13 @@ type AccountLessonSave = {
   mutator: (database: Database) => Promise<LessonSummary | null>;
 };
 
+// A failure that belongs to particular saves, so the others may still succeed.
+class AccountLessonSaveFault extends Error {
+  constructor(readonly concerns: (save: AccountLessonSave) => boolean, readonly reason: unknown) {
+    super("An account lesson save failed.");
+  }
+}
+
 // A lesson save waits only behind other complete snapshot writers, and holds no
 // lock that answers need. Stay below the five-second statement timeout.
 const accountLessonLockWaitMs = 4_000;
@@ -9620,8 +9627,9 @@ const maxAccountLessonSavesPerTransaction = 30;
 // Saves lessons without reading or writing other accounts' activity, so it needs
 // only the shared activity lock and answers keep saving meanwhile. Several saves
 // share one snapshot write and commit or roll back together. Returns undefined,
-// before any callback or write, when the complete path is needed.
-async function mutateAccountLessonProgress(saves: AccountLessonSave[]): Promise<Array<LessonSummary | null> | undefined> {
+// before any callback or write, when all of them need the complete path. One
+// undefined result means that only that save needs it.
+async function mutateAccountLessonProgress(saves: AccountLessonSave[]): Promise<Array<LessonSummary | null | undefined> | undefined> {
   // One lock order for every process, so two groups cannot deadlock.
   const accountIds = [...new Set(saves.map(save => save.input.userId))].sort();
   return getPostgresClient().begin(async (sql) => {
@@ -9629,7 +9637,11 @@ async function mutateAccountLessonProgress(saves: AccountLessonSave[]): Promise<
     const storageCapability = await acquirePostgresStorageMutationCapability(
       sql as unknown as PostgresReadinessTransaction, currentPostgresStorageReadinessState(), accountLessonLockWaitMs
     );
-    for (const accountId of accountIds) await lockPostgresAccountData(sql, accountId);
+    for (const accountId of accountIds) {
+      try {
+        await lockPostgresAccountData(sql, accountId);
+      } catch (error) { throw new AccountLessonSaveFault(save => save.input.userId === accountId, error); }
+    }
     if (await hasAuthorityInstallation(sql)) return undefined;
     const actors = new Map((await sql<Array<{ id: string; role: string; disabled_at: string | null; session_revision: number }>>`
       SELECT id, role, disabled_at, session_revision FROM public.auth_users WHERE id = ANY(${accountIds}::text[])
@@ -9638,18 +9650,19 @@ async function mutateAccountLessonProgress(saves: AccountLessonSave[]): Promise<
     if (!current.includes(true)) return saves.map(() => null);
     const scoped = await readScopedPostgresLessonBaseline(sql, accountIds);
     if (!scoped) return undefined;
-    // Decide for every save before the first callback runs.
-    if (saves.some((save, index) => current[index] && !createScopedLessonContext(scoped.baseline, save.input))) return undefined;
-    const results: Array<LessonSummary | null> = [];
+    const results: Array<LessonSummary | null | undefined> = [];
     let merged = scoped.baseline;
     for (const [index, save] of saves.entries()) {
       if (!current[index]) { results.push(null); continue; }
       const context = createScopedLessonContext(merged, save.input);
-      if (!context) return rejectUnsupportedLessonContext();
+      if (!context) { results.push(undefined); continue; }
       if (process.env.NODE_ENV === "test") scopedLessonContextObserverForIntegrationTest?.();
-      results.push(await save.mutator(context.database));
-      merged = mergeScopedLessonContext(context);
+      try {
+        results.push(await save.mutator(context.database));
+        merged = mergeScopedLessonContext(context);
+      } catch (error) { throw new AccountLessonSaveFault(candidate => candidate === save, error); }
     }
+    if (results.every((result, index) => result === undefined || !current[index])) return results;
     const database = restoreOtherAccountsLessonRewards(merged, scoped.original as unknown as Database, accountIds);
     const serialized = JSON.stringify(compactSeedOnlyLessonDatabase(database, scoped.content));
     const expected = JSON.parse(serialized) as postgres.JSONValue;
@@ -9671,21 +9684,28 @@ function saveAccountLessonProgress(save: AccountLessonSave): Promise<{ updated: 
   return new Promise((resolve, reject) => {
     waitingAccountLessonSaves.push({ ...save, resolve, reject });
     void runPostgresLessonProgressTransaction(async () => {
-      const group = waitingAccountLessonSaves.splice(0, maxAccountLessonSavesPerTransaction);
-      if (!group.length) return;
-      try {
-        const results = await mutateAccountLessonProgress(group);
-        group.forEach((entry, index) => entry.resolve(results && { updated: results[index] }));
-        return;
-      } catch (error) {
-        if (group.length === 1) { group[0].reject(error); return; }
-        // The group rolled back. One bad save must not fail the others.
-      }
-      for (const entry of group) {
+      let group = waitingAccountLessonSaves.splice(0, maxAccountLessonSavesPerTransaction);
+      while (group.length) {
         try {
-          const results = await mutateAccountLessonProgress([entry]);
-          entry.resolve(results && { updated: results[0] });
-        } catch (error) { entry.reject(error); }
+          const results = await mutateAccountLessonProgress(group);
+          group.forEach((entry, index) => {
+            const updated = results?.[index];
+            entry.resolve(updated === undefined ? undefined : { updated });
+          });
+          return;
+        } catch (error) {
+          // The whole group rolled back. Only a fault of particular saves is worth
+          // another try, without them. Repeating a busy or lost database for every
+          // save would hold up all later lesson saves.
+          const fault = error instanceof AccountLessonSaveFault ? error : undefined;
+          const failed = group.filter(entry => !fault || fault.concerns(entry));
+          group = group.filter(entry => !failed.includes(entry));
+          for (const entry of failed) entry.reject(fault ? fault.reason : error);
+          if (!failed.length) {
+            for (const entry of group) entry.reject(error);
+            return;
+          }
+        }
       }
     });
   });
