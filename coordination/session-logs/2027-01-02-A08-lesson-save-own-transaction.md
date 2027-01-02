@@ -16,7 +16,8 @@
 - load, same method as the report, one or two one-minute runs per class: 0 of 417 lesson saves, 0 of 1,119 answers and 0 of 1,119 events failed with 2 to 60 students. 60 students opening and finishing together: lesson saves p50 2.0 to 2.3 s and p95 2.9 to 3.2 s, answers p95 under 0.2 s.
 - one student alone: about 0.53 s per lesson save instead of 3.6 s (before grouping was added).
 - not reached: p95 under 2 s for lesson saves when 30 or 60 students save at the same moment.
-- tests changed on purpose: the scoped test that expected a lesson save to refresh another account's copies now expects it to leave them alone. The student activity test takes the complete path through the new entry point.
+- tests changed on purpose: the scoped test that expected a lesson save to refresh another account's copies now expects it to leave them alone. The student activity test and `postgresLessonMutation.test.mjs` take the complete path through the new entry point. CI does not run the second file; it also has new tests for the save queue.
 - also: the load scripts refuse a database URL with a comma, an encoded character or a second `@`, which the driver could read as another host. The PR 375 review found this.
+- pre-existing failure: `scopedLessonContext.test.ts` test 7 fails the same way on `main` at `f32b07c22`. CI does not run that file.
 - not known: save times and the number of app copies in production. Not measured: dashboards, teachers and tutor traffic at the same time.
 - rollback: no table, migration or setting changes. The stored data has the same shape, so the previous version can run again.
