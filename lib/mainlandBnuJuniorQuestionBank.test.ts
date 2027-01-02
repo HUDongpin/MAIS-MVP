@@ -1,3 +1,5 @@
+// Must stay first: it picks this process's own database before userStore loads.
+import "./testing/isolatedTestDatabase";
 import assert from "node:assert/strict";
 import test from "node:test";
 import approvedQuestionPackJson from "../coordination/content-qa/mainland-bnu-junior-generated-bank-v1-1500/approved-question-pack.json";

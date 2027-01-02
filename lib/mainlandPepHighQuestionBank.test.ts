@@ -1,5 +1,8 @@
+// Must stay first: it picks this process's own database before userStore loads.
+import { isolatedTestDatabaseDirectory } from "./testing/isolatedTestDatabase";
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
+import { spawn } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import {
@@ -1532,4 +1535,53 @@ test("Mainland PEP rag-v4 promoted questions avoid exact prompt duplication and 
     largestNearTemplateCluster <= 100,
     `rag-v4 public near-template cluster is too large: ${largestNearTemplateCluster}`
   );
+});
+
+test("question bank test files never share a SQLite database", async () => {
+  const packageJson = JSON.parse(readFileSync(path.join(process.cwd(), "package.json"), "utf8")) as {
+    scripts: Record<string, string>;
+  };
+  const testFiles = [...packageJson.scripts["test:question-bank"].matchAll(/question-bank-tests\/(lib\/\S+)\.test\.js/g)].map(
+    (match) => `${match[1]}.test.ts`
+  );
+  const storageFiles = testFiles.filter((file) =>
+    /from "[^"]*(?:\/server\/userStore|\/route)"/.test(readFileSync(path.join(process.cwd(), file), "utf8"))
+  );
+  assert.ok(storageFiles.includes("lib/mainlandPepHighQuestionBank.test.ts"));
+  for (const file of storageFiles) {
+    const firstImport = readFileSync(path.join(process.cwd(), file), "utf8").match(/^import .*$/m)?.[0] ?? "";
+    assert.match(firstImport, /"\.\/testing\/isolatedTestDatabase"/, `${file} must import its own database first`);
+  }
+
+  // This process really stores its data in its own folder.
+  const student = await createStudentUser({
+    name: "Isolated Database Student",
+    username: `isolated-database-${Date.now()}@example.test`,
+    password: "start12345",
+    grade: "S4",
+    curriculumProfile: mainlandPepProfile,
+    language: "zh-Hans",
+    theme: "dark"
+  });
+  assert.equal(student.status, "created");
+  assert.equal(process.env.HK_MATH_DB_DIR, isolatedTestDatabaseDirectory);
+  assert.ok(existsSync(path.join(isolatedTestDatabaseDirectory, "hk-math-db.sqlite")));
+
+  // Processes that start from the same settings get different folders and remove them at exit.
+  const helper = require.resolve("./testing/isolatedTestDatabase");
+  const childDirectory = () =>
+    new Promise<string>((resolve, reject) => {
+      const child = spawn(
+        process.execPath,
+        ["-e", "process.stdout.write(require(process.argv[1]).isolatedTestDatabaseDirectory)", helper],
+        { stdio: ["ignore", "pipe", "inherit"] }
+      );
+      let output = "";
+      child.stdout.on("data", (chunk) => (output += chunk));
+      child.on("error", reject);
+      child.on("close", (code) => (code === 0 ? resolve(output) : reject(new Error(`helper exited with ${code}`))));
+    });
+  const directories = await Promise.all([childDirectory(), childDirectory()]);
+  assert.equal(new Set([isolatedTestDatabaseDirectory, ...directories]).size, 3);
+  for (const directory of directories) assert.equal(existsSync(directory), false);
 });
