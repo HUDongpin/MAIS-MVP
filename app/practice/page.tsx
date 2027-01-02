@@ -10,7 +10,6 @@ import {
   type PracticeAdventureArenaMode,
   type PracticeUnitMissionStatus
 } from "@/components/practice/PracticeAdventureArenaShell";
-import { DolphinLeapEntry } from "@/components/games/DolphinLeapEntry";
 import { PracticeGameEntries } from "@/components/games/PracticeGameEntries";
 import { StudentAccommodationsBanner } from "@/components/practice/StudentAccommodationsBanner";
 import { CalculatorLauncher } from "@/components/accommodations/CalculatorLauncher";
@@ -2403,7 +2402,6 @@ export default function PracticePage() {
         />
       ) : null}
 
-      <DolphinLeapEntry />
       <PracticeGameEntries />
 
       {adaptiveLoadError ? (

@@ -38,7 +38,7 @@ async function atRound(page: Page, id: string, round: number) {
   await expect(page.getByTestId(`game-${id}`)).toHaveAttribute("data-round", String(round));
 }
 
-test("a new student opens Fishing Master and Adventure Island from Practice, with nothing to unlock", async ({ page }, testInfo) => {
+test("a new student opens every game from Practice, with nothing to unlock", async ({ page }, testInfo) => {
   const registered = await page.request.post("/api/auth/register", {
     data: {
       name: "Practice Games Student",
@@ -54,11 +54,12 @@ test("a new student opens Fishing Master and Adventure Island from Practice, wit
   expect(registered.ok(), await registered.text()).toBeTruthy();
 
   await page.goto("/practice");
-  await page.getByTestId("fishing-master-entry").click();
-  await atRound(page, "fishing-master", 1);
-  await page.goto("/practice");
-  await page.getByTestId("adventure-island-entry").click();
-  await atRound(page, "adventure-island", 1);
+  await expect(page.getByTestId("practice-games").getByRole("link")).toHaveCount(6);
+  for (const id of ["math-match-quest", "fishing-master", "mighty-tank-battle", "adventure-island", "virus-blaster"]) {
+    await page.goto("/practice");
+    await page.getByTestId(`${id}-entry`).click();
+    await atRound(page, id, 1);
+  }
 });
 
 test("Fishing Master: a miss shows the fish left over, and every round can be won", async ({ page }) => {

@@ -2,7 +2,7 @@ import { GamePracticeBackLink } from "@/components/gamification/GamePracticeBack
 import { MathMatchQuestGame } from "@/components/games/MathMatchQuestGame";
 
 export const metadata = {
-  title: "Math Match Quest | MAIS Draft Game",
+  title: "Math Match Quest | MAIS Practice Game",
   description: "Link touching tiles that make the target by adding or multiplying."
 };
 

@@ -1,6 +1,6 @@
 export const studentPracticeGamesPath = "/student/practice/games" as const;
-/** Games that are not linked from the Practice page yet. */
-export const draftGamesPath = "/games" as const;
+/** Three practice games keep the address they had as drafts. */
+export const standaloneGamesPath = "/games" as const;
 export const practiceAdventureRoundStorageKey = "hk-math-practice-adventure-round" as const;
 export const completedPracticeRoundStoragePrefix = "hk-math-practice-completed-round" as const;
 
@@ -22,6 +22,14 @@ export const studentPracticeGameHrefs = {
   dolphinLeap: `${studentPracticeGamesPath}/${studentPracticeGameSlugs.dolphinLeap}`
 } as const;
 
+/** Every game on the Practice page. */
+export const practiceGameHrefs = {
+  ...studentPracticeGameHrefs,
+  mathMatchQuest: `${standaloneGamesPath}/math-match-quest`,
+  virusBlaster: `${standaloneGamesPath}/math-virus-blaster`,
+  mightyTankBattle: `${standaloneGamesPath}/mighty-tank-battle`
+} as const;
+
 const studentPracticeGameSlugSet = new Set<string>(Object.values(studentPracticeGameSlugs));
 
 export function isStudentPracticeGameSlug(value: string): value is StudentPracticeGameSlug {
@@ -30,7 +38,7 @@ export function isStudentPracticeGameSlug(value: string): value is StudentPracti
 
 export function isImmersiveStudentPracticeGamePath(pathname: string) {
   return (
-    pathname.startsWith(`${draftGamesPath}/`) ||
+    pathname.startsWith(`${standaloneGamesPath}/`) ||
     pathname === studentPracticeGamesPath ||
     pathname.startsWith(`${studentPracticeGamesPath}/`)
   );

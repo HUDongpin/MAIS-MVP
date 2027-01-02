@@ -98,8 +98,5 @@ export const dolphinLeapCopy = {
   sceneMystery: text("A mystery fish waits between 0 and 1.", "一條神秘小魚在 0 和 1 之間。", "一条神秘小鱼在 0 和 1 之间。"),
   sceneFish: text("Fish left at {spot}: {count}.", "{spot} 還有 {count} 條魚。", "{spot} 还有 {count} 条鱼。"),
   sceneEaten: text("The dolphin ate the fish at {spot}.", "海豚吃掉了 {spot} 的小魚。", "海豚吃掉了 {spot} 的小鱼。"),
-  fraction: text("{top} over {bottom}", "{bottom} 分之 {top}", "{bottom} 分之 {top}"),
-  entryTitle: text("Play Dolphin Leap", "玩海豚跳跳", "玩海豚跳跳"),
-  entryBody: text("Leap to the fish on a fraction number line. Grades 3–5, no unlocking needed.", "在分數數線上跳到小魚那裡。適合三至五年級，無須解鎖。", "在分数数线上跳到小鱼那里。适合三至五年级，无须解锁。"),
-  entryAction: text("Play", "開始玩", "开始玩")
+  fraction: text("{top} over {bottom}", "{bottom} 分之 {top}", "{bottom} 分之 {top}")
 } as const satisfies Record<string, LocalizedText>;

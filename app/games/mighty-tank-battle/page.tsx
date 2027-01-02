@@ -2,7 +2,7 @@ import { GamePracticeBackLink } from "@/components/gamification/GamePracticeBack
 import { MightyTankBattleGame } from "@/components/games/MightyTankBattleGame";
 
 export const metadata = {
-  title: "Mighty Tank Battle | MAIS Draft Game",
+  title: "Mighty Tank Battle | MAIS Practice Game",
   description: "Turn a paint tank through the right angle."
 };
 

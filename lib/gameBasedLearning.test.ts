@@ -6,11 +6,12 @@ import {
   isImmersiveStudentPracticeGamePath,
   isStudentPracticeGameSlug,
   practiceAdventureRoundStorageKey,
+  practiceGameHrefs,
   studentPracticeGameHrefs
 } from "./gameBasedLearning";
 
 test("every game page gets the same quiet layout", () => {
-  for (const path of [...Object.values(studentPracticeGameHrefs), "/games/math-match-quest", "/games/math-virus-blaster", "/games/mighty-tank-battle"]) {
+  for (const path of Object.values(practiceGameHrefs)) {
     assert.equal(isImmersiveStudentPracticeGamePath(path), true, path);
   }
   assert.equal(isImmersiveStudentPracticeGamePath("/practice"), false);
