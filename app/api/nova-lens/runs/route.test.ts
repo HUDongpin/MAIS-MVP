@@ -213,6 +213,26 @@ test("the limit is the student's AI Tutor allowance, including a stricter class 
   assert.deepEqual(state.limitCalls[0].rules.map((rule: Recorded) => rule.max), [1, 5]);
 });
 
+test("a class set to fallback only gets a local hint without the provider or the allowance", async () => {
+  state.classPolicy = { mode: "fallback-only", perStudentMinuteLimit: 2, perStudentHourLimit: 20 };
+  const english = await run();
+  assert.equal(english.response.status, 200);
+  assert.equal(english.body.status, "provider-fallback");
+  assert.match(english.body.reply, /teacher has paused live AI/);
+  assert.equal(state.events[0].action, "classroom-policy-blocked");
+  const simplified = await run({ selectedText: "两个数相加", language: "zh-Hans" });
+  assert.match(simplified.body.reply, /老师暂停了本班/);
+  assert.deepEqual(state.providerBodies, []);
+  assert.deepEqual(state.limitCalls, []);
+});
+
+test("a crisis message in a fallback-only class still raises the alert", async () => {
+  state.classPolicy = { mode: "fallback-only", perStudentMinuteLimit: 2, perStudentHourLimit: 20 };
+  const { body } = await run({ action: "custom", customQuestion: selfHarm });
+  assert.equal(body.mode, "content-safety-support");
+  assert.equal(state.flags.length, 1);
+});
+
 test("a limiter failure stops the run instead of skipping the limit", async () => {
   state.limiterFails = true;
   const { response } = await run();

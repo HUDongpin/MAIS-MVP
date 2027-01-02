@@ -1,6 +1,7 @@
 import { createHash } from "crypto";
 import { NextResponse } from "next/server";
 import { isValidGradeId } from "@/data/grades";
+import { simplifyChineseText } from "@/lib/i18n";
 import { requireAuthenticatedUser } from "@/lib/server/auth";
 import {
   buildAITutorDatabaseContext,
@@ -38,6 +39,7 @@ import {
 } from "@/lib/server/tutorModeration";
 import { createTutorProviderPolicyProof } from "@/lib/server/tutorProviderPolicyProof";
 import type {
+  ClassAiTutorPolicy,
   ContentSafetySource,
   GradeId,
   Language,
@@ -257,6 +259,15 @@ function buildProviderFallbackReply(request: NovaLensRunRequest, language: Langu
     `For ${title}, identify the quantities, the rule connecting them, and whether the hard part is notation, formula choice, or the reasoning step.`,
     "Reply with the step that feels uncertain, and Nova can break it down from there."
   ].join("\n\n");
+}
+
+function buildClassroomFallbackOnlyReply(request: NovaLensRunRequest, language: Language) {
+  const notice = language === "en"
+    ? "Your teacher has paused live AI for this class, so here is a local hint instead."
+    : "你的老師暫停了本班即時 AI，所以先給你一個本機提示。";
+  const [, ...hint] = buildProviderFallbackReply(request, language).split("\n\n");
+  const reply = [notice, ...hint].join("\n\n");
+  return simplifyChineseText(reply, language);
 }
 
 function sanitizeProviderReply(reply: string, request: NovaLensRunRequest, language: Language) {
@@ -693,19 +704,23 @@ async function respondWithRedirect({
   } satisfies NovaLensRunResponse);
 }
 
+function unavailableResponse() {
+  return NextResponse.json({ error: "AI Tutor is temporarily unavailable. Please try again." }, { status: 503 });
+}
+
 // Nova Lens spends the same per-student allowance as the AI Tutor chat,
 // including a stricter limit set by the student's teacher.
-async function enforceRateLimit(userId: string) {
+async function enforceRateLimit(userId: string, classPolicy: ClassAiTutorPolicy) {
   let decision: Awaited<ReturnType<typeof consumeAiCapabilityRateLimit>>;
   try {
     decision = await consumeAiCapabilityRateLimit({
       userId,
       capability: "ai-tutor-chat",
-      rules: classAiTutorRateLimitRulesFromPolicy(await resolveStudentAiTutorPolicy(userId))
+      rules: classAiTutorRateLimitRulesFromPolicy(classPolicy)
     });
   } catch (error) {
     console.error("Nova Lens rate-limit lookup failed", error instanceof Error ? error.name : typeof error);
-    return NextResponse.json({ error: "AI Tutor is temporarily unavailable. Please try again." }, { status: 503 });
+    return unavailableResponse();
   }
   if (decision.allowed) return null;
   return NextResponse.json(
@@ -821,7 +836,36 @@ export async function POST(request: Request) {
     });
   }
 
-  const rateLimitResponse = await enforceRateLimit(authenticated.user.id);
+  let classPolicy: ClassAiTutorPolicy;
+  try {
+    classPolicy = await resolveStudentAiTutorPolicy(authenticated.user.id);
+  } catch (error) {
+    console.error("Nova Lens class policy lookup failed", error instanceof Error ? error.name : typeof error);
+    return unavailableResponse();
+  }
+  if (classPolicy.mode === "fallback-only") {
+    await recordSafely("governance event", () => recordAiGovernanceEvent({
+      userId: authenticated.user.id,
+      capability: "ai-tutor-chat",
+      action: "classroom-policy-blocked",
+      reason: "classroom-fallback-only",
+      metadata: { classId: classPolicy.classId, mode: classPolicy.mode, feature: "nova-lens" }
+    }));
+    return recordRunAndRespond({
+      request: novaRequest,
+      authenticated,
+      status: "provider-fallback",
+      reply: buildClassroomFallbackOnlyReply(novaRequest, language),
+      providerRegion,
+      policyFlags: ["classroom-fallback-only"],
+      allowedScopes: [],
+      deniedScopes: dataScopes,
+      latencyMs: Date.now() - startedAt,
+      dataScopes
+    });
+  }
+
+  const rateLimitResponse = await enforceRateLimit(authenticated.user.id, classPolicy);
   if (rateLimitResponse) return rateLimitResponse;
 
   const inputModeration = isStudent ? classifyStudentModeration(novaRequest.safetyTexts) : undefined;
