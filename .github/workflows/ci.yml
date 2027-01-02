@@ -321,6 +321,21 @@ jobs:
           --health-interval 5s
           --health-timeout 5s
           --health-retries 20
+      # The learner-authority suite creates its own tables, so it needs an empty
+      # database. It also accepts only this address, user and database name.
+      postgres-learner-authority:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: mais_authority_tests
+          POSTGRES_HOST_AUTH_METHOD: trust
+          POSTGRES_USER: mais_authority_test
+        ports:
+          - 127.0.0.1:55461:5432
+        options: >-
+          --health-cmd "pg_isready -U mais_authority_test -d mais_authority_tests"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
     steps:
       - name: Check out repository
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -354,6 +369,14 @@ jobs:
             --test-name-pattern='real PostgreSQL' \
             lib/server/practiceAttemptStore.test.ts \
             app/api/attempts/routeFastPath.test.ts
+
+      - name: Run real PostgreSQL 16 learner-authority schema gates
+        env:
+          MAIS_LEARNER_AUTHORITY_TEST_URL: postgres://mais_authority_test@127.0.0.1:55461/mais_authority_tests
+          NODE_ENV: test
+        run: |
+          test -n "$MAIS_LEARNER_AUTHORITY_TEST_URL"
+          node --import tsx --test lib/server/learnerAuthorityPostgresIntegration.test.mjs
 
       - name: Run real PostgreSQL 16 lesson-save gates
         env:
