@@ -240,3 +240,21 @@ test("full own event history preserves daily caps and partial/capped event appen
     assert.equal(merged.gamification_events.at(-1), database.gamification_events[0]);
   }
 });
+
+test("saved databases take the current catalog's unit order instead of pinning their old one", () => {
+  const normalize = hooks.normalize;
+  const gradeOneUnits = (database: ReturnType<typeof normalize>) => database.topics
+    .filter((topic) => topic.curriculum_track === "US_CA_MATH" && topic.grade === "P1")
+    .sort((left, right) => left.sort_order - right.sort_order)
+    .map((topic) => topic.id);
+  const current = normalize({});
+  const expected = gradeOneUnits(current);
+  assert.equal(expected[0], "us-ca-math-p1-1-oa-add-subtract");
+  assert.equal(expected.at(-1), "us-ca-math-p1-1-g-shape-reasoning");
+
+  const highest = Math.max(...current.topics.map((topic) => topic.sort_order));
+  const saved = normalize({
+    topics: current.topics.map((topic) => ({ ...topic, sort_order: highest - topic.sort_order }))
+  });
+  assert.deepEqual(gradeOneUnits(saved), expected);
+});

@@ -295,3 +295,11 @@ test("no lesson prints NaN, Infinity or a raw long decimal when it first opens",
     assert.doesNotMatch(text, /\d\.\d{9,}/u, `${slug} prints an unrounded decimal`);
   }
 });
+
+test("Grade 1 figures do not open on a practice question's numbers", async () => {
+  await shows("add-subtract-stories", [], ["There are 7", "= 10"], ["6 + 5"]);
+  await shows("add-subtract-stories", ["separate"], ["7 − 3 = 4"], ["8 − 3"]);
+  await shows("add-subtract-stories", ["three"], ["7 + 3 + 2 = 12"]);
+  await shows("count-on-count-back", [], ["9 + 4 = 13"], ["7 + 5"]);
+  await shows("count-on-count-back", [undefined, undefined, "sub"], ["9 − 4 = 5"], ["10 − 4"]);
+});

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { dictionary, useSettings } from "@/components/providers/AppProviders";
 import { SectionHeader } from "@/components/ui/SectionHeader";
-import { formatGradeLabel } from "@/lib/i18n";
+import { formatGradeLabelForCurriculum } from "@/lib/i18n";
 import { studentLessonsPath } from "@/lib/lessonLinks";
 import { studentRoadmapPath } from "@/lib/roadmapRoutes";
 import type { LessonEntryTarget } from "@/types";
@@ -30,7 +30,12 @@ export function LessonEntryClient({ initialLessonHref = null }: LessonEntryClien
   const { currentUser, language, selectedGrade, settingsReady, studentLessonHref, t } = useSettings();
   const [entryState, setEntryState] = useState<LessonEntryState>("idle");
   const entryGrade = selectedGrade;
-  const selectedGradeLabel = formatGradeLabel(entryGrade, language, true);
+  const selectedGradeLabel = formatGradeLabelForCurriculum(
+    entryGrade,
+    language,
+    currentUser?.curriculumTrack ?? "HK",
+    currentUser?.curriculumTrack !== "US_CA_MATH"
+  );
 
   useEffect(() => {
     if (!settingsReady) return;

@@ -5,6 +5,7 @@ import {
   cleanLessonConceptContent,
   cleanLessonDisplayTitle,
   cleanLessonUnitTitle,
+  lessonUnitTitleForStudent,
   cleanLessonVisualizationContent,
   compactLessonVisualizationMenuTitle,
   splitLessonContentForAnswerReveal,
@@ -205,5 +206,19 @@ test("turns the Grade 1 sticker prompt and standalone answer into one reveal car
         promptText: "Lena has 7 stickers and gets 4 more. How many stickers does Lena have now?"
       }
     ]
+  );
+});
+
+test("students see plain unit names, and units without one keep their cleaned title", () => {
+  assert.equal(
+    lessonUnitTitleForStudent(
+      "us-ca-math-p1-1-oa-add-subtract",
+      "1-A.1 Grade 1 Operations and Algebraic Thinking: Add Subtract"
+    ),
+    "Adding and Subtracting"
+  );
+  assert.equal(
+    lessonUnitTitleForStudent("another-topic", "California Kindergarten: Counting Collections Lesson Module"),
+    "Counting Collections"
   );
 });

@@ -20,10 +20,12 @@ import {
   lessonCompletionTitleForGrade
 } from "@/components/lesson/lessonCompletionChecklist";
 import { type LessonGalaxyItem } from "@/components/lesson/LessonGalaxyDirectory";
+import { californiaLessonTitleForTopic } from "@/data/usCaliforniaKnowledgePoints";
 import { formatLessonPartDisplay, type LessonPartDisplay } from "@/components/lesson/lessonPartDisplay";
 import {
   lessonModuleProgressOwnerScopeKey,
   lessonModuleProgressRequestScopeKey,
+  keepOpenableLessonModules,
   mergeCompletedLessonModuleOverrides,
   readLessonModulesFromRoadmapResponse,
   upsertCompletedLessonModuleOverride,
@@ -2202,9 +2204,11 @@ export function LessonView({ gradeLessons = [], slug, initialLesson, visualizati
   }, [text, visualizationBlock]);
   const visualizationTitleLines = useMemo(() => {
     if (!visualizationBlock?.title) return [];
+    // The unit name already heads the page; skip its internal curriculum label.
+    if (lesson && californiaLessonTitleForTopic(lesson.topicId)) return [];
 
     return splitLessonVisualizationTitle(text(visualizationBlock.title));
-  }, [text, visualizationBlock]);
+  }, [lesson, text, visualizationBlock]);
   const VisualizationModule = getLessonVisualization(visualizationBlock?.visualizationConfig?.moduleId);
   const showVisualizationAxisLabels = visualizationBlock?.visualizationConfig?.moduleId === "function-graph-explorer";
   const { ref: visualizationMountRef, shouldMount: shouldMountVisualization } = useMountWhenNear();
@@ -2281,7 +2285,9 @@ export function LessonView({ gradeLessons = [], slug, initialLesson, visualizati
       }).catch(() => undefined);
     }
   }, [currentUser?.id, currentUser?.role, lesson, lessonPracticeSummary]);
-  const lessonDisplayTitle = lesson ? cleanLessonDisplayTitle(text(lesson.title)) : "";
+  const lessonDisplayTitle = lesson
+    ? californiaLessonTitleForTopic(lesson.topicId) ?? cleanLessonDisplayTitle(text(lesson.title))
+    : "";
   const lessonGalaxyItems = useMemo<LessonGalaxyItem[]>(() => {
     if (!lesson) return [];
 
@@ -2373,9 +2379,10 @@ export function LessonView({ gradeLessons = [], slug, initialLesson, visualizati
     visualizationBlock,
     visualizationContent
   ]);
+  // Number the headings from the same list the menu renders, so they cannot disagree.
   const activeLessonUnitIndex = Math.max(
     0,
-    gradeLessons.findIndex((module) => module.slug === slug || module.slug === lesson?.slug)
+    lessonModules.findIndex((module) => module.slug === slug || module.slug === lesson?.slug)
   );
   const lessonPartDisplayByTargetId = useMemo(() => new Map<string, LessonPartDisplay>(
     lessonGalaxyItems.map((item, itemIndex) => [
@@ -2507,7 +2514,10 @@ export function LessonView({ gradeLessons = [], slug, initialLesson, visualizati
         const completedOverrides = completedLessonModuleOverridesRef.current.ownerScopeKey === ownerScopeKey
           ? completedLessonModuleOverridesRef.current.overrides
           : [];
-        setLessonModules(mergeCompletedLessonModuleOverrides(personalizedModules, completedOverrides));
+        setLessonModules(mergeCompletedLessonModuleOverrides(
+          keepOpenableLessonModules(personalizedModules, gradeLessons),
+          completedOverrides
+        ));
       } catch {
         // The public SSR modules remain usable when personalized progress is unavailable.
       } finally {
@@ -3603,7 +3613,7 @@ export function LessonView({ gradeLessons = [], slug, initialLesson, visualizati
     <div
       ref={lessonSelectionRootRef}
       data-lesson-ready="true"
-      className={shouldRenderGalaxyDirectory ? "relative isolate w-full py-10 sm:py-12" : "page-container relative isolate py-10 sm:py-12"}
+      className={shouldRenderGalaxyDirectory ? "relative isolate w-full pb-10 pt-5 sm:py-12" : "page-container relative isolate py-10 sm:py-12"}
     >
       <AnimatePresence>
         {showCelebration ? (
@@ -3650,9 +3660,11 @@ export function LessonView({ gradeLessons = [], slug, initialLesson, visualizati
       </AnimatePresence>
 
       {hasEnteredGalaxyPlanet ? (
-        <LessonHeroHeader
-          title={lessonDisplayTitle}
-        />
+        <div className={shouldRenderGalaxyDirectory ? "px-4 sm:px-6" : undefined}>
+          <LessonHeroHeader
+            title={lessonDisplayTitle}
+          />
+        </div>
       ) : null}
 
       {shouldRenderGalaxyDirectory ? (
@@ -3664,7 +3676,7 @@ export function LessonView({ gradeLessons = [], slug, initialLesson, visualizati
           // below it, so on a phone this grid laid out ~562px wide inside a
           // 393px screen and dragged the whole page into horizontal overflow.
           // `minmax(0,1fr)` lets the column shrink to the viewport instead.
-          className={`mt-8 grid scroll-mt-28 grid-cols-[minmax(0,1fr)] gap-6 px-4 sm:px-6 lg:items-stretch lg:gap-8 lg:pl-0 lg:pr-8 xl:pr-10 2xl:pr-12 ${lessonDesktopPaneLayoutClassName} ${
+          className={`mt-4 grid scroll-mt-28 grid-cols-[minmax(0,1fr)] gap-4 sm:mt-8 sm:gap-6 px-4 sm:px-6 lg:items-stretch lg:gap-8 lg:pl-0 lg:pr-8 xl:pr-10 2xl:pr-12 ${lessonDesktopPaneLayoutClassName} ${
             lessonMenu.isHidden
               ? "lg:grid-cols-[3.5rem_minmax(0,1fr)]"
               : "lg:grid-cols-[minmax(20rem,27rem)_minmax(0,1fr)]"

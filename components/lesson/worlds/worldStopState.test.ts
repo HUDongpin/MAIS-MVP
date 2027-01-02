@@ -16,14 +16,14 @@ test("active units keep the current-star state even after completion", () => {
   );
 });
 
-test("noncurrent completed units show a completed star and every unfinished unit shows a lock", () => {
+test("noncurrent completed units show a completed star and every unfinished unit is upcoming, not locked", () => {
   assert.equal(
     resolveLessonWorldStopVisualState({ isCompleted: true, isCurrent: false }),
     "completed"
   );
   assert.equal(
     resolveLessonWorldStopVisualState({ isCompleted: false, isCurrent: false }),
-    "locked"
+    "upcoming"
   );
 });
 

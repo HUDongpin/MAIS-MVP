@@ -1,6 +1,6 @@
 import ccssTextbookPracticePackJson from "./generated-content/ccss-textbook-practice-v1/question-pack.json";
 import g6G12QuestionPackJson from "./generated-content/us-ca-math-g6-g12-generated-bank-v2-1500/question-pack.json";
-import { californiaKnowledgePointDisplayTitle } from "./usCaliforniaKnowledgePoints";
+import { californiaKnowledgePointDisplayTitle, californiaStaticKnowledgePointSpecs } from "./usCaliforniaKnowledgePoints";
 import { mapDifficultyToActive } from "@/lib/difficulty";
 import type { CurriculumProfile, Difficulty, DifficultyRecord, GradeId, LocalizedText, QuestionDiagram, QuestionType, Topic } from "@/types";
 
@@ -234,10 +234,22 @@ const questionsByTopic = generatedCaliforniaQuestions.reduce((groups, question) 
   return groups;
 }, new Map<string, GeneratedCaliforniaQuestion[]>());
 
+// K-G5 units follow the curriculum list (operations first, geometry last), not
+// their ids, which would put "g" ahead of "oa". Chapter topics are not in that
+// list and keep their chapter-number order.
+const knowledgePointOrderByTopicId = new Map(
+  californiaStaticKnowledgePointSpecs.map((knowledgePoint, index) => [knowledgePoint.topicId, index])
+);
+
+function knowledgePointOrder(topicId: string) {
+  return knowledgePointOrderByTopicId.get(topicId) ?? knowledgePointOrderByTopicId.size;
+}
+
 const topicSeeds = Array.from(questionsByTopic.values())
   .map(topicSeedFor)
   .sort((left, right) =>
     gradeOrder.indexOf(left.grade) - gradeOrder.indexOf(right.grade) ||
+    knowledgePointOrder(left.topicId) - knowledgePointOrder(right.topicId) ||
     left.sortKey.localeCompare(right.sortKey, "en", { numeric: true })
   );
 

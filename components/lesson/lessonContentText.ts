@@ -1,3 +1,5 @@
+import { californiaLessonTitleForTopic } from "@/data/usCaliforniaKnowledgePoints";
+
 const californiaGradePrefixPattern = /^\s*California\s+(?:(?:Grade\s+(?:K|[0-9]{1,2}))|Kindergarten)\s*[:：]\s*/i;
 const californiaKnowledgePointCodePrefixPattern = /^\s*(?:(?:K|\d{1,2})-)?[A-Z]\.\d+\s*/i;
 const californiaDisplayGradePrefixPattern = /^\s*(?:Grade\s+(?:K|[0-9]{1,2})|Kindergarten)\s*/i;
@@ -128,6 +130,11 @@ export function cleanLessonUnitTitle(title: string) {
     .trim();
 
   return compactTitle || title;
+}
+
+/** The unit name a student sees: the plain-language one where a unit has it. */
+export function lessonUnitTitleForStudent(topicId: string, title: string) {
+  return californiaLessonTitleForTopic(topicId) ?? cleanLessonUnitTitle(title);
 }
 
 export function californiaCourseTitleForGrade(grade: string) {
