@@ -5,23 +5,15 @@ import type {
   LessonSummary
 } from "@/types";
 
-export type CompletedLessonModuleOverride = Pick<
-  LessonSummary,
-  "grade" | "mastery" | "slug" | "status"
-> & Partial<Pick<LessonSummary, "title">>;
-
 type LessonModuleProgressCurriculumScope = {
   curriculumProfile: CurriculumProfile;
   curriculumTrack: CurriculumTrack;
   grade: GradeId;
 };
 
-type LessonModuleProgressOwnerScope = LessonModuleProgressCurriculumScope & {
-  userId: string;
-};
-
-type LessonModuleProgressRequestScope = LessonModuleProgressOwnerScope & {
+type LessonModuleProgressRequestScope = LessonModuleProgressCurriculumScope & {
   slug: string;
+  userId: string;
 };
 
 const lessonStatuses = new Set<LessonSummary["status"]>([
@@ -82,21 +74,6 @@ export function readLessonModulesFromRoadmapResponse(
   return lessons;
 }
 
-export function lessonModuleProgressOwnerScopeKey({
-  curriculumProfile,
-  curriculumTrack,
-  grade,
-  userId
-}: LessonModuleProgressOwnerScope) {
-  return JSON.stringify([
-    userId,
-    grade,
-    curriculumTrack,
-    curriculumProfile.region,
-    curriculumProfile.publisher
-  ]);
-}
-
 export function lessonModuleProgressRequestScopeKey({
   curriculumProfile,
   curriculumTrack,
@@ -112,43 +89,4 @@ export function lessonModuleProgressRequestScopeKey({
     curriculumProfile.publisher,
     slug
   ]);
-}
-
-export function upsertCompletedLessonModuleOverride(
-  overrides: readonly CompletedLessonModuleOverride[],
-  lesson: LessonSummary
-): CompletedLessonModuleOverride[] {
-  if (lesson.status !== "completed") return [...overrides];
-  const nextOverride: CompletedLessonModuleOverride = {
-    grade: lesson.grade,
-    mastery: lesson.mastery,
-    slug: lesson.slug,
-    status: lesson.status,
-    title: lesson.title
-  };
-  const existingIndex = overrides.findIndex((override) => override.slug === lesson.slug);
-  if (existingIndex < 0) return [...overrides, nextOverride];
-  return overrides.map((override, index) => index === existingIndex ? nextOverride : override);
-}
-
-/** A successful completion is monotonic. Merge it by slug so a GET that began
- * before the POST cannot restore an older not-started/in-progress status. */
-export function mergeCompletedLessonModuleOverrides(
-  modules: readonly LessonSummary[],
-  overrides: readonly CompletedLessonModuleOverride[]
-): LessonSummary[] {
-  const overrideBySlug = new Map(
-    overrides
-      .filter((override) => override.status === "completed")
-      .map((override) => [override.slug, override] as const)
-  );
-  return modules.map((module) => {
-    const override = overrideBySlug.get(module.slug);
-    if (!override || override.grade !== module.grade) return module;
-    return {
-      ...module,
-      mastery: override.mastery,
-      status: "completed"
-    };
-  });
 }

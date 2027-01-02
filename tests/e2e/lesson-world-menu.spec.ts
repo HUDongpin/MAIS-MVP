@@ -372,7 +372,8 @@ async function registerCaliforniaStudent(
       curriculumTrack: "US_CA_MATH",
       curriculumProfile: { region: "US", publisher: "US_CA_MATH" },
       language,
-      theme: "light"
+      theme: "light",
+      parentalConsent: { acknowledged: true, guardianName: "Test Guardian", relationship: "parent" }
     }
   });
   const responseText = await response.text();
@@ -935,9 +936,11 @@ test.describe("Learning Worlds lesson menu", () => {
   test("personalized unit stops show current stars, completed stars, and navigable not-learned locks", async ({ page }, testInfo) => {
     const errors = collectPageErrors(page);
     await keepLessonWorldMenuOpen(page);
-    await registerCaliforniaStudent(page, testInfo);
+    const userId = await registerCaliforniaStudent(page, testInfo);
+    const progressHeaders = { "X-MAIS-Expected-User-Id": userId };
 
     const firstCompletion = await page.request.post("/api/lesson-progress", {
+      headers: progressHeaders,
       data: { slug: gradeOneAddSubtractTopicPath.split("/").at(-1), action: "complete", checklistState: {} }
     });
     const firstCompletionText = await firstCompletion.text();
@@ -993,42 +996,17 @@ test.describe("Learning Worlds lesson menu", () => {
       const mapState = await stateSnapshot(world.locator("ol:visible"));
       expect(mapState).toEqual(firstState);
     }
-    const mapSurface = world.locator("ol:visible");
-
-    const checklist = rightPane.locator('[data-tour="student-lesson-checklist"]');
-    if (isMobile) {
-      await checklist.scrollIntoViewIfNeeded();
-    } else {
-      await rightPane.evaluate((pane) => {
-        const target = pane.querySelector<HTMLElement>('[data-tour="student-lesson-checklist"]');
-        if (!target) throw new Error("The lesson checklist must render inside the right lesson pane.");
-        const paneRect = pane.getBoundingClientRect();
-        const targetRect = target.getBoundingClientRect();
-        pane.scrollTo({
-          behavior: "auto",
-          top: Math.max(0, pane.scrollTop + targetRect.top - paneRect.top - 16)
-        });
-      });
-      await waitForAnimationFrames(page);
-    }
-    await expectLessonTargetVisible(checklist);
-    const markComplete = checklist.getByRole("button", { name: /^(Mark lesson complete|標記課節完成|标记课时完成)$/i });
-    await expect(markComplete).toBeVisible();
-    const completionResponsePromise = page.waitForResponse((response) =>
-      response.request().method() === "POST" &&
-      new URL(response.url()).pathname === "/api/lesson-progress" &&
-      (response.request().postData() ?? "").includes('"action":"complete"')
-    );
-    await markComplete.click();
-    const completionResponse = await completionResponsePromise;
-    expect(completionResponse.status()).toBe(200);
-    const completionBody = await completionResponse.json() as { lesson?: { slug?: string; status?: string } };
-    expect(completionBody.lesson).toMatchObject({
-      slug: gradeOnePlaceValueTopicPath.split("/").at(-1),
-      status: "completed"
+    const currentCompletion = await page.request.post("/api/lesson-progress", {
+      headers: progressHeaders,
+      data: { slug: gradeOnePlaceValueTopicPath.split("/").at(-1), action: "complete", checklistState: {} }
     });
-    await expect(checklist.getByRole("button", { name: /^(Lesson complete|課節已完成|课时已完成)$/i })).toBeVisible();
-    await expect(world.locator("[data-world-progress]")).toContainText(/2 of 16 clearings/i);
+    expect(currentCompletion.status()).toBe(200);
+    await page.reload();
+    await expect(world.locator("[data-world-progress]")).toContainText(/2 of 16 clearings/i, { timeout: 30_000 });
+    if (isMobile && await world.locator("ol:visible").count() === 0) {
+      await world.getByRole("button", { name: /open the full map/i }).click();
+    }
+    const mapSurface = world.locator("ol:visible");
 
     const currentAfterCompletion = mapSurface.locator('a[aria-current="page"]');
     await expect(currentAfterCompletion).toHaveAccessibleName(/^Unit 2 clearing: .+ \(completed, you are here\)$/);
@@ -2382,7 +2360,6 @@ test.describe("Learning Worlds lesson menu", () => {
     const world = page.locator('[data-lesson-world="sprout-meadow"]');
     const rightPane = page.locator("[data-lesson-content-pane]:visible");
     const visualization = rightPane.locator("#visualization");
-    const checklist = rightPane.locator('[data-tour="student-lesson-checklist"]');
     const practice = rightPane.locator("#lesson-practice");
     const isMobile = Boolean(testInfo.project.use.isMobile);
     await expect(world).toBeVisible({ timeout: 30_000 });
@@ -2447,34 +2424,7 @@ test.describe("Learning Worlds lesson menu", () => {
     await expect(visualization.getByRole("button", { name: nextLessonItemCtaName })).toHaveCount(0);
     await expect(visualization.locator("[data-lesson-next-item-button]")).toHaveCount(0);
 
-    if (isMobile) {
-      await checklist.scrollIntoViewIfNeeded();
-    } else {
-      await rightPane.evaluate((pane) => {
-        const target = pane.querySelector<HTMLElement>('[data-tour="student-lesson-checklist"]');
-        if (!target) throw new Error("The lesson checklist must render inside the right lesson pane.");
-        const paneRect = pane.getBoundingClientRect();
-        const targetRect = target.getBoundingClientRect();
-        pane.scrollTo({
-          behavior: "auto",
-          top: Math.max(0, pane.scrollTop + targetRect.top - paneRect.top - 16)
-        });
-      });
-      await waitForAnimationFrames(page);
-    }
-    await expectLessonTargetVisible(checklist);
-    if (desktopDirectoryBaseline) {
-      const checklistScrollState = {
-        leftScrollTop: await page.locator("[data-lesson-directory-pane]:visible").evaluate((pane) => pane.scrollTop),
-        windowY: await page.evaluate(() => window.scrollY)
-      };
-      expect(Math.abs(checklistScrollState.leftScrollTop - desktopDirectoryBaseline.leftScrollTop)).toBeLessThanOrEqual(1);
-      expect(Math.abs(checklistScrollState.windowY - desktopDirectoryBaseline.windowY)).toBeLessThanOrEqual(1);
-    }
-    await expect(checklist.getByRole("checkbox").first()).toBeVisible();
-    await expect(
-      checklist.getByRole("button", { name: /Mark lesson complete|標記課節完成|标记课时完成|Lesson complete|課節已完成|课时已完成/i })
-    ).toBeVisible();
+    await expect(rightPane.locator('[data-tour="student-lesson-checklist"]')).toHaveCount(0);
     await expect(practice).toHaveCount(1);
     await expect(practice.getByRole("heading", { level: 2, name: "4.5 Practice check", exact: true })).toHaveCount(1);
 
